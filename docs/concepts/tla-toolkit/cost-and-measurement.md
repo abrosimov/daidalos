@@ -33,10 +33,16 @@ Jobs default to half the cores; a kept kind runs with one worker; one
 Apalache check at a time when memory allows no more; long checks first, by
 recorded runtime.
 
-**Exit.** The probe of PC-00002: the first adopter's full gate on a two-core
-runner inside the job timeout with every outcome unchanged. Stage
-[[full-gate-stage]] measures the gate as designed above and stops when the
-probe is met. Only if it is not met are further candidates tried, one at a
-time, each measured: a long-lived Apalache process over its server
-protocol, a larger heap, a self-hosted runner. A candidate that does not
-move the measurement is dropped.
+**Exit.** Time is a constraint, not an objective. A tier has a budget: the
+job timeout on a named runner with named pins. The probe of PC-00002 is
+binary: the first adopter's full gate fits the budget or it does not, with
+every outcome unchanged check for check. What is protected is the
+equivalence table ([[adopting-the-tool]]): a change that alters one
+outcome, loses the violated conjunct's name or breaks a trace's
+reproducibility is not a candidate, whatever it saves. [[full-gate-stage]]
+runs the gate as designed above; if it fits, the stage stops. If it does
+not, `profile` names where the time goes, and one change at a time is
+tried against the probe, never against a delta: a change stays only if the
+gate then fits, or if it is simpler by construction regardless of time, as
+one run per step is. There is no threshold of "enough improvement" because
+none would be the same for another model or another runner.

@@ -56,7 +56,7 @@ weekly gate skipped for not fitting.
 ## Resolution paths
 
 1. **Default: fix the runner's cost, measure, then the model's**
-   ([[one-check-is-one-run-and-an-induction-step-is-one-apalache-run]]); stop when the probe is met.
+   ([[one-check-is-one-run-and-an-induction-step-is-one-apalache-run]]); time is a budget, not a target.
 2. A self-hosted runner only: hides the cost; allowed, not a condition.
 3. Weaken the step: rejected by
    [[every-check-declares-the-outcome-it-must-report]].

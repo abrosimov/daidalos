@@ -37,8 +37,8 @@ Out: changes to the adopter's model.
 ## Checked by
 
 - Every check agrees, kept packages included.
-- The gate's minutes on two cores against the card's 82 on four; the
-  target fixed at entry; one Apalache run per step on the passing path.
+- The gate fits the tier's budget (job timeout, runner and pins named at
+  entry), reproduced twice; one Apalache run per step on the passing path.
 - A failing step names the violated conjunct.
 
 ## Risks
@@ -46,12 +46,14 @@ Out: changes to the adopter's model.
 The second pass disagrees with the first: both are recorded and the
 disagreement is a deviation. TLAPS absent on `linux/arm64`: `doctor` says
 so; a check needing an absent back end is a deviation, not a skip. The
-probe is not met by design alone: the candidate list is bounded and each
-candidate is measured before the next.
+probe is not met by design alone: changes are tried one at a time against
+the probe, and a change that does not make the gate fit is not kept for
+being faster.
 
 ## Decision at entry
 
-The timing target; the order of candidates if needed.
+The budget: runner, pins and timeout; the order of changes to try if the
+probe is not met.
 
 ## Entry work
 
