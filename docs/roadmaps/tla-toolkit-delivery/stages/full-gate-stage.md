@@ -36,24 +36,24 @@ Out: changes to the adopter's model.
 
 ## Checked by
 
-- Every check agrees, kept packages included.
-- The gate fits the tier's budget (job timeout, runner and pins named at
-  entry), reproduced twice; one Apalache run per step on the passing path.
-- A failing step names the violated conjunct.
+The evaluation of [[what-counts-as-better-for-a-gate-run]] at its floor on
+the basis declared at entry: every outcome equal, every violation named,
+kept packages equal, wall time within the budget on two runs; one Apalache
+run per step on the passing path.
 
 ## Risks
 
 The second pass disagrees with the first: both are recorded and the
 disagreement is a deviation. TLAPS absent on `linux/arm64`: `doctor` says
 so; a check needing an absent back end is a deviation, not a skip. The
-probe is not met by design alone: changes are tried one at a time against
-the probe, and a change that does not make the gate fit is not kept for
+floor is not met by design alone: changes are tried one at a time on the
+same basis, and a change that does not reach the floor is not kept for
 being faster.
 
 ## Decision at entry
 
-The budget: runner, pins and timeout; the order of changes to try if the
-probe is not met.
+The basis: release, pins, runner, commit, budget; the order of changes to
+try if the floor is not met.
 
 ## Entry work
 

@@ -35,7 +35,7 @@ or mismatched.
 | `typecheck` | `apalache-mc typecheck` | findings |
 | `simulate` | TLC `-simulate num=N -depth D` | records; a violation is never `holds` |
 | `coverage` | TLC `-coverage 1` | counts per action; zero is a dead action |
-| `graph` | TLC `-dump dot` per marked check; SANY's module graph and the declared relations across every manifest below the node | one `dot` per check; one `dot` for the tree |
+| `graph` | TLC `-dump dot` per marked check; SANY's module graph across every manifest below the node | one `dot` per check; one `dot` for the tree |
 | `tier cheap` | `validate`, then the five above | records |
 | `check [<patterns>]` | selected checks, `--jobs` at a time, on a snapshot of the modules; TLC with a fixed fingerprint seed, `-cleanup`, a private `-metadir`, `-deadlock` only when declared; Apalache `check --init --next --inv --length --cinit --no-deadlock`, all conjuncts of a step in one run | records; package comparison under the policy; `--results FILE`; `--update-packages`, the only package writer |
 | `trace <id>` | the one check | its canonical trace |

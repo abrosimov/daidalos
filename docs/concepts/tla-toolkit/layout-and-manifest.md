@@ -35,12 +35,10 @@ parent and share nothing but the tree; what they share in TLA+ is said in
 TLA+ (`EXTENDS`, `INSTANCE`) and read by SANY, never copied into a
 manifest.
 
-Relations the TLA+ text does not carry are declared once, in the manifest
-of the body that depends on the other: `refines` (a refinement mapping that
-a check verifies), `probes` (a small specification that preceded this body
-and is kept as a cross-check), `supersedes`. `daidalos graph` draws both the
-module graph SANY reports and these declared relations for every manifest
-below the node, so the tree can be read as the structure it is.
+What a body is evidence of, and how it relates to other bodies through the
+claims they bear on, is said where Kadmos says it: a module carries a code
+anchor to the note it `implements` or `evidences`, and notes link to notes.
+The manifest declares no relation of its own.
 
 ## Inside the directory
 
@@ -63,7 +61,6 @@ the manifest declares them.
 | Field | Meaning |
 | --- | --- |
 | `spec.name`, `.description`, `.status` | the body; `active` or `held`, a held body runs and establishes nothing |
-| `spec.relations[]` | `refines`, `probes`, `supersedes` another body, by path from the repository root |
 | `modules[].path`, `.role`, `.features` | `spec`, `model`, `kernel`, `probe` or `trace`; `pluscal`, `apalache`, `proof` |
 | `libraries[]` | registry names the body uses |
 | `bases{}` | named partial configurations a check extends |
@@ -82,6 +79,5 @@ the manifest declares them.
 Every declared file is present and every present file is declared. Every
 constant of the module closure is assigned. Every property a check names is
 defined and is one its configuration runs, both directions. A check that
-must be violated names what it violates; a kept kind has one worker. Every
-declared relation resolves to a manifest below the repository root. A
+must be violated names what it violates; a kept kind has one worker.  A
 canonical round trip reproduces the file.

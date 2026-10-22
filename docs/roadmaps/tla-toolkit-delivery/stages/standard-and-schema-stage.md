@@ -50,9 +50,8 @@ slip to stage 02; schema, first importer and `validate` may not.
 
 ## Decision at entry
 
-Which relations between bodies the manifest declares beyond what SANY
-reads from `EXTENDS` and `INSTANCE`: `refines`, `probes`, `supersedes` as
-proposed, or fewer.
+How `covers[]` carries a `kadmos://` reference and whether a check's
+anchor lives in the module or in the manifest.
 
 ## Entry work
 

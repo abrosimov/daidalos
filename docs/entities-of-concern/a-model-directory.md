@@ -24,7 +24,7 @@ configurations it is checked under, its manifest and kept evidence. The tree
 above it is its owner's.
 
 **Claim scope.** What files it holds, what the manifest says of them,
-whether they agree, and what it declares about other bodies. Not what the
+whether they agree. Not what the
 modules mean.
 
 Claims: [[layout-and-manifest]], [[tla-toolkit]], [[adopting-the-tool]].
