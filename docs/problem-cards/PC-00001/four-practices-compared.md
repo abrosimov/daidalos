@@ -40,7 +40,8 @@ tools' own sources.
 
 | Field | Origin |
 | --- | --- |
-| `models[]` with `status`, `attestation` | nomos; Examples `.ciignore` |
+| `spec.status` | nomos; Examples `.ciignore` |
+| `spec.relations[]` | this plan; apme's probes and layered modules, nomos's held models as the cases |
 | `modules[].path`, `.role`, `.features` | apme's directories; Examples; devbox names |
 | `bases{}`, `checks[].id`, `.claim`, budgets, `.deadlock` | apme |
 | `checks[].tool`, `.expect`, `.violates`, `.kind` | apme; TLC exit 10; `contrast` renamed `rival` |

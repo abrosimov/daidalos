@@ -25,7 +25,9 @@ fpf_patterns:
 models. It parses, checks PlusCal translations, typechecks, checks with TLC
 and Apalache, simulates, measures coverage, draws state graphs, proves with
 TLAPS, and judges every outcome against the one the directory's manifest
-declares. The directory's layout and manifest are the standard it publishes.
+declares. It runs every manifest at or below the node it is given; the tree above is
+the model owner's, and the manifest and the directory of one body of
+specification are the standard it publishes.
 This package is the plan, `wip` until the owner releases it.
 
 ## Problem

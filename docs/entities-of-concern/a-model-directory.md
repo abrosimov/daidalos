@@ -19,11 +19,12 @@ assistant: claude
 ---
 # A model directory
 
-**Referent.** One directory of modules, configurations, a manifest and kept
-evidence: the unit daidalos is pointed at.
+**Referent.** The directory of one body of specification: its modules, the
+configurations it is checked under, its manifest and kept evidence. The tree
+above it is its owner's.
 
-**Claim scope.** What files it holds, what the manifest says of them and
-whether they agree. Not what the modules mean.
+**Claim scope.** What files it holds, what the manifest says of them,
+whether they agree, and what it declares about other bodies. Not what the
+modules mean.
 
-Claims: [[layout-and-manifest]], [[tla-toolkit]],
-[[adopting-the-tool]].
+Claims: [[layout-and-manifest]], [[tla-toolkit]], [[adopting-the-tool]].

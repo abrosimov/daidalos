@@ -50,8 +50,9 @@ slip to stage 02; schema, first importer and `validate` may not.
 
 ## Decision at entry
 
-The manifest's shape for several models in one directory: `models[]` as
-proposed, or one manifest per model with a directory index.
+Which relations between bodies the manifest declares beyond what SANY
+reads from `EXTENDS` and `INSTANCE`: `refines`, `probes`, `supersedes` as
+proposed, or fewer.
 
 ## Entry work
 
