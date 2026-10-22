@@ -1,6 +1,4 @@
-# Problem cards (PC-NNNNN), one package problem-cards/PC-NNNNN/ per card, with its
-# dated observations as sibling problem-card-evidence notes. The vault.v1 pair of
-# problem-cards/.vault-schema.txtpb.
+# Problem cards (PC-NNNNN), one package per card; dated observations are sibling problem-card-evidence notes.
 admits { admits { names { values: ["problem-card", "problem-card-evidence"] } } }
 kinds {
   values {

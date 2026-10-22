@@ -1,8 +1,4 @@
-# Decisions (D-NNNNN), decisions/<yyyy>/<mm>/. The vault.v1 pair of
-# decisions/.vault-schema.txtpb, kept in step with it as the distributed AGENTS.md
-# requires. A landed decision is immutable; a change is a supersession written at
-# both ends. `anchored_by` is the reverse end of a code anchor (standards/code-anchors
-# in Kadmos); optional, exact when present.
+# Decisions (D-NNNNN), decisions/<yyyy>/<mm>/; a change is a supersession written at both ends.
 admits { admits { names { values: ["decision"] } } }
 kinds {
   values {

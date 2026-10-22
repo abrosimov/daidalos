@@ -11,7 +11,7 @@ companions: []
 status: selected
 shapes:
   - "[[how-the-tool-keeps-derives-or-compares-counterexamples]]"
-  - "[[one-apalache-run-per-induction-step-and-a-reused-jvm]]"
+  - "[[one-check-is-one-run-and-an-induction-step-is-one-apalache-run]]"
   - "[[the-image-and-the-packages-are-built-by-goreleaser-from-one-pin-file]]"
 authorship: agent
 assistant: claude
@@ -29,6 +29,6 @@ batched, how image and packages are built. The owner asked for a
 recommendation each time.
 
 **Where it bites.** OQ-00001: the design prefers one rival and decides
-nothing for apme by default. D-00011: protected is "the violated conjunct is
-named on failure", measured is the gate's minutes. D-00012: protected is
+nothing for an adopter by default. D-00011: protected is "the violated conjunct is
+named on failure"; the probe of PC-00002 is the stop rule. D-00012: protected is
 "one pin file feeds both artefacts".

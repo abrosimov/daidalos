@@ -12,9 +12,9 @@ severity: high
 likelihood: high
 entity_of_concern: "[[a-check-run]]"
 affects:
-  - "[[performance-by-design]]"
+  - "[[cost-and-measurement]]"
   - "[[a-cheap-tier-per-pull-request-and-a-full-tier-weekly]]"
-  - "[[gate-and-performance-stage]]"
+  - "[[full-gate-stage]]"
 fpf_patterns:
   - "C.22.2"
 authorship: agent
@@ -46,7 +46,7 @@ one run per step either beats them or does not.
 runner, 179 same outcomes, inside the job timeout; one Apalache run per
 step in the record; a cheap-tier run on a non-model change in minutes.
 
-**Next use.** [[performance-by-design]], [[gate-and-performance-stage]].
+**Next use.** [[cost-and-measurement]], [[full-gate-stage]].
 
 ## Signals
 
@@ -56,7 +56,7 @@ weekly gate skipped for not fitting.
 ## Resolution paths
 
 1. **Default: fix the runner's cost, measure, then the model's**
-   ([[one-apalache-run-per-induction-step-and-a-reused-jvm]]).
+   ([[one-check-is-one-run-and-an-induction-step-is-one-apalache-run]]); stop when the probe is met.
 2. A self-hosted runner only: hides the cost; allowed, not a condition.
 3. Weaken the step: rejected by
    [[every-check-declares-the-outcome-it-must-report]].

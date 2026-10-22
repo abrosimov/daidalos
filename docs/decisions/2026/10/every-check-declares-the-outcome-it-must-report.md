@@ -21,11 +21,10 @@ is a deviation, never a pass. Nothing is skipped or weakened to pass.
 
 ## Consequences
 
-- The outcome vocabulary is closed: holds, or a named property violated; a
-  rival, a finding and a witness must be violated.
-- The tool's exit status is the comparison of reported with declared
-  outcome.
-- A counterexample lands before the change that answers it.
+The outcome vocabulary is closed: holds, or a named property violated; a
+rival, a finding and a witness must be violated. The tool's exit status is
+the comparison of reported with declared outcome. A counterexample lands
+before the change that answers it.
 
 ## Evidence
 

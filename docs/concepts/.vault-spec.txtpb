@@ -1,7 +1,4 @@
-# Concepts: one package concepts/<slug>/ with one `concept` note (CONCEPT-NNNNN, the
-# entry point) and its `concept-detail` notes, one facet each. The vault.v1 pair of
-# concepts/.vault-schema.txtpb; the conditional rules on superseded_by are stated
-# there only (Kadmos gap G-2).
+# Concepts: one `concept` (CONCEPT-NNNNN) per package concepts/<slug>/ and its `concept-detail` notes.
 admits { admits { names { values: ["concept", "concept-detail"] } } }
 kinds {
   values {

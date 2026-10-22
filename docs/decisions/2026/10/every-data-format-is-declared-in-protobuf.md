@@ -22,13 +22,9 @@ layout.
 
 ## Consequences
 
-- The manifest is a `.proto` before it is a document; examples in the
-  concept are illustrations.
-- Inputs: apme `proto/apme/tlamodels/v1/`, nomos
-  `proto/nomos/tla/v1/model_manifest.proto`, devbox
-  `proto/apalache/itf/v1/itf.proto`.
-- `buf` lint and breaking checks guard the schemas; a round trip reproduces
-  a file byte for byte, as nomos checks.
+The manifest is a `.proto` before it is a document. `buf` lint and breaking
+checks guard the schemas. A canonical round trip reproduces a file byte for
+byte.
 
 ## Evidence
 

@@ -8,24 +8,25 @@ retention: active
 aliases:
   - "EOC-00005"
 nature: work
-reference_scheme: "the apme repository, branch model-toolchain-go, its commit, the catalogue's check names"
+reference_scheme: "the adopter's repository and commit, and its runner's check names"
 status: active
 concerned_in:
-  - "[[migration-of-apme-and-nomos]]"
+  - "[[adopting-the-tool]]"
   - "[[three-runners-of-one-discipline-drift-apart]]"
   - "[[a-full-gate-costs-more-than-a-runner-can-carry]]"
 authorship: agent
 assistant: claude
 ---
-# The apme gate
+# An adopter's gate
 
-**Referent.** The checks of `tla-models/catalogue.txtpb` run by `tlam` under
-`Taskfile.yml` and `tla-models.yml`, with expected outcomes and kept
-packages.
+**Referent.** The checks a repository runs over its models with its own
+runner before adopting daidalos, with their expected outcomes and kept
+evidence.
 
 **Claim scope.** What it reports check for check, how long it takes, what it
-keeps. The migration's probe compares against it.
+keeps; the adoption probe compares daidalos against it. Not the models'
+meaning.
 
-Claims: [[migration-of-apme-and-nomos]]; cards
+Claims: [[adopting-the-tool]]; cards
 [[three-runners-of-one-discipline-drift-apart]],
 [[a-full-gate-costs-more-than-a-runner-can-carry]].

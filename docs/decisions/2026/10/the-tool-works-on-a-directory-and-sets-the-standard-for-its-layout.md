@@ -22,11 +22,9 @@ and extended; invention only where none exists.
 
 ## Consequences
 
-- No global project state: a directory with a manifest is a project.
-- First practices to adopt: `tlaplus/Examples`, TLC's `.cfg` conventions,
-  `MC*.tla`; to extend: apme's catalogue and nomos's manifest.
-- A repository may hold several directories; nothing above them is
-  standardised.
+No global project state: a directory with a manifest is a project. A
+repository may hold several directories; nothing above them is
+standardised.
 
 ## Evidence
 

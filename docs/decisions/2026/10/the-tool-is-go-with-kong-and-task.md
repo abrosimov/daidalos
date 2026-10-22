@@ -17,16 +17,13 @@ fpf_patterns: []
 ## Decision
 
 daidalos is Go. Kong parses the command line. Task is the single entry
-point for the repository's own build, lint, test and release. No tooling in
-another language.
+point for build, lint, test and release. No tooling in another language.
 
 ## Consequences
 
-- go-kdl2's conventions apply until a decision says otherwise: hermetic
-  tooling under `.hermetic/`, pinned `golangci-lint`, testify `require`,
-  rapid properties.
-- apme's `tlam` is the first source of code; nomos's scripts are evidence of
-  practice.
+The owner's Go conventions apply until a decision says otherwise: hermetic
+tooling under `.hermetic/`, pinned `golangci-lint`, testify `require`, rapid
+properties.
 
 ## Evidence
 

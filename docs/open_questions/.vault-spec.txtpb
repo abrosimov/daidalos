@@ -1,8 +1,4 @@
-# Open questions (OQ-NNNNN), open_questions/<slug>.md. The vault.v1 pair of
-# open_questions/.vault-schema.txtpb. The conditional rules of that file (resolved
-# requires resolved_by; open forbids it) have no vault.v1 counterpart (Kadmos gap G-2)
-# and are stated there only. `Answered so far` is the append-only section of
-# note-lifecycle; the mode stays immutable (gap G-4).
+# Open questions (OQ-NNNNN); `Answered so far` is the append-only section of note-lifecycle.
 admits { admits { names { values: ["open-question"] } } }
 kinds {
   values {

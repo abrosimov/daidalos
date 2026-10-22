@@ -1,5 +1,4 @@
 # Entities of concern (EOC-NNNNN): one note per exact referent claims are about.
-# The vault.v1 pair of entities-of-concern/.vault-schema.txtpb.
 admits { admits { names { values: ["entity-of-concern"] } } }
 kinds {
   values {

@@ -9,8 +9,8 @@ A daidalos-owned adaptation of the Kadmos skill of the same name
 written to the conventions of `../../../PROJECT_AGENTS.md`. Read that file,
 `../../../standards/note-lifecycle.md` and
 `../../../standards/agent-contributions.md` before authoring. The schemas are
-`../../../decisions/.vault-schema.txtpb` and
-`../../../open_questions/.vault-schema.txtpb`; the templates are
+`../../../decisions/.vault-spec.txtpb` and
+`../../../open_questions/.vault-spec.txtpb`; the templates are
 `../../../templates/decision_template.md` and
 `../../../templates/open_question_template.md`.
 

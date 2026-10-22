@@ -18,15 +18,14 @@ fpf_patterns:
 ## Objective
 
 Every release publishes the `full` image for `linux/amd64` and
-`linux/arm64`, TLAPS included, and GoReleaser packages for Linux and macOS,
-both from one pin file and reporting the same results.
+`linux/arm64`, TLAPS included, and packages for Linux and macOS, both from
+one pin file and reporting the same results.
 
 ## Scope
 
-In: GoReleaser configuration (binaries, checksums, `dockers_v2`, release
-notes naming the pins); the image build from the pins; `dot` graphs of the
-fixture directories published with the release; `tools upgrade`; `doctor`
-against the image's contents. Out: Homebrew, Nix, signing.
+In: GoReleaser configuration; the image built from the pins; `dot` graphs
+of the fixture directories published with the release; `tools upgrade`;
+`doctor` against the image. Out: Homebrew, Nix, signing.
 
 ## Inputs
 
@@ -36,16 +35,15 @@ against the image's contents. Out: Homebrew, Nix, signing.
 
 ## Checked by
 
-- One fixture directory checked from the image and from the package on one
-  host yields byte-equal run records.
+- One fixture directory checked from the image and from the package yields
+  byte-equal run records.
 - `doctor` in the image reports every pinned tool and every TLAPS back end.
 - A tag built twice yields the same binary checksums.
 
 ## Risks
 
-TLAPS on `linux/arm64` has no upstream binary: build from source or ship
-without it there, the owner's call at entry. Image size: accepted for now;
-the pins keep a `slim` image possible.
+TLAPS on `linux/arm64`: build from source or ship without it there, the
+owner's call at entry. Image size: accepted for now.
 
 ## Decision at entry
 

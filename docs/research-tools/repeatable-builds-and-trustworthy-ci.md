@@ -31,5 +31,4 @@ two CI tiers must each establish something a reviewer acts on.
 **Where it bites.** D-00012: one pin file is the build identity of image and
 package. D-00013: a host that passes `doctor` reproduces the image. D-00005:
 the cheap tier establishes parse, types, currency, simulation and coverage;
-the full tier the catalogue. go-kdl2's `Taskfile.yml` and `bin/bootstrap.sh`
-at `5c6ffd0` are a working instance.
+the full tier the catalogue.

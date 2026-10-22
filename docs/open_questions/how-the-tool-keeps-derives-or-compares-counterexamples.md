@@ -10,7 +10,7 @@ aliases:
 status: open
 blocks:
   - "[[standard-and-schema-stage]]"
-  - "[[gate-and-performance-stage]]"
+  - "[[full-gate-stage]]"
 ---
 # How the tool keeps, derives or compares counterexamples
 
@@ -26,12 +26,11 @@ open on the same question, and daidalos must not decide it by default.
   derived on demand and attached to CI runs;
 - (d) nothing kept; the catalogue entry and the commit identify the red run.
 
-**The design's preference.** (b) as the representation, and the policy
-chosen per directory in the manifest (`full`, `digest`, `none`), (b) the
-default for a new directory. apme compares packages; nomos keeps nothing;
-one tool must serve both. The canonical form is needed anyway to compare a
-TLC trace with an Apalache trace of one check, and it removes the cost apme
-measured. apme's manifest says (a) until the owner answers OQ-00032.
+**The design's preference.** (b) as the representation and the policy
+chosen per directory (`full`, `digest`, `none`), with (b) the default for a
+new directory: the canonical form is needed anyway to compare a TLC trace
+with an Apalache trace of one check, and it removes the rewrite cost of
+(a). An adopter keeps (a) until it decides otherwise.
 
 **What resolves it.** The owner's choice of the default for a new directory
 and of apme's policy at migration; under (b), (c) or (d) for apme, a

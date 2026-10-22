@@ -19,8 +19,7 @@ assistant: claude
 ---
 # The pinned toolchain
 
-**Referent.** `tla2tools.jar`, the Community Modules jar, Apalache, TLAPS
-with its back ends, and their Java, at the versions the pin file fixes.
+**Referent.** The TLA+ tools and their Java at the versions the pin file fixes.
 
 **Claim scope.** Which bytes a run used, whether a host has them, whether an
 upgrade changed a result. Not the tools' correctness.

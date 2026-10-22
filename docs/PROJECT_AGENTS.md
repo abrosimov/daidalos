@@ -6,8 +6,6 @@ and conventions and redefines nothing Kadmos declares. Read `AGENTS.md`,
 
 ## Placement
 
-The same as the apme vault, so one convention serves both repositories.
-
 - `concepts/<slug>/`: one `concept` note and its `concept-detail` notes, one
   facet each.
 - `decisions/<yyyy>/<mm>/<slug>.md`: one `decision`, typed `D-NNNNN`;
@@ -25,11 +23,9 @@ The same as the apme vault, so one convention serves both repositories.
   ([[the-roadmap-is-high-level-and-each-stage-shapes-its-problem-at-entry]]).
 - Katoptron cases: `katoptron/<yyyy>/<mm>/`.
 
-Each descendant kind is declared in a `.vault-schema.txtpb` (cadmus.v1) and
-a `.vault-spec.txtpb` (vault.v1) side by side; an edit keeps both in step.
-Rules of the form "when `status` is X, Y is forbidden" exist only in the
-cadmus.v1 file. No general-purpose directory; no index note or Map of
-Content.
+Each descendant kind is declared in the directory's `.vault-spec.txtpb`
+(`vault.v1`), the language Kadmos is moving to; no `cadmus.v1` delta is
+written. No general-purpose directory; no index note or Map of Content.
 
 ## Note discipline
 
@@ -39,8 +35,8 @@ Content.
 - Pattern ids live in `fpf_patterns`; how one bites is written where it
   bites.
 - `## Evidence` names what was read, run, measured or said, with its
-  edition: a file and commit for a repository, a page and date for an
-  outside source.
+  edition. Concept notes state the design in the project's own terms;
+  what other projects do belongs in a card's evidence note.
 - Frontmatter keys are `snake_case`; subtype values hyphenated; no
   `gov_self_evolvement`.
 - Bodies are English. Dialogue with the owner is Russian and not
@@ -60,8 +56,7 @@ unique across the repository; a note never carries a path into code.
 
 ## Skills
 
-`.agents/skills/write-decision-or-open-question/SKILL.md` (daidalos-owned
-adaptation of the Kadmos skill); `scoped-agent-markdown` and
+`.agents/skills/write-decision-or-open-question/SKILL.md` (daidalos-owned); `scoped-agent-markdown` and
 `write-katoptron-case` are Kadmos-distributed.
 
 ## Statement labels and lifecycle

@@ -15,7 +15,7 @@ concerned_in:
   - "[[every-check-declares-the-outcome-it-must-report]]"
   - "[[a-full-gate-costs-more-than-a-runner-can-carry]]"
   - "[[a-check-that-passes-for-the-wrong-reason]]"
-  - "[[performance-by-design]]"
+  - "[[cost-and-measurement]]"
 authorship: agent
 assistant: claude
 ---
@@ -27,7 +27,7 @@ outcome compared with the declared one.
 **Claim scope.** What it reported, how long it took, what it wrote, whether
 it matched. Not whether the declaration is right for the model.
 
-Claims: [[the-command-set]], [[performance-by-design]],
+Claims: [[the-command-set]], [[cost-and-measurement]],
 [[every-check-declares-the-outcome-it-must-report]]; cards
 [[a-full-gate-costs-more-than-a-runner-can-carry]],
 [[a-check-that-passes-for-the-wrong-reason]].

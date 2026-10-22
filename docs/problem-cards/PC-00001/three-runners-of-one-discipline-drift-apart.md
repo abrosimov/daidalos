@@ -14,7 +14,7 @@ entity_of_concern: "[[the-layout-and-manifest-standard]]"
 affects:
   - "[[tla-toolkit]]"
   - "[[layout-and-manifest]]"
-  - "[[migration-of-apme-and-nomos]]"
+  - "[[adopting-the-tool]]"
   - "[[plan]]"
 fpf_patterns:
   - "C.22.2"
@@ -62,7 +62,7 @@ cannot express; a result the runners report differently.
 ## Resolution paths
 
 1. **Default: one standard extending both**, with Examples' fields where
-   practice exists, then [[migration-of-apme-and-nomos]].
+   practice exists, then [[adopting-the-tool]].
 2. apme's catalogue as the standard: loses nomos's held and active status
    and claim relations unless re-added, and knows nothing of PlusCal.
 3. Three runners sharing only pins: stops version drift, not discipline
@@ -73,3 +73,4 @@ cannot express; a result the runners report differently.
 | Date | Observation | Status after |
 | --- | --- | --- |
 | 2026-10-22 | card opened with the plan | observed |
+| 2026-10-22 | [[four-practices-compared]]: the four practices read side by side | observed |

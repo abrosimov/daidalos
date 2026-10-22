@@ -13,18 +13,17 @@ status: active
 concerned_in:
   - "[[layout-and-manifest]]"
   - "[[tla-toolkit]]"
-  - "[[migration-of-apme-and-nomos]]"
+  - "[[adopting-the-tool]]"
 authorship: agent
 assistant: claude
 ---
 # A model directory
 
 **Referent.** One directory of modules, configurations, a manifest and kept
-evidence: the unit daidalos is pointed at. apme's `tla-models/` and each
-nomos `tla/<model>/` are instances.
+evidence: the unit daidalos is pointed at.
 
 **Claim scope.** What files it holds, what the manifest says of them and
 whether they agree. Not what the modules mean.
 
 Claims: [[layout-and-manifest]], [[tla-toolkit]],
-[[migration-of-apme-and-nomos]].
+[[adopting-the-tool]].

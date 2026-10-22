@@ -1,7 +1,4 @@
-# Roadmaps: roadmaps/<name>/plan.md (`plan`) and roadmaps/<name>/stages/*.md
-# (`roadmap-item`). Neither is typed; a stage is addressed by file name. The vault.v1
-# pair of roadmaps/.vault-schema.txtpb. `stage_order` is an integer in cadmus.v1;
-# vault.v1 states presence only.
+# Roadmaps: roadmaps/<name>/plan.md (`plan`) and stages/*.md (`roadmap-item`), addressed by file name.
 admits { admits { names { values: ["plan", "roadmap-item"] } } }
 kinds {
   values {

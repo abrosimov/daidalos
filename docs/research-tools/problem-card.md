@@ -33,9 +33,9 @@ the three problems from the tool, so a stage closes against a probe, not
 against the presence of code.
 
 **Where it bites.** PC-00001: the probe is "the same results, check for
-check". PC-00002: the probe is apme's measured minutes. PC-00003: the probe
+check". PC-00002: the probe is the first adopter's measured gate. PC-00003: the probe
 is a must-violate check that holds and is reported as a deviation.
 
 **Not taken.** `C.22.PFR` (whether an adverse condition obtains today): the
-drift card is anticipated, the cost card cites apme's measurement. `C.22`
+drift card is anticipated, the cost card cites a measurement. `C.22`
 (method selection): the owner already chose stack and formats.
