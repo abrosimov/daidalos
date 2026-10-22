@@ -1,0 +1,42 @@
+# Open questions (OQ-NNNNN), open_questions/<slug>.md. The vault.v1 pair of
+# open_questions/.vault-schema.txtpb. The conditional rules of that file (resolved
+# requires resolved_by; open forbids it) have no vault.v1 counterpart (Kadmos gap G-2)
+# and are stated there only. `Answered so far` is the append-only section of
+# note-lifecycle; the mode stays immutable (gap G-4).
+admits { admits { names { values: ["open-question"] } } }
+kinds {
+  values {
+    name: "open-question"
+  descriptor {
+    descriptor {
+      canonical_prefix: "OQ"
+      legacy_prefixes {}
+      decimal_width: 5
+      retired_handles {}
+    }
+  }
+  field_set { intent: CLAUSE_INTENT_NARROW field_set: FIELD_SET_POLICY_CLOSED }
+  fields {
+    values {
+      name: "status"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "open" } values { string_value: "resolved" } values { string_value: "superseded" } } } }
+    }
+    values {
+      name: "resolved_by"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } edge { edge { shape: EDGE_SHAPE_SEQUENCE target_kinds {} must_resolve: true acyclic: false cardinality { minimum: 0 } } } }
+    }
+    values {
+      name: "superseded_by"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } edge { edge { shape: EDGE_SHAPE_SEQUENCE target_kinds {} must_resolve: true acyclic: false cardinality { minimum: 0 } } } }
+    }
+    values {
+      name: "blocks"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } edge { edge { shape: EDGE_SHAPE_SEQUENCE target_kinds {} must_resolve: true acyclic: false cardinality { minimum: 0 } } } }
+    }
+  }
+  }
+}

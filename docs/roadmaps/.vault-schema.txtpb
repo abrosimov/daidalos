@@ -1,0 +1,91 @@
+# roadmaps/.vault-schema.txtpb -- daidalos extension (Kadmos extension contract
+# rule 5: a descendant adds, never redefines).
+#
+# A roadmap is a directory `roadmaps/<roadmap-name>/` holding one `plan` note
+# (`plan.md`, the overview) and one `roadmap-item` note per stage under
+# `stages/`. The shape is the go-kdl2 convention minus its `conversation`
+# link: daidalos records no session logs, so a note links the decision that
+# settled it, not the dialogue.
+#
+# A roadmap is high-level by decision
+# (the decision daidalos adopts from apme by the same name, decisions/2026/10/the-roadmap-is-high-level-and-each-stage-shapes-its-problem-at-entry.md):
+# a stage note fixes objective, scope, deliverable, inputs and order, and its
+# problem card, options and acceptance criteria are written when the stage is
+# entered, in `problem-cards/` and `decisions/` like every other card and
+# decision. Nothing here is a work plan: no dates, estimates or assignments.
+#
+# `typed: false` on both subtypes: a stage is addressed by its file name and
+# a roadmap by its directory; neither needs a second handle.
+type {
+  subtype: "roadmap-item"
+  typed: false
+  field {
+    name: "status"
+    required: REQUIRED
+    kind: ENUM
+    enum: "planned"
+    enum: "in-progress"
+    enum: "done"
+    enum: "dropped"
+  }
+  field {
+    name: "priority"
+    required: REQUIRED
+    kind: ENUM
+    enum: "low"
+    enum: "medium"
+    enum: "high"
+  }
+  # The overview note of the roadmap this stage belongs to.
+  field {
+    name: "roadmap"
+    required: REQUIRED
+    kind: WIKILINK
+  }
+  # Position in the roadmap's order; two stages that may run in parallel share
+  # no order but are distinguished by `depends_on`.
+  field {
+    name: "stage_order"
+    required: REQUIRED
+    kind: INT
+  }
+  # Stages whose completion this stage waits on. Empty for a stage that opens
+  # on the concept's release alone.
+  field {
+    name: "depends_on"
+    required: REQUIRED
+    kind: WIKILINK_LIST
+  }
+  # Filled at entry: the stage's problem card and the decision that compares
+  # its options. OPTIONAL because a planned stage has neither yet.
+  field {
+    name: "problem_card"
+    required: OPTIONAL
+    kind: WIKILINK
+  }
+  field {
+    name: "options_decided_in"
+    required: OPTIONAL
+    kind: WIKILINK
+  }
+  field {
+    name: "fpf_patterns"
+    required: OPTIONAL
+    kind: STRING_LIST
+  }
+}
+
+type {
+  subtype: "plan"
+  typed: false
+  field {
+    name: "roadmap_name"
+    required: REQUIRED
+    kind: STRING
+  }
+  field {
+    name: "fpf_patterns"
+    required: OPTIONAL
+    kind: STRING_LIST
+  }
+}

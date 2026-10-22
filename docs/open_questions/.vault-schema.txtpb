@@ -1,0 +1,47 @@
+# open_questions/.vault-schema.txtpb -- delta for the `open-question` subtype
+# (D-031). Modelled on the vault-tool open-question kind: what is undecided and
+# what will decide it. Findings live in research notes and are linked, not
+# inlined; a resolution is a decision, linked through `resolved_by`.
+type {
+  subtype: "open-question"
+  typed: true
+  id_prefix: "OQ"
+  field {
+    name: "status"
+    required: REQUIRED
+    kind: ENUM
+    enum: "open"
+    enum: "resolved"
+    enum: "superseded"
+  }
+  field {
+    name: "resolved_by"
+    required: OPTIONAL
+    kind: WIKILINK_LIST
+  }
+  field {
+    name: "superseded_by"
+    required: OPTIONAL
+    kind: WIKILINK_LIST
+  }
+  field {
+    name: "blocks"
+    required: OPTIONAL
+    kind: WIKILINK_LIST
+  }
+  conditional_field {
+    when_field: "status"
+    when_value: "resolved"
+    required_field: "resolved_by"
+  }
+  conditional_field {
+    when_field: "status"
+    when_value: "superseded"
+    required_field: "superseded_by"
+  }
+  conditional_field {
+    when_field: "status"
+    when_value: "open"
+    forbidden_field: "resolved_by"
+  }
+}

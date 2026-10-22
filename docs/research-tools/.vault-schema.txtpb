@@ -1,0 +1,60 @@
+# research-tools/.vault-schema.txtpb -- delta for the `research-tool` subtype
+# (daidalos extension, add-only).
+#
+# One note per reasoning tool the design work selected: an FPF Core pattern or
+# an Engineering DPF Suite method, with companions folded in. The note says
+# what the tool is, why it was selected for this design, what it returns, and
+# which notes it shapes. The notes it shapes name the same tool in their
+# `fpf_patterns`, so the relation is recoverable from both ends. A `deferred`
+# tool was examined and is reopened at a named later stage; a tool examined and
+# rejected outright is a line in the nearest selected tool's note, not a note.
+type {
+  subtype: "research-tool"
+  typed: false
+  field {
+    name: "framework"
+    required: REQUIRED
+    kind: ENUM
+    enum: "fpf-core"
+    enum: "dpf-systems-engineering"
+    enum: "dpf-problem-structuring-and-decision-support"
+    enum: "dpf-semantic-integration-engineering"
+    enum: "dpf-research-method-practice"
+    enum: "dpf-explanation-design"
+    enum: "dpf-method-engineering"
+  }
+  field {
+    name: "pattern_id"
+    required: REQUIRED
+    kind: STRING
+  }
+  field {
+    name: "companions"
+    required: OPTIONAL
+    kind: STRING_LIST
+  }
+  field {
+    name: "status"
+    required: REQUIRED
+    kind: ENUM
+    enum: "selected"
+    enum: "deferred"
+  }
+  field {
+    name: "shapes"
+    required: REQUIRED
+    kind: WIKILINK_LIST
+  }
+  field {
+    name: "authorship"
+    required: REQUIRED
+    kind: ENUM
+    enum: "agent"
+    enum: "human"
+  }
+  field {
+    name: "assistant"
+    required: OPTIONAL
+    kind: STRING
+  }
+}

@@ -1,0 +1,49 @@
+# Entities of concern (EOC-NNNNN): one note per exact referent claims are about.
+# The vault.v1 pair of entities-of-concern/.vault-schema.txtpb.
+admits { admits { names { values: ["entity-of-concern"] } } }
+kinds {
+  values {
+    name: "entity-of-concern"
+  descriptor {
+    descriptor {
+      canonical_prefix: "EOC"
+      legacy_prefixes {}
+      decimal_width: 5
+      retired_handles {}
+    }
+  }
+  field_set { intent: CLAUSE_INTENT_NARROW field_set: FIELD_SET_POLICY_CLOSED }
+  fields {
+    values {
+      name: "nature"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "system" } values { string_value: "episteme" } values { string_value: "work" } values { string_value: "role" } values { string_value: "capability" } values { string_value: "relation" } } } }
+    }
+    values {
+      name: "reference_scheme"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } non_empty { non_empty: NON_EMPTY_REQUIRED } }
+    }
+    values {
+      name: "status"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "active" } values { string_value: "retired" } } } }
+    }
+    values {
+      name: "concerned_in"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } edge { edge { shape: EDGE_SHAPE_SEQUENCE target_kinds {} must_resolve: true acyclic: false cardinality { minimum: 0 } } } }
+    }
+    values {
+      name: "authorship"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "agent" } values { string_value: "human" } } } }
+    }
+    values {
+      name: "assistant"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } }
+    }
+  }
+  }
+}

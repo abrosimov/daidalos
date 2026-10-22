@@ -1,0 +1,46 @@
+# Research tools: one note per reasoning tool the design selected or deferred.
+# The vault.v1 pair of research-tools/.vault-schema.txtpb.
+admits { admits { names { values: ["research-tool"] } } }
+kinds {
+  values {
+    name: "research-tool"
+  field_set { intent: CLAUSE_INTENT_NARROW field_set: FIELD_SET_POLICY_CLOSED }
+  fields {
+    values {
+      name: "framework"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "fpf-core" } values { string_value: "dpf-systems-engineering" } values { string_value: "dpf-problem-structuring-and-decision-support" } values { string_value: "dpf-semantic-integration-engineering" } values { string_value: "dpf-research-method-practice" } values { string_value: "dpf-explanation-design" } values { string_value: "dpf-method-engineering" } } } }
+    }
+    values {
+      name: "pattern_id"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } non_empty { non_empty: NON_EMPTY_REQUIRED } }
+    }
+    values {
+      name: "companions"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } list { list { minimum: 0 item { non_empty { non_empty: NON_EMPTY_REQUIRED } } } } }
+    }
+    values {
+      name: "status"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "selected" } values { string_value: "deferred" } } } }
+    }
+    values {
+      name: "shapes"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } edge { edge { shape: EDGE_SHAPE_SEQUENCE target_kinds {} must_resolve: true acyclic: false cardinality { minimum: 0 } } } }
+    }
+    values {
+      name: "authorship"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "agent" } values { string_value: "human" } } } }
+    }
+    values {
+      name: "assistant"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } }
+    }
+  }
+  }
+}

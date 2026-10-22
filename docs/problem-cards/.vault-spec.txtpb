@@ -1,0 +1,81 @@
+# Problem cards (PC-NNNNN), one package problem-cards/PC-NNNNN/ per card, with its
+# dated observations as sibling problem-card-evidence notes. The vault.v1 pair of
+# problem-cards/.vault-schema.txtpb.
+admits { admits { names { values: ["problem-card", "problem-card-evidence"] } } }
+kinds {
+  values {
+    name: "problem-card"
+  descriptor {
+    descriptor {
+      canonical_prefix: "PC"
+      legacy_prefixes {}
+      decimal_width: 5
+      retired_handles {}
+    }
+  }
+  field_set { intent: CLAUSE_INTENT_NARROW field_set: FIELD_SET_POLICY_CLOSED }
+  fields {
+    values {
+      name: "status"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "anticipated" } values { string_value: "observed" } values { string_value: "mitigating" } values { string_value: "resolved" } values { string_value: "retired" } } } }
+    }
+    values {
+      name: "severity"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "low" } values { string_value: "medium" } values { string_value: "high" } values { string_value: "critical" } } } }
+    }
+    values {
+      name: "likelihood"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "low" } values { string_value: "medium" } values { string_value: "high" } } } }
+    }
+    values {
+      name: "entity_of_concern"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } edge { edge { shape: EDGE_SHAPE_SCALAR target_kinds { values: ["entity-of-concern"] } must_resolve: true acyclic: false cardinality { minimum: 1 maximum: 1 } } } }
+    }
+    values {
+      name: "affects"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } edge { edge { shape: EDGE_SHAPE_SEQUENCE target_kinds {} must_resolve: true acyclic: false cardinality { minimum: 0 } } } }
+    }
+    values {
+      name: "fpf_patterns"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } list { list { minimum: 0 item { non_empty { non_empty: NON_EMPTY_REQUIRED } } } } }
+    }
+    values {
+      name: "authorship"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "agent" } values { string_value: "human" } } } }
+    }
+    values {
+      name: "assistant"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } }
+    }
+  }
+  }
+  values {
+    name: "problem-card-evidence"
+  field_set { intent: CLAUSE_INTENT_NARROW field_set: FIELD_SET_POLICY_CLOSED }
+  fields {
+    values {
+      name: "problem_card"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } edge { edge { shape: EDGE_SHAPE_SCALAR target_kinds { values: ["problem-card"] } must_resolve: true acyclic: false cardinality { minimum: 1 maximum: 1 } } } }
+    }
+    values {
+      name: "authorship"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "agent" } values { string_value: "human" } } } }
+    }
+    values {
+      name: "assistant"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } }
+    }
+  }
+  }
+}

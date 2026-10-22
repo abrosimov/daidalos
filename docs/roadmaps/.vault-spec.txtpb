@@ -1,0 +1,69 @@
+# Roadmaps: roadmaps/<name>/plan.md (`plan`) and roadmaps/<name>/stages/*.md
+# (`roadmap-item`). Neither is typed; a stage is addressed by file name. The vault.v1
+# pair of roadmaps/.vault-schema.txtpb. `stage_order` is an integer in cadmus.v1;
+# vault.v1 states presence only.
+admits { admits { names { values: ["plan", "roadmap-item"] } } }
+kinds {
+  values {
+    name: "roadmap-item"
+  field_set { intent: CLAUSE_INTENT_NARROW field_set: FIELD_SET_POLICY_CLOSED }
+  fields {
+    values {
+      name: "status"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "planned" } values { string_value: "in-progress" } values { string_value: "done" } values { string_value: "dropped" } } } }
+    }
+    values {
+      name: "priority"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "low" } values { string_value: "medium" } values { string_value: "high" } } } }
+    }
+    values {
+      name: "roadmap"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } edge { edge { shape: EDGE_SHAPE_SCALAR target_kinds { values: ["plan"] } must_resolve: true acyclic: false cardinality { minimum: 1 maximum: 1 } } } }
+    }
+    values {
+      name: "stage_order"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } }
+    }
+    values {
+      name: "depends_on"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } edge { edge { shape: EDGE_SHAPE_SEQUENCE target_kinds { values: ["roadmap-item"] } must_resolve: true acyclic: true cardinality { minimum: 0 } } } }
+    }
+    values {
+      name: "problem_card"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } edge { edge { shape: EDGE_SHAPE_SCALAR target_kinds { values: ["problem-card"] } must_resolve: true acyclic: false cardinality { minimum: 0 maximum: 1 } } } }
+    }
+    values {
+      name: "options_decided_in"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } edge { edge { shape: EDGE_SHAPE_SCALAR target_kinds { values: ["decision"] } must_resolve: true acyclic: false cardinality { minimum: 0 maximum: 1 } } } }
+    }
+    values {
+      name: "fpf_patterns"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } list { list { minimum: 0 item { non_empty { non_empty: NON_EMPTY_REQUIRED } } } } }
+    }
+  }
+  }
+  values {
+    name: "plan"
+  field_set { intent: CLAUSE_INTENT_NARROW field_set: FIELD_SET_POLICY_CLOSED }
+  fields {
+    values {
+      name: "roadmap_name"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } non_empty { non_empty: NON_EMPTY_REQUIRED } }
+    }
+    values {
+      name: "fpf_patterns"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } list { list { minimum: 0 item { non_empty { non_empty: NON_EMPTY_REQUIRED } } } } }
+    }
+  }
+  }
+}

@@ -1,0 +1,133 @@
+# concepts/.vault-schema.txtpb -- daidalos extension (Kadmos extension contract
+# rule 5: a descendant adds, never redefines).
+#
+# A concept is a package: `concepts/<slug>/` holds one `concept` note, the
+# entry point that states the problem and what the concept is, and any number
+# of `concept-detail` notes, one facet each (boundaries, execution model,
+# contracts, ...). The pair exists because a design that is one document is a
+# document nobody can review one claim of, and a design that is a Map of
+# Content is an index with no claim in it. The hub carries claims; the details
+# carry one claim each; neither restates the other.
+#
+# `status` is the concept's own lifecycle: `wip` until the owner approves,
+# `approved` after, `superseded` when a successor replaces it. The three words
+# Agreed / Proposal / Open label statements INSIDE a body and are not
+# frontmatter: one note carries statements of several kinds.
+type {
+  subtype: "concept"
+  typed: true
+  id_prefix: "CONCEPT"
+  field {
+    name: "status"
+    required: REQUIRED
+    kind: ENUM
+    enum: "wip"
+    enum: "approved"
+    enum: "superseded"
+  }
+  field {
+    name: "superseded_by"
+    required: OPTIONAL
+    kind: WIKILINK
+  }
+  field {
+    name: "authorship"
+    required: REQUIRED
+    kind: ENUM
+    enum: "agent"
+    enum: "human"
+  }
+  field {
+    name: "assistant"
+    required: OPTIONAL
+    kind: STRING
+  }
+  field {
+    name: "source_refs"
+    required: OPTIONAL
+    kind: STRING_LIST
+  }
+  field {
+    name: "fpf_patterns"
+    required: OPTIONAL
+    kind: STRING_LIST
+  }
+  conditional_field {
+    when_field: "status"
+    when_value: "superseded"
+    required_field: "superseded_by"
+  }
+  conditional_field {
+    when_field: "status"
+    when_value: "wip"
+    forbidden_field: "superseded_by"
+  }
+  conditional_field {
+    when_field: "status"
+    when_value: "approved"
+    forbidden_field: "superseded_by"
+  }
+}
+
+# One facet of a concept. `typed: false`: the handle is the enclosing concept,
+# named by `concept`; a note does not repeat an identifier its path already
+# carries (the same reasoning as problem-card evidence in go-kdl2).
+type {
+  subtype: "concept-detail"
+  typed: false
+  field {
+    name: "concept"
+    required: REQUIRED
+    kind: WIKILINK
+  }
+  field {
+    name: "status"
+    required: REQUIRED
+    kind: ENUM
+    enum: "wip"
+    enum: "approved"
+    enum: "superseded"
+  }
+  field {
+    name: "superseded_by"
+    required: OPTIONAL
+    kind: WIKILINK
+  }
+  field {
+    name: "authorship"
+    required: REQUIRED
+    kind: ENUM
+    enum: "agent"
+    enum: "human"
+  }
+  field {
+    name: "assistant"
+    required: OPTIONAL
+    kind: STRING
+  }
+  field {
+    name: "source_refs"
+    required: OPTIONAL
+    kind: STRING_LIST
+  }
+  field {
+    name: "fpf_patterns"
+    required: OPTIONAL
+    kind: STRING_LIST
+  }
+  conditional_field {
+    when_field: "status"
+    when_value: "superseded"
+    required_field: "superseded_by"
+  }
+  conditional_field {
+    when_field: "status"
+    when_value: "wip"
+    forbidden_field: "superseded_by"
+  }
+  conditional_field {
+    when_field: "status"
+    when_value: "approved"
+    forbidden_field: "superseded_by"
+  }
+}

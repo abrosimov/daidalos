@@ -1,0 +1,92 @@
+# problem-cards/.vault-schema.txtpb -- daidalos extension (add-only).
+#
+# The problem-card register: one package `problem-cards/PC-NNNNN/` per card.
+# The card states one risk or pressure in the thin-card form of C.22.2 and
+# names the exact entity of concern it is about; each dated observation
+# against the card is a sibling `problem-card-evidence` note inside the
+# package, linked both ways. The directory is the register; there is no index
+# note. The shape follows go-kdl2's cards, with `entity_of_concern` added so
+# that every card points into the entities register.
+type {
+  subtype: "problem-card"
+  typed: true
+  id_prefix: "PC"
+  field {
+    name: "status"
+    required: REQUIRED
+    kind: ENUM
+    enum: "anticipated"
+    enum: "observed"
+    enum: "mitigating"
+    enum: "resolved"
+    enum: "retired"
+  }
+  field {
+    name: "severity"
+    required: REQUIRED
+    kind: ENUM
+    enum: "low"
+    enum: "medium"
+    enum: "high"
+    enum: "critical"
+  }
+  field {
+    name: "likelihood"
+    required: REQUIRED
+    kind: ENUM
+    enum: "low"
+    enum: "medium"
+    enum: "high"
+  }
+  field {
+    name: "entity_of_concern"
+    required: REQUIRED
+    kind: WIKILINK
+  }
+  field {
+    name: "affects"
+    required: REQUIRED
+    kind: WIKILINK_LIST
+  }
+  field {
+    name: "fpf_patterns"
+    required: OPTIONAL
+    kind: STRING_LIST
+  }
+  field {
+    name: "authorship"
+    required: REQUIRED
+    kind: ENUM
+    enum: "agent"
+    enum: "human"
+  }
+  field {
+    name: "assistant"
+    required: OPTIONAL
+    kind: STRING
+  }
+}
+
+# One dated observation against a card, inside the card's package. The handle
+# is the enclosing directory; an observation has no severity of its own.
+type {
+  subtype: "problem-card-evidence"
+  typed: false
+  field {
+    name: "problem_card"
+    required: REQUIRED
+    kind: WIKILINK
+  }
+  field {
+    name: "authorship"
+    required: REQUIRED
+    kind: ENUM
+    enum: "agent"
+    enum: "human"
+  }
+  field {
+    name: "assistant"
+    required: OPTIONAL
+    kind: STRING
+  }
+}

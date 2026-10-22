@@ -1,0 +1,47 @@
+# Decisions (D-NNNNN), decisions/<yyyy>/<mm>/. The vault.v1 pair of
+# decisions/.vault-schema.txtpb, kept in step with it as the distributed AGENTS.md
+# requires. A landed decision is immutable; a change is a supersession written at
+# both ends. `anchored_by` is the reverse end of a code anchor (standards/code-anchors
+# in Kadmos); optional, exact when present.
+admits { admits { names { values: ["decision"] } } }
+kinds {
+  values {
+    name: "decision"
+  descriptor {
+    descriptor {
+      canonical_prefix: "D"
+      legacy_prefixes {}
+      decimal_width: 5
+      retired_handles {}
+    }
+  }
+  field_set { intent: CLAUSE_INTENT_NARROW field_set: FIELD_SET_POLICY_CLOSED }
+  fields {
+    values {
+      name: "status"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "proposed" } values { string_value: "accepted" } values { string_value: "superseded" } } } }
+    }
+    values {
+      name: "supersedes"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } edge { edge { shape: EDGE_SHAPE_SEQUENCE target_kinds {} must_resolve: true acyclic: false cardinality { minimum: 0 } inverse: "superseded_by" } } }
+    }
+    values {
+      name: "superseded_by"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } edge { edge { shape: EDGE_SHAPE_SEQUENCE target_kinds {} must_resolve: true acyclic: false cardinality { minimum: 0 } inverse: "supersedes" } } }
+    }
+    values {
+      name: "fpf_patterns"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } list { list { minimum: 0 item { non_empty { non_empty: NON_EMPTY_REQUIRED } } } } }
+    }
+    values {
+      name: "anchored_by"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } list { list { minimum: 0 item { non_empty { non_empty: NON_EMPTY_REQUIRED } } } } }
+    }
+  }
+  }
+}
