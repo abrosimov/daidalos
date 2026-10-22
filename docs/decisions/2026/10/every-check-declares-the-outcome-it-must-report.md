@@ -16,24 +16,17 @@ fpf_patterns: []
 
 ## Decision
 
-daidalos keeps apme's discipline. Every check declares the outcome it must
-report. A check that must be violated and is not violated is a deviation,
-never a pass. Nothing is skipped or weakened to make a run pass: no case is
-marked expected-to-fail without a declared outcome, no check is removed from
-a tier to go green.
+Every check declares its outcome. A check that must be violated and is not
+is a deviation, never a pass. Nothing is skipped or weakened to pass.
 
 ## Consequences
 
-- The outcome vocabulary of the manifest is closed and covers at least:
-  holds, violated with the violated property named, and the expectation kinds
-  apme names, where a rival, a finding and a witness are checks that must be
-  violated.
-- A run's result is a comparison of the reported outcome with the declared
-  one; the tool's exit status is that comparison, not the tool's own exit
-  status.
-- A counterexample of a check that must be violated is evidence and lands
-  before the change that answers it, as apme and go-kdl2 require.
+- The outcome vocabulary is closed: holds, or a named property violated; a
+  rival, a finding and a witness must be violated.
+- The tool's exit status is the comparison of reported with declared
+  outcome.
+- A counterexample lands before the change that answers it.
 
 ## Evidence
 
-- The owner's task statement "Prompt: plan a TLA+ toolkit repository", received 2026-10-22, § "What I have decided": the points there are settled; a concern with one is raised in a sentence.
+The owner's task statement of 2026-10-22, § "What I have decided".

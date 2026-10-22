@@ -8,7 +8,7 @@ retention: active
 aliases:
   - "EOC-00004"
 nature: work
-reference_scheme: "the check's name in the manifest, the model directory's commit, the pin file's digest and the run's identity"
+reference_scheme: "check name, directory commit, pin-file digest, run identity"
 status: active
 concerned_in:
   - "[[the-command-set]]"
@@ -21,21 +21,13 @@ assistant: claude
 ---
 # A check run
 
-**Referent.** One performed execution of one declared check: a tool in a
-mode on a module with a configuration, started by daidalos, ending in a
-reported outcome that is compared with the declared one.
+**Referent.** One execution of one declared check, ending in a reported
+outcome compared with the declared one.
 
-**Reference scheme.** The check's name in the manifest, the model
-directory's commit, the digest of the pin file the run used, and a run
-identity the tool assigns; a run record carries all four.
+**Claim scope.** What it reported, how long it took, what it wrote, whether
+it matched. Not whether the declaration is right for the model.
 
-**Claim scope.** Claims about what the run reported, how long it took, what
-it wrote and whether its outcome matched the declaration. Not claims about
-whether the declared outcome is the right one for the model.
-
-## Claims about it live in
-
-- [[the-command-set]], [[performance-by-design]],
-  [[every-check-declares-the-outcome-it-must-report]].
-- Cards: [[a-full-gate-costs-more-than-a-runner-can-carry]],
-  [[a-check-that-passes-for-the-wrong-reason]].
+Claims: [[the-command-set]], [[performance-by-design]],
+[[every-check-declares-the-outcome-it-must-report]]; cards
+[[a-full-gate-costs-more-than-a-runner-can-carry]],
+[[a-check-that-passes-for-the-wrong-reason]].

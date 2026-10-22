@@ -10,65 +10,40 @@ status: wip
 authorship: agent
 assistant: claude
 source_refs: []
-fpf_patterns:  - "C.11"
+fpf_patterns:
+  - "C.11"
 ---
 # Counterexamples
 
-This note settles what daidalos does with the evidence a violated check
-leaves behind, as far as the owner has not reserved the decision. The
-options and the preference are laid out in
-[[how-the-tool-keeps-derives-or-compares-counterexamples]] (OQ-00001); that
-question is **Open** and nothing here decides it. What the tool must support
-whichever way the owner decides is a **Proposal**.
+Whether a trace is kept, digested or derived is the owner's
+([[how-the-tool-keeps-derives-or-compares-counterexamples]]). The tool
+supports every answer.
 
-## What exists
+Today: apme keeps 34 packages under `tla-models/counterexamples/`, one per
+rival and finding, compared byte for byte on every pass, written only by
+`--update-packages`. nomos keeps nothing; the exact TLC message in the CI
+log confirms a violation. devbox attaches a recording to a finding and
+declares a typed ITF contract with vectors.
 
-apme keeps 34 packages under `tla-models/counterexamples/<id>.json`, one
-per rival and finding, protobuf JSON with the run record on one line per
-field and one trace state per line; a pass of a kept kind compares the fresh
-text byte for byte and fails on a difference; only `--update-packages`
-writes. Witnesses and probes are not kept; `tlam trace` shows any check's
-trace on demand. nomos keeps nothing: TLC's state directory and trace
-modules are gitignored, and the confirmation of a violation is the exact
-message in the log of the run that CI saw. The devbox prototype keeps a
-recording or counterexample attached to a finding next to the report, never
-edited, and declares a typed ITF contract with conformance vectors.
+The tool provides:
 
-## What the tool supports
-
-- **A run record for every check**, kept or not: id, kind, declared and
-  observed outcome, the violated property, the tool's banner and digest,
-  the flags, the state counts and depth, no times. This is apme's
-  `results.json` row generalised; it is the unit of the migration
-  comparison ([[migration-of-apme-and-nomos]]).
-- **A canonical trace form**, declared in protobuf, into which both TLC's
-  printed trace and Apalache's ITF are converted: states numbered from one,
-  an action name where the tool gives one, the full first state and the
-  changed variables after, values in one canonical layout so that TLC's
-  print order is not a difference. The devbox ITF contract and apme's
-  `counterexample.proto` are the two inputs; the canonical form is needed
-  under every rival of OQ-00001 except (d), and it is what lets a TLC and an
-  Apalache counterexample of the same check be compared at all.
-- **A keep policy per directory** in the manifest: `full` (compare the
-  canonical trace byte for byte), `digest` (keep the run record and a digest
-  of the canonical trace, derive the trace on demand), `none` (keep nothing,
-  confirm by the run record). The default for a new directory is what the
-  owner decides in OQ-00001; apme's directory says `full` with its present
-  packages until the owner answers apme's OQ-00032.
-- **One writer.** A package is written only by an explicit flag on the
-  check command, in a commit of its own, as apme's gate rules require; the
-  tool never rewrites a package as a side effect of a run.
-- **Derivation on demand.** A `trace` command runs one check and prints its
-  trace in the canonical form, for any kind, as `tlam trace` does; under the
-  `digest` policy CI attaches the derived trace to the run as an artefact.
+- a **run record** per check: id, kind, declared and observed outcome,
+  violated property, tool banner and digest, flags, states, depth, no times;
+- a **canonical trace**, declared in protobuf, from TLC's text and from
+  Apalache's ITF alike: states from one, action name where given, the full
+  first state then changed variables, values in one layout so that print
+  order is not a difference; it is what lets a TLC and an Apalache trace of
+  one check be compared;
+- a **keep policy** per directory: `full` (compare the canonical trace),
+  `digest` (keep the record and a digest, derive on demand, CI attaches the
+  trace), `none`; the default awaits OQ-00001; apme says `full` with its
+  present packages until it answers OQ-00032;
+- **one writer**: a package is written only by an explicit flag, in a commit
+  of its own;
+- `trace <id>` derives any check's trace on demand.
 
 ## Evidence
 
-- apme `internal/tlamodels/counterexample/counterexample.go` lines 26–157
-  and `proto/apme/tlamodels/v1/counterexample.proto` at `32563c1`.
-- apme `docs/open_questions/whether-a-counterexamples-trace-is-kept-or-derived.md`
-  at `32563c1`: the four rivals and the cost of rival (a).
-- nomos `tla/.gitignore` and `tla/scripts/run-models.sh` lines 78–110 at
-  `73ce4f8`.
-- devbox-setup `roles/devbox/files/dot_ai/skills/tla-plus/proto/apalache/itf/v1/itf.proto`
-  and `itf_vectors.txtpb`, read 2026-10-22.
+apme `counterexample.go` lines 26–157, `counterexample.proto`, OQ-00032;
+nomos `tla/.gitignore`, `run-models.sh` lines 78–110; devbox
+`proto/apalache/itf/v1/itf.proto` and vectors.

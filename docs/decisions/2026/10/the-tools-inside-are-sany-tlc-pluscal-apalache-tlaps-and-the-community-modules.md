@@ -16,26 +16,20 @@ fpf_patterns: []
 
 ## Decision
 
-daidalos drives SANY, TLC (including `-simulate`, `-coverage` and
-`-dump dot`), the PlusCal translator, Apalache (`typecheck`, `check`,
-`simulate`, `test`), TLAPS and the Community Modules. PlusCal is first-class:
-it is used where it is useful, or where it lets three to five modules collapse
-into one, and left out where it would be overhead; the tool checks that every
-translation is current. The standard modules are used as far as they go, and
-the repository keeps a registry of known libraries worth using: the standard
-modules, the Community Modules, the Apalache modules and the TLAPS library.
+daidalos drives SANY, TLC (`-simulate`, `-coverage`, `-dump dot`), the
+PlusCal translator, Apalache (`typecheck`, `check`, `simulate`, `test`),
+TLAPS and the Community Modules. PlusCal is used where it lets three to five
+modules collapse into one and left out where it is overhead; every
+translation is checked for currency. A registry names the libraries worth
+using: the standard modules, the Community Modules, the Apalache modules,
+the TLAPS library.
 
 ## Consequences
 
-- Each tool is one adapter behind one interface: a check names its tool and
-  mode, and the runner knows how to build the command line, read the exit
-  status and parse the output.
-- The registry of libraries is a text-protobuf file the tool reads to resolve
-  module names to jars or directories and to warn when a module is used that
-  no registered library provides.
-- TLAPS brings a tree of provers and Isabelle; the full image carries them
-  and the packages fetch them on demand.
+- One adapter per tool behind one interface: a check names tool and mode.
+- The registry is a text-protobuf file that resolves module names to jars
+  and warns on an unregistered library.
 
 ## Evidence
 
-- The owner's task statement "Prompt: plan a TLA+ toolkit repository", received 2026-10-22, § "What I have decided": the points there are settled; a concern with one is raised in a sentence.
+The owner's task statement of 2026-10-22, § "What I have decided".

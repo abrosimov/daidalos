@@ -8,7 +8,7 @@ retention: active
 aliases:
   - "EOC-00002"
 nature: episteme
-reference_scheme: "the repository, the path of the directory and the commit"
+reference_scheme: "repository, path, commit"
 status: active
 concerned_in:
   - "[[layout-and-manifest]]"
@@ -19,18 +19,12 @@ assistant: claude
 ---
 # A model directory
 
-**Referent.** One directory holding TLA+ modules, their configurations, a
-manifest and kept evidence: the unit daidalos is pointed at. Today apme's
-`tla-models/` and each of nomos's `tla/<model>/` are instances.
+**Referent.** One directory of modules, configurations, a manifest and kept
+evidence: the unit daidalos is pointed at. apme's `tla-models/` and each
+nomos `tla/<model>/` are instances.
 
-**Reference scheme.** The repository, the directory's path in it and the
-commit; a manifest names the directory it describes by being in it.
+**Claim scope.** What files it holds, what the manifest says of them and
+whether they agree. Not what the modules mean.
 
-**Claim scope.** Claims about what files the directory holds, what the
-manifest says about them and whether the two agree. Not claims about what
-the modules mean.
-
-## Claims about it live in
-
-- [[layout-and-manifest]], [[tla-toolkit]],
-  [[migration-of-apme-and-nomos]].
+Claims: [[layout-and-manifest]], [[tla-toolkit]],
+[[migration-of-apme-and-nomos]].

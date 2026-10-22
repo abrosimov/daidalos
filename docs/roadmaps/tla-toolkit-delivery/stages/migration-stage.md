@@ -18,66 +18,39 @@ fpf_patterns:
 
 ## Objective
 
-At the end of this stage apme's and nomos's CI call daidalos from a
-release, their own runners and scripts are removed, and a decision in each
-repository records the move with the comparison table as its evidence.
+Both repositories' CI call daidalos from a release, their runners and scripts
+are removed, and a decision in each records the move with its comparison
+table.
 
 ## Scope
 
-In:
+In: the restated catalogue and manifests landed; one comparison table per
+repository from a release; CI calling daidalos in both tiers; removal of
+`cmd/tlam`, `internal/tlamodels`, `proto/apme/tlamodels/v1/`, `tla/scripts/`,
+`tla2tools.env`; a decision in apme superseding D-00062 and one in nomos
+adopting the gate. Out: apme's OQ-00032, which stays apme's; the migration
+carries rival (a).
 
-- the restated catalogue and manifests landed in each repository
-- the comparison tables produced from a release, one per repository
-- the CI workflows of both repositories calling daidalos in both tiers
-- removal of `cmd/tlam`, `internal/tlamodels`,
-  `proto/apme/tlamodels/v1/`, `tla/scripts/`, `tla2tools.env`
-- a decision in apme superseding D-00062 and a decision in nomos adopting
-  the gate
+## Inputs
 
-Out:
+[[migration-of-apme-and-nomos]], [[three-runners-of-one-discipline-drift-apart]].
 
-- answering apme's OQ-00032: it stays apme's; the migration carries rival
-  (a) until the owner decides
+## Checked by
 
-## Deliverable
+- apme: 179 agreements, packages compared, CI green on both tiers.
+- nomos: 18 agreements plus the translation row, CI green.
+- Neither repository holds a TLA+ runner of its own.
 
-Two pull requests, one per repository, each with its comparison table.
+## Risks
 
-## Inputs from the concept
+The old gate was red at the chosen commit: the comparison runs at a commit
+where it is green, recorded in the table. nomos's held and active policy is
+lost: it stays in nomos as a rule over the manifest.
 
-[[migration-of-apme-and-nomos]]; [[three-runners-of-one-discipline-drift-apart]].
+## Decision at entry
 
-## Ordering
-
-Waits on the performance stage and the distribution stage. Nothing waits on
-it; the concept is released after it.
-
-## How the result is checked
-
-- apme: 179 agreements in the table, kept packages compared, CI green on
-  both tiers from the release.
-- nomos: eighteen agreements plus the translation row, CI green.
-- Neither repository contains a TLA+ runner of its own.
-
-## What it risks
-
-- The comparison agrees but the repositories' gates were red at the chosen
-  commit. Mitigation: the comparison is run at a commit where the old
-  runner is green, recorded in the table.
-- nomos's held/active policy is lost in the move. Mitigation: it stays in
-  nomos as a rule over the manifest, as [[migration-of-apme-and-nomos]]
-  states.
+The commits compared; which repository moves first.
 
 ## Entry work
 
-Not yet written. At entry: the commits the comparison uses, and the order
-in which the two repositories move.
-
-## Completion evidence at roadmap level
-
-The two pull requests merged with their tables; the owner has the word.
-
-## Evidence
-
-- apme `docs/problem-cards/PC-00012/` at `32563c1`: the acceptance probe.
-- Owner's task statement of 2026-10-22, § "Migration".
+Not yet written.

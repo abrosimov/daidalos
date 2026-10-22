@@ -8,7 +8,7 @@ retention: active
 aliases:
   - "EOC-00007"
 nature: episteme
-reference_scheme: "the check it answers, the model directory's commit and the run identity that produced it"
+reference_scheme: "the check it answers, the directory commit, the run identity"
 status: active
 concerned_in:
   - "[[counterexamples]]"
@@ -19,19 +19,13 @@ assistant: claude
 ---
 # A counterexample package
 
-**Referent.** What a check that must be violated leaves behind: the run
-record, the trace a tool printed or its canonical form, and whatever the
-project keeps under version control to show the violation happened.
+**Referent.** What a violated check leaves behind: the run record, the
+trace or its canonical form, and what the project keeps under version
+control.
 
-**Reference scheme.** The check it answers, the commit of the model
-directory and the identity of the run that produced it.
+**Claim scope.** What it contains, how it is compared, when it is rewritten.
+Not whether a trace is kept or derived, which the owner reserved.
 
-**Claim scope.** Claims about what the package contains, how it is compared
-on later runs and when it is rewritten. Not the decision whether a trace is
-kept or derived, which the owner reserved.
-
-## Claims about it live in
-
-- [[counterexamples]],
-  [[how-the-tool-keeps-derives-or-compares-counterexamples]],
-  [[every-check-declares-the-outcome-it-must-report]].
+Claims: [[counterexamples]],
+[[how-the-tool-keeps-derives-or-compares-counterexamples]],
+[[every-check-declares-the-outcome-it-must-report]].

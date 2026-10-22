@@ -16,22 +16,16 @@ fpf_patterns: []
 
 ## Decision
 
-daidalos ships two ways. One public `full` Docker image with everything,
-TLAPS included, for `linux/amd64` and `linux/arm64`; size is not a concern
-yet. For use without Docker, GoReleaser builds the CLI for Linux and macOS;
-the CLI fetches the pinned tools itself, verifies them by sha256, and has a
-`doctor` command that checks the host.
+One public `full` image, TLAPS included, for `linux/amd64` and
+`linux/arm64`; GoReleaser packages for Linux and macOS whose CLI fetches the
+pinned tools, verifies them by sha256 and has `doctor`.
 
 ## Consequences
 
-- One pin file is the source of both: the image is built by installing exactly
-  what the CLI would fetch, so a check reports the same result in either.
-- A tool whose upstream republishes an asset under the same tag (tla2tools
-  `v1.8.0`, tlapm pre-releases) is pinned by digest, not by tag; the upgrade
-  path records the new digest.
-- `doctor` reports the host's Java, the pinned tools present and missing,
-  their digests, and the TLAPS back ends it can find.
+- One pin file feeds both; a check reports the same result in either.
+- A rolling asset (tla2tools `v1.8.0`, tlapm pre-releases) is pinned by
+  digest and reported identity, not by tag.
 
 ## Evidence
 
-- The owner's task statement "Prompt: plan a TLA+ toolkit repository", received 2026-10-22, § "What I have decided": the points there are settled; a concern with one is raised in a sentence.
+The owner's task statement of 2026-10-22, § "What I have decided".

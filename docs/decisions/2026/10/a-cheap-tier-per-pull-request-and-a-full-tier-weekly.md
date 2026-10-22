@@ -16,23 +16,18 @@ fpf_patterns: []
 
 ## Decision
 
-Two CI tiers. The cheap tier runs on every pull request: parse, typecheck, a
-check that every PlusCal translation is current, simulation and coverage. The
-full tier runs weekly and by hand, and may run on a self-hosted runner.
-Simulation and coverage serve both to save cost and to find dead actions.
+Per pull request: parse, typecheck, PlusCal currency, simulation, coverage.
+Weekly and by hand, optionally on a self-hosted runner: the full tier.
 Releases publish `dot` graphs.
 
 ## Consequences
 
-- The manifest marks which checks belong to which tier; the tool runs a tier
-  by name.
-- A red cheap tier blocks a merge; a red full tier is a finding against the
-  model or the tool, never a reason to skip the check.
-- Coverage of zero on an action is reported as a dead action, not as a
-  warning.
-- The cost ceiling of the cheap tier is a two-core hosted runner; the full
-  tier is bounded only by the weekly cadence.
+- The manifest marks each check's tier; the tool runs a tier by name.
+- A red cheap tier blocks a merge; a red full tier is a finding, never a
+  reason to drop the check.
+- Zero coverage on an action is a dead action.
+- The cheap tier's budget is a two-core runner.
 
 ## Evidence
 
-- The owner's task statement "Prompt: plan a TLA+ toolkit repository", received 2026-10-22, § "What I have decided": the points there are settled; a concern with one is raised in a sentence.
+The owner's task statement of 2026-10-22, § "What I have decided".

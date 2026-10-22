@@ -13,38 +13,21 @@ blocks:
 ---
 # Which licence the repository carries
 
-**Question.** daidalos is public ([[the-repository-is-public]]) and has no
-licence file. Which licence does it carry?
+**Question.** The repository is public ([[the-repository-is-public]]) and
+has no licence.
 
-- Apache License 2.0: permissive, with an explicit patent grant and a
-  contribution clause; the licence of Apalache and of most Go tooling in the
-  ecosystem, so a consumer that already carries Apache notices adds nothing.
-- MIT: shortest, permissive, no patent grant.
-- Mozilla Public License 2.0: file-level copyleft; changes to the tool's own
-  files must be published, which the owner may want for a standard other
-  repositories build on.
+- Apache License 2.0: permissive, explicit patent grant; Apalache's licence.
+- MIT: shortest; no patent grant; tla2tools' licence.
+- MPL-2.0: file-level copyleft on the tool's own files.
 
-The vendored and fetched tools keep their own licences and are not
-redistributed in the repository; the Docker image redistributes them, so its
-documentation must name each tool's licence whatever daidalos chooses. The
-FPF bundle read for this plan is CC BY 4.0 and nothing of it is copied into
-daidalos.
+The fetched tools keep their licences; the image redistributes them and its
+documentation names each (Apalache Apache-2.0, tla2tools MIT, tlapm BSD-2,
+fetched 2026-10-22). Nothing of the CC BY 4.0 FPF bundle is copied.
 
-**Recommendation.** Apache License 2.0, for the patent grant and because the
-image and the packages will sit beside Apache-licensed tools.
+**Recommendation.** Apache License 2.0.
 
-**What will resolve it.** The owner's word; the first stage adds the file.
-
-## Evidence
-
-- `apalache-mc/apalache`, `LICENSE` on `main`, fetched 2026-10-22: Apache
-  License, Version 2.0.
-- `tlaplus/tlaplus`, `LICENSE` on `master`, fetched 2026-10-22: MIT License.
-- `tlaplus/tlapm`, `LICENSE` on `main`, fetched 2026-10-22: a two-clause BSD
-  text, copyright INRIA and Microsoft Corporation.
+**What resolves it.** The owner's word; stage 01 adds the file.
 
 ## Answered so far
 
-<!-- Append-only. One entry per settled part, newest last, each linking the
-research note or decision that settled it. Never rewrite an entry. When the
-whole question is settled, set `status: resolved` and `resolved_by`. -->
+<!-- Append-only; one entry per settled part, each linking the decision. -->

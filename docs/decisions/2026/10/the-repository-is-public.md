@@ -16,18 +16,15 @@ fpf_patterns: []
 
 ## Decision
 
-daidalos is a public repository.
+daidalos is public.
 
 ## Consequences
 
-- The documentation vault was materialised from the Kadmos distribution by
-  copying files, never history: Kadmos itself carries personal content in its
-  history and is not public.
-- Nothing that names a private host, an internal account or a credential
-  enters the repository.
-- The licence is an open question until the owner chooses one
-  ([[which-licence-the-repository-carries]]).
+- The vault was materialised by copying files, not history: Kadmos's
+  history holds personal content.
+- No private host, account or credential enters the repository.
+- The licence is [[which-licence-the-repository-carries]].
 
 ## Evidence
 
-- The owner's task statement "Prompt: plan a TLA+ toolkit repository", received 2026-10-22, § "What I have decided": the points there are settled; a concern with one is raised in a sentence.
+The owner's task statement of 2026-10-22, § "What I have decided".

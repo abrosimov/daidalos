@@ -16,23 +16,18 @@ fpf_patterns: []
 
 ## Decision
 
-daidalos is written in Go. Its command line is built on Kong. The repository's
-own tasks (build, lint, test, release, the verification of its own fixtures)
-run through Task as the single entry point. No tooling is written in another
-language: no shell scripts beyond a bootstrap, no Python runner.
+daidalos is Go. Kong parses the command line. Task is the single entry
+point for the repository's own build, lint, test and release. No tooling in
+another language.
 
 ## Consequences
 
-- The engineering conventions of go-kdl2 apply unless a later decision says
-  otherwise: hermetic tooling under `.hermetic/`, strict `golangci-lint`
-  pinned in the Taskfile, testify `require` as the only failure path, rapid
-  properties for invariants.
-- apme's runner `tlam` (Go, Kong) is the nearest existing instance and the
-  first source of code; nomos's shell scripts are evidence of practice, not
-  code to port.
-- A reader who knows Task and Go can run everything; a reader who knows only
-  Java and TLA+ needs the Docker image.
+- go-kdl2's conventions apply until a decision says otherwise: hermetic
+  tooling under `.hermetic/`, pinned `golangci-lint`, testify `require`,
+  rapid properties.
+- apme's `tlam` is the first source of code; nomos's scripts are evidence of
+  practice.
 
 ## Evidence
 
-- The owner's task statement "Prompt: plan a TLA+ toolkit repository", received 2026-10-22, § "What I have decided": the points there are settled; a concern with one is raised in a sentence.
+The owner's task statement of 2026-10-22, § "What I have decided".

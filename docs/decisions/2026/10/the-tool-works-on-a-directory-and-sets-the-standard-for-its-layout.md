@@ -16,24 +16,18 @@ fpf_patterns: []
 
 ## Decision
 
-daidalos operates on one directory it is pointed at, by argument or the
-current directory, and sets the standard for how that directory is laid out
-and described by its manifest. Where a common practice exists for laying out
-and running TLA+ projects, the standard adopts it and extends it; it invents
-only where no practice exists.
+daidalos operates on one directory, given or current, and publishes the
+standard for its layout and manifest. Where a practice exists it is adopted
+and extended; invention only where none exists.
 
 ## Consequences
 
-- The tool has no global state about projects: a directory with a manifest is
-  a project; without one, the tool can parse and run modules but reports no
-  catalogue.
-- `tlaplus/Examples` with its per-specification manifest, the TLC `.cfg`
-  conventions, Apalache's output directories and the `MC*.tla` naming are the
-  practices to adopt first; apme's catalogue and nomos's manifest are the
-  practices to extend.
-- A repository may hold several model directories; each is a project of its
-  own, and nothing above them is standardised.
+- No global project state: a directory with a manifest is a project.
+- First practices to adopt: `tlaplus/Examples`, TLC's `.cfg` conventions,
+  `MC*.tla`; to extend: apme's catalogue and nomos's manifest.
+- A repository may hold several directories; nothing above them is
+  standardised.
 
 ## Evidence
 
-- The owner's task statement "Prompt: plan a TLA+ toolkit repository", received 2026-10-22, § "What I have decided": the points there are settled; a concern with one is raised in a sentence.
+The owner's task statement of 2026-10-22, § "What I have decided".

@@ -14,78 +14,48 @@ fpf_patterns:
   - "SYSE.30"
   - "SYSE.31"
 ---
-# Stage 02 — The cheap tier: pins, doctor, parse, translate, typecheck, simulate, coverage
+# Stage 02 — The cheap tier
 
 ## Objective
 
-At the end of this stage daidalos fetches the pinned tools and verifies
-them by sha256, `doctor` reports a host, and the five cheap-tier commands
-run on apme's and nomos's directories: parse with SANY, check and refresh
-the PlusCal translation, typecheck with Apalache, simulate with TLC, and
-report action coverage. `dot` graphs are produced for release.
+daidalos fetches the pinned tools and verifies them; `doctor` reports a
+host; `parse`, `translate --check`, `typecheck`, `simulate`, `coverage` and
+`graph` run on apme's and nomos's directories; `tier cheap` runs them by
+name.
 
 ## Scope
 
-In:
+In: the pin reader and tool cache with digest-and-calver pins; `doctor`; the
+SANY, `pcal.trans`, Apalache `typecheck`, TLC `-simulate`, `-coverage` and
+`-dump dot` adapters; Community Modules on the classpath per the registry;
+a CI workflow shape for a consuming repository's pull requests. Out: `check`,
+judgement, counterexamples, TLAPS.
 
-- the pin file read and the tools materialised under the directory's
-  cache, as apme's `pins` package does, with the rolling-asset pin by
-  digest and calver that nomos needs
-- `doctor`
-- the adapters: SANY, `pcal.trans` with the byte-for-byte currency check,
-  Apalache `typecheck`, TLC `-simulate` and `-coverage`, `-dump dot`
-- the `tier` command running the cheap tier by name from the manifest
-- the Community Modules on the classpath where the registry says so
+## Inputs
 
-Out:
+[[the-command-set]], [[distribution-and-pinning]],
+[[a-cheap-tier-per-pull-request-and-a-full-tier-weekly]].
 
-- TLC and Apalache `check`; outcome judgement; counterexamples
-- TLAPS
+## Checked by
 
-## Deliverable
+- nomos's four modules regenerate byte for byte; a hand edit between the
+  markers is refused.
+- apme's 34 modules parse.
+- Simulation and coverage run on both directories on two cores inside a
+  budget fixed at entry.
+- `doctor` reports a host without Java and one with the wrong Java.
 
-The adapters, `doctor`, `tier cheap`; a CI workflow shape for a consuming
-repository's pull requests.
+## Risks
 
-## Inputs from the concept
+Upstream republishes `v1.8.0` and the digest fails: the pin carries calver
+too and a mismatch is a refusal. Simulation finds a violation early: it is
+reported as "violated under simulation", never as `holds`.
 
-[[the-command-set]]; [[distribution-and-pinning]] (the pin file and
-`doctor`); [[a-cheap-tier-per-pull-request-and-a-full-tier-weekly]].
+## Decision at entry
 
-## Ordering
-
-Waits on the schema. The check stage waits on it.
-
-## How the result is checked
-
-- nomos's translation check reproduced: the same four modules regenerate
-  byte for byte, and a hand edit between the markers is refused.
-- apme's `parse` reproduced on its 34 modules.
-- Simulation and coverage run on both directories on a two-core runner
-  inside a budget the stage fixes at entry.
-- `doctor` on a host without Java and on one with the wrong Java reports
-  both.
-
-## What it risks
-
-- Upstream republishes `v1.8.0` under the same tag and the digest pin fails
-  for nomos. Mitigation: the pin carries digest and calver, and the upgrade
-  command records both; a mismatch is a refusal, as apme's runner does.
-- Simulation finds a violation the exhaustive check would find later: the
-  cheap tier then reports a real finding early, which is the point, but the
-  outcome vocabulary must say "violated under simulation" and not "holds".
+The tool cache location; whether simulation uses the exhaustive check's
+configuration or one the manifest names.
 
 ## Entry work
 
-Not yet written. At entry: the decision on the tool cache location and on
-whether the cheap tier runs TLC simulation from the same configuration as
-the exhaustive check or from one the manifest names.
-
-## Completion evidence at roadmap level
-
-The checks above pass on both directories; the owner has the word.
-
-## Evidence
-
-- nomos `tla/scripts/check-translations.sh` and `setup.sh` at `73ce4f8`.
-- apme `internal/tlamodels/pins/pins.go` at `32563c1`.
+Not yet written.

@@ -8,7 +8,7 @@ retention: active
 aliases:
   - "EOC-00001"
 nature: system
-reference_scheme: "the Go module and its released artefacts: a CLI version tag, an image digest"
+reference_scheme: "a release tag; for a running instance, the image digest or package checksum plus its pin file"
 status: active
 concerned_in:
   - "[[tla-toolkit]]"
@@ -20,19 +20,11 @@ assistant: claude
 ---
 # The daidalos tool
 
-**Referent.** The acting system this repository builds: one command-line
-program that reads a model directory, drives the TLA+ tools and writes run
-records; and the Docker image and packages that carry it.
+**Referent.** The command-line program that reads a model directory, drives
+the TLA+ tools and writes run records; the image and packages carrying it.
 
-**Reference scheme.** A released version tag of the Go module; for a running
-instance, the image digest or the package checksum plus the pin file it
-carries.
+**Claim scope.** What it reads, runs, writes, reports and refuses. Not the
+correctness of any model.
 
-**Claim scope.** Claims about what the tool reads, runs and writes, what it
-reports, and what it refuses. Not claims about the correctness of any model it
-runs, which belong to the model's own repository.
-
-## Claims about it live in
-
-- [[tla-toolkit]], [[the-command-set]], [[distribution-and-pinning]].
-- Card: [[three-runners-of-one-discipline-drift-apart]].
+Claims: [[tla-toolkit]], [[the-command-set]], [[distribution-and-pinning]];
+card [[three-runners-of-one-discipline-drift-apart]].
