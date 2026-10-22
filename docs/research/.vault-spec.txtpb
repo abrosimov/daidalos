@@ -1,0 +1,65 @@
+# Research: agent-authored research artefacts (Kadmos `agent-artifact`, artifact_kind research), placed here by daidalos.
+admits { admits { names { values: ["agent-artifact"] } } }
+kinds {
+  values {
+    name: "agent-artifact"
+  field_set { intent: CLAUSE_INTENT_NARROW field_set: FIELD_SET_POLICY_CLOSED }
+  fields {
+    values {
+      name: "note_role"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "artifact" } } } }
+    }
+    values {
+      name: "artifact_kind"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "research" } values { string_value: "proposal" } values { string_value: "review" } values { string_value: "retrospective" } } } }
+    }
+    values {
+      name: "publication_status"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "draft" } values { string_value: "published" } } } }
+    }
+    values {
+      name: "published_at"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } date { date: DATE_RULE_REQUIRED } }
+    }
+    values {
+      name: "status"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "active" } values { string_value: "superseded" } } } }
+    }
+    values {
+      name: "superseded_by"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } edge { edge { shape: EDGE_SHAPE_SCALAR target_kinds {} must_resolve: true acyclic: false cardinality { minimum: 0 maximum: 1 } } } }
+    }
+    values {
+      name: "authorship"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } membership { membership { scalar_kind: SCALAR_KIND_STRING values { string_value: "agent" } } } }
+    }
+    values {
+      name: "assistant"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_REQUIRED } non_empty { non_empty: NON_EMPTY_REQUIRED } }
+    }
+    values {
+      name: "source_refs"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } edge { edge { shape: EDGE_SHAPE_SEQUENCE target_kinds {} must_resolve: true acyclic: false cardinality { minimum: 0 } } } }
+    }
+    values {
+      name: "related"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } edge { edge { shape: EDGE_SHAPE_SEQUENCE target_kinds {} must_resolve: true acyclic: false cardinality { minimum: 0 } } } }
+    }
+    values {
+      name: "fpf_patterns"
+      admission { admission: FIELD_ADMISSION_ADMITTED }
+      primitives { presence { presence: PRESENCE_OPTIONAL } list { list { minimum: 0 item { non_empty { non_empty: NON_EMPTY_REQUIRED } } } } }
+    }
+  }
+  }
+}

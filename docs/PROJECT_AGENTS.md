@@ -21,6 +21,9 @@ and conventions and redefines nothing Kadmos declares. Read `AGENTS.md`,
 - `roadmaps/<name>/`: `plan.md` and one `roadmap-item` per stage under
   `stages/`; a stage's card and options are written at entry
   ([[the-roadmap-is-high-level-and-each-stage-shapes-its-problem-at-entry]]).
+- `research/<slug>.md`: one Kadmos `agent-artifact` of kind `research`,
+  from `templates/ai_research_template.md`; a state-of-the-art view or a
+  method catalogue the design rests on.
 - Katoptron cases: `katoptron/<yyyy>/<mm>/`.
 
 Each descendant kind is declared in the directory's `.vault-spec.txtpb`
