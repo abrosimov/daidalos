@@ -31,7 +31,7 @@ In:
   configurations, checks with tool, mode, expected outcome and kind, kept
   evidence policy, code-anchor references, held and active), the pin file,
   the library registry, the run record and the canonical trace, as
-  [[the-layout-and-manifest-standard]] and [[counterexamples]] propose
+  [[layout-and-manifest]] and [[counterexamples]] propose
 - `buf` lint and breaking configuration; generated Go committed
 - the Go module with Kong: `validate`, `fmt`, `convert` (from
   `apme.tlamodels.v1.Catalogue` and `nomos.tla.v1.ModelManifest`), as
@@ -55,7 +55,7 @@ repository CI.
 
 ## Inputs from the concept
 
-[[the-layout-and-manifest-standard]] (the schema and the origin of every
+[[layout-and-manifest]] (the schema and the origin of every
 field); [[the-command-set]] (`validate`, `fmt`, `convert`);
 [[every-data-format-is-declared-in-protobuf]]; [[the-tool-is-go-with-kong-and-task]].
 
@@ -82,7 +82,7 @@ Waits on the owner's word alone. Everything waits on it.
   claims become an opaque field. Mitigation: they are carried as typed data
   the tool does not interpret, and nomos's policy over them stays in nomos.
 - A field invented where a practice exists. Mitigation: every field names
-  its origin in [[the-layout-and-manifest-standard]], and a field with no
+  its origin in [[layout-and-manifest]], and a field with no
   origin needs a sentence of justification.
 - One session is not enough. Mitigation: the converter for nomos may slip to
   the next stage; the schema, the apme converter and `validate` may not.

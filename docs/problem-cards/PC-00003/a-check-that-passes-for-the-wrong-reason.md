@@ -12,7 +12,7 @@ severity: high
 likelihood: medium
 entity_of_concern: "[[a-check-run]]"
 affects:
-  - "[[the-layout-and-manifest-standard]]"
+  - "[[layout-and-manifest]]"
   - "[[every-check-declares-the-outcome-it-must-report]]"
   - "[[the-command-set]]"
 fpf_patterns:
@@ -56,7 +56,7 @@ violated and is not is reported as a deviation with an exit status that
 fails the tier; nomos's F9 case and apme's deviation case are fixtures of
 the tool's own test suite.
 
-**Honest next use.** Input to [[the-layout-and-manifest-standard]] (what
+**Honest next use.** Input to [[layout-and-manifest]] (what
 the validator checks against the files) and [[the-command-set]] (what a
 run record carries).
 

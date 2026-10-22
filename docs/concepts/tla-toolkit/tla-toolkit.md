@@ -70,7 +70,7 @@ model means, and does not carry any one repository's claims. apme's
 constructs and nomos's assurance relations to specification claims stay in
 their manifests as data the tool carries through and reports, never as
 semantics the tool interprets. This boundary is a **Proposal** stated in
-[[the-layout-and-manifest-standard]].
+[[layout-and-manifest]].
 
 Two readings of the owner's task statement are made explicit here because
 they shape the plan:
@@ -107,7 +107,7 @@ the `open-question` note. The open questions of this package are
 
 ## Facets
 
-- [[the-layout-and-manifest-standard]] — the feature-by-feature comparison
+- [[layout-and-manifest]] — the feature-by-feature comparison
   of apme, nomos, the devbox prototype and outside practice; the proposed
   directory layout; the manifest schema with the origin of every field.
 - [[the-command-set]] — every command, with what it reads, runs and writes.

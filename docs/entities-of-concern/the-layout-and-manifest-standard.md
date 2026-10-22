@@ -11,7 +11,7 @@ nature: episteme
 reference_scheme: "the protobuf package and version of the manifest schema, and the standard note that states the layout"
 status: active
 concerned_in:
-  - "[[the-layout-and-manifest-standard]]"
+  - "[[layout-and-manifest]]"
   - "[[a-check-that-passes-for-the-wrong-reason]]"
   - "[[three-runners-of-one-discipline-drift-apart]]"
 authorship: agent
@@ -34,6 +34,6 @@ claims about any one project's manifest.
 
 ## Claims about it live in
 
-- [[the-layout-and-manifest-standard]].
+- [[layout-and-manifest]].
 - Cards: [[three-runners-of-one-discipline-drift-apart]],
   [[a-check-that-passes-for-the-wrong-reason]].

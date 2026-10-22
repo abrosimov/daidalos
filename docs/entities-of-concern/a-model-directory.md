@@ -11,7 +11,7 @@ nature: episteme
 reference_scheme: "the repository, the path of the directory and the commit"
 status: active
 concerned_in:
-  - "[[the-layout-and-manifest-standard]]"
+  - "[[layout-and-manifest]]"
   - "[[tla-toolkit]]"
   - "[[migration-of-apme-and-nomos]]"
 authorship: agent
@@ -32,5 +32,5 @@ the modules mean.
 
 ## Claims about it live in
 
-- [[the-layout-and-manifest-standard]], [[tla-toolkit]],
+- [[layout-and-manifest]], [[tla-toolkit]],
   [[migration-of-apme-and-nomos]].

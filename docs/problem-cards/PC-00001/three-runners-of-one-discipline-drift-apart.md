@@ -13,7 +13,7 @@ likelihood: high
 entity_of_concern: "[[the-layout-and-manifest-standard]]"
 affects:
   - "[[tla-toolkit]]"
-  - "[[the-layout-and-manifest-standard]]"
+  - "[[layout-and-manifest]]"
   - "[[migration-of-apme-and-nomos]]"
   - "[[plan]]"
 fpf_patterns:
@@ -64,7 +64,7 @@ outcome, a held or active status or a kept package; one runner through which
 both gates report the same outcome for every check; `cmd/tlam` and
 `tla/scripts/` removed from their repositories.
 
-**Honest next use.** Input to [[the-layout-and-manifest-standard]] and to
+**Honest next use.** Input to [[layout-and-manifest]] and to
 the first stage of [[plan]]: the schema and the restatement of both
 catalogues are the first deliverable.
 
