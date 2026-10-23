@@ -19,10 +19,9 @@ Decisions: [[the-image-and-the-packages-are-built-by-goreleaser-from-one-pin-fil
 [[doctor-checks-the-host-against-the-pins]].
 
 **Pins.** `pins.txtpb` (`daidalos.tools.v1.Pins`): per tool `version`,
-`url`, `sha256` and the identity it reports (a banner, a build calver, a
-commit), plus the Java version required. A default pin file is embedded in
-the binary; a directory may carry its own. A tool whose upstream republishes
-an asset under one tag is pinned by digest and identity, never by tag.
+`url` and `sha256`, plus the Java version required. A default pin file is embedded in
+the binary; a directory may carry its own. A tool is pinned by release tag and sha256; a rolling tag is not pinnable
+([[daidalos-sets-one-line-where-the-practices-disagree]]).
 
 **Image.** `full`, `linux/amd64` and `linux/arm64`: a Java runtime, the
 binary, and the tools fetched against the embedded pins at build time, so

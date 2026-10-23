@@ -293,6 +293,8 @@ TLAPS proves liveness only through its temporal library, rarely used.
 
 ## Disagreements kept
 
+Resolved for daidalos by [[daidalos-sets-one-line-where-the-practices-disagree]].
+
 - Translation currency: byte-for-byte regeneration (nomos) against
   checksum comparison (the translator) against none (`Examples` CI).
 - Pinning: a fixed release (`v1.7.4`, apme) against the rolling `v1.8.0`
