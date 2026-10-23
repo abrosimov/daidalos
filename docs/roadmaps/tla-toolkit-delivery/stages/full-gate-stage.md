@@ -36,7 +36,7 @@ Out: changes to the adopter's model.
 
 ## Checked by
 
-The evaluation of [[what-counts-as-better-for-a-gate-run]] at its floor on
+The evaluation of [[what-counts-as-better-for-a-verification-practice]] at its floor on
 the basis declared at entry: every outcome equal, every violation named,
 kept packages equal, wall time within the budget on two runs; one Apalache
 run per step on the passing path.

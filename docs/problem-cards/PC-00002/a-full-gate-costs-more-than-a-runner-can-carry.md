@@ -42,7 +42,7 @@ Apalache reports, so one step is 17 JVM starts and 17 encodings of
 **Not a wish.** The minutes are measured and the cause located; a tool with
 one run per step either beats them or does not.
 
-**Acceptance probe.** The floor of [[what-counts-as-better-for-a-gate-run]]
+**Acceptance probe.** The floor of [[what-counts-as-better-for-a-verification-practice]]
 on a two-core hosted runner: 179 equal outcomes, every violation named,
 wall time within the job timeout; a cheap-tier run on a non-model change in
 minutes.
@@ -57,7 +57,7 @@ weekly gate skipped for not fitting.
 ## Resolution paths
 
 1. **Default: fix the runner's cost, measure, then the model's**
-   ([[one-check-is-one-run-and-an-induction-step-is-one-apalache-run]]), judged by [[what-counts-as-better-for-a-gate-run]].
+   ([[one-check-is-one-run-and-an-induction-step-is-one-apalache-run]]), judged by [[what-counts-as-better-for-a-verification-practice]].
 2. A self-hosted runner only: hides the cost; allowed, not a condition.
 3. Weaken the step: rejected by
    [[every-check-declares-the-outcome-it-must-report]].

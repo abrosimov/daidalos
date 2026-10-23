@@ -1,0 +1,143 @@
+{
+  "evaluated": {
+    "kind": "a verification practice for one body of TLA+ specification: which methods of the catalogue are applied to which claims, in which composition, as which tier, with what kept as evidence",
+    "nature": "NATURE_METHOD",
+    "use": "the owner chooses the practice that the directory standard codifies and daidalos runs; the choice is revisited only when the claims, the tools or the catalogue change",
+    "judged_by": "the owner, on the results the first adopters' bodies report",
+    "window": "until the claim set, the pinned tools, the named hosts or the method catalogue change"
+  },
+  "contrast_cases": {
+    "admissible": "every safety claim checked exhaustively on a finite instance with a witness beside each holds, the generation rules checked as an inductive invariant for all admitted constants, liveness checked by TLC with fairness, every tool present on the named hosts, the full gate inside the weekly job",
+    "below_floor": "the same practice with one holds that no witness accompanies, and a liveness claim reported established by Apalache's temporal mode",
+    "outside_kind": "a single gate run, the quality of one model's invariants, or a runner's architecture: each is refused and returned to its own frame"
+  },
+  "coordinates": [
+    {
+      "id": "C-1",
+      "characteristic": "strength at which each claim is established, per the catalogue's ladder",
+      "scale": { "kind": "KIND_ORDINAL", "values": ["found_only", "finite_instance", "bounded_length", "inductive", "proved"], "value_meanings": { "found_only": "simulation or symbolic test: a violation would be found, nothing is established", "finite_instance": "exhaustive TLC on one instance", "bounded_length": "Apalache to length N for all admitted constants", "inductive": "inductive invariant for all reachable states, small-model argument", "proved": "TLAPS theorem" } },
+      "is_measurement": false,
+      "missing_means": "the claim has no check: see C-3",
+      "role": "ROLE_FLOOR",
+      "floor": "for every claim, at least the strength the claim's note requires; a liveness claim counts as established only by TLC with fairness",
+      "direction": "DIRECTION_NONE",
+      "protected_tradeoffs": []
+    },
+    {
+      "id": "C-2",
+      "characteristic": "non-vacuity of each holds result",
+      "scale": { "kind": "KIND_NOMINAL", "values": ["witnessed", "unwitnessed"], "value_meanings": { "witnessed": "a witness invariant on the same configuration is violated, so the path the property is about is reached, and the actions it names have coverage above zero", "unwitnessed": "no such witness or an action with zero coverage" } },
+      "is_measurement": false,
+      "missing_means": "coverage not run: treated as unwitnessed",
+      "role": "ROLE_FLOOR",
+      "floor": "every holds the practice relies on is witnessed",
+      "direction": "DIRECTION_NONE",
+      "protected_tradeoffs": []
+    },
+    {
+      "id": "C-3",
+      "characteristic": "coverage of the body's claims by checks",
+      "scale": { "kind": "KIND_NOMINAL", "values": ["covered", "uncovered"], "value_meanings": { "covered": "at least one witnessed holds check names the claim (construct or note) and every property it declares is one its configuration runs", "uncovered": "otherwise" } },
+      "is_measurement": false,
+      "missing_means": "a claim not listed in any manifest: uncovered",
+      "role": "ROLE_FLOOR",
+      "floor": "every claim covered",
+      "direction": "DIRECTION_NONE",
+      "protected_tradeoffs": []
+    },
+    {
+      "id": "C-4",
+      "characteristic": "soundness of the judgement per check",
+      "scale": { "kind": "KIND_NOMINAL", "values": ["sound", "unsound"], "value_meanings": { "sound": "the reported outcome is compared with the declared one, a violation names the violated property, and the tool bytes are the pinned ones", "unsound": "otherwise" } },
+      "is_measurement": false,
+      "missing_means": "a check without a declared outcome: unsound",
+      "role": "ROLE_FLOOR",
+      "floor": "every check sound",
+      "direction": "DIRECTION_NONE",
+      "protected_tradeoffs": []
+    },
+    {
+      "id": "C-5",
+      "characteristic": "reproducibility of results",
+      "scale": { "kind": "KIND_NOMINAL", "values": ["reproducible", "not_reproducible"], "value_meanings": { "reproducible": "the same pins, seeds and worker count give the same counts, depth and trace", "not_reproducible": "otherwise" } },
+      "is_measurement": false,
+      "missing_means": "not re-run: not reproducible",
+      "role": "ROLE_FLOOR",
+      "floor": "every kept result reproducible",
+      "direction": "DIRECTION_NONE",
+      "protected_tradeoffs": []
+    },
+    {
+      "id": "C-6",
+      "characteristic": "availability of every method the practice uses on every host the practice names",
+      "scale": { "kind": "KIND_NOMINAL", "values": ["available", "missing"], "value_meanings": { "available": "a pinned release with a fixed asset exists for the host, or a documented source build", "missing": "otherwise, e.g. TLAPS on linux/arm64" } },
+      "is_measurement": false,
+      "missing_means": "host not named: not assessed",
+      "role": "ROLE_FLOOR",
+      "floor": "available on every named host",
+      "direction": "DIRECTION_NONE",
+      "protected_tradeoffs": []
+    },
+    {
+      "id": "C-7",
+      "characteristic": "discriminating power of the invariants: rivals that must violate them",
+      "scale": { "kind": "KIND_ORDINAL", "values": ["no_rival", "rival_violates"], "value_meanings": { "rival_violates": "at least one rejected alternative reading violates the invariant and its counterexample is kept", "no_rival": "the invariant would hold on a wrong model as far as the practice shows" } },
+      "is_measurement": false,
+      "missing_means": "no rival declared: no_rival",
+      "role": "ROLE_OPTIMISED",
+      "direction": "DIRECTION_HIGHER",
+      "protected_tradeoffs": ["C-8", "C-9"]
+    },
+    {
+      "id": "C-8",
+      "characteristic": "machine-independent cost of the full gate",
+      "scale": { "kind": "KIND_RATIO", "unit": "tool invocations, JVM starts, distinct states, SMT problems, per gate" },
+      "is_measurement": true,
+      "measurement": { "measurand": "counts the tools report and the runner records over one full gate", "method": "the run records of daidalos", "conditions": ["the body at a commit", "the pins", "the manifest's checks"], "uncertainty": "none for counts; states vary with fingerprint seed, fixed by the pin of -fp", "validity_window": "until the body, the pins or the checks change" },
+      "missing_means": "not run: unknown, not zero",
+      "role": "ROLE_ORIENTATION",
+      "direction": "DIRECTION_NONE",
+      "protected_tradeoffs": []
+    },
+    {
+      "id": "C-9",
+      "characteristic": "fit of each tier to its placement",
+      "scale": { "kind": "KIND_RATIO", "unit": "seconds of wall time on the named runner" },
+      "is_measurement": true,
+      "measurement": { "measurand": "elapsed time of the tier run from first tool start to last tool exit", "method": "the clock of daidalos profile", "conditions": ["runner cores and memory", "pins", "the body at a commit", "jobs and workers"], "uncertainty": "the larger of two runs", "validity_window": "until any condition changes" },
+      "missing_means": "not run on the named runner: unknown",
+      "role": "ROLE_BUDGET",
+      "limit": "the job timeout of the tier's placement: pull request for the cheap tier, the weekly job for the full tier",
+      "direction": "DIRECTION_NONE",
+      "protected_tradeoffs": ["C-1", "C-2", "C-3"]
+    },
+    {
+      "id": "C-10",
+      "characteristic": "expert effort the practice needs to maintain",
+      "scale": { "kind": "KIND_ORDINAL", "values": ["none", "model_author", "proof_expert"], "value_meanings": { "none": "the runner does it", "model_author": "writing configurations, witnesses, rivals, CInit", "proof_expert": "finding inductive strengthenings, writing TLAPS proofs" } },
+      "is_measurement": false,
+      "missing_means": "not assessed",
+      "role": "ROLE_OPTIMISED",
+      "direction": "DIRECTION_LOWER",
+      "protected_tradeoffs": ["C-1", "C-7"]
+    }
+  ],
+  "comparator": {
+    "role_order": ["ROLE_FLOOR", "ROLE_BUDGET", "ROLE_OPTIMISED"],
+    "tie_rule": "two practices that meet every floor and budget and are incomparable on C-7 and C-10 stay incomparable; the owner chooses",
+    "aggregation": "AGGREGATION_NONE"
+  },
+  "basis": {
+    "claims": "the claim set of the body at a named commit",
+    "pins": "the pin file digest",
+    "hosts": "the hosts the practice names for each tier",
+    "catalogue": "formal-verification-methods-for-tla-work, first iteration"
+  },
+  "stop": {
+    "done_when": "every floor met for every claim of the body, each tier within its budget on two runs, and the optimised coordinates compared under the comparator",
+    "reopen_when": ["the claim set changes", "a pin changes", "a host is added or removed", "the method catalogue gains or loses a method", "a protected trade-off is found to have moved"]
+  },
+  "candidates": [],
+  "results": [],
+  "outcome": []
+}
