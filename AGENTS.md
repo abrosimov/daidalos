@@ -18,9 +18,13 @@ follow go-kdl2 (Task as the entry point, hermetic tooling under
 unless a decision says otherwise.
 
 `docs/` is materialised by hand from `abrosimov/kadmos` at `f37c225`
-(distribution 0.2.0); Kadmos ships no materialiser and Lynkeus was
-unavailable, so no installed manifest or receipt was written and validation
-waits for the tool. Write to `docs/PROJECT_AGENTS.md`. The active design is
+(distribution 0.2.0), as the subset this project uses: the `vault.v1`
+specs, the note-lifecycle and agent-contributions standards, the note and
+research templates, the portable Obsidian profile. The `cadmus.v1` schema,
+the Katoptron, changelog and distribution machinery are left out until
+needed. Kadmos ships no materialiser and Lynkeus was unavailable, so no
+installed manifest or receipt was written and validation waits for the
+tool. Write to `docs/PROJECT_AGENTS.md`. The active design is
 `docs/concepts/tla-toolkit/`; read its entry note before touching `docs/`.
 Stages are in `docs/roadmaps/tla-toolkit-delivery/` and open only by the
 owner's word.

@@ -13,9 +13,9 @@ retarget repository operations.
 
 ## Validation
 
-The schema is stated in the distributed `.vault-schema.txtpb` (cadmus.v1) and
-`.vault-spec.txtpb` (Lynkeus language) files, which the external validator
-Lynkeus (`lynkeus-kadmou`) reads. An edit to the schema keeps both in step.
+The schema is stated in the distributed `.vault-spec.txtpb` (Lynkeus
+language) files, which the external validator Lynkeus (`lynkeus-kadmou`)
+reads; the `cadmus.v1` files of the distribution are not materialised here.
 The vault carries no validator, language toolchain or CI wrapper. Validation
 reports structure and consistency, not the truth of prose claims. A finding
 stays visible until it is fixed on purpose.
@@ -37,12 +37,6 @@ stays visible until it is fixed on purpose.
 - Which files are managed is stated in `standards/distribution.md` and the
   installed manifest. Do not edit managed files to add project policy; their
   hashes are checked against the distribution receipt.
-
-## Katoptron
-
-Katoptron records an authority incident the operator declares. The agent whose
-actions caused it writes its own postmortem on request, under
-`standards/katoptron-postmortem.md`.
 
 ## Project instructions
 

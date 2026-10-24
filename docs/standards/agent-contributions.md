@@ -16,7 +16,7 @@ artifact kind, sources, publication state, and supersession fields. They do not
 create a parallel agent knowledge base.
 
 Placement is owned by the adopting project. The template defines a path only for
-the Katoptron subtype in [[katoptron-postmortem]]. Research, proposals, reviews, and other
+the Katoptron subtype in the Kadmos Katoptron postmortem standard (not materialised here). Research, proposals, reviews, and other
 retrospectives follow a project rule that is both stated and validated.
 
 Every material claim carries an adjacent recoverable source and locator or an

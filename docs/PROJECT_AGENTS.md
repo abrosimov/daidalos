@@ -1,8 +1,8 @@
 # Project agent instructions — daidalos documentation vault
 
 Owned by daidalos, as the distributed `AGENTS.md` provides; it adds placement
-and conventions and redefines nothing Kadmos declares. Read `AGENTS.md`,
-`standards/note-lifecycle.md` and `standards/agent-contributions.md` first.
+and conventions and redefines nothing Kadmos declares. Read `AGENTS.md`, `standards/note-lifecycle.md` and
+`standards/agent-contributions.md` first.
 
 ## Placement
 
@@ -24,7 +24,6 @@ and conventions and redefines nothing Kadmos declares. Read `AGENTS.md`,
 - `research/<slug>.md`: one Kadmos `agent-artifact` of kind `research`,
   from `templates/ai_research_template.md`; a state-of-the-art view or a
   method catalogue the design rests on.
-- Katoptron cases: `katoptron/<yyyy>/<mm>/`.
 
 Each descendant kind is declared in the directory's `.vault-spec.txtpb`
 (`vault.v1`), the language Kadmos is moving to; no `cadmus.v1` delta is
@@ -56,11 +55,6 @@ A file outside the vault refers to a note by one comment line
 [[the-vault-follows-kadmos-at-a-named-commit-and-code-anchors-tie-code-to-notes]]
 adopts from Kadmos. The note lists the slug in `anchored_by`; slugs are
 unique across the repository; a note never carries a path into code.
-
-## Skills
-
-`.agents/skills/write-decision-or-open-question/SKILL.md` (daidalos-owned); `scoped-agent-markdown` and
-`write-katoptron-case` are Kadmos-distributed.
 
 ## Statement labels and lifecycle
 
