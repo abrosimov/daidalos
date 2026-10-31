@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00012"
-predicate: ""
+predicate: '∀ x ∈ Runs, f ∈ Created(x): owner(f) = IF x.containerUid = 0 THEN owner(x.workdir) ELSE x.containerUid'
 severity: high
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00016"
-predicate: ""
+predicate: '∀ m ∈ M, ps, c ∈ Checks(m), o: LET a ≜ m ⊕ [status ↦ ACTIVE] IN Select(m, ps) = Select(a, ps) ∧ Inv(m, c) = Inv(a, c) ∧ Judge(m, c, o) = Judge(a, c, o)'
 severity: high
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

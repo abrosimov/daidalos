@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00002"
-predicate: ""
+predicate: '∀ r ∈ R: r.succeeded ⇒ (Selected(r) ≠ {} ∧ ∀ e ∈ Exec(r): e.verdict = PASS)'
 severity: critical
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

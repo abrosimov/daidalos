@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00018"
-predicate: ""
+predicate: '∀ r1, r2 ∈ R: (content(r1.model) = content(r2.model) ∧ r1.patterns = r2.patterns ∧ r1.update = r2.update ∧ r1.image = r2.image) ⇒ (bytes(record(r1) ⊕ [platform ↦ ⊥]) = bytes(record(r2) ⊕ [platform ↦ ⊥]) ∧ (r1.platform = r2.platform ⇒ bytes(record(r1)) = bytes(record(r2))))'
 severity: high
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

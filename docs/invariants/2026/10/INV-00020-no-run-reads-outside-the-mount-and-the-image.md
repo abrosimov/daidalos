@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00020"
-predicate: ""
+predicate: '∀ x ∈ Runs: NetworkUse(x) = {} ∧ ConfigReads(x) ⊆ (Mount ∪ Image) \ UserConfig ∧ (x ∈ R ⇒ ConfigReads(x) ∩ Stray(x.workdir) = {})'
 severity: medium
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

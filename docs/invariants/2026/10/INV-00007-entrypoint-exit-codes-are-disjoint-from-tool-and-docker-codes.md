@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00007"
-predicate: ""
+predicate: 'EntrypointCodes ∩ (ToolCodes ∪ JvmCodes ∪ RuntimeCodes) = {} ∧ ∀ p ∈ P: p.containerExit = IF p.killedBy = ⊥ THEN p.toolExit ELSE 128 + p.killedBy'
 severity: high
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

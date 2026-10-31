@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00006"
-predicate: ""
+predicate: '∀ r ∈ R, e ∈ Exec(r): ¬e.timedOut ⇒ (e.observed = Read(e.check.tool, e.exit, e.report) ∧ (((Disagree(e.check.tool, e.exit, e.report) ∨ e.observed.named = {}) ∧ Named(e.check)) ⇒ e.verdict = FAIL))'
 severity: critical
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

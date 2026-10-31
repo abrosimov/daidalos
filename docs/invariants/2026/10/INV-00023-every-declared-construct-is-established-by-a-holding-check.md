@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00023"
-predicate: ""
+predicate: '(∀ m ∈ M, k ∈ Unestablished(m): ∃ f ∈ Findings(m): f.subject = k.name) ∧ (∀ r ∈ R: Selected(r) = Checks(r.model) ∧ Unestablished(r.model) ≠ {} ⇒ ¬r.succeeded)'
 severity: medium
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00004"
-predicate: ""
+predicate: '∀ m ∈ M, c ∈ Checks(m): Named(c) ⇒ c.expect.violates ∈ Checked(c)'
 severity: critical
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []
@@ -20,11 +20,11 @@ assistant: claude-fable-5-1
 
 ## Statement
 
-Every expected violation other than a deadlock or an assertion names the
+Every expected violation other than a deadlock or a TLC assertion names the
 property that must be violated, and that property is among those the run
-actually checks: an `INVARIANT` or `PROPERTY` of the check's configuration,
-an `inv` or temporal property of its Apalache options, or the assertion of
-its Apalache test.
+actually checks: an `INVARIANT` or `PROPERTY` of the check's configuration
+or a named `ASSUME` of its module, an `inv` or temporal property of its
+Apalache options, or the assertion of its Apalache test.
 
 ## Why it must hold
 

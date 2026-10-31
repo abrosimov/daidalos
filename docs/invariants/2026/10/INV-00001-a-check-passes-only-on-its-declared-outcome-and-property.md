@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00001"
-predicate: ""
+predicate: '∀ r ∈ R, e ∈ Exec(r): (e.timedOut ⇔ e.verdict = INCONCLUSIVE) ∧ (e.verdict = PASS ⇒ Matches(e))'
 severity: critical
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

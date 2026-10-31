@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00017"
-predicate: ""
+predicate: '∀ m ∈ M: ListedPaths(m) ⊆ Dir(m) ∧ {f ∈ Dir(m) : ext(f) ∈ {tla, cfg}} \ (Under(Reserved) ∪ Generated) ⊆ ListedPaths(m)'
 severity: high
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

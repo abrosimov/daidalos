@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00024"
-predicate: ""
+predicate: '∀ m ∈ M, c1, c2 ∈ Checks(m): c1.id = c2.id ⇒ c1 = c2'
 severity: medium
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00019"
-predicate: ""
+predicate: '∀ r ∈ R, e ∈ Exec(r): e.check.tool = PLUSCAL ∧ ¬e.timedOut ⇒ (e.observed.class = CURRENT ⇔ Normalise(Translate(text(e.check.module))) = Normalise(text(e.check.module)))'
 severity: high
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

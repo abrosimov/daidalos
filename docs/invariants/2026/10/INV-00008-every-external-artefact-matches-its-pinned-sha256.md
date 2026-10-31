@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00008"
-predicate: ""
+predicate: '∀ img ∈ I, p ∈ img.platforms, f ∈ External(img, p): ∃ pin ∈ Pins(img): f ∈ pin.files ∧ sha256(f) = pin.digest[p]'
 severity: critical
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

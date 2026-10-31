@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00014"
-predicate: ""
+predicate: '∀ m ∈ M: ((∃ c ∈ Checks(m): c.expect.class ∈ Violation) ⇒ m.policy ≠ ⊥) ∧ (m.policy ≠ ⊥ ⇒ m.policy ∈ Implemented)'
 severity: high
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

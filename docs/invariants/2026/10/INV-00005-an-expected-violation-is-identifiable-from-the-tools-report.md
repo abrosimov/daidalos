@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00005"
-predicate: ""
+predicate: '∀ m ∈ M, c ∈ Checks(m): Named(c) ⇒ (ReportsName(c.tool, c.expect.class) ∨ SameClass(c) = {c.expect.violates})'
 severity: critical
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

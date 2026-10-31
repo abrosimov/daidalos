@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00021"
-predicate: ""
+predicate: '∀ m ∈ M: (∀ c ∈ Checks(m), n ∈ Refs(c): Cardinality(Candidates(n, m, c.tool)) = 1) ∧ (∀ mod ∈ Modules(m): moduleName(mod.path) ∉ RegistryNames) ∧ (∀ f1, f2 ∈ ListedPaths(m) ∪ m.deps: moduleName(f1) = moduleName(f2) ⇒ f1 = f2)'
 severity: high
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

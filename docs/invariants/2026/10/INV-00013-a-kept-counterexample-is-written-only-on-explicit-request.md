@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00013"
-predicate: ""
+predicate: '∀ m ∈ M, c ∈ Checks(m), w ∈ Writes(Kept(m, c.id)): w.run.update ∧ KeepsTrace(m, c) ∧ w.exec.check = c ∧ Matches(w.exec)'
 severity: critical
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

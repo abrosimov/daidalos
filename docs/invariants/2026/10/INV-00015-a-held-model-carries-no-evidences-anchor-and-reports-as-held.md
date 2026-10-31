@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00015"
-predicate: ""
+predicate: '∀ m ∈ M: m.status = HELD ⇒ ({a ∈ Anchors(m) : a.relation = EVIDENCES} = {} ∧ ∀ o ∈ Outputs(m): o.status = HELD)'
 severity: high
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

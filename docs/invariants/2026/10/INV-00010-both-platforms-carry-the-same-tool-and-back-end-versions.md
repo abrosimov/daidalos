@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00010"
-predicate: ""
+predicate: '∀ img ∈ I, x ∈ Components(img): version(img, amd64, x) = version(img, arm64, x) ∧ sourceRevision(img, amd64, x) = sourceRevision(img, arm64, x)'
 severity: high
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00009"
-predicate: ""
+predicate: '∀ img ∈ I: Cardinality(DigestHistory(img.tag)) = 1'
 severity: high
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []

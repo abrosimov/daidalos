@@ -7,9 +7,9 @@ subtype: invariant
 retention: active
 aliases:
   - "INV-00011"
-predicate: ""
+predicate: '∀ x ∈ R ∪ ManifestRuns, f ∈ Written(x): (f ∈ Under(.build/) ∨ f ∈ Under(counterexamples/)) ∧ f ∉ ListedPaths(x.model) ∪ {manifest.txtpb}'
 severity: high
-status: prose
+status: formal
 supersedes: []
 superseded_by: []
 anchored_by: []
