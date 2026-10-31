@@ -69,9 +69,10 @@ open questions. Link the work it holds up in `blocks`.
 
 `Answered so far` is append-only and receives entries only before the note
 first lands: the `open-question` subtype declares no append-only section, so a
-landed question is answered in frontmatter alone
-([[how-a-stage-is-opened-when-its-note-has-landed]]). Findings and traces live
-in linked notes and in `tla-models/`, not in the question.
+landed question is answered in frontmatter alone (apme's decision "how a
+stage is opened when its note has landed", not distributed here). Findings
+and traces live in linked notes and in the model directory, not in the
+question.
 
 ## Resolve or supersede
 
