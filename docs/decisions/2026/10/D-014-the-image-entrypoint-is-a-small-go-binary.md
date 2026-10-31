@@ -9,7 +9,8 @@ aliases:
   - "D-014"
 status: proposed
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[D-027-the-entrypoint-stays-the-parent-of-the-tool-it-starts]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

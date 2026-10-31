@@ -9,7 +9,8 @@ aliases:
   - "D-024"
 status: proposed
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[D-030-a-rolling-upstream-build-is-pinned-by-its-build-tag-and-commit]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

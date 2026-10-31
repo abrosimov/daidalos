@@ -9,7 +9,8 @@ aliases:
   - "D-025"
 status: proposed
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[D-031-tlaps-for-arm64-uses-the-upstream-back-end-versions-built-from-source]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

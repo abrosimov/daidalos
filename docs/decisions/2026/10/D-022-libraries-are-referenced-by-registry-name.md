@@ -9,7 +9,8 @@ aliases:
   - "D-022"
 status: proposed
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[D-034-the-registry-states-which-tools-each-library-serves]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

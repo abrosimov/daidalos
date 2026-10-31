@@ -13,7 +13,8 @@ serves:
   - "[[formal-verifier#Otto the modelling agent]]"
 status: proposed
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[REQ-00032-pass-tool-outcomes-through-under-documented-defaults]]"
 anchored_by: []
 authorship: agent
 assistant: claude-fable-5-1

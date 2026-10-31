@@ -9,7 +9,8 @@ aliases:
   - "D-020"
 status: proposed
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[D-032-model-links-follow-the-repositorys-documentation-form]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

@@ -12,7 +12,8 @@ serves:
   - "[[formal-verifier#Mira the model author]]"
 status: proposed
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[REQ-00031-check-with-apalache-naming-a-violation-only-when-the-report-identifies-it]]"
 anchored_by: []
 authorship: agent
 assistant: claude-fable-5-1

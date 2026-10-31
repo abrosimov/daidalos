@@ -12,7 +12,8 @@ serves:
   - "[[formal-verifier#Petra the outside adopter]]"
 status: proposed
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[REQ-00034-the-template-checks-in-two-minutes-on-two-cpus]]"
 anchored_by: []
 authorship: agent
 assistant: claude-fable-5-1

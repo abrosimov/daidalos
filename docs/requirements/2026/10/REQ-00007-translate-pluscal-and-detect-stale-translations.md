@@ -12,7 +12,8 @@ serves:
   - "[[formal-verifier#Mira the model author]]"
 status: proposed
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[REQ-00037-translate-pluscal-without-touching-other-files-and-detect-stale-translations]]"
 anchored_by: []
 authorship: agent
 assistant: claude-fable-5-1

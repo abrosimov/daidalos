@@ -9,7 +9,8 @@ aliases:
   - "D-018"
 status: proposed
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[D-028-the-expected-outcome-vocabulary-read-from-exit-code-and-report]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

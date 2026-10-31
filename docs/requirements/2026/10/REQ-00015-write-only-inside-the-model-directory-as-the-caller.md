@@ -12,7 +12,8 @@ serves:
   - "[[formal-verifier#Mira the model author]]"
 status: proposed
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[REQ-00033-keep-implicit-tool-output-in-scratch-and-write-as-the-directory-owner]]"
 anchored_by: []
 authorship: agent
 assistant: claude-fable-5-1
