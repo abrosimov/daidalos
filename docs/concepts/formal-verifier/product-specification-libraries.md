@@ -10,9 +10,9 @@ status: wip
 authorship: agent
 assistant: claude-fable-5-1
 source_refs:
-  - "tlaplus/CommunityModules README and releases, fetched 2026-10-31"
-  - "apalache-mc/apalache docs/src/apalache/running.md section 3, fetched 2026-10-31"
-  - "tlaplus/Examples .github/workflows/CI.yml, fetched 2026-10-31"
+  - tlaplus/CommunityModules README and releases, fetched 2026-10-31
+  - apalache-mc/apalache docs/src/apalache/running.md section 3, fetched 2026-10-31
+  - tlaplus/Examples .github/workflows/CI.yml, fetched 2026-10-31
 fpf_patterns: []
 ---
 # Product specification — the library registry
