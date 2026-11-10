@@ -78,7 +78,22 @@ evidence — and the owner says the stage's deliverable is handed over. Stages
 - Stage 01 is to be handed to users at once, but with no remote repository
   ([[D-041-the-default-branch-is-master-and-work-lands-on-it-until-a-remote-exists]])
   and no publication before Stage 04, it reaches them only as an image built
-  locally from the repository.
+  locally from the repository. The remote is created and governed through
+  the owner's `gh-repo-settings` repository (an entry in
+  `stacks/abrosimov/repositories.tf`, delivered as a pull request and
+  applied by its CI; default branch `master`; a new repository is generated
+  from `repo-template` with an Apache-2.0 licence, a Renovate preset and a
+  CI workflow with the `required` check). A repository `abrosimov/daidalos`
+  already exists there — private, created 2026-10-22, one initial commit
+  holding a `.gitignore`, described as "formal system modelling tooling
+  based on TLA+ family", declared in `gh-repo-settings` as `"daidalos" = {}`
+  since its commit `c297e01` of 2026-11-01. It is this project's remote
+  ([[D-050-the-repository-is-called-daidalos]]); it already has an initial
+  commit, so the local history is rebased onto it rather than pushed as is,
+  and work is delivered by pull request from now on
+  ([[D-051-the-remote-is-daidalos-and-work-is-delivered-by-pull-request]]).
+  Its visibility becomes public ([[D-011-the-repository-is-public]]) when
+  the owner makes it so.
 - The tla2tools pin of
   [[D-030-a-rolling-upstream-build-is-pinned-by-its-build-tag-and-commit]]
   names a build that upstream deletes on its next push, and the mirror

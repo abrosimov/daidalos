@@ -7,7 +7,8 @@ subtype: open-question
 retention: active
 aliases:
   - "OQ-006"
-status: open
+status: resolved
+resolved_by: "[[D-050-the-repository-is-called-daidalos]]"
 supersedes:
   - "[[OQ-001-the-repository-name]]"
 blocks:

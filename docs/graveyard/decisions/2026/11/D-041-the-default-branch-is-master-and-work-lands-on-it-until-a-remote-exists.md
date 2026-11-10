@@ -4,12 +4,13 @@ created: 2026-11-01
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-041"
-status: accepted
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[D-051-the-remote-is-daidalos-and-work-is-delivered-by-pull-request]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

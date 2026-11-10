@@ -81,7 +81,13 @@ Not yet written: the owner writes it when opening the stage. Known now:
   names the image and the packages.
 - The remote repository exists
   ([[D-041-the-default-branch-is-master-and-work-lands-on-it-until-a-remote-exists]]);
-  the mirror and the release live there.
+  the mirror and the release live there. It is `abrosimov/daidalos`
+  ([[D-050-the-repository-is-called-daidalos]],
+  [[D-051-the-remote-is-daidalos-and-work-is-delivered-by-pull-request]]),
+  governed through the owner's `gh-repo-settings` repository and never by
+  hand on GitHub. Publication needs it public
+  ([[D-011-the-repository-is-public]]) and GitHub Actions enabled in its
+  entry, since the release workflow runs there.
 - The owner's go for the pull request to `tlaplus/tlapm` and for
   publication.
 
