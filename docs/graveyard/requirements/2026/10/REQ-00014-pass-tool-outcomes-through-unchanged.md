@@ -4,14 +4,14 @@ created: 2026-10-31
 language: en
 type: note
 subtype: requirement
-retention: active
+retention: buried
 aliases:
   - "REQ-00014"
 kind: functional
 serves:
   - "[[formal-verifier#Petra the outside adopter]]"
   - "[[formal-verifier#Otto the modelling agent]]"
-status: proposed
+status: superseded
 supersedes: []
 superseded_by:
   - "[[REQ-00032-pass-tool-outcomes-through-under-documented-defaults]]"

@@ -4,13 +4,13 @@ created: 2026-10-31
 language: en
 type: note
 subtype: requirement
-retention: active
+retention: buried
 aliases:
   - "REQ-00030"
 kind: quality
 serves:
   - "[[formal-verifier#Petra the outside adopter]]"
-status: proposed
+status: superseded
 supersedes: []
 superseded_by:
   - "[[REQ-00034-the-template-checks-in-two-minutes-on-two-cpus]]"

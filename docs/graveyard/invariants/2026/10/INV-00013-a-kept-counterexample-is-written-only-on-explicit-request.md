@@ -4,14 +4,15 @@ created: 2026-10-31
 language: en
 type: note
 subtype: invariant
-retention: active
+retention: buried
 aliases:
   - "INV-00013"
 predicate: '∀ m ∈ M, c ∈ Checks(m), w ∈ Writes(Kept(m, c.id)): w.run.update ∧ KeepsTrace(m, c) ∧ w.exec.check = c ∧ Matches(w.exec)'
 severity: critical
-status: formal
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[INV-00032-a-kept-counterexample-is-written-only-by-the-tool-on-request-or-on-an-unexpected-violation]]"
 anchored_by: []
 authorship: agent
 assistant: claude-fable-5-1

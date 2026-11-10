@@ -4,10 +4,12 @@ created: 2026-10-31
 language: en
 type: note
 subtype: open-question
-retention: active
+retention: buried
 aliases:
   - "OQ-001"
-status: open
+status: superseded
+superseded_by:
+  - "[[OQ-006-the-repository-name-and-its-candidates]]"
 blocks:
   - "[[D-015-one-text-protobuf-manifest-per-model-directory]]"
   - "[[D-026-the-image-is-published-to-ghcr-with-immutable-version-tags]]"

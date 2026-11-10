@@ -7,7 +7,8 @@ subtype: open-question
 retention: active
 aliases:
   - "OQ-002"
-status: open
+status: resolved
+resolved_by: "[[D-042-the-licence-is-apache-2-0]]"
 blocks:
   - "[[REQ-00028-anyone-can-pull-it]]"
 authorship: agent

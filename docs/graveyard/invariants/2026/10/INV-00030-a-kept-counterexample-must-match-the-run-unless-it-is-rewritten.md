@@ -4,14 +4,15 @@ created: 2026-10-31
 language: en
 type: note
 subtype: invariant
-retention: active
+retention: buried
 aliases:
   - "INV-00030"
 predicate: '(∀ r ∈ R, e ∈ Exec(r): KeepsTrace(r.model, e.check) ∧ e.verdict = PASS ⇒ (r.update ∨ (Kept(r.model, e.check.id) ≠ ⊥ ∧ bytes(Kept(r.model, e.check.id)) = bytes(Package(e))))) ∧ (∀ m ∈ M: KeptIds(m) ⊆ {c.id : c ∈ Checks(m) ∧ KeepsTrace(m, c)})'
 severity: critical
-status: formal
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[INV-00034-a-kept-counterexample-must-match-the-run-structurally-unless-it-is-rewritten]]"
 anchored_by: []
 authorship: agent
 assistant: claude-fable-5-1

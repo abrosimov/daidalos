@@ -4,13 +4,14 @@ created: 2026-10-31
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-031"
-status: proposed
+status: superseded
 supersedes:
   - "[[D-025-tlaps-for-arm64-is-built-from-source]]"
-superseded_by: []
+superseded_by:
+  - "[[D-043-tlaps-for-linux-arm64-is-built-from-a-fork-of-tlapm-and-the-changes-go-upstream]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

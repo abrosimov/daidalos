@@ -4,10 +4,10 @@ created: 2026-10-31
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-018"
-status: proposed
+status: superseded
 supersedes: []
 superseded_by:
   - "[[D-028-the-expected-outcome-vocabulary-read-from-exit-code-and-report]]"

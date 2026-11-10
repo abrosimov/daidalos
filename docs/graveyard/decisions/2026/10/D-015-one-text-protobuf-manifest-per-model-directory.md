@@ -4,12 +4,13 @@ created: 2026-10-31
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-015"
-status: proposed
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[D-045-every-schema-package-carries-the-suffix-v0-and-the-image-starts-at-0-1-0]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

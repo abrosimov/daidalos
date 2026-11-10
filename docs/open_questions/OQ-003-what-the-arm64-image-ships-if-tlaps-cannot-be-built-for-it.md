@@ -7,7 +7,8 @@ subtype: open-question
 retention: active
 aliases:
   - "OQ-003"
-status: open
+status: resolved
+resolved_by: "[[D-043-tlaps-for-linux-arm64-is-built-from-a-fork-of-tlapm-and-the-changes-go-upstream]]"
 blocks:
   - "[[D-025-tlaps-for-arm64-is-built-from-source]]"
   - "[[REQ-00024-two-platforms-with-identical-tools]]"

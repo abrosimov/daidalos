@@ -4,10 +4,12 @@ created: 2026-10-31
 language: en
 type: note
 subtype: open-question
-retention: active
+retention: buried
 aliases:
   - "OQ-004"
-status: open
+status: superseded
+superseded_by:
+  - "[[OQ-005-whether-a-judged-coverage-check-only-reports-or-requires-every-action-reached]]"
 blocks:
   - "[[REQ-00005-report-tlc-coverage]]"
   - "[[D-028-the-expected-outcome-vocabulary-read-from-exit-code-and-report]]"

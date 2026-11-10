@@ -4,13 +4,13 @@ created: 2026-10-31
 language: en
 type: note
 subtype: requirement
-retention: active
+retention: buried
 aliases:
   - "REQ-00007"
 kind: functional
 serves:
   - "[[formal-verifier#Mira the model author]]"
-status: proposed
+status: superseded
 supersedes: []
 superseded_by:
   - "[[REQ-00037-translate-pluscal-without-touching-other-files-and-detect-stale-translations]]"

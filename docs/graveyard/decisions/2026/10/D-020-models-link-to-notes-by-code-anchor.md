@@ -4,10 +4,10 @@ created: 2026-10-31
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-020"
-status: proposed
+status: superseded
 supersedes: []
 superseded_by:
   - "[[D-032-model-links-follow-the-repositorys-documentation-form]]"

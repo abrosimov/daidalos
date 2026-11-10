@@ -4,15 +4,16 @@ created: 2026-10-31
 language: en
 type: note
 subtype: requirement
-retention: active
+retention: buried
 aliases:
   - "REQ-00021"
 kind: functional
 serves:
   - "[[formal-verifier#Mira the model author]]"
-status: proposed
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[REQ-00038-keep-every-expected-violations-counterexample-and-compare-it-structurally]]"
 anchored_by: []
 authorship: agent
 assistant: claude-fable-5-1

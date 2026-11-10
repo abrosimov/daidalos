@@ -4,10 +4,10 @@ created: 2026-10-31
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-024"
-status: proposed
+status: superseded
 supersedes: []
 superseded_by:
   - "[[D-030-a-rolling-upstream-build-is-pinned-by-its-build-tag-and-commit]]"

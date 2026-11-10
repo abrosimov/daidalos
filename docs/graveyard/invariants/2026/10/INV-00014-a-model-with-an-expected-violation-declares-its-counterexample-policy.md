@@ -4,14 +4,15 @@ created: 2026-10-31
 language: en
 type: note
 subtype: invariant
-retention: active
+retention: buried
 aliases:
   - "INV-00014"
 predicate: '∀ m ∈ M: ((∃ c ∈ Checks(m): c.expect.class ∈ Violation) ⇒ m.policy ≠ ⊥) ∧ (m.policy ≠ ⊥ ⇒ m.policy ∈ Implemented)'
 severity: high
-status: formal
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[INV-00033-every-expected-violation-keeps-its-counterexample-and-no-policy-is-declared]]"
 anchored_by: []
 authorship: agent
 assistant: claude-fable-5-1

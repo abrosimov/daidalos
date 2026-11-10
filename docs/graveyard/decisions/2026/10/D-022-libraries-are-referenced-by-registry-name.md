@@ -4,10 +4,10 @@ created: 2026-10-31
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-022"
-status: proposed
+status: superseded
 supersedes: []
 superseded_by:
   - "[[D-034-the-registry-states-which-tools-each-library-serves]]"
