@@ -13,7 +13,9 @@ serves:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "pins-schema"
+  - "first-pins"
 authorship: agent
 assistant: claude-fable-5-1
 ---

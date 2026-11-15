@@ -1,0 +1,182 @@
+# proto-file: proto/daidalos/pins/v0/pins.proto
+# proto-message: daidalos.pins.v0.PinSet
+
+# Every external artefact of the image. The build verifies each against its
+# sha256 for the platform it builds and refuses a mismatch.
+# ariadne-kadmou[first-pins|implements|kadmos://oikos/requirements/2026/10/REQ-00025-every-artefact-is-verified-by-sha256.md]
+#
+# Only linux/amd64 is pinned; the linux/arm64 entries arrive with Stage 04.
+# The mirror does not exist yet, so every mirror_url is empty (WS-00024).
+# Every banner is absent until the first image build runs the tool and records
+# it (WS-00002).
+#
+# Two artefacts are rolling builds whose bytes upstream replaces under a moving
+# tag: tla2tools and tlapm. Each names the build it holds; the moving tag is only
+# where it was first fetched. Until the mirror exists, a rolling pin whose bytes
+# have moved is refreshed to what upstream serves at the time of pinning (D-052).
+
+# SANY, TLC and the PlusCal translator. Rolling build of tlaplus/tlaplus master:
+# CalVer tag 2026.11.15.002146 points at the commit below, and the jar under
+# v1.8.0 and rolling carried this digest on 2026-11-15.
+pin {
+  name: "tla2tools"
+  version: "2026.11.15.002146"
+  build {
+    repository: "https://github.com/tlaplus/tlaplus"
+    build_id: "2026.11.15.002146"
+    commit: "bc1b506bdcad80bb518bf3776a9161c34ff0fc4c"
+    moving_tag: "v1.8.0"
+    pinned_on: "2026-11-15"
+  }
+  artefact {
+    platform: PLATFORM_LINUX_AMD64
+    url: "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar"
+    mirror_url: ""
+    sha256: "7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f"
+    origin: ORIGIN_RELEASE
+  }
+  licence: "MIT"
+}
+
+# Apalache, an immutable release.
+pin {
+  name: "apalache"
+  version: "0.62.4"
+  build {
+    repository: "https://github.com/apalache-mc/apalache"
+    build_id: "v0.62.4"
+    commit: "7954daf7563a69cce9d0b89c8542e40bf46f7c6e"
+    moving_tag: ""
+    pinned_on: "2026-11-15"
+  }
+  artefact {
+    platform: PLATFORM_LINUX_AMD64
+    url: "https://github.com/apalache-mc/apalache/releases/download/v0.62.4/apalache-0.62.4.tgz"
+    mirror_url: ""
+    sha256: "b781b53bba32fac14ac2e02b0332e1dc2edc64cb7b850c0608d8142cc7aa2ef4"
+    origin: ORIGIN_RELEASE
+  }
+  licence: "Apache-2.0"
+}
+
+# TLAPS. Rolling pre-release of tlaplus/tlapm main, taken from upstream until
+# the owner's fork has its release (D-052). Upstream names the build only by the
+# run of its rolling-prerelease workflow: run 42922968513 built the commit below
+# and uploaded this archive on 2026-11-10; the tlapm binary in it embeds the
+# short hash ff40755.
+pin {
+  name: "tlapm"
+  version: "1.6.0-pre"
+  build {
+    repository: "https://github.com/tlaplus/tlapm"
+    build_id: "42922968513"
+    commit: "ff40755301b84455d368f9f8b13fe9fdb0bc9407"
+    moving_tag: "1.6.0-pre"
+    pinned_on: "2026-11-15"
+  }
+  artefact {
+    platform: PLATFORM_LINUX_AMD64
+    url: "https://github.com/tlaplus/tlapm/releases/download/1.6.0-pre/tlapm-1.6.0-pre-x86_64-linux-gnu.tar.gz"
+    mirror_url: ""
+    sha256: "99db29f119cb6f43ffed653b212ba2d005e5bf8e242c53468876cb0d08da6bcc"
+    origin: ORIGIN_RELEASE
+  }
+  # The back ends and the jars the archive bundles. Versions are those
+  # tlapm's deps/ build files name at the commit above, confirmed in the bytes
+  # where they carry one; digests are of the files in the archive.
+  component {
+    name: "z3"
+    version: "4.8.9"
+    path: "tlapm/lib/tlapm/backends/bin/z3"
+    sha256: "4321b0c0db1574a1e90881d9e097f12b8753d0c3e78b21a0155c77005a631436"
+  }
+  component {
+    name: "isabelle"
+    version: "Isabelle2025"
+    path: "tlapm/lib/tlapm/backends/Isabelle-install"
+  }
+  component {
+    name: "zenon"
+    version: "0.8.4"
+    path: "tlapm/lib/tlapm/backends/bin/zenon"
+    sha256: "2aa214cb532c9e1b834ad9152ab33fcd6ff54614f1a6543893ff97655ff43096"
+  }
+  component {
+    name: "ls4"
+    version: "1.0"
+    path: "tlapm/lib/tlapm/backends/bin/ls4"
+    sha256: "77c2ef25a03645f0a1b8f2286dc3fe9dc7ad777134086898803e12e0046e0f6c"
+  }
+  # A further binary beside the back ends. Neither tlapm's deps/ build files
+  # nor the tree at the commit above name its source or version, so the
+  # version stays empty.
+  component {
+    name: "ptl_to_trp"
+    version: ""
+    path: "tlapm/lib/tlapm/backends/bin/ptl_to_trp"
+    sha256: "fbcb8a422ed4a8d25f07700de7986c9b2748ff8812e4fafb6749232f0e49ba78"
+  }
+  # tlapm's own copy of the TLA+ tools, older than the tla2tools pin above.
+  component {
+    name: "tla2tools"
+    version: "2.0 2026-11-06"
+    path: "tlapm/lib/tlapm/backends/bin/tla2tools.jar"
+    sha256: "e1f11b75c4b5bc4478ba0ac5cb6ae28e40a01b0016bc33e0aa97da22dfdbcd7f"
+    commit: "d8fb231de4e4b5d02c1b2ed1ac759c086f694021"
+  }
+  # tlapm's own copy of Community Modules. Its manifest carries no version,
+  # so the version stays empty.
+  component {
+    name: "community-modules"
+    version: ""
+    path: "tlapm/lib/tlapm/stdlib/CommunityModules.jar"
+    sha256: "f9ceeef40e8fa7a7944329802256ecedc18c81658fb4e55768b093e0bc617e28"
+  }
+  licence: "BSD-2-Clause"
+}
+
+# Community Modules, an immutable release; the jar with its dependencies, which
+# TLC loads for the Java overrides.
+pin {
+  name: "community-modules"
+  version: "202610262215"
+  build {
+    repository: "https://github.com/tlaplus/CommunityModules"
+    build_id: "202610262215"
+    commit: "1805e9d5e1cef05d74806309fb87788e69b48f26"
+    moving_tag: ""
+    pinned_on: "2026-11-15"
+  }
+  artefact {
+    platform: PLATFORM_LINUX_AMD64
+    url: "https://github.com/tlaplus/CommunityModules/releases/download/202610262215/CommunityModules-deps.jar"
+    mirror_url: ""
+    sha256: "1c77d512e73ae9fde27103bee9115898fc9d62bea3a99313aeb5eb14c6284af6"
+    origin: ORIGIN_RELEASE
+  }
+  licence: "MIT"
+}
+
+# The one JDK every Java tool runs on: Eclipse Temurin 25, the version Apalache
+# 0.62.4 recommends (it accepts 21). The sha256 equals the release's
+# .sha256.txt asset. The source commit of a Temurin build is not published with
+# the release, so it stays empty.
+pin {
+  name: "jdk"
+  version: "25.0.5+8"
+  build {
+    repository: "https://github.com/adoptium/temurin25-binaries"
+    build_id: "jdk-25.0.5+8"
+    commit: ""
+    moving_tag: ""
+    pinned_on: "2026-11-15"
+  }
+  artefact {
+    platform: PLATFORM_LINUX_AMD64
+    url: "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5%2B8/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5_8.tar.gz"
+    mirror_url: ""
+    sha256: "68982529869257d0ee6b824ec5aa270ff8b118bb438670da0b97ebdab178d7fb"
+    origin: ORIGIN_RELEASE
+  }
+  licence: "GPL-2.0-only WITH Classpath-exception-2.0"
+}

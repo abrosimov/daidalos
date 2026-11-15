@@ -1,0 +1,120 @@
+// The pins file, toolchain/pins.txtpb: every external artefact the image
+// contains, written by people in the text format of protobuf. The image build
+// verifies each artefact against its sha256 and refuses a mismatch; the tools
+// report and the later CLI read the same file.
+// ariadne-kadmou[pins-schema|implements|kadmos://oikos/requirements/2026/10/REQ-00025-every-artefact-is-verified-by-sha256.md]
+syntax = "proto3";
+
+package daidalos.pins.v0;
+
+option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0;pinsv0";
+
+// One pins file. Its identity is the file at one commit of this repository.
+message PinSet {
+  // One pin per external artefact. Pin names are unique within the file.
+  repeated Pin pin = 1;
+}
+
+// One external artefact: a tool archive, a jar or the JDK.
+//
+// Extends apme's apme.tlamodels.v1.Pin (version, url, sha256, banner): the
+// version and banner keep their meaning; url and sha256 move into one Artefact
+// per platform, beside the mirror URL; the build identity, the bundled
+// components and the licence are added.
+message Pin {
+  // The artefact's identity in this repository: `tla2tools`, `apalache`,
+  // `tlapm`, `community-modules`, `jdk`. Lowercase, hyphenated.
+  string name = 1;
+  // The version people use to name the tool. For a build published under a
+  // moving tag: the build's immutable name when upstream gives one (the CalVer
+  // build tag of tla2tools), otherwise the release line the moving tag stands
+  // for (`1.6.0-pre`). A moving tag is never the version of a build; the bytes
+  // are named by `build`.
+  string version = 2;
+  // The upstream build the bytes come from.
+  BuildIdentity build = 3;
+  // The bytes, one entry per platform the image is built for. A platform has
+  // at most one entry; an entry for the platform being built must exist, or the
+  // build stops. A platform-independent artefact repeats its URL and digest
+  // per platform.
+  repeated Artefact artefact = 4;
+  // The first line the tool prints when asked for its version, recorded by the
+  // first image build that runs it. Absent until then.
+  optional string banner = 5;
+  // Parts bundled inside the artefact that the tools report names and that the
+  // platforms must agree on (back ends of tlapm, for example). Each is covered
+  // by the artefact's own sha256; none is fetched separately.
+  repeated Component component = 6;
+  // SPDX licence expression of the artefact as distributed.
+  string licence = 7;
+}
+
+// Where the bytes were built from. For an immutable release, the release tag
+// and the commit it points at; for a build published under a moving tag, the
+// identifier upstream gives that build, its commit, and the moving tag it was
+// first fetched under.
+message BuildIdentity {
+  // The upstream source repository, as an HTTPS URL.
+  string repository = 1;
+  // The identifier upstream gives the build: a CalVer build tag, a CI run ID,
+  // or the release tag of an immutable release.
+  string build_id = 2;
+  // The full 40-character lowercase hex commit the build was made from.
+  // Empty only when no source reveals it; the comment in the file says who
+  // fills it.
+  string commit = 3;
+  // The moving tag the artefact was first fetched under (`v1.8.0`,
+  // `1.6.0-pre`). Empty for an immutable release. Records where the bytes
+  // were found, not what they are.
+  string moving_tag = 4;
+  // The date the pin was taken from upstream, `YYYY-MM-DD` (UTC). A rolling
+  // pin is refreshed to what upstream serves at the time of pinning.
+  string pinned_on = 5;
+}
+
+// The bytes of one artefact for one platform.
+message Artefact {
+  Platform platform = 1;
+  // Where upstream serves the bytes.
+  string url = 2;
+  // Where this repository's own release serves the same bytes. Empty until the
+  // mirror exists; a build reads it when upstream no longer serves the pinned
+  // bytes.
+  string mirror_url = 3;
+  // Lowercase hex sha256 of the bytes at `url` and `mirror_url`; the build
+  // refuses a file that does not match.
+  string sha256 = 4;
+  Origin origin = 5;
+}
+
+// A platform the image is built for.
+enum Platform {
+  PLATFORM_UNSPECIFIED = 0;
+  PLATFORM_LINUX_AMD64 = 1;
+  PLATFORM_LINUX_ARM64 = 2;
+}
+
+// How the bytes of an artefact came to exist.
+enum Origin {
+  ORIGIN_UNSPECIFIED = 0;
+  // Downloaded as published by a release, upstream's or a fork's.
+  ORIGIN_RELEASE = 1;
+  // Built by this repository's pipeline from the source commit of `build`.
+  ORIGIN_BUILT_FROM_SOURCE = 2;
+}
+
+// A part bundled inside an artefact.
+message Component {
+  // `z3`, `isabelle`, `zenon`, `ls4`, ...
+  string name = 1;
+  // The part's own version. Empty when the bundled bytes carry none and no
+  // source names one; the comment in the file says so.
+  string version = 2;
+  // Path of the part inside the unpacked artefact.
+  string path = 3;
+  // Lowercase hex sha256 of the bundled file, where the part is one file.
+  // Informational: the artefact's sha256 is what the build verifies.
+  string sha256 = 4;
+  // The commit the part was built from, where the bundled bytes name one.
+  string commit = 5;
+}
