@@ -7,7 +7,7 @@ subtype: decision
 retention: active
 aliases:
   - "D-027"
-status: proposed
+status: accepted
 supersedes:
   - "[[D-014-the-image-entrypoint-is-a-small-go-binary]]"
 superseded_by: []
