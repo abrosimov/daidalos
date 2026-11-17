@@ -7,8 +7,9 @@
 #
 # Only linux/amd64 is pinned; the linux/arm64 entries arrive with Stage 04.
 # The mirror does not exist yet, so every mirror_url is empty (WS-00024).
-# Every banner is absent until the first image build runs the tool and records
-# it (WS-00002).
+# Each banner is the first line the tool printed when asked for its version in
+# the linux/amd64 image on 2026-11-17; the comment beside it says how it was
+# asked. A pin change records the new tool's banner with it.
 #
 # Two artefacts are rolling builds whose bytes upstream replaces under a moving
 # tag: tla2tools and tlapm. Each names the build it holds; the moving tag is only
@@ -35,6 +36,9 @@ pin {
     sha256: "7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f"
     origin: ORIGIN_RELEASE
   }
+  # TLC has no version option; its first line on every start is this banner
+  # (`java -cp tla2tools.jar tlc2.TLC -version`). SANY has no banner.
+  banner: "TLC2 Version 2026.11.15.002146 (rev: bc1b506)"
   licence: "MIT"
 }
 
@@ -56,6 +60,8 @@ pin {
     sha256: "b781b53bba32fac14ac2e02b0332e1dc2edc64cb7b850c0608d8142cc7aa2ef4"
     origin: ORIGIN_RELEASE
   }
+  # `apalache-mc version`
+  banner: "0.62.4"
   licence: "Apache-2.0"
 }
 
@@ -82,6 +88,8 @@ pin {
     sha256: "1fcb037a300929d4bed8539511f65073fc19762abd9cea5260fe91d0f2d617df"
     origin: ORIGIN_RELEASE
   }
+  # `tlapm --version`: the short hash of the source commit.
+  banner: "bf665f4"
   # The back ends and the jars the archive bundles. Versions are those
   # tlapm's deps/ build files name at the commit above, confirmed in the bytes
   # where they carry one; digests are of the files in the archive.
@@ -156,6 +164,10 @@ pin {
     sha256: "1c77d512e73ae9fde27103bee9115898fc9d62bea3a99313aeb5eb14c6284af6"
     origin: ORIGIN_RELEASE
   }
+  # A jar of modules, with no tool to ask. Its META-INF/MANIFEST.MF carries no
+  # version and the jar no version file; the manifest's one line naming the
+  # build is this one.
+  banner: "Created-By: 17.0.20.1+1 (Eclipse Adoptium)"
   licence: "MIT"
 }
 
@@ -180,5 +192,7 @@ pin {
     sha256: "68982529869257d0ee6b824ec5aa270ff8b118bb438670da0b97ebdab178d7fb"
     origin: ORIGIN_RELEASE
   }
+  # `java -version`
+  banner: "openjdk version \"25.0.5\" 2026-10-20 LTS"
   licence: "GPL-2.0-only WITH Classpath-exception-2.0"
 }

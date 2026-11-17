@@ -19,7 +19,7 @@ depends_on:
   - "[[WS-00001-pins-and-library-registry-schemas-with-the-first-pins]]"
   - "[[WS-00003-verifier-dispatch-with-the-documented-defaults]]"
 agent: "software-engineer-go"
-status: planned
+status: done
 supersedes: []
 superseded_by: []
 authorship: agent

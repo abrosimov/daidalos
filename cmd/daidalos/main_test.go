@@ -5,11 +5,17 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/abrosimov/daidalos/internal/execution"
+	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
+	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
+	"github.com/abrosimov/daidalos/internal/toolsreport"
 )
 
 type recordedRun struct {
@@ -26,9 +32,67 @@ func fakeVerifier(code int, err error) (runVerifier, *[]recordedRun) {
 }
 
 func runEntrypoint(start runVerifier, args ...string) (int, string, string) {
+	return runEntrypointReporting(start, func() (*toolsv0.ToolsReport, error) {
+		return nil, errors.New("no tools report in this test")
+	}, args...)
+}
+
+func runEntrypointReporting(start runVerifier, report reportTools, args ...string) (int, string, string) {
 	var stdout, stderr bytes.Buffer
-	code := run(args, &stdout, &stderr, start)
+	code := run(args, &stdout, &stderr, start, report)
 	return code, stdout.String(), stderr.String()
+}
+
+var testReport = &toolsv0.ToolsReport{
+	ImageVersion: "0.1.0-dev",
+	Platform:     pinsv0.Platform_PLATFORM_LINUX_AMD64,
+	Tool:         []*toolsv0.ToolEntry{{Name: "tla2tools", Version: "2026.11.15.002146", Sha256: strings.Repeat("a", 64), Banner: "TLC2 Version 2026.11.15.002146 (rev: bc1b506)"}},
+	VerifierDefaults: []*toolsv0.VerifierDefaults{{Verifier: toolsv0.Verifier_VERIFIER_TLAPM,
+		Injected: []*toolsv0.InjectedDefault{{Option: "--strict", Reason: "a failed or incomplete proof exits non-zero"}}}},
+}
+
+func TestToolsWritesTheReportAsTextAndStartsNoTool(t *testing.T) {
+	start, runs := fakeVerifier(0, nil)
+	var want bytes.Buffer
+	require.NoError(t, toolsreport.WriteText(&want, testReport))
+
+	code, stdout, stderr := runEntrypointReporting(start, func() (*toolsv0.ToolsReport, error) { return testReport, nil }, "tools")
+
+	require.Equal(t, 0, code, stderr)
+	require.Equal(t, want.String(), stdout)
+	require.Empty(t, stderr)
+	require.Empty(t, *runs)
+}
+
+func TestToolsWithTheJSONFlagWritesTheReportAsProtobufJSON(t *testing.T) {
+	start, _ := fakeVerifier(0, nil)
+
+	code, stdout, stderr := runEntrypointReporting(start, func() (*toolsv0.ToolsReport, error) { return testReport, nil }, "tools", "--json")
+
+	require.Equal(t, 0, code, stderr)
+	var got toolsv0.ToolsReport
+	require.NoError(t, protojson.Unmarshal([]byte(stdout), &got))
+	require.True(t, proto.Equal(testReport, &got), stdout)
+}
+
+func TestToolsExitsWithTheRunFailedCodeWhenThePinsCannotBeRead(t *testing.T) {
+	start, _ := fakeVerifier(0, nil)
+	unreadable := errors.New("reading the pins file: open /opt/daidalos/pins.txtpb: no such file or directory")
+
+	code, stdout, stderr := runEntrypointReporting(start, func() (*toolsv0.ToolsReport, error) { return nil, unreadable }, "tools")
+
+	require.Equal(t, int(execution.ExitRunFailed), code)
+	require.Empty(t, stdout)
+	require.Equal(t, "daidalos: error: "+unreadable.Error()+"\n", stderr)
+}
+
+func TestToolsRefusesAnArgumentWithTheUsageCode(t *testing.T) {
+	start, _ := fakeVerifier(0, nil)
+
+	code, _, stderr := runEntrypointReporting(start, func() (*toolsv0.ToolsReport, error) { return testReport, nil }, "tools", "--yaml")
+
+	require.Equal(t, int(execution.ExitUsage), code)
+	require.Contains(t, stderr, "daidalos: error: unknown flag --yaml")
 }
 
 func TestAnUnknownVerifierNameExitsWithTheUsageCodeNamesTheVerifiersAndStartsNoTool(t *testing.T) {

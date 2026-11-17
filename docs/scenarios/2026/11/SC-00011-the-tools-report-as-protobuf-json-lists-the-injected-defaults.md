@@ -15,7 +15,8 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "tools-report-json-lists-the-defaults"
 authorship: agent
 assistant: claude-fable-5-1
 ---

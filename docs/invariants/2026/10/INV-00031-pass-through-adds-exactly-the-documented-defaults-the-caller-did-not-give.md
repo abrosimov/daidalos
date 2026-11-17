@@ -14,6 +14,8 @@ supersedes: []
 superseded_by: []
 anchored_by:
   - "defaults-the-caller-did-not-give"
+  - "reported-defaults"
+  - "reported-defaults-are-the-added-ones"
 authorship: agent
 assistant: claude-fable-5-1
 ---

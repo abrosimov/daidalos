@@ -12,7 +12,8 @@ severity: critical
 status: formal
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "tools-report-entries-carry-a-sha256"
 authorship: agent
 assistant: claude-fable-5-1
 ---

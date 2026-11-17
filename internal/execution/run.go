@@ -174,9 +174,8 @@ func prepareScratch(workDir string, v Verifier) (Scratch, func(), error) {
 // layOutScratch gives each run its own temporary directory and TLC its own
 // metadata directory, as TLC's default does, and every tool one home.
 func layOutScratch(root string, v Verifier) (Scratch, error) {
-	tmpRoot := filepath.Join(root, "tmp")
-	home := filepath.Join(root, "home")
-	isabelleHomeUser := filepath.Join(home, ".isabelle")
+	tmpRoot := filepath.Join(root, scratchTmpDir)
+	isabelleHomeUser := scratchUnder(root, "").IsabelleHomeUser
 	for _, dir := range []string{tmpRoot, isabelleHomeUser} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return Scratch{}, fmt.Errorf("creating the scratch directory %s: %w", dir, err)
@@ -186,11 +185,18 @@ func layOutScratch(root string, v Verifier) (Scratch, error) {
 	if err != nil {
 		return Scratch{}, fmt.Errorf("creating the run's temporary directory under %s: %w", tmpRoot, err)
 	}
+	return scratchUnder(root, filepath.Base(tmp)), nil
+}
+
+const scratchTmpDir = "tmp"
+
+func scratchUnder(root, run string) Scratch {
+	home := filepath.Join(root, "home")
 	return Scratch{
-		TmpDir:           tmp,
-		MetaDir:          filepath.Join(root, "states", filepath.Base(tmp)),
+		TmpDir:           filepath.Join(root, scratchTmpDir, run),
+		MetaDir:          filepath.Join(root, "states", run),
 		OutDir:           filepath.Join(root, "apalache-out"),
 		Home:             home,
-		IsabelleHomeUser: isabelleHomeUser,
-	}, nil
+		IsabelleHomeUser: filepath.Join(home, ".isabelle"),
+	}
 }
