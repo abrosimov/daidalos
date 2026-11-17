@@ -14,7 +14,9 @@ serves:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "registry-schema"
+  - "first-registry"
 authorship: agent
 assistant: claude-fable-5-1
 ---

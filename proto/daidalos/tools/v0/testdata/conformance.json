@@ -1,0 +1,117 @@
+{
+  "imageVersion": "0.0.0-dev.example",
+  "platform": "PLATFORM_LINUX_AMD64",
+  "tool": [
+    {
+      "name": "example-rolling-tool",
+      "version": "2026.01.02.030405",
+      "build": {
+        "repository": "https://example.invalid/upstream/rolling-tool",
+        "buildId": "2026.01.02.030405",
+        "commit": "1111111111111111111111111111111111111111",
+        "movingTag": "rolling",
+        "pinnedOn": "2026-01-02"
+      },
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "banner": "Example Rolling Tool 2026.01.02.030405 (rev: 1111111)",
+      "component": [
+        {
+          "name": "example-back-end",
+          "version": "1.2.3",
+          "path": "tool/lib/backends/bin/back-end",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "commit": "2222222222222222222222222222222222222222"
+        }
+      ]
+    },
+    {
+      "name": "example-fixed-jar",
+      "version": "1.0.0",
+      "build": {
+        "repository": "https://example.invalid/upstream/fixed-jar",
+        "buildId": "v1.0.0",
+        "commit": "3333333333333333333333333333333333333333",
+        "pinnedOn": "2026-01-02"
+      },
+      "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "banner": "Example Fixed Jar 1.0.0"
+    }
+  ],
+  "library": [
+    {
+      "name": "example-standard",
+      "pin": "example-fixed-jar",
+      "version": "1.0.0",
+      "moduleCount": 1
+    },
+    {
+      "name": "example-library",
+      "pin": "example-rolling-tool",
+      "version": "2026.01.02.030405",
+      "moduleCount": 2
+    }
+  ],
+  "verifierDefaults": [
+    {
+      "verifier": "VERIFIER_SANY",
+      "injected": [
+        {
+          "option": "-Djava.io.tmpdir",
+          "value": "<scratch>/tmp",
+          "reason": "SANY's unpacked modules do not race between runs."
+        },
+        {
+          "option": "-error-codes",
+          "reason": "A parse error exits non-zero."
+        },
+        {
+          "option": "-DTLA-Library",
+          "value": "<registry directories>",
+          "reason": "Registry modules resolve without a flag from the caller."
+        }
+      ]
+    },
+    {
+      "verifier": "VERIFIER_TLC",
+      "injected": [
+        {
+          "option": "-metadir",
+          "value": "<scratch>/states",
+          "reason": "No states/ directory is left beside the specification."
+        },
+        {
+          "option": "-noGenerateSpecTE",
+          "reason": "No trace-exploration specification is left beside the specification."
+        }
+      ]
+    },
+    {
+      "verifier": "VERIFIER_PCAL",
+      "injected": [
+        {
+          "option": "-nocfg",
+          "reason": "The configuration a check names is not overwritten."
+        }
+      ]
+    },
+    {
+      "verifier": "VERIFIER_APALACHE",
+      "injected": [
+        {
+          "option": "--out-dir",
+          "value": "<scratch>/apalache-out",
+          "reason": "No _apalache-out/ directory is left in the working directory."
+        }
+      ]
+    },
+    {
+      "verifier": "VERIFIER_TLAPM",
+      "injected": [
+        {
+          "option": "--strict",
+          "reason": "A failed or incomplete proof exits non-zero."
+        }
+      ]
+    }
+  ]
+}

@@ -16,7 +16,7 @@ verifies:
   - "[[INV-00008-every-external-artefact-matches-its-pinned-sha256]]"
 depends_on: []
 agent: "api-designer"
-status: planned
+status: in-progress
 supersedes: []
 superseded_by: []
 authorship: agent

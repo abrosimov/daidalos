@@ -1,0 +1,87 @@
+// The report of the image's `tools` command: every pinned tool and library
+// with the sha256 it was verified against, the image's version and platform,
+// and per verifier the defaults a pass-through run adds. Written by the image
+// as protobuf JSON with the machine-readable flag; the text form renders the
+// same content.
+// ariadne-kadmou[tools-report-schema|implements|kadmos://oikos/requirements/2026/10/REQ-00013-report-the-tools-inside.md]
+syntax = "proto3";
+
+package daidalos.tools.v0;
+
+import "daidalos/pins/v0/pins.proto";
+
+option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0;toolsv0";
+
+// One report, for one image on one platform. The report is a projection of
+// the pins file, the registry and the defaults table baked into the image; it
+// is the same on every run of the same image.
+message ToolsReport {
+  // The image's own version: `0.1.0` and later for a published image, a
+  // development version before publication.
+  string image_version = 1;
+  // The platform the image runs on.
+  daidalos.pins.v0.Platform platform = 2;
+  // One entry per pin of the pins file, in the order of the pins file.
+  repeated ToolEntry tool = 3;
+  // One entry per library of the registry, in the order of the registry.
+  repeated LibraryEntry library = 4;
+  // One entry per verifier, in the order of the Verifier enum.
+  repeated VerifierDefaults verifier_defaults = 5;
+}
+
+// One pinned artefact, as verified for this platform.
+message ToolEntry {
+  // The pin's name (`tla2tools`, `apalache`, `tlapm`, `community-modules`,
+  // `jdk`).
+  string name = 1;
+  string version = 2;
+  daidalos.pins.v0.BuildIdentity build = 3;
+  // The sha256 of this platform's artefact the build verified. Never empty.
+  string sha256 = 4;
+  // The banner the pin records.
+  string banner = 5;
+  // The pin's bundled parts (tlapm's back ends, for example).
+  repeated daidalos.pins.v0.Component component = 6;
+}
+
+// One library of the registry.
+message LibraryEntry {
+  // The registry name (`standard-modules`, `community-modules`, `apalache`,
+  // `tlaps`).
+  string name = 1;
+  // The pin whose artefact holds the modules, and that pin's version.
+  string pin = 2;
+  string version = 3;
+  // The number of modules the registry lists for the library.
+  uint32 module_count = 4;
+}
+
+// The defaults one verifier's pass-through run adds when the caller does not
+// give the same option.
+message VerifierDefaults {
+  Verifier verifier = 1;
+  // In the order the entrypoint adds them. A default shared by every Java tool
+  // is listed under each Java verifier.
+  repeated InjectedDefault injected = 2;
+}
+
+// One default the entrypoint adds.
+message InjectedDefault {
+  // The option or setting as the tool receives it (`-error-codes`,
+  // `--strict`, `-Djava.io.tmpdir`, the classpath).
+  string option = 1;
+  // Its value, as the entrypoint resolves it in this image; empty for a flag.
+  string value = 2;
+  // Why the default is added, in one sentence.
+  string reason = 3;
+}
+
+// A verifier the entrypoint starts.
+enum Verifier {
+  VERIFIER_UNSPECIFIED = 0;
+  VERIFIER_SANY = 1;
+  VERIFIER_TLC = 2;
+  VERIFIER_PCAL = 3;
+  VERIFIER_APALACHE = 4;
+  VERIFIER_TLAPM = 5;
+}

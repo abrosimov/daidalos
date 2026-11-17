@@ -1,0 +1,28 @@
+# proto-file: proto/daidalos/registry/v0/registry.proto
+# proto-message: daidalos.registry.v0.LibraryRegistry
+
+# Conformance example of the registry schema: an implicit library and a
+# declared one, modules inside a jar and inside an archive directory, a module
+# every tool resolves and one no tool resolves. The names are illustrative;
+# the real registry is toolchain/registry.txtpb.
+
+library {
+  name: "example-standard"
+  implicit: true
+  pin: "example-fixed-jar"
+  pin_build_id: "v1.0.0"
+  location: "fixed.jar!/StandardModules"
+  module { name: "ExampleNaturals" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
+}
+
+library {
+  name: "example-library"
+  implicit: false
+  pin: "example-rolling-tool"
+  pin_build_id: "2026.01.02.030405"
+  location: "tool/lib/stdlib"
+  module { name: "ExampleTheorems" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
+  # Shipped by the artefact and resolved by no tool in a run of the image;
+  # listed so that a model's module of the same name is refused.
+  module { name: "ExampleShipped" }
+}

@@ -1,0 +1,80 @@
+# proto-file: proto/daidalos/pins/v0/pins.proto
+# proto-message: daidalos.pins.v0.PinSet
+
+# Conformance example of the pins schema: every field set at least once, both
+# platforms, both origins, a rolling and an immutable build. The values are
+# illustrative and name no real artefact: hosts are under example.invalid and
+# digests are repeated hex digits. The real pins are toolchain/pins.txtpb.
+
+# A rolling build: the moving tag is only where the bytes were first fetched,
+# and the build is named by its upstream identifier and commit.
+pin {
+  name: "example-rolling-tool"
+  version: "2026.01.02.030405"
+  build {
+    repository: "https://example.invalid/upstream/rolling-tool"
+    build_id: "2026.01.02.030405"
+    commit: "1111111111111111111111111111111111111111"
+    moving_tag: "rolling"
+    pinned_on: "2026-01-02"
+  }
+  artefact {
+    platform: PLATFORM_LINUX_AMD64
+    url: "https://example.invalid/upstream/rolling-tool/releases/download/rolling/tool-x86_64.tar.gz"
+    mirror_url: "https://example.invalid/daidalos/releases/download/pins-2026-01-02/tool-x86_64.tar.gz"
+    sha256: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    origin: ORIGIN_RELEASE
+  }
+  # Upstream publishes no arm64 build; this repository builds one from the
+  # same commit.
+  artefact {
+    platform: PLATFORM_LINUX_ARM64
+    url: "https://example.invalid/daidalos/releases/download/pins-2026-01-02/tool-aarch64.tar.gz"
+    mirror_url: "https://example.invalid/daidalos/releases/download/pins-2026-01-02/tool-aarch64.tar.gz"
+    sha256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    origin: ORIGIN_BUILT_FROM_SOURCE
+  }
+  banner: "Example Rolling Tool 2026.01.02.030405 (rev: 1111111)"
+  component {
+    name: "example-back-end"
+    version: "1.2.3"
+    path: "tool/lib/backends/bin/back-end"
+    sha256: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    commit: "2222222222222222222222222222222222222222"
+  }
+  component {
+    name: "example-directory-part"
+    version: "Example2026"
+    path: "tool/lib/backends/part-install"
+  }
+  licence: "BSD-2-Clause"
+}
+
+# An immutable release, platform-independent: the same URL and digest are
+# repeated per platform.
+pin {
+  name: "example-fixed-jar"
+  version: "1.0.0"
+  build {
+    repository: "https://example.invalid/upstream/fixed-jar"
+    build_id: "v1.0.0"
+    commit: "3333333333333333333333333333333333333333"
+    moving_tag: ""
+    pinned_on: "2026-01-02"
+  }
+  artefact {
+    platform: PLATFORM_LINUX_AMD64
+    url: "https://example.invalid/upstream/fixed-jar/releases/download/v1.0.0/fixed.jar"
+    mirror_url: ""
+    sha256: "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    origin: ORIGIN_RELEASE
+  }
+  artefact {
+    platform: PLATFORM_LINUX_ARM64
+    url: "https://example.invalid/upstream/fixed-jar/releases/download/v1.0.0/fixed.jar"
+    mirror_url: ""
+    sha256: "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    origin: ORIGIN_RELEASE
+  }
+  licence: "MIT"
+}

@@ -1,0 +1,66 @@
+// The library registry, toolchain/registry.txtpb: the libraries a model may
+// use beyond its own modules, their modules, and which tools resolve each
+// module, written by people in the text format of protobuf. Model validation
+// reads it to resolve module references per tool; the entrypoint reads it to
+// build each tool's search path.
+// ariadne-kadmou[registry-schema|implements|kadmos://oikos/requirements/2026/10/REQ-00002-parse-with-sany.md]
+syntax = "proto3";
+
+package daidalos.registry.v0;
+
+option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/registry/v0;registryv0";
+
+// One registry file. Its identity is the file at one commit of this repository.
+message LibraryRegistry {
+  // Library names are unique within the file.
+  repeated Library library = 1;
+}
+
+// One library: a set of modules shipped inside one pinned artefact.
+message Library {
+  // The name a manifest's `libraries` field uses (`community-modules`,
+  // `apalache`, `tlaps`). The standard modules carry the name
+  // `standard-modules` and `implicit: true`.
+  string name = 1;
+  // True for the library every model may use without declaring it (the
+  // standard modules). A manifest does not need to name it.
+  bool implicit = 2;
+  // The `name` of the pin, in the pins file, whose artefact holds the modules.
+  string pin = 3;
+  // The `build.build_id` of the pin the module list was enumerated from. A
+  // library whose `pin_build_id` differs from the pin's current build is
+  // stale: a pin change re-enumerates the library. The build ID rather than
+  // the version, because a rolling pin is refreshed under an unchanged version.
+  string pin_build_id = 4;
+  // Where the module files are inside the pinned artefact: a directory of the
+  // unpacked archive, or `<jar path>!/<directory>` for modules inside a jar.
+  string location = 5;
+  // Every module the artefact ships at `location`. A module name appears in at
+  // most one library of the registry, so that a name resolves to one library;
+  // a model's own module of the same name is refused.
+  repeated Module module = 6;
+}
+
+// One module of a library.
+message Module {
+  // The TLA+ module name, without `.tla`.
+  string name = 1;
+  // The tools that resolve this module name, in a run of the image, to this
+  // library. Resolving means the tool's module lookup finds the module; it
+  // does not mean the tool supports every operator the module defines. A tool
+  // may load its own bundled copy of the module (Apalache's and tlapm's copies
+  // of the standard modules). A module no tool resolves is still listed, so
+  // that a model's module of that name is refused. Unordered; no tool appears
+  // twice.
+  repeated Tool tool = 2;
+}
+
+// A tool that resolves modules. The PlusCal translator resolves none and is
+// not listed.
+enum Tool {
+  TOOL_UNSPECIFIED = 0;
+  TOOL_SANY = 1;
+  TOOL_TLC = 2;
+  TOOL_APALACHE = 3;
+  TOOL_TLAPM = 4;
+}

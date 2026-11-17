@@ -1,0 +1,147 @@
+# proto-file: proto/daidalos/registry/v0/registry.proto
+# proto-message: daidalos.registry.v0.LibraryRegistry
+
+# The libraries a model may use beyond its own modules, and which tools resolve
+# each module in a run of the image. A module name appears in one library only;
+# a model's module of the same name is refused.
+# ariadne-kadmou[first-registry|implements|kadmos://oikos/requirements/2026/10/REQ-00002-parse-with-sany.md]
+#
+# The module lists are the .tla files of the pinned artefacts, read on
+# 2026-11-15 from the bytes whose sha256 the pins file names. The tool lists
+# follow D-034: every library is on the search path of SANY and TLC; Apalache
+# resolves its own modules, its bundled copies of the standard modules and the
+# Community Modules it rewires; tlapm resolves the modules it builds in or ships
+# in its stdlib directory. Where a tool resolves a name to its own bundled copy,
+# the name is listed once, under the library that defines it.
+
+# The standard modules, as tla2tools.jar ships them. Apalache's jar bundles its
+# own copies of all of them except _CBORTrace. tlapm builds in Naturals,
+# Integers, Reals, Sequences and TLC, and ships its own Bags, FiniteSets and
+# RealTime.
+#
+# Json is also shipped by Community Modules (the CommunityModules-deps.jar of
+# the pin). It is listed here once; which copy SANY and TLC load when both are
+# on the path is to be observed at the first image build (WS-00002).
+library {
+  name: "standard-modules"
+  implicit: true
+  pin: "tla2tools"
+  pin_build_id: "2026.11.15.002146"
+  location: "tla2tools.jar!/tla2sany/StandardModules"
+  module { name: "Bags" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
+  module { name: "FiniteSets" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
+  module { name: "Integers" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
+  module { name: "Json" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "Naturals" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
+  module { name: "Randomization" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "RealTime" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
+  module { name: "Reals" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
+  module { name: "Sequences" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
+  module { name: "TLC" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
+  module { name: "TLCExt" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "Toolbox" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  # Modules the tools use for trace exploration and counterexample output.
+  module { name: "_CBORTrace" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "_DotTrace" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "_JsonTrace" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "_Possible" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "_TLAPlusCounterExample" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "_TLCActionTrace" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "_TLCTESpec" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "_TLCTrace" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "_TLCTracePlain" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+}
+
+# Community Modules. Apalache resolves the five modules it rewires to its own
+# definitions (StandardLibrary.wiredModules of Apalache 0.62.4); tlapm ships its
+# own Folds, Functions and FunctionTheorems in its stdlib directory.
+library {
+  name: "community-modules"
+  implicit: false
+  pin: "community-modules"
+  pin_build_id: "202610262215"
+  location: "CommunityModules-deps.jar!/"
+  module { name: "BagsExt" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "Bitwise" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "CBOR" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "CSV" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "Combinatorics" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "DifferentialEquations" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "DyadicRationals" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "FiniteSetsExt" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "FiniteSetsExtTheorems" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "FiniteSetsExtTheorems_proofs" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "Folds" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
+  module { name: "FoldsTheorems" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "FoldsTheorems_proofs" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "FunctionTheorems" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
+  module { name: "FunctionTheorems_proofs" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "Functions" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
+  module { name: "GraphTheorems" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "GraphTheorems_proofs" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "GraphViz" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "Graphs" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "HTML" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "IOUtils" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "Quorum" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "QuorumTheorems" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "QuorumTheorems_proofs" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "Relation" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "SVG" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "SequencesExt" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "SequencesExtTheorems" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "SequencesExtTheorems_proofs" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "ShiViz" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "Statistics" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "UndirectedGraphs" tool: [TOOL_SANY, TOOL_TLC] }
+  module { name: "VectorClocks" tool: [TOOL_SANY, TOOL_TLC] }
+}
+
+# The Apalache modules, shipped inside apalache.jar beside Apalache's copies of
+# the standard modules (listed under standard-modules). The modules whose names
+# start with two underscores are Apalache's internal and rewiring modules; they
+# are listed so that no model module takes their names.
+library {
+  name: "apalache"
+  implicit: false
+  pin: "apalache"
+  pin_build_id: "v0.62.4"
+  location: "apalache-0.62.4/lib/apalache.jar!/tla2sany/StandardModules"
+  module { name: "Apalache" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "DummyForIntegrationTests" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "Option" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "Variants" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "__apalache_folds" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "__apalache_internal" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "__rewire_bags_ext_in_apalache" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "__rewire_bags_in_apalache" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "__rewire_finite_sets_ext_in_apalache" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "__rewire_folds_in_apalache" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "__rewire_functions_in_apalache" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "__rewire_sequences_ext_in_apalache" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "__rewire_sequences_in_apalache" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+  module { name: "__rewire_tlc_in_apalache" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
+}
+
+# The TLAPS library, as the tlapm archive ships it in its stdlib directory.
+# The same directory also holds tlapm's own Bags, FiniteSets, RealTime, Folds,
+# Functions and FunctionTheorems (listed under the libraries that define them)
+# and a CommunityModules.jar.
+library {
+  name: "tlaps"
+  implicit: false
+  pin: "tlapm"
+  pin_build_id: "42922968513"
+  location: "tlapm/lib/tlapm/stdlib"
+  module { name: "BagsTheorems" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
+  module { name: "BagsTheorems_proofs" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
+  module { name: "FiniteSetTheorems" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
+  module { name: "FiniteSetTheorems_proofs" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
+  module { name: "NaturalsInduction" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
+  module { name: "NaturalsInduction_proofs" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
+  module { name: "SequenceTheorems" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
+  module { name: "SequenceTheorems_proofs" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
+  module { name: "TLAPS" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
+  module { name: "WellFoundedInduction" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
+  module { name: "WellFoundedInduction_proofs" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
+}
