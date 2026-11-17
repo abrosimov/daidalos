@@ -16,6 +16,7 @@ superseded_by: []
 anchored_by:
   - "manifest-declares-no-counterexample-policy"
   - "validation-refuses-a-counterexample-policy"
+  - "every-expected-violation-keeps-its-counterexample"
 authorship: agent
 assistant: claude-fable-5-1
 ---

@@ -87,6 +87,7 @@ it.
 | `Counter_nolock.cfg` | the same instance with the lock removed (`UseLock = FALSE`): `MutualExclusion` fails |
 | `Counter_done.cfg` | the instance of `Counter.cfg` checking `NeverAllDone`, which fails: every process can finish |
 | `Counter_sim.cfg` | three processes, three increments each, with the lock, for simulation |
+| `counterexamples/` | the kept counterexample of each check that expects a violation, written by `check --update-kept` |
 | `.gitignore` | keeps the tools' scratch out of version control |
 
 The constant `UseLock` says whether a process waits for the lock before it
@@ -121,6 +122,24 @@ so the bounded Apalache check reaches every reachable state. The template
 has no TLC coverage check, because coverage admits no expected outcome yet,
 and no Apalache simulation, because the pinned Apalache cannot repeat a
 simulation from a seed.
+
+Every check that expects a violation keeps its counterexample in
+`counterexamples/<check id>.json`: what the tool reported (the violation, the
+property it names, the state counts and the trace's length) and the trace
+itself. `check` compares each run's counterexample with the kept one and
+fails the check when the file is missing or differs, naming what differs;
+whitespace and key order do not count. For the Apalache contrast only the
+violation, the property and the length are compared, because the pinned
+Apalache can return a different trace of the same length on every run. The
+files are written by the tool, never by hand: after a change that moves a
+counterexample on purpose, run `check --update-kept <check id>`, which
+rewrites the kept files of the selected checks whose outcome matched and
+nothing else, and commit the result. If a check that expects its property to
+hold is violated, the run fails and writes that trace to
+`counterexamples/<check id>.json`; `validate` and `check` then refuse the
+directory until you either change the check to expect the violation, as a
+`KIND_FINDING` whose `notes` name where the finding is recorded, or repair the
+model and delete the file.
 
 ## Running the tools
 

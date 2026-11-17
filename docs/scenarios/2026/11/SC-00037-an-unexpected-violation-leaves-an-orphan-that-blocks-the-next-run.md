@@ -15,7 +15,8 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "unexpected-violation-leaves-an-orphan-that-blocks-the-next-run"
 authorship: agent
 assistant: claude-fable-5-1
 ---

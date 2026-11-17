@@ -9,11 +9,12 @@ aliases:
   - "INV-00032"
 predicate: '∀ m ∈ M, c ∈ Checks(m), w ∈ Writes(Kept(m, c.id)): w.exec.check = c ∧ ((w.run.update ∧ c.expect.class ∈ Violation ∧ Matches(w.exec)) ∨ (c.expect.class ∈ Holding ∧ w.exec.observed.class ∈ Violation ∧ w.exec.verdict = FAIL))'
 severity: critical
-status: formal
+status: checked
 supersedes:
   - "[[INV-00013-a-kept-counterexample-is-written-only-on-explicit-request]]"
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "kept-counterexample-written-only-on-request-or-unexpected-violation"
 authorship: agent
 assistant: claude-fable-5-1
 ---

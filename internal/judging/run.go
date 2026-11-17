@@ -68,6 +68,10 @@ type Request struct {
 	Patterns []selection.Pattern
 	Image    Image
 	Start    Start
+	// UpdateKept is the update request: the kept counterexample of every
+	// selected check whose expected violation matched is rewritten from this
+	// run instead of compared.
+	UpdateKept bool
 	// Interrupted reports the signal that asked the run to stop, once one
 	// has; the run then judges nothing more and writes no record.
 	Interrupted func() (syscall.Signal, bool)
@@ -99,12 +103,19 @@ func Run(r Request) (*evidencev0.RunRecord, error) {
 	if err != nil {
 		return nil, err
 	}
+	modelDir := filepath.Join(r.Model.Mount, filepath.FromSlash(r.Model.Dir))
+	root, err := os.OpenRoot(modelDir)
+	if err != nil {
+		return nil, fmt.Errorf("opening the model directory %s for its kept counterexamples: %w", modelDir, err)
+	}
+	defer func() { _ = root.Close() }()
+	files := keptFiles{root: root, update: r.UpdateKept}
 	var results []*evidencev0.CheckResult
 	for _, c := range checks {
 		if sig, ok := r.interrupted(); ok {
 			return nil, &InterruptedError{Signal: sig}
 		}
-		result, err := r.judge(c, snapshot, filepath.Join(scratch, checksDir, c.GetId()))
+		result, err := r.judge(c, snapshot, filepath.Join(scratch, checksDir, c.GetId()), files)
 		if err != nil {
 			return nil, err
 		}
@@ -131,9 +142,10 @@ func patternTexts(patterns []selection.Pattern) []string {
 	return texts
 }
 
-// judge runs one check in a fresh directory of its own and judges it. An
-// error is a failure to lay out the check's files, which no verdict answers.
-func (r Request) judge(c *modelv0.Check, s *Snapshot, dir string) (*evidencev0.CheckResult, error) {
+// judge runs one check in a fresh directory of its own, judges it and applies
+// the rule of kept counterexamples. An error is a failure to lay out the
+// check's files or to write its kept counterexample, which no verdict answers.
+func (r Request) judge(c *modelv0.Check, s *Snapshot, dir string, files keptFiles) (*evidencev0.CheckResult, error) {
 	if err := os.RemoveAll(dir); err != nil {
 		return nil, fmt.Errorf("check %s: removing its previous files %s: %w", c.GetId(), dir, err)
 	}
@@ -175,10 +187,12 @@ func (r Request) judge(c *modelv0.Check, s *Snapshot, dir string) (*evidencev0.C
 		result.Kept = notApplicable()
 		return result, nil
 	}
-	observed, digest := read(c, inv, ended, dir, s, committed)
+	observed, p := read(c, inv, ended, dir, s, committed)
 	result.Observed = observed
 	result.Verdict, result.Reason = Judge(c, observed)
-	result.Kept = kept(c, result.GetVerdict(), digest)
+	if result.Kept, err = r.keep(files, c, s, result, p); err != nil {
+		return nil, err
+	}
 	return result, nil
 }
 
@@ -198,11 +212,10 @@ func createOutput(dir string) (Output, func() error, error) {
 }
 
 // read is the outcome reader of the check's tool on what the run left
-// behind, and the digest of the counterexample it produced, if any. A report
-// or a trace the reader cannot read is UNREAD, with the reason. Only TLC's
-// trace is digested: Apalache's check returns a different counterexample on
-// each run of the same inputs, which would break INV-00018.
-func read(c *modelv0.Check, inv Invocation, ended execution.Ended, dir string, s *Snapshot, committed []byte) (*evidencev0.ObservedOutcome, string) {
+// behind, and the counterexample's trace in written form with its digest, if
+// the run produced one. A report or a trace the reader cannot read is UNREAD,
+// with the reason.
+func read(c *modelv0.Check, inv Invocation, ended execution.Ended, dir string, s *Snapshot, committed []byte) (*evidencev0.ObservedOutcome, produced) {
 	run := outcome.Run{
 		Arguments:        slices.Concat([]string{string(inv.Verifier)}, inv.Args),
 		WorkingDirectory: inv.Dir,
@@ -214,7 +227,7 @@ func read(c *modelv0.Check, inv Invocation, ended execution.Ended, dir string, s
 	stdout, errOut := os.ReadFile(filepath.Join(dir, stdoutFile))
 	stderr, errErr := os.ReadFile(filepath.Join(dir, stderrFile))
 	if err := errors.Join(errOut, errErr); err != nil {
-		return unread(run, err), ""
+		return unread(run, err), produced{}
 	}
 	var observed *evidencev0.ObservedOutcome
 	var trace *tracev0.Trace
@@ -239,16 +252,19 @@ func read(c *modelv0.Check, inv Invocation, ended execution.Ended, dir string, s
 		err = fmt.Errorf("the tool %s has no reader", c.GetTool())
 	}
 	if err != nil {
-		return unread(run, err), ""
+		return unread(run, err), produced{}
 	}
-	if trace == nil || c.GetTool() != modelv0.Tool_TOOL_TLC {
-		return observed, ""
+	if trace == nil {
+		return observed, produced{}
+	}
+	if trace, err = canon.Written(trace); err != nil {
+		return unread(run, fmt.Errorf("the counterexample's trace: %w", err)), produced{}
 	}
 	digest, err := canon.TraceSHA256(trace)
 	if err != nil {
-		return unread(run, fmt.Errorf("digesting the counterexample: %w", err)), ""
+		return unread(run, fmt.Errorf("digesting the counterexample: %w", err)), produced{}
 	}
-	return observed, digest
+	return observed, produced{trace: trace, digest: digest}
 }
 
 func exitStatus(ended execution.Ended) *evidencev0.ExitStatus {
@@ -290,21 +306,6 @@ func apalacheTrace(outDir string) (*tracev0.Trace, error) {
 		return nil, fmt.Errorf("converting Apalache's trace: %w", err)
 	}
 	return trace, nil
-}
-
-// kept is the comparison with the kept counterexample as far as this run
-// goes: a holding check, or a check whose outcome did not match, compares
-// nothing; an expected violation that matched waits for the comparison of
-// WS-00019, and is absent unless it carries the digest of a TLC trace.
-func kept(c *modelv0.Check, verdict evidencev0.Verdict, producedTraceSHA256 string) *evidencev0.KeptComparison {
-	k := &evidencev0.KeptComparison{ProducedTraceSha256: producedTraceSHA256}
-	if c.GetExpect().GetViolation() == nil || verdict != evidencev0.Verdict_VERDICT_PASS {
-		k.Outcome = evidencev0.KeptOutcome_KEPT_OUTCOME_NOT_APPLICABLE
-	}
-	if proto.Equal(k, &evidencev0.KeptComparison{}) {
-		return nil
-	}
-	return k
 }
 
 func notApplicable() *evidencev0.KeptComparison {

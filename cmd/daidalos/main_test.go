@@ -48,7 +48,7 @@ func noTemplate(string) ([]string, error) {
 	return nil, errors.New("no template in this test")
 }
 
-func noJudging([]selection.Pattern, string) (judgedRun, error) {
+func noJudging([]selection.Pattern, string, bool) (judgedRun, error) {
 	return judgedRun{}, errors.New("no judged run in this test")
 }
 

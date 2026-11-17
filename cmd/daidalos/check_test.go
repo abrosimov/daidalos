@@ -20,8 +20,9 @@ import (
 )
 
 type judgedCall struct {
-	patterns []string
-	record   string
+	patterns   []string
+	record     string
+	updateKept bool
 }
 
 func runCheck(judge judgeChecks, args ...string) (int, string, string) {
@@ -32,12 +33,12 @@ func runCheck(judge judgeChecks, args ...string) (int, string, string) {
 }
 
 func judgeReturning(r judgedRun, err error, calls *[]judgedCall) judgeChecks {
-	return func(patterns []selection.Pattern, record string) (judgedRun, error) {
+	return func(patterns []selection.Pattern, record string, updateKept bool) (judgedRun, error) {
 		var texts []string
 		for _, p := range patterns {
 			texts = append(texts, p.String())
 		}
-		*calls = append(*calls, judgedCall{patterns: texts, record: record})
+		*calls = append(*calls, judgedCall{patterns: texts, record: record, updateKept: updateKept})
 		return r, err
 	}
 }
@@ -80,6 +81,21 @@ func TestCheckExitsWithTheJudgedRunFailedCodeWhenAnyCheckIsNotPass(t *testing.T)
 			require.Equal(t, []judgedCall{{patterns: []string{"counter.*"}, record: "out/record.json"}}, calls)
 		})
 	}
+}
+
+func TestTheUpdateRequestReachesTheJudgedRunOnlyWhenGiven(t *testing.T) {
+	var calls []judgedCall
+	r := judgedRun{record: recordOf(evidencev0.Verdict_VERDICT_PASS), recordPath: judging.RecordFile}
+
+	code, _, stderr := runCheck(judgeReturning(r, nil, &calls), "--update-kept", "counter.mutex.no-lock")
+	require.Equal(t, 0, code, stderr)
+	code, _, stderr = runCheck(judgeReturning(r, nil, &calls), "counter.mutex.no-lock")
+	require.Equal(t, 0, code, stderr)
+
+	require.Equal(t, []judgedCall{
+		{patterns: []string{"counter.mutex.no-lock"}, updateKept: true},
+		{patterns: []string{"counter.mutex.no-lock"}},
+	}, calls)
 }
 
 func TestCheckWhosePatternSelectsNoCheckFailsTheRunAndRunsNothing(t *testing.T) {

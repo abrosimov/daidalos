@@ -15,7 +15,8 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "witness-without-a-kept-counterexample-fails"
 authorship: agent
 assistant: claude-fable-5-1
 ---

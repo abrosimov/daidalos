@@ -13,18 +13,20 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 
 	"github.com/abrosimov/daidalos/internal/execution"
+	"github.com/abrosimov/daidalos/internal/judging"
 	"github.com/abrosimov/daidalos/internal/listing"
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 )
 
 const activeStatusLine = "Counter is an active model: the results of its checks are evidence."
 
-// templateModel is a copy of the template's files, the status of its manifest
-// replaced by status.
+// templateModel is a copy of the template's files and kept counterexamples,
+// the status of its manifest replaced by status.
 func templateModel(t *testing.T, status modelv0.ModelStatus) string {
 	t.Helper()
 	model := t.TempDir()
 	copyDir(t, templateDir(t), model)
+	require.NoError(t, os.CopyFS(filepath.Join(model, judging.KeptDir), os.DirFS(filepath.Join(templateDir(t), judging.KeptDir))))
 	path := filepath.Join(model, "manifest.txtpb")
 	data, err := os.ReadFile(path)
 	require.NoError(t, err)

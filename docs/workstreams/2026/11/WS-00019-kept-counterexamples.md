@@ -21,7 +21,7 @@ depends_on:
   - "[[WS-00018-the-check-command-and-the-run-record]]"
   - "[[WS-00010-validate-the-directory-the-modules-and-the-references]]"
 agent: "software-engineer-go"
-status: planned
+status: done
 supersedes: []
 superseded_by: []
 authorship: agent

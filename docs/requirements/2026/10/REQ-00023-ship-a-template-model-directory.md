@@ -17,6 +17,7 @@ superseded_by: []
 anchored_by:
   - "copy-the-template"
   - "template-refuses-an-occupied-target"
+  - "template-validates-and-every-check-passes"
 authorship: agent
 assistant: claude-fable-5-1
 ---

@@ -20,8 +20,9 @@ import (
 )
 
 type checkCmd struct {
-	Patterns []selection.Pattern `arg:"" name:"pattern" help:"A check id, or a pattern in which * stands for any run of id characters, such as counter.mutex*; '*' selects every check."`
-	Record   string              `name:"record" placeholder:"PATH" help:"Write the record to PATH, relative to the working directory and inside the mount, instead of .build/run-record.json."`
+	Patterns   []selection.Pattern `arg:"" name:"pattern" help:"A check id, or a pattern in which * stands for any run of id characters, such as counter.mutex*; '*' selects every check."`
+	Record     string              `name:"record" placeholder:"PATH" help:"Write the record to PATH, relative to the working directory and inside the mount, instead of .build/run-record.json."`
+	UpdateKept bool                `name:"update-kept" help:"Rewrite counterexamples/<check id>.json of every selected check that expects a violation and whose outcome matched, from this run, instead of comparing it. No other kept counterexample changes, and none is ever deleted."`
 }
 
 // judgedRun is a judged run of the working directory's model: its findings
@@ -32,10 +33,10 @@ type judgedRun struct {
 	recordPath string
 }
 
-type judgeChecks func(patterns []selection.Pattern, record string) (judgedRun, error)
+type judgeChecks func(patterns []selection.Pattern, record string, updateKept bool) (judgedRun, error)
 
 func (c *checkCmd) Run(kctx *kong.Context, judge judgeChecks) error {
-	r, err := judge(c.Patterns, c.Record)
+	r, err := judge(c.Patterns, c.Record, c.UpdateKept)
 	var unmatched *selection.UnmatchedError
 	var interrupted *judging.InterruptedError
 	switch {
@@ -72,7 +73,7 @@ func failure(r *evidencev0.RunRecord) error {
 	return fmt.Errorf("the judged run failed: %d of %d checks did not pass", failed, len(r.GetCheck()))
 }
 
-func judgeWorkingDirectory(patterns []selection.Pattern, record string, signals <-chan os.Signal) (judgedRun, error) {
+func judgeWorkingDirectory(patterns []selection.Pattern, record string, updateKept bool, signals <-chan os.Signal) (judgedRun, error) {
 	m, err := validateWorkingModel(signals)
 	if err != nil || len(m.findings) > 0 {
 		return judgedRun{findings: m.findings}, err
@@ -92,9 +93,10 @@ func judgeWorkingDirectory(patterns []selection.Pattern, record string, signals 
 	relay := relayInterruption(signals)
 	defer relay.stop()
 	r, err := judging.Run(judging.Request{
-		Model:    judging.Model{Manifest: m.manifest, Mount: m.mount, Dir: m.dir},
-		Patterns: patterns,
-		Image:    judging.Image{Version: imageVersion, Platform: platform, Pins: set},
+		Model:      judging.Model{Manifest: m.manifest, Mount: m.mount, Dir: m.dir},
+		Patterns:   patterns,
+		UpdateKept: updateKept,
+		Image:      judging.Image{Version: imageVersion, Platform: platform, Pins: set},
 		Start: func(inv judging.Invocation, out judging.Output) (execution.Ended, error) {
 			runner := execution.Runner{
 				Root:       layout.Root,

@@ -60,17 +60,26 @@ func onlyCheck(t *testing.T, r *evidencev0.RunRecord) *evidencev0.CheckResult {
 
 // ariadne-kadmou[two-judged-runs-of-the-template-give-identical-records|tests|kadmos://oikos/scenarios/2026/11/SC-00034-two-judged-runs-of-the-template-give-identical-records.md]
 // ariadne-kadmou[template-judged-twice-gives-byte-identical-records|tests|kadmos://oikos/invariants/2026/10/INV-00018-two-judged-runs-give-byte-identical-records.md#Statement]
+// ariadne-kadmou[template-validates-and-every-check-passes|tests|kadmos://oikos/requirements/2026/10/REQ-00023-ship-a-template-model-directory.md]
 func TestEveryCheckOfTheTemplatePassesAndTwoJudgedRunsGiveByteIdenticalRecords(t *testing.T) {
 	first := templateModel(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE)
 	second := templateModel(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE)
+	out, code := validateModel(t, first)
+	require.Equal(t, 0, code, out)
+	require.Empty(t, out, "the template validates with no finding")
 
-	out, code := judge(t, first, "*")
+	out, code = judge(t, first, "*")
 
 	require.Equal(t, 0, code, out)
 	r := readRecord(t, first)
 	require.Len(t, r.GetCheck(), 11)
 	for _, c := range r.GetCheck() {
 		require.Equal(t, evidencev0.Verdict_VERDICT_PASS, c.GetVerdict(), "%s: %s", c.GetId(), c.GetReason())
+		want := evidencev0.KeptOutcome_KEPT_OUTCOME_NOT_APPLICABLE
+		if c.GetExpected().GetViolation() != nil {
+			want = evidencev0.KeptOutcome_KEPT_OUTCOME_MATCHED
+		}
+		require.Equal(t, want, c.GetKept().GetOutcome(), c.GetId())
 	}
 	require.True(t, r.GetSucceeded())
 	require.Contains(t, out, "11 checks: 11 pass, 0 fail, 0 inconclusive. The record is .build/run-record.json.\n")
@@ -107,14 +116,15 @@ func TestAContrastWhoseViolationDisappearsFails(t *testing.T) {
 func TestAViolationAmongTwoListedInvariantsIsNotNamed(t *testing.T) {
 	model := judgedFixture(t, "apalache-two-invariants")
 
-	out, code := judge(t, model, "kernel.store")
+	out, code := judgeWriting(t, model, []string{judging.KeptDir, judging.KeptPath("kernel.store")}, "kernel.store")
 
 	require.Equal(t, int(execution.ExitJudgedRunFailed), code, out)
 	c := onlyCheck(t, readRecord(t, model))
 	require.Equal(t, evidencev0.Verdict_VERDICT_FAIL, c.GetVerdict())
 	require.Equal(t, evidencev0.OutcomeClass_OUTCOME_CLASS_INVARIANT_VIOLATED, c.GetObserved().GetOutcomeClass())
 	require.Empty(t, c.GetObserved().GetNamed())
-	require.Equal(t, "expected HOLDS; observed INVARIANT_VIOLATED of one of Ranges and Filled, which the report does not name", c.GetReason())
+	require.Equal(t, "expected HOLDS; observed INVARIANT_VIOLATED of one of Ranges and Filled, which the report does not name; its trace was written to counterexamples/kernel.store.json", c.GetReason())
+	require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_RECORDED, c.GetKept().GetOutcome())
 }
 
 // ariadne-kadmou[unproved-step-fails-the-judged-proof-check|tests|kadmos://oikos/scenarios/2026/11/SC-00032-an-unproved-step-fails-the-judged-proof-check.md]

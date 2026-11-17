@@ -19,6 +19,11 @@ anchored_by:
   - "trace-schema"
   - "counterexample-schema"
   - "converter-vectors-schema"
+  - "compare-rewrite-and-record-kept-counterexamples"
+  - "kept-counterexample-matches-also-re-serialised"
+  - "update-kept-rewrites-only-the-selected-checks"
+  - "orphan-owned-as-a-finding-passes"
+  - "orphan-deleted-after-repair-passes"
 authorship: agent
 assistant: claude-fable-5-1
 ---
