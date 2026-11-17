@@ -13,7 +13,10 @@ serves:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "check-listing-schema"
+  - "select-checks-by-id-pattern"
+  - "list-the-declared-checks"
 authorship: agent
 assistant: claude-fable-5-1
 ---

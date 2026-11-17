@@ -14,6 +14,7 @@ const (
 	ExitPinMismatch     EntrypointExitCode = 65
 	ExitRunFailed       EntrypointExitCode = 66
 	ExitInvalidManifest EntrypointExitCode = 67
+	ExitCopyRefused     EntrypointExitCode = 68
 )
 
 type ExitCodeMeaning struct {
@@ -33,6 +34,8 @@ var EntrypointExitCodes = []ExitCodeMeaning{
 		Meaning: "the run could not be prepared, or the tool not started or awaited"},
 	{Code: ExitInvalidManifest, Name: "invalid manifest",
 		Meaning: "manifest.txtpb does not read as daidalos.model.v0, or validation reported a finding; nothing ran"},
+	{Code: ExitCopyRefused, Name: "copy refused",
+		Meaning: "the target of template already holds a file the template would write; nothing was written"},
 }
 
 // RefusedError is a failure of the entrypoint that carries its exit code.

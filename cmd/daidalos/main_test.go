@@ -13,6 +13,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/abrosimov/daidalos/internal/execution"
+	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/toolsreport"
@@ -38,20 +39,41 @@ func runEntrypoint(start runVerifier, args ...string) (int, string, string) {
 	}, args...)
 }
 
+func noValidation() (*modelv0.Manifest, []validation.Finding, error) {
+	return nil, nil, errors.New("no validation in this test")
+}
+
+func noTemplate(string) ([]string, error) {
+	return nil, errors.New("no template in this test")
+}
+
+func noReport() (*toolsv0.ToolsReport, error) {
+	return nil, errors.New("no tools report in this test")
+}
+
 func runEntrypointReporting(start runVerifier, report reportTools, args ...string) (int, string, string) {
 	var stdout, stderr bytes.Buffer
-	code := run(args, &stdout, &stderr, start, report, func() ([]validation.Finding, error) {
-		return nil, errors.New("no validation in this test")
-	})
+	code := run(args, &stdout, &stderr, start, report, noValidation, noTemplate)
+	return code, stdout.String(), stderr.String()
+}
+
+// runValidating runs a command that reads the working directory's model
+// through validate.
+func runValidating(validate validateDirectory, args ...string) (int, string, string) {
+	var stdout, stderr bytes.Buffer
+	start, _ := fakeVerifier(0, nil)
+	code := run(args, &stdout, &stderr, start, noReport, validate, noTemplate)
 	return code, stdout.String(), stderr.String()
 }
 
 func runValidate(validate validateDirectory) (int, string, string) {
+	return runValidating(validate, "validate")
+}
+
+func runTemplate(copyTo copyTemplate, args ...string) (int, string, string) {
 	var stdout, stderr bytes.Buffer
 	start, _ := fakeVerifier(0, nil)
-	code := run([]string{"validate"}, &stdout, &stderr, start, func() (*toolsv0.ToolsReport, error) {
-		return nil, errors.New("no tools report in this test")
-	}, validate)
+	code := run(args, &stdout, &stderr, start, noReport, noValidation, copyTo)
 	return code, stdout.String(), stderr.String()
 }
 
@@ -182,7 +204,7 @@ func TestAFailureOfTheEntrypointExitsWithItsCodeAndAMessageNamingTheEntrypoint(t
 }
 
 func TestValidateOfAValidDirectoryPrintsNothingAndExitsZero(t *testing.T) {
-	code, stdout, stderr := runValidate(func() ([]validation.Finding, error) { return nil, nil })
+	code, stdout, stderr := runValidate(func() (*modelv0.Manifest, []validation.Finding, error) { return nil, nil, nil })
 
 	require.Equal(t, 0, code, stderr)
 	require.Empty(t, stdout)
@@ -195,7 +217,7 @@ func TestValidateReportsEveryFindingOnStdoutAndExitsWithTheInvalidManifestCode(t
 		{Rule: "R12", File: "A.cfg", Field: "SYMMETRY", Message: "symmetry with a property"},
 	}
 
-	code, stdout, stderr := runValidate(func() ([]validation.Finding, error) { return findings, nil })
+	code, stdout, stderr := runValidate(func() (*modelv0.Manifest, []validation.Finding, error) { return nil, findings, nil })
 
 	require.Equal(t, int(execution.ExitInvalidManifest), code)
 	require.Equal(t, "manifest.txtpb: R7 check[a].expect.violation.violates: names no property\nA.cfg: R12 SYMMETRY: symmetry with a property\n", stdout)
@@ -205,7 +227,7 @@ func TestValidateReportsEveryFindingOnStdoutAndExitsWithTheInvalidManifestCode(t
 func TestValidateThatCannotReadTheDirectoryExitsWithTheRunFailedCode(t *testing.T) {
 	unreadable := errors.New("reading manifest.txtpb: permission denied")
 
-	code, stdout, stderr := runValidate(func() ([]validation.Finding, error) { return nil, unreadable })
+	code, stdout, stderr := runValidate(func() (*modelv0.Manifest, []validation.Finding, error) { return nil, nil, unreadable })
 
 	require.Equal(t, int(execution.ExitRunFailed), code)
 	require.Empty(t, stdout)

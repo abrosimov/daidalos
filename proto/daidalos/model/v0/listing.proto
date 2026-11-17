@@ -1,0 +1,34 @@
+// The listing of the image's `list` command: the declared checks a set of id
+// patterns selects, with the model's status, written as protobuf JSON with
+// the machine-readable flag; the text form renders the same content.
+// ariadne-kadmou[check-listing-schema|implements|kadmos://oikos/requirements/2026/10/REQ-00018-list-the-declared-checks.md]
+syntax = "proto3";
+
+package daidalos.model.v0;
+
+import "daidalos/model/v0/manifest.proto";
+
+option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0;modelv0";
+
+// One listing, of one valid manifest.
+message CheckListing {
+  // The manifest's `model`.
+  string model = 1;
+  // The manifest's `status`: every listing of a held model reads as held
+  // (INV-00015).
+  ModelStatus status = 2;
+  // The checks the patterns select, in manifest order; every check when no
+  // pattern is given.
+  repeated ListedCheck check = 3;
+}
+
+// One declared check, as the manifest states it.
+message ListedCheck {
+  string id = 1;
+  Tool tool = 2;
+  Mode mode = 3;
+  // The expected outcome, with the violated property and the kind of an
+  // expected violation.
+  ExpectedOutcome expect = 4;
+  string claim = 5;
+}

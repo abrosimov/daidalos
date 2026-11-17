@@ -7,7 +7,15 @@
 !cmd/
 !internal/
 !toolchain/
+!template/
 internal/pb/
 internal/imagetest/
 **/*_test.go
 **/testdata/
+# The tools' scratch in the template directory, which template/.gitignore also
+# keeps out of git; the image copies only the template's own files.
+template/**/.build/
+template/**/.tlacache/
+template/**/states/
+template/**/_apalache-out/
+template/**/*_TTrace_*

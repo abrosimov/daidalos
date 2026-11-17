@@ -20,6 +20,8 @@ const (
 	RegistryFile         = "registry.txtpb"
 	ApalacheEmptyConfig  = "apalache-empty-config.json"
 	libraryPathDirectory = "library-path"
+	// TemplateDir holds the template model directory the template command copies.
+	TemplateDir = "template"
 )
 
 // LibraryPathTools are the tools whose module lookup takes a library path;
