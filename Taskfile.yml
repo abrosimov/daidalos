@@ -11,6 +11,30 @@ tasks:
     cmds:
       - go tool buf generate
 
+  proto:breaking:
+    desc: Refuse a breaking change to the manifest schema against the package as landed on master (REQ-00029, D-056)
+    cmds:
+      # buf refuses a baseline with no .proto file, which master is until the package lands there.
+      - |
+        if ! git cat-file -e master:proto/daidalos/model/v0/manifest.proto 2>/dev/null; then
+          echo "master holds no daidalos.model.v0 yet; there is nothing to compare against"
+          exit 0
+        fi
+        go tool buf breaking --against '.git#branch=master' --against-config buf.yaml --path proto/daidalos/model/v0
+
+  txtpb:check:
+    desc: Check that every committed .txtpb is laid out by txtpbfmt, except the vault files under docs/, which kadmos distributes
+    cmds:
+      - |
+        status=0
+        for f in $(git ls-files '*.txtpb' ':!:docs/'); do
+          if [ -n "$(go tool txtpbfmt -dry_run "$f")" ]; then
+            echo "$f is not laid out by txtpbfmt"
+            status=1
+          fi
+        done
+        exit $status
+
   test:
     desc: Unit tests
     deps: [proto]

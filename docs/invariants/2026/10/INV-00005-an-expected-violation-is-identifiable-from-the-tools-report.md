@@ -9,10 +9,11 @@ aliases:
   - "INV-00005"
 predicate: '∀ m ∈ M, c ∈ Checks(m): Named(c) ⇒ (ReportsName(c.tool, c.expect.class) ∨ SameClass(c) = {c.expect.violates})'
 severity: critical
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "validation-requires-an-identifiable-violation"
 authorship: agent
 assistant: claude-fable-5-1
 ---

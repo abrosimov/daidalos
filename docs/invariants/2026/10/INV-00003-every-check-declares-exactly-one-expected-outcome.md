@@ -9,11 +9,12 @@ aliases:
   - "INV-00003"
 predicate: '(∀ m ∈ M, c ∈ Checks(m): c.expect.class ∈ Holding ∪ Violation) ∧ (∀ r ∈ R: Exec(r) ≠ {} ⇒ Findings(r.model) = {})'
 severity: critical
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
 anchored_by:
   - "check-declares-one-expected-outcome"
+  - "validation-refuses-a-check-without-one-expected-outcome"
 authorship: agent
 assistant: claude-fable-5-1
 ---

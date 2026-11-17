@@ -1,6 +1,7 @@
 // Command daidalos is the image's entrypoint: its first argument names a
 // verifier, which runs on the working directory with the caller's arguments
-// and the documented defaults, or asks for the tools report.
+// and the documented defaults, or asks for the tools report or the validation
+// of the working directory.
 package main
 
 import (
@@ -19,6 +20,7 @@ import (
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/toolsreport"
+	"github.com/abrosimov/daidalos/internal/validation"
 )
 
 // imageVersion is set by the image build with -ldflags -X.
@@ -31,6 +33,7 @@ type cli struct {
 	Apalache verifierCmd `cmd:"" passthrough:"" help:"Run Apalache: typecheck, check, simulate or test."`
 	Tlapm    verifierCmd `cmd:"" passthrough:"" help:"Check a module's proofs with TLAPS."`
 	Tools    toolsCmd    `cmd:"" help:"Report every pinned tool and library, the image's version and platform, and the defaults each verifier adds."`
+	Validate validateCmd `cmd:"" help:"Validate manifest.txtpb in the working directory and the configurations its checks name, reporting every finding."`
 }
 
 type toolsCmd struct {
@@ -48,6 +51,29 @@ func (c *toolsCmd) Run(kctx *kong.Context, report reportTools) error {
 		return toolsreport.WriteJSON(kctx.Stdout, r)
 	}
 	return toolsreport.WriteText(kctx.Stdout, r)
+}
+
+type validateCmd struct{}
+
+type validateDirectory func() ([]validation.Finding, error)
+
+func (c *validateCmd) Run(kctx *kong.Context, validate validateDirectory) error {
+	findings, err := validate()
+	if err != nil {
+		return err
+	}
+	if len(findings) == 0 {
+		return nil
+	}
+	if err := validation.WriteReport(kctx.Stdout, findings); err != nil {
+		return fmt.Errorf("writing the validation report: %w", err)
+	}
+	noun := "findings"
+	if len(findings) == 1 {
+		noun = "finding"
+	}
+	return &execution.RefusedError{Code: execution.ExitInvalidManifest,
+		Err: fmt.Errorf("%s is invalid: %d %s", validation.ManifestFile, len(findings), noun)}
 }
 
 type verifierCmd struct {
@@ -106,7 +132,20 @@ func main() {
 	signal.Notify(signals, execution.ForwardedSignals...)
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, func(v execution.Verifier, args []string) (int, error) {
 		return runInWorkingDirectory(v, args, signals)
-	}, reportImageTools))
+	}, reportImageTools, validateWorkingDirectory))
+}
+
+func validateWorkingDirectory() ([]validation.Finding, error) {
+	wd, err := os.Getwd()
+	if err != nil {
+		return nil, fmt.Errorf("reading the working directory: %w", err)
+	}
+	root, err := os.OpenRoot(wd)
+	if err != nil {
+		return nil, fmt.Errorf("opening the working directory %s: %w", wd, err)
+	}
+	defer func() { _ = root.Close() }()
+	return validation.Validate(root.FS())
 }
 
 func reportImageTools() (*toolsv0.ToolsReport, error) {
@@ -144,7 +183,7 @@ func runInWorkingDirectory(v execution.Verifier, args []string, signals <-chan o
 
 // run returns the exit status: the tool's, or one of the entrypoint's own.
 // It prints the usage only for a usage error, and nothing when a tool ran.
-func run(args []string, stdout, stderr io.Writer, start runVerifier, report reportTools) int {
+func run(args []string, stdout, stderr io.Writer, start runVerifier, report reportTools, validate validateDirectory) int {
 	var c cli
 	helpExit := -1
 	parser, err := kong.New(&c,
@@ -152,7 +191,7 @@ func run(args []string, stdout, stderr io.Writer, start runVerifier, report repo
 		kong.Description(description()),
 		kong.Writers(stdout, stderr),
 		kong.Exit(func(code int) { helpExit = code }),
-		kong.Bind(start, report))
+		kong.Bind(start, report, validate))
 	if err != nil {
 		printError(stderr, err)
 		return int(execution.ExitRunFailed)

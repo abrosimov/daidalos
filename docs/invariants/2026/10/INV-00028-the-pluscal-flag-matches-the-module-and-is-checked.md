@@ -9,10 +9,11 @@ aliases:
   - "INV-00028"
 predicate: '∀ m ∈ M: (∀ mod ∈ Modules(m): (mod.pluscal ⇔ HasAlgorithm(mod)) ∧ (mod.pluscal ⇒ ∃ c ∈ Checks(m): c.tool = PLUSCAL ∧ c.module = mod.path)) ∧ (∀ c ∈ Checks(m): c.tool = PLUSCAL ⇒ module(c).pluscal)'
 severity: high
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "validation-matches-the-pluscal-flag"
 authorship: agent
 assistant: claude-fable-5-1
 ---

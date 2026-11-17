@@ -9,10 +9,11 @@ aliases:
   - "INV-00004"
 predicate: '∀ m ∈ M, c ∈ Checks(m): Named(c) ⇒ c.expect.violates ∈ Checked(c)'
 severity: critical
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "validation-requires-a-violated-property-the-run-checks"
 authorship: agent
 assistant: claude-fable-5-1
 ---

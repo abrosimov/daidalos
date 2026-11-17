@@ -1,0 +1,34 @@
+# proto-file: proto/daidalos/model/v0/manifest.proto
+# proto-message: daidalos.model.v0.Manifest
+
+# SC-00019: an Apalache contrast expecting Filled violated lists the
+# invariants Ranges and Filled.
+
+model: "Kernel"
+status: MODEL_STATUS_ACTIVE
+qualification: "A kernel that fills a bounded store one item at a time; not a claim about any store implementation."
+
+module {
+  path: "Kernel.tla"
+}
+
+check {
+  id: "kernel.filled.contrast"
+  tool: TOOL_APALACHE
+  mode: MODE_CHECK
+  module: "Kernel.tla"
+  expect {
+    violation {
+      class: VIOLATION_CLASS_INVARIANT_VIOLATED
+      violates: "Filled"
+      kind: KIND_CONTRAST
+    }
+  }
+  claim: "With room for three items, the store fills up within six steps."
+  apalache {
+    cinit: "CInit"
+    inv: "Ranges"
+    inv: "Filled"
+    length: 6
+  }
+}

@@ -10,9 +10,10 @@ import "errors"
 type EntrypointExitCode int
 
 const (
-	ExitUsage       EntrypointExitCode = 64
-	ExitPinMismatch EntrypointExitCode = 65
-	ExitRunFailed   EntrypointExitCode = 66
+	ExitUsage           EntrypointExitCode = 64
+	ExitPinMismatch     EntrypointExitCode = 65
+	ExitRunFailed       EntrypointExitCode = 66
+	ExitInvalidManifest EntrypointExitCode = 67
 )
 
 type ExitCodeMeaning struct {
@@ -30,6 +31,8 @@ var EntrypointExitCodes = []ExitCodeMeaning{
 		Meaning: "a file the verifier needs is missing or not as pinned"},
 	{Code: ExitRunFailed, Name: "run failed",
 		Meaning: "the run could not be prepared, or the tool not started or awaited"},
+	{Code: ExitInvalidManifest, Name: "invalid manifest",
+		Meaning: "manifest.txtpb does not read as daidalos.model.v0, or validation reported a finding; nothing ran"},
 }
 
 // RefusedError is a failure of the entrypoint that carries its exit code.

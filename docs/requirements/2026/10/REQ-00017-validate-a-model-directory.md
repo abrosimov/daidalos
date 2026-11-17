@@ -14,7 +14,9 @@ serves:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "validate-a-model-directory"
+  - "three-findings-in-one-run"
 authorship: agent
 assistant: claude-fable-5-1
 ---

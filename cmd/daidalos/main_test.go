@@ -16,6 +16,7 @@ import (
 	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/toolsreport"
+	"github.com/abrosimov/daidalos/internal/validation"
 )
 
 type recordedRun struct {
@@ -39,7 +40,18 @@ func runEntrypoint(start runVerifier, args ...string) (int, string, string) {
 
 func runEntrypointReporting(start runVerifier, report reportTools, args ...string) (int, string, string) {
 	var stdout, stderr bytes.Buffer
-	code := run(args, &stdout, &stderr, start, report)
+	code := run(args, &stdout, &stderr, start, report, func() ([]validation.Finding, error) {
+		return nil, errors.New("no validation in this test")
+	})
+	return code, stdout.String(), stderr.String()
+}
+
+func runValidate(validate validateDirectory) (int, string, string) {
+	var stdout, stderr bytes.Buffer
+	start, _ := fakeVerifier(0, nil)
+	code := run([]string{"validate"}, &stdout, &stderr, start, func() (*toolsv0.ToolsReport, error) {
+		return nil, errors.New("no tools report in this test")
+	}, validate)
 	return code, stdout.String(), stderr.String()
 }
 
@@ -167,4 +179,35 @@ func TestAFailureOfTheEntrypointExitsWithItsCodeAndAMessageNamingTheEntrypoint(t
 			require.Equal(t, "daidalos: error: "+tt.err.Error()+"\n", stderr)
 		})
 	}
+}
+
+func TestValidateOfAValidDirectoryPrintsNothingAndExitsZero(t *testing.T) {
+	code, stdout, stderr := runValidate(func() ([]validation.Finding, error) { return nil, nil })
+
+	require.Equal(t, 0, code, stderr)
+	require.Empty(t, stdout)
+	require.Empty(t, stderr)
+}
+
+func TestValidateReportsEveryFindingOnStdoutAndExitsWithTheInvalidManifestCode(t *testing.T) {
+	findings := []validation.Finding{
+		{Rule: "R7", File: "manifest.txtpb", Field: "check[a].expect.violation.violates", Message: "names no property"},
+		{Rule: "R12", File: "A.cfg", Field: "SYMMETRY", Message: "symmetry with a property"},
+	}
+
+	code, stdout, stderr := runValidate(func() ([]validation.Finding, error) { return findings, nil })
+
+	require.Equal(t, int(execution.ExitInvalidManifest), code)
+	require.Equal(t, "manifest.txtpb: R7 check[a].expect.violation.violates: names no property\nA.cfg: R12 SYMMETRY: symmetry with a property\n", stdout)
+	require.Equal(t, "daidalos: error: manifest.txtpb is invalid: 2 findings\n", stderr)
+}
+
+func TestValidateThatCannotReadTheDirectoryExitsWithTheRunFailedCode(t *testing.T) {
+	unreadable := errors.New("reading manifest.txtpb: permission denied")
+
+	code, stdout, stderr := runValidate(func() ([]validation.Finding, error) { return nil, unreadable })
+
+	require.Equal(t, int(execution.ExitRunFailed), code)
+	require.Empty(t, stdout)
+	require.Equal(t, "daidalos: error: "+unreadable.Error()+"\n", stderr)
 }

@@ -9,10 +9,11 @@ aliases:
   - "INV-00027"
 predicate: '∀ m ∈ M, c ∈ Checks(m): c.tool = TLC ∧ cfg(c).symmetry ≠ ⊥ ⇒ cfg(c).liveness = {}'
 severity: high
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "validation-refuses-symmetry-with-liveness"
 authorship: agent
 assistant: claude-fable-5-1
 ---
