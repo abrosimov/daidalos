@@ -16,7 +16,7 @@ verifies:
 depends_on:
   - "[[WS-00002-the-linux-amd64-image-and-the-taskfile]]"
 agent: "formal-model-writer"
-status: planned
+status: done
 supersedes: []
 superseded_by: []
 authorship: agent
