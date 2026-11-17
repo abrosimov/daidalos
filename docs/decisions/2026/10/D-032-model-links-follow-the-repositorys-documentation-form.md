@@ -7,7 +7,7 @@ subtype: decision
 retention: active
 aliases:
   - "D-032"
-status: proposed
+status: accepted
 supersedes:
   - "[[D-020-models-link-to-notes-by-code-anchor]]"
 superseded_by: []

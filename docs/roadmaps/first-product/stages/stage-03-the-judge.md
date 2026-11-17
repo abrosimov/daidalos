@@ -5,7 +5,7 @@ language: en
 type: note
 subtype: roadmap-item
 retention: active
-status: planned
+status: in-progress
 priority: medium
 roadmap: "[[plan]]"
 stage_order: 3
