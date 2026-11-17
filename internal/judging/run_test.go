@@ -206,7 +206,11 @@ func TestEveryCheckOfTheTemplateJudgedOnItsCapturePassesAndTheRecordListsThemByI
 	for _, c := range r.GetCheck() {
 		ids = append(ids, c.GetId())
 		require.Equal(t, evidencev0.Verdict_VERDICT_PASS, c.GetVerdict(), "%s: %s", c.GetId(), c.GetReason())
-		require.Equal(t, "outcome matches", c.GetReason())
+		reason := "outcome matches"
+		if c.GetId() == "counter.done.reachable" {
+			reason += "; its vector was written to .build/vectors/counter.done.reachable.json"
+		}
+		require.Equal(t, reason, c.GetReason())
 	}
 	require.Equal(t, []string{
 		"counter.apalache.mutex", "counter.apalache.mutex.no-lock", "counter.apalache.typecheck", "counter.apalache.write",

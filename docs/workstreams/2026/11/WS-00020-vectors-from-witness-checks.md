@@ -16,7 +16,7 @@ depends_on:
   - "[[WS-00016-converter-conformance-vectors-and-the-vector-schema]]"
   - "[[WS-00018-the-check-command-and-the-run-record]]"
 agent: "software-engineer-go"
-status: planned
+status: done
 supersedes: []
 superseded_by: []
 authorship: agent

@@ -14,7 +14,8 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "witness-declaring-a-projection-writes-a-vector"
 authorship: agent
 assistant: claude-fable-5-1
 ---
