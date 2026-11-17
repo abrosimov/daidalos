@@ -1,0 +1,27 @@
+# proto-file: proto/daidalos/model/v0/manifest.proto
+# proto-message: daidalos.model.v0.Manifest
+
+model: "Deep"
+status: MODEL_STATUS_ACTIVE
+qualification: "The mutation: a contrast whose violation lies a hundred million steps deep, under a deadline of thirty seconds. The smoke suite runs deep.below-limit as a judged check, which must be inconclusive, never pass (INV-00001)."
+
+module {
+  path: "Deep.tla"
+}
+
+check {
+  id: "deep.below-limit"
+  tool: TOOL_TLC
+  mode: MODE_EXHAUSTIVE
+  module: "Deep.tla"
+  config: "Deep.cfg"
+  expect {
+    violation {
+      class: VIOLATION_CLASS_INVARIANT_VIOLATED
+      violates: "BelowLimit"
+      kind: KIND_CONTRAST
+    }
+  }
+  claim: "The counter eventually reaches the limit."
+  timeout: 30
+}

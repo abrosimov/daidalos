@@ -15,6 +15,8 @@ note quotes from source with what the pinned build printed.
 |---|---|
 | `<fixture>/fixture.json` | what the fixture shows (suite, tool, mode, observed class, violated properties, purpose) and its runs: arguments, deadline, expected exit status, key report lines |
 | `<fixture>/*.tla`, `*.cfg` | the model; every top-level file except `fixture.json` is copied into each run's working directory |
+| `<mutation>/judged/manifest.txtpb` | a mutation's manifest, which declares the check it mutates: the release's smoke suite (`cmd/smoke`) copies the model with it into a model directory and runs that check as a judged check, which must never pass; the capture program does not read it |
+| `<mutation>/judged/findings.txt` | for a mutation that validation refuses before any check runs, the findings it must report, one per line |
 | `<fixture>/captured/<run>/stdout.txt`, `stderr.txt` | the tool's two streams, byte for byte |
 | `<fixture>/captured/<run>/run.json` | the full `docker` command, image id, start time, wall time, exit status, whether the deadline stopped it, inputs the tool changed or removed, and every file the run left in its working directory with size and sha256 |
 | `<fixture>/captured/<run>/files/` | the files the run created or changed: TLC's `-dumpTrace json` output and `*_TTrace_*` files, Apalache's out-dir (`detailed.log`, `run.txt`, `violation*.tla`, `*.itf.json`, `*.json`, `MCviolation*.out`, `log0.smt`), a rewritten module |

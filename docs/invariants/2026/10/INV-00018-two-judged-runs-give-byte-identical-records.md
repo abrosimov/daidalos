@@ -15,6 +15,7 @@ superseded_by: []
 anchored_by:
   - "judged-run-records-are-byte-identical"
   - "template-judged-twice-gives-byte-identical-records"
+  - "smoke-template-judged-twice-gives-identical-records"
 authorship: agent
 assistant: claude-fable-5-1
 ---

@@ -15,6 +15,7 @@ superseded_by: []
 anchored_by:
   - "files-belong-to-the-owner"
   - "template-files-belong-to-the-owner"
+  - "smoke-files-belong-to-the-directory-owner"
 authorship: agent
 assistant: claude-fable-5-1
 ---

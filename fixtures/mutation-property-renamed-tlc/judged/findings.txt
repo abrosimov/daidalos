@@ -1,0 +1,1 @@
+manifest.txtpb: R7 check[counter.mutex.no-lock].expect.violation.violates: names MutualExclusion, which Counter_nolock.cfg does not list under INVARIANT, so the run cannot violate it; it lists TypeOK and Mutex

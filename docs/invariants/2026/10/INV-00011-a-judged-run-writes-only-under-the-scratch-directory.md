@@ -16,6 +16,7 @@ anchored_by:
   - "validation-writes-only-under-the-scratch-directory"
   - "judged-run-writes-only-under-the-scratch-directory"
   - "judged-run-writes-only-the-kept-counterexamples-it-may"
+  - "smoke-judged-run-writes-only-under-the-scratch-directory"
 authorship: agent
 assistant: claude-fable-5-1
 ---

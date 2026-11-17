@@ -1,13 +1,16 @@
 # The two-platform build (WS-00025): each platform's image is built natively
-# from the pins, the linux/amd64 image runs the unit and image tests, and the
+# from the pins, the linux/amd64 image runs the unit and image tests, each
+# platform's image runs the smoke suite on its own runner (WS-00026), and the
 # two are merged into one multi-platform image in a registry local to the
-# merge job. Nothing is pushed anywhere: publication is WS-00027. The platform
-# images and the merged image stay behind as build artefacts.
+# merge job once their template records compare equal but for the platform.
+# Nothing is pushed anywhere: publication is WS-00027. The platform images,
+# the smoke results and the merged image stay behind as build artefacts.
 #
 # Until tlapm has a linux/arm64 artefact in toolchain/pins.txtpb (WS-00023, from
 # the fork's release), the linux/arm64 build is expected to fail at
-# `supply install` with "ArtefactMissing tlapm 1.6.0-pre linux/arm64", and the
-# merge job, which needs both images, does not run.
+# `supply install` with "ArtefactMissing tlapm 1.6.0-pre linux/arm64", the
+# linux/arm64 smoke job then fails for want of an image, and the merge job,
+# which needs both images, does not run.
 name: release
 
 on:
@@ -92,8 +95,59 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # The smoke suite on each platform's runner, before anything is published:
+  # every verifier once, the template validated and judged twice under two
+  # CPUs within two minutes, a clean tree and no root-owned file in a
+  # directory the runner's user owns, and no mutation fixture judged pass.
+  smoke:
+    name: smoke ${{ matrix.platform }}
+    needs: build
+    # The linux/amd64 smoke runs although the linux/arm64 build fails until
+    # WS-00023; the linux/arm64 smoke then fails at the download of its image.
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            arch: amd64
+            runner: ubuntu-latest
+          - platform: linux/arm64
+            arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Install Task
+        run: go install github.com/go-task/task/v3/cmd/task@v3.54.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image-${{ matrix.arch }}
+      - name: Load the image
+        run: docker load --input "daidalos-$ARCH.tar"
+      - name: Smoke suite (SC-00046, SC-00047, INV-00001, INV-00018)
+        run: task smoke IMAGE="daidalos:$ARCH" PLATFORM="$PLATFORM" RESULTS="smoke-$ARCH"
+      # The results and the template's record, kept for the merge job's
+      # comparison and for the release to attach, also when the suite fails.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: smoke-${{ matrix.arch }}
+          path: smoke-${{ matrix.arch }}/
+          retention-days: 7
+          if-no-files-found: warn
+
   merge:
-    needs: [version, build]
+    needs: [version, build, smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -127,6 +181,20 @@ jobs:
         with:
           pattern: image-*
           merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: smoke-*
+          path: smoke
+      - name: The template's records of both platforms differ only in the platform (SC-00045)
+        run: task smoke:compare AMD64=smoke/smoke-amd64/run-record.json ARM64=smoke/smoke-arm64/run-record.json RESULTS=smoke
+      # Also when the comparison fails: the file lists the differing lines.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: smoke-platform-comparison
+          path: smoke/platform-comparison.json
+          retention-days: 7
+          if-no-files-found: warn
       - name: Load both images into the local registry
         run: |
           for arch in amd64 arm64; do

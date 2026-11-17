@@ -15,7 +15,8 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "smoke-leaves-a-clean-tree-and-no-root-owned-file"
 authorship: agent
 assistant: claude-fable-5-1
 ---
