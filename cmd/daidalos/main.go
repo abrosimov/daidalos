@@ -1,7 +1,7 @@
 // Command daidalos is the image's entrypoint: its first argument names a
 // verifier, which runs on the working directory with the caller's arguments
-// and the documented defaults, or asks for the tools report or the validation
-// of the working directory.
+// and the documented defaults, or asks for the tools report, the validation,
+// the listing or the judged run of the model in the working directory.
 package main
 
 import (
@@ -20,6 +20,7 @@ import (
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
+	"github.com/abrosimov/daidalos/internal/selection"
 	"github.com/abrosimov/daidalos/internal/toolsreport"
 	"github.com/abrosimov/daidalos/internal/validation"
 )
@@ -37,6 +38,7 @@ type cli struct {
 	Validate validateCmd `cmd:"" help:"Validate the model in the working directory: manifest.txtpb, the configurations and modules it names, the directory against it, its module references and its links, reporting every finding. Every module is parsed with SANY under .build/; nothing else is written."`
 	List     listCmd     `cmd:"" help:"List the checks manifest.txtpb declares, in manifest order, each with its id, tool, mode, expected outcome, violated property, kind and claim, under a line naming the model's status. The model is validated first, as validate does, and an invalid one exits 67 with its findings. Several patterns list every check any of them matches; a pattern that matches no check exits 64."`
 	Template templateCmd `cmd:"" help:"Copy the image's template model directory into the working directory, or into the directory given, and print the files written. The files belong to the working directory's owner. A target that already holds a file the template would write is refused with 68 and left unchanged; a directory outside the mount is refused with 64."`
+	Check    checkCmd    `cmd:"" help:"Run the checks the patterns select and judge each against its declared outcome: pass, fail, or inconclusive when its timeout stops it. The model is validated first, as validate does, and an invalid one exits 67 with its findings and runs nothing. The model's modules, configurations and source dependencies are copied once under .build/, every check runs on that copy with its declared tool, mode and options, and the run record is written as protobuf JSON, the message daidalos.evidence.v0.RunRecord, to .build/run-record.json. The run exits 69, judged run failed, when any selected check is not pass or a pattern selects no check."`
 }
 
 type toolsCmd struct {
@@ -143,7 +145,9 @@ func main() {
 		return runInWorkingDirectory(v, args, signals)
 	}, reportImageTools, func() (*modelv0.Manifest, []validation.Finding, error) {
 		return validateWorkingDirectory(signals)
-	}, copyTemplateInto))
+	}, copyTemplateInto, func(patterns []selection.Pattern, record string) (judgedRun, error) {
+		return judgeWorkingDirectory(patterns, record, signals)
+	}))
 }
 
 func reportImageTools() (*toolsv0.ToolsReport, error) {
@@ -181,7 +185,7 @@ func runInWorkingDirectory(v execution.Verifier, args []string, signals <-chan o
 
 // run returns the exit status: the tool's, or one of the entrypoint's own.
 // It prints the usage only for a usage error, and nothing when a tool ran.
-func run(args []string, stdout, stderr io.Writer, start runVerifier, report reportTools, validate validateDirectory, copyTo copyTemplate) int {
+func run(args []string, stdout, stderr io.Writer, start runVerifier, report reportTools, validate validateDirectory, copyTo copyTemplate, judge judgeChecks) int {
 	var c cli
 	helpExit := -1
 	parser, err := kong.New(&c,
@@ -189,7 +193,7 @@ func run(args []string, stdout, stderr io.Writer, start runVerifier, report repo
 		kong.Description(description()),
 		kong.Writers(stdout, stderr),
 		kong.Exit(func(code int) { helpExit = code }),
-		kong.Bind(start, report, validate, copyTo))
+		kong.Bind(start, report, validate, copyTo, judge))
 	if err != nil {
 		printError(stderr, err)
 		return int(execution.ExitRunFailed)

@@ -15,6 +15,7 @@ supersedes: []
 superseded_by: []
 anchored_by:
   - "run-record-schema"
+  - "write-the-run-record"
 authorship: agent
 assistant: claude-fable-5-1
 ---

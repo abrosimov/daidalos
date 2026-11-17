@@ -9,10 +9,12 @@ aliases:
   - "INV-00002"
 predicate: '∀ r ∈ R: r.succeeded ⇒ (Selected(r) ≠ {} ∧ ∀ e ∈ Exec(r): e.verdict = PASS)'
 severity: critical
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "judged-run-passes-only-when-every-check-passes"
+  - "a-failing-check-fails-the-judged-run"
 authorship: agent
 assistant: claude-fable-5-1
 ---

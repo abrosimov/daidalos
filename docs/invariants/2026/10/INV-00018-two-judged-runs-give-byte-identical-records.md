@@ -9,10 +9,12 @@ aliases:
   - "INV-00018"
 predicate: '∀ r1, r2 ∈ R: (content(r1.model) = content(r2.model) ∧ r1.patterns = r2.patterns ∧ r1.update = r2.update ∧ r1.image = r2.image) ⇒ (bytes(record(r1) ⊕ [platform ↦ ⊥]) = bytes(record(r2) ⊕ [platform ↦ ⊥]) ∧ (r1.platform = r2.platform ⇒ bytes(record(r1)) = bytes(record(r2))))'
 severity: high
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "judged-run-records-are-byte-identical"
+  - "template-judged-twice-gives-byte-identical-records"
 authorship: agent
 assistant: claude-fable-5-1
 ---

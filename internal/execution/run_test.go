@@ -29,7 +29,7 @@ const (
 	fakeToolMode = "DAIDALOS_FAKE_TOOL_MODE"
 )
 
-var runEnvironment = []string{"TMPDIR", "HOME", "ISABELLE_HOME_USER"}
+var runEnvironment = []string{"TMPDIR", "HOME", "ISABELLE_HOME_USER", JVMArgsVariable}
 
 func TestMain(m *testing.M) {
 	if mode, ok := os.LookupEnv(fakeToolMode); ok {
@@ -235,6 +235,41 @@ func TestRunStartsApalacheThroughItsLauncherWithATemporaryDirectoryUnderScratch(
 		"--out-dir=" + filepath.Join(scratch, "apalache-out"),
 		"Spec.tla",
 	}, args)
+}
+
+func TestAHeapOutranksTheCallersJVMOptionsForTheJavaToolsAndApalachesLauncher(t *testing.T) {
+	root := fakeImage(t)
+	runner, stdout := fakeRunner(t, root, "0")
+	runner.Environ = append(runner.Environ, JVMArgsVariable+"=-Xss4m -Xmx1g")
+	runner.Heap = "4g"
+
+	_, err := runner.Run(TLC, []string{"Spec.tla"})
+
+	require.NoError(t, err)
+	_, args := startedTool(t, stdout)
+	require.Equal(t, []string{"-Xss4m", "-Xmx1g", "-Xmx4g"}, args[:3])
+
+	runner, stdout = fakeRunner(t, root, "0")
+	runner.Heap = "512m"
+
+	_, err = runner.Run(Apalache, []string{"check", "Spec.tla"})
+
+	require.NoError(t, err)
+	env, _ := startedTool(t, stdout)
+	require.Equal(t, "-Xmx512m", env[JVMArgsVariable])
+}
+
+func TestTheToolRunsInItsOwnDirectoryWhileTheScratchStaysUnderTheWorkingDirectory(t *testing.T) {
+	runner, _ := fakeToolRunner(t, modeBecomeOwner)
+	runner.ToolDir = t.TempDir()
+
+	code, err := runner.Run(TLAPS, nil)
+
+	require.NoError(t, err)
+	require.Equal(t, 0, code)
+	require.FileExists(t, filepath.Join(runner.ToolDir, "created"))
+	require.NoFileExists(t, filepath.Join(runner.WorkDir, "created"))
+	require.DirExists(t, filepath.Join(runner.WorkDir, ScratchDir, "home"))
 }
 
 func TestRunRefusesAJarThatDoesNotMatchItsPinAndStartsNoTool(t *testing.T) {

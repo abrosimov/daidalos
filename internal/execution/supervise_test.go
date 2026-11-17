@@ -172,6 +172,29 @@ func TestAToolKilledByASignalEndsTheRunWith128PlusTheSignalNumber(t *testing.T) 
 	require.Equal(t, 137, code)
 }
 
+func TestTheDeadlineKillsTheToolsProcessGroupAndTheRunSaysItWasReached(t *testing.T) {
+	runner, _ := fakeToolRunner(t, modeAwaitSignal)
+	runner.Deadline = 2 * time.Second
+	started := time.Now()
+
+	ended, err := runner.Execute(TLAPS, nil)
+
+	require.NoError(t, err)
+	require.Equal(t, Ended{Signal: syscall.SIGKILL, DeadlineReached: true}, ended)
+	require.Equal(t, 137, ended.Status())
+	require.Less(t, time.Since(started), 30*time.Second, "the tool sleeps a minute unless it is killed")
+}
+
+func TestAToolThatEndsBeforeItsDeadlineEndsWithItsOwnStatus(t *testing.T) {
+	runner, _ := fakeRunner(t, fakeImage(t), "12")
+	runner.Deadline = time.Minute
+
+	ended, err := runner.Execute(TLAPS, nil)
+
+	require.NoError(t, err)
+	require.Equal(t, Ended{Code: 12}, ended)
+}
+
 func TestAScratchDirectoryThatCannotBeCreatedFailsTheRunAndStartsNoTool(t *testing.T) {
 	if os.Geteuid() == 0 {
 		t.Skip("root writes into a directory without write permission")

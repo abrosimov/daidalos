@@ -9,10 +9,11 @@ aliases:
   - "INV-00016"
 predicate: '∀ m ∈ M, ps, c ∈ Checks(m), o: LET a ≜ m ⊕ [status ↦ ACTIVE] IN Select(m, ps) = Select(a, ps) ∧ Inv(m, c) = Inv(a, c) ∧ Judge(m, c, o) = Judge(a, c, o)'
 severity: high
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "held-checks-judged-as-active-ones"
 authorship: agent
 assistant: claude-fable-5-1
 ---

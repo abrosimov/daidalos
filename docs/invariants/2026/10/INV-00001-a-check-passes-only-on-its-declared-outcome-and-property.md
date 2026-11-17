@@ -9,10 +9,12 @@ aliases:
   - "INV-00001"
 predicate: '∀ r ∈ R, e ∈ Exec(r): (e.timedOut ⇔ e.verdict = INCONCLUSIVE) ∧ (e.verdict = PASS ⇒ Matches(e))'
 severity: critical
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "judge-passes-only-on-the-declared-outcome-and-property"
+  - "mutation-suite-is-never-judged-pass"
 authorship: agent
 assistant: claude-fable-5-1
 ---

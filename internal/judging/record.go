@@ -1,0 +1,177 @@
+package judging
+
+// ariadne-kadmou[write-the-run-record|implements|kadmos://oikos/requirements/2026/10/REQ-00020-write-the-record-of-a-run.md]
+// ariadne-kadmou[record-carries-the-model-status|implements|kadmos://oikos/requirements/2026/10/REQ-00022-report-held-and-active-status.md]
+
+import (
+	"bytes"
+	"cmp"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"text/tabwriter"
+
+	"github.com/abrosimov/daidalos/internal/jsonform"
+	"github.com/abrosimov/daidalos/internal/listing"
+	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
+	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
+	"github.com/abrosimov/daidalos/internal/pins"
+)
+
+// pinOf is the pin of the tool each manifest tool runs.
+var pinOf = map[modelv0.Tool]string{
+	modelv0.Tool_TOOL_SANY:     "tla2tools",
+	modelv0.Tool_TOOL_PLUSCAL:  "tla2tools",
+	modelv0.Tool_TOOL_TLC:      "tla2tools",
+	modelv0.Tool_TOOL_APALACHE: "apalache",
+	modelv0.Tool_TOOL_TLAPS:    "tlapm",
+}
+
+func assemble(r Request, checks []*modelv0.Check, results []*evidencev0.CheckResult) (*evidencev0.RunRecord, error) {
+	m := r.Model.Manifest
+	tools, err := toolIdentities(r.Image, checks)
+	if err != nil {
+		return nil, err
+	}
+	slices.SortFunc(results, func(a, b *evidencev0.CheckResult) int { return cmp.Compare(a.GetId(), b.GetId()) })
+	record := &evidencev0.RunRecord{
+		SchemaVersion: string(evidencev0.File_daidalos_evidence_v0_run_record_proto.Package()),
+		ImageVersion:  r.Image.Version,
+		Platform:      r.Image.Platform,
+		Tool:          tools,
+		Model:         m.GetModel(),
+		ModelStatus:   m.GetStatus(),
+		Selection: &evidencev0.Selection{
+			Pattern: patternTexts(r.Patterns),
+			All:     len(checks) == len(m.GetCheck()),
+		},
+		Check: results,
+	}
+	if record.GetSelection().GetAll() {
+		record.UnestablishedConstruct = unestablished(m, results)
+	}
+	record.Succeeded = Succeeded(record)
+	return record, nil
+}
+
+func toolIdentities(image Image, checks []*modelv0.Check) ([]*evidencev0.ToolIdentity, error) {
+	var names []string
+	for _, c := range checks {
+		if name, ok := pinOf[c.GetTool()]; ok && !slices.Contains(names, name) {
+			names = append(names, name)
+		}
+	}
+	slices.Sort(names)
+	tools := make([]*evidencev0.ToolIdentity, 0, len(names))
+	for _, name := range names {
+		pin, err := pins.Find(image.Pins, name)
+		if err != nil {
+			return nil, fmt.Errorf("naming the tools of the record: %w", err)
+		}
+		a, err := pins.ArtefactFor(pin, image.Platform)
+		if err != nil {
+			return nil, fmt.Errorf("naming the tools of the record: %w", err)
+		}
+		tools = append(tools, &evidencev0.ToolIdentity{Name: name, Version: pin.GetVersion(), Sha256: a.GetSha256(), Banner: pin.GetBanner()})
+	}
+	return tools, nil
+}
+
+// unestablished is every declared construct that no holding check of the
+// run names with the verdict pass (INV-00023, run half), sorted.
+func unestablished(m *modelv0.Manifest, results []*evidencev0.CheckResult) []string {
+	passed := map[string]bool{}
+	for _, r := range results {
+		passed[r.GetId()] = r.GetVerdict() == evidencev0.Verdict_VERDICT_PASS
+	}
+	established := map[string]bool{}
+	for _, c := range m.GetCheck() {
+		if c.GetExpect().GetViolation() != nil || !passed[c.GetId()] {
+			continue
+		}
+		for _, name := range c.GetConstructs() {
+			established[name] = true
+		}
+	}
+	var missing []string
+	for _, k := range m.GetConstructs() {
+		if !established[k.GetName()] {
+			missing = append(missing, k.GetName())
+		}
+	}
+	slices.Sort(missing)
+	return missing
+}
+
+// Succeeded is the run's success (INV-00002): at least one check, every
+// verdict pass, and with every check selected no unestablished construct.
+func Succeeded(r *evidencev0.RunRecord) bool {
+	if len(r.GetCheck()) == 0 || len(r.GetUnestablishedConstruct()) > 0 {
+		return false
+	}
+	for _, c := range r.GetCheck() {
+		if c.GetVerdict() != evidencev0.Verdict_VERDICT_PASS {
+			return false
+		}
+	}
+	return true
+}
+
+// WriteRecord writes the record at path in the stable layout every file a
+// program writes has (D-057), creating its directory.
+func WriteRecord(path string, r *evidencev0.RunRecord) error {
+	data, err := jsonform.Stable(r)
+	if err != nil {
+		return fmt.Errorf("laying out the run record: %w", err)
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return fmt.Errorf("creating the directory of the run record %s: %w", path, err)
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		return fmt.Errorf("writing the run record %s: %w", path, err)
+	}
+	return nil
+}
+
+// WriteSummary renders the record for people: the model's status, one line
+// per check, and a line counting the verdicts and naming the record. Every
+// verdict of a held model reads as held (REQ-00022).
+func WriteSummary(w io.Writer, r *evidencev0.RunRecord, recordPath string) error {
+	var out bytes.Buffer
+	out.WriteString(listing.StatusLine(r.GetModel(), r.GetModelStatus()) + "\n\n")
+	table := tabwriter.NewWriter(&out, 0, 0, 2, ' ', 0)
+	_, _ = fmt.Fprintln(table, "ID\tVERDICT\tREASON")
+	counts := map[evidencev0.Verdict]int{}
+	held := r.GetModelStatus() == modelv0.ModelStatus_MODEL_STATUS_HELD
+	for _, c := range r.GetCheck() {
+		counts[c.GetVerdict()]++
+		verdict := strings.TrimPrefix(c.GetVerdict().String(), "VERDICT_")
+		if held {
+			verdict += " (held)"
+		}
+		_, _ = fmt.Fprintf(table, "%s\t%s\t%s\n", c.GetId(), verdict, c.GetReason())
+	}
+	if err := table.Flush(); err != nil {
+		return fmt.Errorf("laying out the summary: %w", err)
+	}
+	noun := "checks"
+	if len(r.GetCheck()) == 1 {
+		noun = "check"
+	}
+	fmt.Fprintf(&out, "\n%d %s: %d pass, %d fail, %d inconclusive", len(r.GetCheck()), noun,
+		counts[evidencev0.Verdict_VERDICT_PASS], counts[evidencev0.Verdict_VERDICT_FAIL], counts[evidencev0.Verdict_VERDICT_INCONCLUSIVE])
+	if held {
+		out.WriteString(", for a held model")
+	}
+	if missing := r.GetUnestablishedConstruct(); len(missing) > 0 {
+		fmt.Fprintf(&out, "; no passing holding check establishes %s", strings.Join(missing, ", "))
+	}
+	fmt.Fprintf(&out, ". The record is %s.\n", recordPath)
+	if _, err := w.Write(out.Bytes()); err != nil {
+		return fmt.Errorf("writing the summary: %w", err)
+	}
+	return nil
+}

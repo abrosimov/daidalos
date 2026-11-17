@@ -6,30 +6,45 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"sync/atomic"
 	"syscall"
+	"time"
 )
 
 // ForwardedSignals reach the tool's process group (D-027).
 var ForwardedSignals = []os.Signal{syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP, syscall.SIGQUIT}
 
 // supervise starts the tool in a process group of its own, forwards every
-// signal from r.Signals to that group, and reaps every child that ends until
-// the tool has ended. It returns the tool's exit status, or 128 plus the
-// signal number when a signal ended it.
-func (r *Runner) supervise(inv Invocation, env []string) (int, error) {
+// signal from r.Signals to that group, kills the group at r.Deadline, and
+// reaps every child that ends until the tool has ended.
+func (r *Runner) supervise(inv Invocation, env []string) (Ended, error) {
+	dir := r.ToolDir
+	if dir == "" {
+		dir = r.WorkDir
+	}
 	proc, err := os.StartProcess(inv.Path, append([]string{inv.Path}, inv.Args...), &os.ProcAttr{
-		Dir:   r.WorkDir,
+		Dir:   dir,
 		Env:   env,
 		Files: []*os.File{r.Stdin, r.Stdout, r.Stderr},
 		Sys:   &syscall.SysProcAttr{Setpgid: true},
 	})
 	if err != nil {
-		return 0, fmt.Errorf("starting %s %s: %w", inv.Verifier, inv.Path, err)
+		return Ended{}, fmt.Errorf("starting %s %s: %w", inv.Verifier, inv.Path, err)
 	}
 	pid := proc.Pid
 	// The tool is reaped below by pid, so the handle is never waited on.
 	_ = proc.Release()
 
+	var deadlineReached atomic.Bool
+	stopDeadline := func() bool { return false }
+	if r.Deadline > 0 {
+		timer := time.AfterFunc(r.Deadline, func() {
+			deadlineReached.Store(true)
+			// ESRCH: the group has already ended.
+			_ = syscall.Kill(-pid, syscall.SIGKILL)
+		})
+		stopDeadline = timer.Stop
+	}
 	done := make(chan struct{})
 	forwarding := make(chan struct{})
 	go func() {
@@ -37,12 +52,19 @@ func (r *Runner) supervise(inv Invocation, env []string) (int, error) {
 		forward(r.Signals, pid, done)
 	}()
 	status, err := reapUntil(pid)
+	stopDeadline()
 	close(done)
 	<-forwarding
 	if err != nil {
-		return 0, fmt.Errorf("waiting for %s %s (pid %d): %w", inv.Verifier, inv.Path, pid, err)
+		return Ended{}, fmt.Errorf("waiting for %s %s (pid %d): %w", inv.Verifier, inv.Path, pid, err)
 	}
-	return containerExitStatus(status), nil
+	ended := Ended{DeadlineReached: deadlineReached.Load()}
+	if status.Signaled() {
+		ended.Signal = status.Signal()
+	} else {
+		ended.Code = status.ExitStatus()
+	}
+	return ended, nil
 }
 
 func forward(signals <-chan os.Signal, pgid int, done <-chan struct{}) {
@@ -75,11 +97,4 @@ func reapUntil(tool int) (syscall.WaitStatus, error) {
 			return ws, nil
 		}
 	}
-}
-
-func containerExitStatus(ws syscall.WaitStatus) int {
-	if ws.Signaled() {
-		return 128 + int(ws.Signal())
-	}
-	return ws.ExitStatus()
 }

@@ -1,0 +1,25 @@
+# proto-file: proto/daidalos/model/v0/manifest.proto
+# proto-message: daidalos.model.v0.Manifest
+
+# SC-00035: a check expecting HOLDS whose configuration admits no initial
+# state.
+
+model: "Empty"
+status: MODEL_STATUS_ACTIVE
+qualification: "A specification with no initial state; not a claim about anything."
+
+module {
+  path: "Empty.tla"
+}
+
+check {
+  id: "empty.holds"
+  tool: TOOL_TLC
+  mode: MODE_EXHAUSTIVE
+  module: "Empty.tla"
+  config: "Empty.cfg"
+  expect {
+    holding: HOLDING_CLASS_HOLDS
+  }
+  claim: "TypeOK holds in every reachable state."
+}

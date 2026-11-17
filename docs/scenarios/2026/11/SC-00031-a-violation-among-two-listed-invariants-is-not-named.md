@@ -14,7 +14,8 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "violation-among-two-listed-invariants-is-not-named"
 authorship: agent
 assistant: claude-fable-5-1
 ---

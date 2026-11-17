@@ -16,6 +16,7 @@ import (
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
+	"github.com/abrosimov/daidalos/internal/selection"
 	"github.com/abrosimov/daidalos/internal/toolsreport"
 	"github.com/abrosimov/daidalos/internal/validation"
 )
@@ -47,13 +48,17 @@ func noTemplate(string) ([]string, error) {
 	return nil, errors.New("no template in this test")
 }
 
+func noJudging([]selection.Pattern, string) (judgedRun, error) {
+	return judgedRun{}, errors.New("no judged run in this test")
+}
+
 func noReport() (*toolsv0.ToolsReport, error) {
 	return nil, errors.New("no tools report in this test")
 }
 
 func runEntrypointReporting(start runVerifier, report reportTools, args ...string) (int, string, string) {
 	var stdout, stderr bytes.Buffer
-	code := run(args, &stdout, &stderr, start, report, noValidation, noTemplate)
+	code := run(args, &stdout, &stderr, start, report, noValidation, noTemplate, noJudging)
 	return code, stdout.String(), stderr.String()
 }
 
@@ -62,7 +67,7 @@ func runEntrypointReporting(start runVerifier, report reportTools, args ...strin
 func runValidating(validate validateDirectory, args ...string) (int, string, string) {
 	var stdout, stderr bytes.Buffer
 	start, _ := fakeVerifier(0, nil)
-	code := run(args, &stdout, &stderr, start, noReport, validate, noTemplate)
+	code := run(args, &stdout, &stderr, start, noReport, validate, noTemplate, noJudging)
 	return code, stdout.String(), stderr.String()
 }
 
@@ -73,7 +78,7 @@ func runValidate(validate validateDirectory) (int, string, string) {
 func runTemplate(copyTo copyTemplate, args ...string) (int, string, string) {
 	var stdout, stderr bytes.Buffer
 	start, _ := fakeVerifier(0, nil)
-	code := run(args, &stdout, &stderr, start, noReport, noValidation, copyTo)
+	code := run(args, &stdout, &stderr, start, noReport, noValidation, copyTo, noJudging)
 	return code, stdout.String(), stderr.String()
 }
 
