@@ -7,7 +7,7 @@ subtype: decision
 retention: active
 aliases:
   - "D-034"
-status: proposed
+status: accepted
 supersedes:
   - "[[D-022-libraries-are-referenced-by-registry-name]]"
 superseded_by: []

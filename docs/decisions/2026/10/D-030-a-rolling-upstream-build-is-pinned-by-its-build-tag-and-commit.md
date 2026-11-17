@@ -7,7 +7,7 @@ subtype: decision
 retention: active
 aliases:
   - "D-030"
-status: proposed
+status: accepted
 supersedes:
   - "[[D-024-the-first-tool-pins]]"
 superseded_by: []
