@@ -16,6 +16,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/abrosimov/daidalos/internal/layout"
 	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 )
 
@@ -109,7 +110,7 @@ func TestInstallPlacesAVerifiedJarAndUnpacksAVerifiedArchiveBehindAHomeLink(t *t
 	got, err := os.ReadFile(filepath.Join(in.Dest, "a", "a.jar"))
 	require.NoError(t, err)
 	require.Equal(t, jar, got)
-	launcher, err := os.Stat(filepath.Join(in.Dest, "tool", HomeLink, "bin", "tool"))
+	launcher, err := os.Stat(filepath.Join(in.Dest, "tool", layout.HomeLink, "bin", "tool"))
 	require.NoError(t, err)
 	require.Equal(t, os.FileMode(0o755), launcher.Mode().Perm())
 	data, err := os.Stat(filepath.Join(in.Dest, "tool", "tool-1.0", "lib", "data.txt"))

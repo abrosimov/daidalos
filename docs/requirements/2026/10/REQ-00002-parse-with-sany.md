@@ -17,6 +17,8 @@ superseded_by: []
 anchored_by:
   - "registry-schema"
   - "first-registry"
+  - "library-path"
+  - "library-path-build"
 authorship: agent
 assistant: claude-fable-5-1
 ---

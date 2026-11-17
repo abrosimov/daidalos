@@ -9,10 +9,11 @@ aliases:
   - "INV-00031"
 predicate: '∀ p ∈ P: p.effectiveArgs = p.callerArgs ∪ {d ∈ Defaults(p.verifier) : opt(d) ∉ OptionsOf(p.callerArgs)} ∧ Reported(p.verifier) = Defaults(p.verifier)'
 severity: high
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "defaults-the-caller-did-not-give"
 authorship: agent
 assistant: claude-fable-5-1
 ---

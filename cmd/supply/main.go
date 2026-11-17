@@ -16,6 +16,7 @@ import (
 	"github.com/alecthomas/kong"
 
 	"github.com/abrosimov/daidalos/internal/pins"
+	"github.com/abrosimov/daidalos/internal/registry"
 	"github.com/abrosimov/daidalos/internal/supply"
 )
 
@@ -23,6 +24,20 @@ type cli struct {
 	Install         installCmd         `cmd:"" help:"Download every artefact the pins file names for one platform, verify each against its sha256 and install it under the destination, one directory per pin."`
 	CheckTlapm      checkTlapmCmd      `cmd:"" name:"check-tlapm" help:"Refuse a tlapm that does not accept --strict."`
 	ObserveIsabelle observeIsabelleCmd `cmd:"" name:"observe-isabelle" help:"Print what the installed tlapm's Isabelle-install contains."`
+	LibraryPath     libraryPathCmd     `cmd:"" name:"library-path" help:"Write, for each tool whose module lookup takes a library path, a directory of exactly the registry modules that tool resolves."`
+}
+
+type libraryPathCmd struct {
+	Registry string `required:"" type:"existingfile" help:"The registry file."`
+	Dest     string `required:"" type:"existingdir" help:"The directory the pins were installed into."`
+}
+
+func (c *libraryPathCmd) Run() error {
+	reg, err := registry.Load(c.Registry)
+	if err != nil {
+		return err
+	}
+	return supply.BuildLibraryPaths(c.Dest, reg, os.Stderr)
 }
 
 type installCmd struct {

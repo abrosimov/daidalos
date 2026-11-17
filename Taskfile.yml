@@ -23,7 +23,7 @@ tasks:
       - docker build --platform {{.PLATFORM}} --progress plain --tag {{.IMAGE}} .
 
   image:test:
-    desc: "Build the image, then run its scenarios: a wrong digest stops the build (SC-00002), every verifier runs with the network disabled (SC-00003)"
+    desc: "Build the image, then run its scenarios: a wrong digest stops the build (SC-00002), every verifier runs with the network disabled (SC-00003), registry libraries parse with no flags (SC-00004), a parse error exits non-zero (SC-00005), the PlusCal translator leaves the configuration and no .old file (SC-00006)"
     deps: [proto]
     env:
       DAIDALOS_IMAGE: "{{.IMAGE}}"

@@ -14,7 +14,8 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "registry-libraries-parse-with-no-flags"
 authorship: agent
 assistant: claude-fable-5-1
 ---

@@ -4,9 +4,11 @@ package imagetest
 
 import (
 	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -33,11 +35,44 @@ func docker(ctx context.Context, args ...string) (string, error) {
 	return string(out), err
 }
 
+// runInImage runs the image's entrypoint, without network, on a copy of the
+// fixtures mounted as the working directory; it returns that directory, the
+// combined output and the exit status.
+func runInImage(t *testing.T, fixtures string, args ...string) (string, string, int) {
+	t.Helper()
+	return runContainer(t, fixtures, nil, args)
+}
+
+func runContainer(t *testing.T, fixtures string, dockerOptions, args []string) (string, string, int) {
+	t.Helper()
+	model := t.TempDir()
+	copyDir(t, fixtures, model)
+	run := slices.Concat([]string{"run", "--rm", "--platform", platform, "--network", "none",
+		"--volume", model + ":/model", "--workdir", "/model"}, dockerOptions, []string{image()}, args)
+	out, err := docker(context.Background(), run...)
+	return model, out, exitCode(t, err, out)
+}
+
+func exitCode(t *testing.T, err error, out string) int {
+	t.Helper()
+	var exited *exec.ExitError
+	if errors.As(err, &exited) {
+		return exited.ExitCode()
+	}
+	require.NoError(t, err, out)
+	return 0
+}
+
+// copyDir copies the files directly in src; its subdirectories hold the
+// fixtures of other scenarios.
 func copyDir(t *testing.T, src, dst string) {
 	t.Helper()
 	entries, err := os.ReadDir(src)
 	require.NoError(t, err)
 	for _, e := range entries {
+		if e.IsDir() {
+			continue
+		}
 		data, err := os.ReadFile(filepath.Join(src, e.Name()))
 		require.NoError(t, err)
 		require.NoError(t, os.WriteFile(filepath.Join(dst, e.Name()), data, 0o644))

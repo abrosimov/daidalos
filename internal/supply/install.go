@@ -9,19 +9,13 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/url"
 	"os"
-	"path"
 	"path/filepath"
-	"strings"
 
+	"github.com/abrosimov/daidalos/internal/layout"
 	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 )
-
-// HomeLink is the link, inside a pin's directory, to the one top-level
-// directory its archive unpacks to, so that paths to it carry no version.
-const HomeLink = "home"
 
 type ArtefactRejectedError struct {
 	Pin      string
@@ -60,7 +54,7 @@ func (in Installer) Install(ctx context.Context, set *pinsv0.PinSet, platform pi
 		if err != nil {
 			return err
 		}
-		name, err := fileName(a.GetUrl())
+		name, err := layout.ArtefactFileName(a.GetUrl())
 		if err != nil {
 			return fmt.Errorf("pin %q: %w", pin.GetName(), err)
 		}
@@ -75,18 +69,6 @@ func (in Installer) Install(ctx context.Context, set *pinsv0.PinSet, platform pi
 		}
 	}
 	return nil
-}
-
-func fileName(rawURL string) (string, error) {
-	u, err := url.Parse(rawURL)
-	if err != nil {
-		return "", fmt.Errorf("parsing url %q: %w", rawURL, err)
-	}
-	name := path.Base(u.Path)
-	if name == "." || name == "/" || name == ".." || strings.ContainsAny(name, `/\`) {
-		return "", fmt.Errorf("url %q names no file", rawURL)
-	}
-	return name, nil
 }
 
 func (in Installer) installOne(ctx context.Context, s selected, platform pinsv0.Platform) error {
@@ -124,7 +106,7 @@ func (in Installer) installOne(ctx context.Context, s selected, platform pinsv0.
 		return fmt.Errorf("pin %q: writing the build log: %w", pin.GetName(), err)
 	}
 
-	if isTarGz(s.fileName) {
+	if layout.IsArchive(s.fileName) {
 		if err := unpack(part.Name(), dir); err != nil {
 			return fmt.Errorf("pin %q: unpacking %s: %w", pin.GetName(), s.fileName, err)
 		}
@@ -160,10 +142,6 @@ func (in Installer) download(ctx context.Context, rawURL string, w io.Writer) (s
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
-func isTarGz(name string) bool {
-	return strings.HasSuffix(name, ".tar.gz") || strings.HasSuffix(name, ".tgz")
-}
-
 func linkHome(dir string) error {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -172,11 +150,11 @@ func linkHome(dir string) error {
 	if len(entries) != 1 || !entries[0].IsDir() {
 		return fmt.Errorf("%s: the archive unpacks to %d top-level entries; the image layout needs exactly one directory", dir, len(entries))
 	}
-	if entries[0].Name() == HomeLink {
-		return fmt.Errorf("%s: the archive's top-level directory is named %q, the name of the link to it", dir, HomeLink)
+	if entries[0].Name() == layout.HomeLink {
+		return fmt.Errorf("%s: the archive's top-level directory is named %q, the name of the link to it", dir, layout.HomeLink)
 	}
-	if err := os.Symlink(entries[0].Name(), filepath.Join(dir, HomeLink)); err != nil {
-		return fmt.Errorf("linking %s: %w", HomeLink, err)
+	if err := os.Symlink(entries[0].Name(), filepath.Join(dir, layout.HomeLink)); err != nil {
+		return fmt.Errorf("linking %s: %w", layout.HomeLink, err)
 	}
 	return nil
 }
