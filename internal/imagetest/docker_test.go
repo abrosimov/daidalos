@@ -47,10 +47,18 @@ func runContainer(t *testing.T, fixtures string, dockerOptions, args []string) (
 	t.Helper()
 	model := t.TempDir()
 	copyDir(t, fixtures, model)
+	out, code := runMounted(t, model, "/model", "/model", dockerOptions, args)
+	return model, out, code
+}
+
+// runMounted runs the image's entrypoint, without network, with the host
+// directory mounted at mount and workDir as the working directory.
+func runMounted(t *testing.T, host, mount, workDir string, dockerOptions, args []string) (string, int) {
+	t.Helper()
 	run := slices.Concat([]string{"run", "--rm", "--platform", platform, "--network", "none",
-		"--volume", model + ":/model", "--workdir", "/model"}, dockerOptions, []string{image()}, args)
+		"--volume", host + ":" + mount, "--workdir", workDir}, dockerOptions, []string{image()}, args)
 	out, err := docker(context.Background(), run...)
-	return model, out, exitCode(t, err, out)
+	return out, exitCode(t, err, out)
 }
 
 func exitCode(t *testing.T, err error, out string) int {

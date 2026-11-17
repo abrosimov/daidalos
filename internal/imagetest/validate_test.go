@@ -3,6 +3,9 @@
 package imagetest
 
 import (
+	"crypto/sha256"
+	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -28,9 +31,63 @@ func sampleAsManifest(t *testing.T, sample string) string {
 	return dir
 }
 
+// modelCopy copies the fixture directory, subdirectories included, to a
+// directory of its own.
+func modelCopy(t *testing.T, dir string) string {
+	t.Helper()
+	model := t.TempDir()
+	require.NoError(t, os.CopyFS(model, os.DirFS(dir)))
+	return model
+}
+
+// snapshot is every file and directory of the model outside .build/, with
+// its mode and the sha256 of its content.
+func snapshot(t *testing.T, model string) map[string]string {
+	t.Helper()
+	files := map[string]string{}
+	require.NoError(t, filepath.WalkDir(model, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(model, p)
+		if err != nil {
+			return err
+		}
+		if rel == execution.ScratchDir {
+			return fs.SkipDir
+		}
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+		files[rel] = info.Mode().String()
+		if d.Type().IsRegular() {
+			data, err := os.ReadFile(p)
+			if err != nil {
+				return err
+			}
+			files[rel] += " " + fmt.Sprintf("%x", sha256.Sum256(data))
+		}
+		return nil
+	}))
+	return files
+}
+
+// validateModel validates the model directory in the image and requires
+// that nothing outside .build/ changed (INV-00011).
+func validateModel(t *testing.T, model string) (string, int) {
+	t.Helper()
+	before := snapshot(t, model)
+
+	out, code := runMounted(t, model, "/model", "/model", nil, []string{"validate"})
+
+	require.Equal(t, before, snapshot(t, model), "validation changes nothing outside %s/", execution.ScratchDir)
+	return out, code
+}
+
 func validate(t *testing.T, dir string, findings int) string {
 	t.Helper()
-	model, out, code := runInImage(t, dir, "validate")
+	out, code := validateModel(t, modelCopy(t, dir))
 
 	require.Equal(t, int(execution.ExitInvalidManifest), code, out)
 	noun := "findings"
@@ -39,7 +96,6 @@ func validate(t *testing.T, dir string, findings int) string {
 	}
 	require.Contains(t, out, "daidalos: error: manifest.txtpb is invalid: "+strconv.Itoa(findings)+" "+noun+"\n")
 	require.Len(t, reportLines(out), findings, out)
-	require.NoDirExists(t, filepath.Join(model, execution.ScratchDir), "nothing ran")
 	return out
 }
 
@@ -97,4 +153,115 @@ func TestThreeFindingsInOneDirectoryAreReportedInOneRun(t *testing.T) {
 		"manifest.txtpb: R7 check[counter.mutex.no-lock].expect.violation.violates: the check expects INVARIANT_VIOLATED and names no property; violates names the one property that must be violated, an INVARIANT of Counter_nolock.cfg",
 		"manifest.txtpb: R10 check[#3].deadlock_reason: required: Counter_done.cfg sets CHECK_DEADLOCK FALSE, and the check states no reason why deadlock checking is off",
 	}, reportLines(out))
+}
+
+// ariadne-kadmou[undeclared-configuration-reported|tests|kadmos://oikos/scenarios/2026/11/SC-00021-an-undeclared-configuration-is-reported.md]
+func TestAnUndeclaredConfigurationIsReported(t *testing.T) {
+	out := validate(t, validationFixture(t, "undeclared-configuration"), 1)
+
+	require.Equal(t, []string{
+		"Counter_extra.cfg: R3: no check names this configuration, so it is never checked; name it in a check's config, or remove it",
+	}, reportLines(out))
+}
+
+// ariadne-kadmou[two-modules-with-one-name-refused|tests|kadmos://oikos/scenarios/2026/11/SC-00022-two-listed-modules-with-one-name-are-refused.md]
+func TestTwoListedModulesWithOneNameAreRefused(t *testing.T) {
+	out := validate(t, validationFixture(t, "two-modules-one-name"), 1)
+
+	require.Equal(t, []string{
+		"manifest.txtpb: INV-00021 module[probes/Graph.tla].path: spec/Graph.tla and probes/Graph.tla both carry the module name Graph; a module name resolves to exactly one source, so the tools cannot tell which one a reference means",
+	}, reportLines(out))
+}
+
+// Split so that this file declares no code anchor of its own.
+const anchorMarker = "ariadne-" + "kadmou"
+
+// ariadne-kadmou[held-model-evidences-anchor-reported|tests|kadmos://oikos/scenarios/2026/11/SC-00023-a-held-model-with-an-evidences-anchor-is-reported.md]
+func TestAHeldModelWithAnEvidencesAnchorIsReported(t *testing.T) {
+	model := modelCopy(t, validationFixture(t, "held-model-with-evidences-anchor"))
+	manifest := filepath.Join(model, "manifest.txtpb")
+	data, err := os.ReadFile(manifest)
+	require.NoError(t, err)
+	anchor := "# " + anchorMarker + "[counter-mutex-evidence|evidences|kadmos://oikos/concepts/counter/counter-mutual-exclusion.md]\n"
+	require.Contains(t, string(data), "# EVIDENCES ANCHOR\n")
+	require.NoError(t, os.WriteFile(manifest, []byte(strings.Replace(string(data), "# EVIDENCES ANCHOR\n", anchor, 1)), 0o644))
+
+	out := validate(t, model, 1)
+
+	require.Equal(t, []string{
+		"manifest.txtpb:16: R31: the model is MODEL_STATUS_HELD and the anchor counter-mutex-evidence is an evidences link; a held model is a candidate, not a contract, so its results are no evidence: remove the anchor or make the model MODEL_STATUS_ACTIVE",
+	}, reportLines(out))
+}
+
+func TestAModuleThatDoesNotParseIsReportedWithSANYsMessage(t *testing.T) {
+	model := modelCopy(t, validationFixture(t, "undeclared-configuration"))
+	require.NoError(t, os.Remove(filepath.Join(model, "Counter_extra.cfg")))
+	module := filepath.Join(model, "Counter.tla")
+	data, err := os.ReadFile(module)
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(module, []byte(strings.Replace(string(data), "vars == <<pc, lock>>", "vars == <<pc, lock>> +", 1)), 0o644))
+
+	out := validate(t, model, 1)
+
+	lines := reportLines(out)
+	require.True(t, strings.HasPrefix(lines[0], "Counter.tla: R4: does not parse with the pinned SANY: ***Parse Error***; "), lines[0])
+	require.Contains(t, lines[0], "Could not parse module Counter from file /model/Counter.tla")
+}
+
+// hostingModels lays out two sibling models: process_hosting, whose module
+// Hosting.tla extends the module of its source dependency
+// ../hosting_lifecycle/HostingLifecycle.tla.
+func hostingModels(t *testing.T) string {
+	t.Helper()
+	parent := t.TempDir()
+	model := filepath.Join(parent, "process_hosting")
+	require.NoError(t, os.CopyFS(model, os.DirFS(validationFixture(t, "undeclared-configuration"))))
+	require.NoError(t, os.Remove(filepath.Join(model, "Counter_extra.cfg")))
+	manifest := filepath.Join(model, "manifest.txtpb")
+	data, err := os.ReadFile(manifest)
+	require.NoError(t, err)
+	text := strings.Replace(string(data), "module {\n  path: \"Counter.tla\"\n}\n",
+		"source_dependencies: \"../hosting_lifecycle/HostingLifecycle.tla\"\n\nmodule {\n  path: \"Counter.tla\"\n}\nmodule {\n  path: \"Hosting.tla\"\n}\n", 1)
+	require.NoError(t, os.WriteFile(manifest, []byte(text), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(model, "Hosting.tla"), []byte("---- MODULE Hosting ----\nEXTENDS HostingLifecycle\n====\n"), 0o644))
+	require.NoError(t, os.MkdirAll(filepath.Join(parent, "hosting_lifecycle"), 0o755))
+	require.NoError(t, os.WriteFile(filepath.Join(parent, "hosting_lifecycle", "HostingLifecycle.tla"),
+		[]byte("---- MODULE HostingLifecycle ----\nEXTENDS Naturals\nStates == 1..3\n====\n"), 0o644))
+	return parent
+}
+
+func TestASourceDependencyResolvesWhenTheDirectoryHoldingBothModelsIsMounted(t *testing.T) {
+	parent := hostingModels(t)
+
+	out, code := runMounted(t, parent, "/work", "/work/process_hosting", nil, []string{"validate"})
+
+	require.Equal(t, 0, code, out)
+	require.Empty(t, out)
+}
+
+func TestASourceDependencyOutsideTheMountIsReportedByPath(t *testing.T) {
+	parent := hostingModels(t)
+
+	out, code := runMounted(t, filepath.Join(parent, "process_hosting"), "/model", "/model", nil, []string{"validate"})
+
+	require.Equal(t, int(execution.ExitInvalidManifest), code, out)
+	require.Equal(t, []string{
+		"manifest.txtpb: R22 source_dependencies[../hosting_lifecycle/HostingLifecycle.tla]: ../hosting_lifecycle/HostingLifecycle.tla lies outside the mount; mount the directory that holds both models, such as their repository, and validate in the model directory",
+		"Hosting.tla:2: R20: EXTENDS HostingLifecycle resolves to no source: no listed module, source dependency, standard module or declared library is named HostingLifecycle",
+	}, reportLines(out))
+}
+
+// ariadne-kadmou[validation-writes-only-under-the-scratch-directory|tests|kadmos://oikos/invariants/2026/10/INV-00011-a-judged-run-writes-only-under-the-scratch-directory.md#Statement]
+func TestValidationChangesNothingOutsideTheScratchDirectory(t *testing.T) {
+	model := modelCopy(t, validationFixture(t, "undeclared-configuration"))
+	orphan := filepath.Join(model, "counterexamples", "counter.mutex.json")
+	require.NoError(t, os.MkdirAll(filepath.Dir(orphan), 0o755))
+	require.NoError(t, os.WriteFile(orphan, []byte("{}\n"), 0o644))
+
+	out, code := validateModel(t, model)
+
+	require.Equal(t, int(execution.ExitInvalidManifest), code, out)
+	require.Len(t, reportLines(out), 2, out)
+	require.FileExists(t, orphan, "validation never deletes a kept counterexample")
+	require.DirExists(t, filepath.Join(model, execution.ScratchDir), "SANY parsed the module under the scratch directory")
 }

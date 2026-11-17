@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
+	registryv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/registry/v0"
 )
 
 // reservedDirectories hold what the tool writes; the manifest names nothing
@@ -23,21 +24,51 @@ var reservedDirectories = []string{"counterexamples", ".build"}
 // The PlusCal translator's own marker of an algorithm, in either syntax.
 var pluscalAlgorithm = regexp.MustCompile(`--(?:fair\s+)?algorithm\b`)
 
-// Validate reports every finding of the model directory dir, in the order of
-// the manifest. An error is a failure to read a file for a reason other than
-// its absence, which no edit of the model would answer.
-func Validate(dir fs.FS) ([]Finding, error) {
+// Input is what validation reads: the mount, the model directory inside it,
+// the library registry, and the parser every listed module goes through.
+type Input struct {
+	// Mount is the directory mounted into the container: the model directory
+	// or an ancestor of it, such as the model's repository.
+	Mount fs.FS
+	// Dir is the model directory inside Mount, slash-separated; "." when the
+	// model directory is the mount.
+	Dir      string
+	Registry *registryv0.LibraryRegistry
+	Parser   ModuleParser
+}
+
+// ModuleParser parses a module with the pinned SANY.
+type ModuleParser interface {
+	// ParseModule parses module, a path inside the mount, with the
+	// directories of searchPath, inside the mount, searched before the
+	// registry's library path. It returns SANY's report when the module does
+	// not parse and "" when it does.
+	ParseModule(module string, searchPath []string) (string, error)
+}
+
+// Validate reports every finding of the model directory, the manifest's own
+// first and in its order, then the directory's, the modules' and the
+// references'. An error is a failure to read a file for a reason other than
+// its absence, or to run SANY, which no edit of the model would answer.
+func Validate(in Input) ([]Finding, error) {
+	dir, err := fs.Sub(in.Mount, in.Dir)
+	if err != nil {
+		return nil, fmt.Errorf("opening the model directory %s: %w", in.Dir, err)
+	}
 	m, data, findings, err := readManifest(dir)
 	if err != nil || m == nil {
 		return findings, err
 	}
 	v := &validator{
+		in:             in,
 		dir:            dir,
 		manifest:       m,
+		manifestText:   data,
 		modules:        map[string]*modelv0.ModuleDeclaration{},
 		constructs:     map[string]bool{},
 		configurations: map[string]*Configuration{},
 		unreadable:     map[string]bool{},
+		moduleText:     map[string][]byte{},
 	}
 	v.add(headerFindings(data)...)
 	v.add(layoutFinding(data)...)
@@ -55,13 +86,32 @@ func Validate(dir fs.FS) ([]Finding, error) {
 		return nil, err
 	}
 	v.constructsEstablished()
+	if err := v.directoryListing(); err != nil {
+		return nil, err
+	}
+	if err := v.modelModules(); err != nil {
+		return nil, err
+	}
+	v.namedAssumptions(labels)
+	if err := v.parse(); err != nil {
+		return nil, err
+	}
+	if err := v.anchors(); err != nil {
+		return nil, err
+	}
+	v.noteReferences(labels)
+	if err := v.keptCounterexamples(); err != nil {
+		return nil, err
+	}
 	return v.findings, nil
 }
 
 type validator struct {
-	dir      fs.FS
-	manifest *modelv0.Manifest
-	findings []Finding
+	in           Input
+	dir          fs.FS
+	manifest     *modelv0.Manifest
+	manifestText []byte
+	findings     []Finding
 	// modules and constructs hold the first declaration of each well-formed
 	// path and name.
 	modules    map[string]*modelv0.ModuleDeclaration
@@ -70,6 +120,13 @@ type validator struct {
 	// already reported, so that a file several checks name is reported once.
 	configurations map[string]*Configuration
 	unreadable     map[string]bool
+	// moduleText holds every declared module that exists, by its path.
+	moduleText map[string][]byte
+	// sources are the listed modules and the source dependencies, and
+	// closures what each resolves to per tool; modelModules sets them.
+	sources    []*moduleSource
+	resolution *resolution
+	closures   map[closureKey]*closure
 }
 
 func (v *validator) add(f ...Finding) {
@@ -240,6 +297,7 @@ func (v *validator) pluscal(labels []string) error {
 		} else if err != nil {
 			return fmt.Errorf("reading the module %s: %w", p, err)
 		} else {
+			v.moduleText[p] = data
 			hasAlgorithm := pluscalAlgorithm.Match(data)
 			switch {
 			case hasAlgorithm && !mod.GetPluscal():

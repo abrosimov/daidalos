@@ -33,7 +33,7 @@ type cli struct {
 	Apalache verifierCmd `cmd:"" passthrough:"" help:"Run Apalache: typecheck, check, simulate or test."`
 	Tlapm    verifierCmd `cmd:"" passthrough:"" help:"Check a module's proofs with TLAPS."`
 	Tools    toolsCmd    `cmd:"" help:"Report every pinned tool and library, the image's version and platform, and the defaults each verifier adds."`
-	Validate validateCmd `cmd:"" help:"Validate manifest.txtpb in the working directory and the configurations its checks name, reporting every finding."`
+	Validate validateCmd `cmd:"" help:"Validate the model in the working directory: manifest.txtpb, the configurations and modules it names, the directory against it, its module references and its links, reporting every finding. Every module is parsed with SANY under .build/; nothing else is written."`
 }
 
 type toolsCmd struct {
@@ -132,20 +132,9 @@ func main() {
 	signal.Notify(signals, execution.ForwardedSignals...)
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, func(v execution.Verifier, args []string) (int, error) {
 		return runInWorkingDirectory(v, args, signals)
-	}, reportImageTools, validateWorkingDirectory))
-}
-
-func validateWorkingDirectory() ([]validation.Finding, error) {
-	wd, err := os.Getwd()
-	if err != nil {
-		return nil, fmt.Errorf("reading the working directory: %w", err)
-	}
-	root, err := os.OpenRoot(wd)
-	if err != nil {
-		return nil, fmt.Errorf("opening the working directory %s: %w", wd, err)
-	}
-	defer func() { _ = root.Close() }()
-	return validation.Validate(root.FS())
+	}, reportImageTools, func() ([]validation.Finding, error) {
+		return validateWorkingDirectory(signals)
+	}))
 }
 
 func reportImageTools() (*toolsv0.ToolsReport, error) {

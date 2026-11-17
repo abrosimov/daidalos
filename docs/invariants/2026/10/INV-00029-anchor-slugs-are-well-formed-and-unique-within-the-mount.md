@@ -9,10 +9,11 @@ aliases:
   - "INV-00029"
 predicate: '(∀ a1, a2 ∈ AnchorsIn(Mount): a1.slug = a2.slug ⇒ a1 = a2) ∧ (∀ a ∈ AnchorsIn(Mount): SlugForm(a.slug) ∧ a.relation ∈ {IMPLEMENTS, TESTS, EVIDENCES} ∧ RefForm(a.reference))'
 severity: medium
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "validation-checks-anchor-form-and-uniqueness"
 authorship: agent
 assistant: claude-fable-5-1
 ---

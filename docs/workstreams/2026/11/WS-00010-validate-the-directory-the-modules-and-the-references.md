@@ -25,7 +25,7 @@ verifies:
 depends_on:
   - "[[WS-00009-validate-the-manifest-and-its-checks]]"
 agent: "software-engineer-go"
-status: planned
+status: done
 supersedes: []
 superseded_by: []
 authorship: agent

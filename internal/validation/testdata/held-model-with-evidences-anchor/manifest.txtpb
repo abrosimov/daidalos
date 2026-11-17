@@ -1,0 +1,27 @@
+# proto-file: proto/daidalos/model/v0/manifest.proto
+# proto-message: daidalos.model.v0.Manifest
+
+# SC-00023: a held model whose manifest carries an evidences anchor above a
+# check (R31). The anchor is written in place of the line below by the test,
+# so that the repository itself declares no anchor naming a note.
+
+model: "Counter"
+status: MODEL_STATUS_HELD
+qualification: "A candidate for the lock protocol of the counter; not a claim about any lock implementation."
+
+module {
+  path: "Counter.tla"
+}
+
+# EVIDENCES ANCHOR
+check {
+  id: "counter.mutex"
+  tool: TOOL_TLC
+  mode: MODE_EXHAUSTIVE
+  module: "Counter.tla"
+  config: "Counter.cfg"
+  expect {
+    holding: HOLDING_CLASS_HOLDS
+  }
+  claim: "At most one process is in the critical section."
+}

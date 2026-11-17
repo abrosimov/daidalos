@@ -9,10 +9,11 @@ aliases:
   - "INV-00017"
 predicate: '∀ m ∈ M: ListedPaths(m) ⊆ Dir(m) ∧ {f ∈ Dir(m) : ext(f) ∈ {tla, cfg}} \ (Under(Reserved) ∪ Generated) ⊆ ListedPaths(m)'
 severity: high
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "validation-matches-the-directory-and-the-manifest"
 authorship: agent
 assistant: claude-fable-5-1
 ---

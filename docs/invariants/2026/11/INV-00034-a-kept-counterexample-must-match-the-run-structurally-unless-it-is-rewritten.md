@@ -9,11 +9,12 @@ aliases:
   - "INV-00034"
 predicate: '(∀ r ∈ R, e ∈ Exec(r): e.check.expect.class ∈ Violation ∧ e.verdict = PASS ⇒ (r.update ∨ (Kept(r.model, e.check.id) ≠ ⊥ ∧ key(Kept(r.model, e.check.id)) = key(Package(e)) ∧ canon(trace(Kept(r.model, e.check.id))) = canon(trace(Package(e)))))) ∧ (∀ m ∈ M: KeptIds(m) ⊆ {c.id : c ∈ Checks(m) ∧ c.expect.class ∈ Violation})'
 severity: critical
-status: formal
+status: checked
 supersedes:
   - "[[INV-00030-a-kept-counterexample-must-match-the-run-unless-it-is-rewritten]]"
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "validation-reports-orphan-kept-counterexamples"
 authorship: agent
 assistant: claude-fable-5-1
 ---

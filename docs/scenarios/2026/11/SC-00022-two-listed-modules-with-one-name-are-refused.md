@@ -14,7 +14,8 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "two-modules-with-one-name-refused"
 authorship: agent
 assistant: claude-fable-5-1
 ---

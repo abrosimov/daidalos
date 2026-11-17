@@ -194,6 +194,30 @@ func TestRunGivesSANYNoLibraryPathWhenTheRegistryServesItNothingBeyondItsOwnModu
 	require.Equal(t, []string{"-cp", filepath.Join(root, "tla2tools", "tla2tools.jar"), "tla2sany.SANY", "-error-codes", "Spec.tla"}, args[1:])
 }
 
+func TestRunPutsTheModulePathBeforeTheRegistrysLibraryPath(t *testing.T) {
+	root := fakeImage(t)
+	runner, stdout := fakeRunner(t, root, "0")
+	runner.ModulePath = []string{"/model/spec", "/model/probes"}
+
+	_, err := runner.Run(TLC, []string{"MC.tla"})
+
+	require.NoError(t, err)
+	_, args := startedTool(t, stdout)
+	require.Equal(t, "-DTLA-Library=/model/spec:/model/probes:"+filepath.Join(root, "library-path", "tlc"), args[1])
+}
+
+func TestRunGivesSANYTheModulePathAloneWhenTheRegistryServesItNothingBeyondItsOwnModules(t *testing.T) {
+	root := fakeImage(t)
+	runner, stdout := fakeRunner(t, root, "0")
+	runner.ModulePath = []string{"/model/spec"}
+
+	_, err := runner.Run(SANY, []string{"/model/spec/Graph.tla"})
+
+	require.NoError(t, err)
+	_, args := startedTool(t, stdout)
+	require.Equal(t, "-DTLA-Library=/model/spec", args[1])
+}
+
 func TestRunStartsApalacheThroughItsLauncherWithATemporaryDirectoryUnderScratch(t *testing.T) {
 	root := fakeImage(t)
 	runner, stdout := fakeRunner(t, root, "0")

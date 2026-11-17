@@ -9,10 +9,11 @@ aliases:
   - "INV-00021"
 predicate: '∀ m ∈ M: (∀ c ∈ Checks(m), n ∈ Refs(c): Cardinality(Candidates(n, m, c.tool)) = 1) ∧ (∀ mod ∈ Modules(m): moduleName(mod.path) ∉ RegistryNames) ∧ (∀ f1, f2 ∈ ListedPaths(m) ∪ m.deps: moduleName(f1) = moduleName(f2) ⇒ f1 = f2)'
 severity: high
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "validation-resolves-each-module-to-one-source"
 authorship: agent
 assistant: claude-fable-5-1
 ---
