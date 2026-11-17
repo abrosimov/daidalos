@@ -1,0 +1,251 @@
+{
+  "name": "ApalacheIR",
+  "version": "1.0",
+  "description": "https://apalache-mc.org/docs/adr/005adr-json.html",
+  "modules": [
+    {
+      "kind": "TlaModule",
+      "name": "counterexample",
+      "declarations": [
+        {
+          "type": "(() => Bool)",
+          "kind": "TlaOperDecl",
+          "name": "ConstInit",
+          "formalParams": [],
+          "isRecursive": false,
+          "body": {
+            "type": "Bool",
+            "kind": "ValEx",
+            "value": {
+              "kind": "TlaBool",
+              "value": true
+            }
+          }
+        },
+        {
+          "type": "(() => Bool)",
+          "kind": "TlaOperDecl",
+          "name": "State0",
+          "formalParams": [],
+          "isRecursive": false,
+          "body": {
+            "type": "Bool",
+            "kind": "OperEx",
+            "oper": "AND",
+            "args": [
+              {
+                "type": "Bool",
+                "kind": "OperEx",
+                "oper": "EQ",
+                "args": [
+                  {
+                    "type": "Int",
+                    "kind": "NameEx",
+                    "name": "x"
+                  },
+                  {
+                    "type": "Int",
+                    "kind": "ValEx",
+                    "value": {
+                      "kind": "TlaInt",
+                      "value": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "(() => Bool)",
+          "kind": "TlaOperDecl",
+          "name": "State1",
+          "formalParams": [],
+          "isRecursive": false,
+          "body": {
+            "type": "Bool",
+            "kind": "OperEx",
+            "oper": "AND",
+            "args": [
+              {
+                "type": "Bool",
+                "kind": "OperEx",
+                "oper": "EQ",
+                "args": [
+                  {
+                    "type": "Int",
+                    "kind": "NameEx",
+                    "name": "x"
+                  },
+                  {
+                    "type": "Int",
+                    "kind": "ValEx",
+                    "value": {
+                      "kind": "TlaInt",
+                      "value": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "(() => Bool)",
+          "kind": "TlaOperDecl",
+          "name": "State2",
+          "formalParams": [],
+          "isRecursive": false,
+          "body": {
+            "type": "Bool",
+            "kind": "OperEx",
+            "oper": "AND",
+            "args": [
+              {
+                "type": "Bool",
+                "kind": "OperEx",
+                "oper": "EQ",
+                "args": [
+                  {
+                    "type": "Int",
+                    "kind": "NameEx",
+                    "name": "x"
+                  },
+                  {
+                    "type": "Int",
+                    "kind": "ValEx",
+                    "value": {
+                      "kind": "TlaInt",
+                      "value": 2
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "(() => Bool)",
+          "kind": "TlaOperDecl",
+          "name": "InvariantViolation",
+          "formalParams": [],
+          "isRecursive": false,
+          "body": {
+            "type": "Bool",
+            "kind": "LetInEx",
+            "body": {
+              "type": "Bool",
+              "kind": "OperEx",
+              "oper": "GE",
+              "args": [
+                {
+                  "type": "Int",
+                  "kind": "OperEx",
+                  "oper": "Sequences!Len",
+                  "args": [
+                    {
+                      "type": "Seq([x: Int])",
+                      "kind": "OperEx",
+                      "oper": "OPER_APP",
+                      "args": [
+                        {
+                          "type": "(() => Seq([x: Int]))",
+                          "kind": "NameEx",
+                          "name": "Call_hist"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "Int",
+                  "kind": "ValEx",
+                  "value": {
+                    "kind": "TlaInt",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            "decls": [
+              {
+                "type": "(() => Seq([x: Int]))",
+                "kind": "TlaOperDecl",
+                "name": "Call_hist",
+                "formalParams": [],
+                "isRecursive": false,
+                "body": {
+                  "type": "Seq([x: Int])",
+                  "kind": "OperEx",
+                  "oper": "TUPLE",
+                  "args": [
+                    {
+                      "type": "[x: Int]",
+                      "kind": "OperEx",
+                      "oper": "RECORD",
+                      "args": [
+                        {
+                          "type": "Str",
+                          "kind": "ValEx",
+                          "value": {
+                            "kind": "TlaStr",
+                            "value": "x"
+                          }
+                        },
+                        {
+                          "type": "Int",
+                          "kind": "NameEx",
+                          "name": "$C$5"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "[x: Int]",
+                      "kind": "OperEx",
+                      "oper": "RECORD",
+                      "args": [
+                        {
+                          "type": "Str",
+                          "kind": "ValEx",
+                          "value": {
+                            "kind": "TlaStr",
+                            "value": "x"
+                          }
+                        },
+                        {
+                          "type": "Int",
+                          "kind": "NameEx",
+                          "name": "$C$10"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "[x: Int]",
+                      "kind": "OperEx",
+                      "oper": "RECORD",
+                      "args": [
+                        {
+                          "type": "Str",
+                          "kind": "ValEx",
+                          "value": {
+                            "kind": "TlaStr",
+                            "value": "x"
+                          }
+                        },
+                        {
+                          "type": "Int",
+                          "kind": "NameEx",
+                          "name": "$C$14"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

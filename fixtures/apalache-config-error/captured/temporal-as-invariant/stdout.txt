@@ -1,0 +1,34 @@
+# Usage statistics is OFF. We care about your privacy.
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+
+Output directory: /work/.build/apalache-out/ApaCounterMin.tla/2026-11-17T06-02-39_6235677874685352361
+# APALACHE version: 0.62.4 | build: 7954daf                       I@06:02:39.698
+Tuning:                                                           I@06:02:39.712
+PASS #0: SanyParser                                               I@06:02:40.193
+PASS #1: TypeCheckerSnowcat                                       I@06:02:41.129
+ > Running Snowcat .::.                                           I@06:02:41.131
+ > Your types are purrfect!                                       I@06:02:42.103
+ > All expressions are typed                                      I@06:02:42.105
+PASS #2: ConfigurationPass                                        I@06:02:42.110
+  > Set the initialization predicate to Init                      I@06:02:42.118
+  > Set the transition predicate to Next                          I@06:02:42.119
+  > Set the constant initialization predicate to CInit            I@06:02:42.120
+  > Set an invariant to Termination                               I@06:02:42.121
+PASS #3: DesugarerPass                                            I@06:02:42.143
+  > Desugaring...                                                 I@06:02:42.143
+PASS #4: InlinePass                                               I@06:02:42.416
+Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, Next, Termination I@06:02:42.420
+PASS #5: TemporalPass                                             I@06:02:42.588
+  > Rewriting temporal operators...                               I@06:02:42.588
+  > No temporal property specified, nothing to encode             I@06:02:42.588
+PASS #6: InlinePass                                               I@06:02:42.590
+Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, Next, Termination I@06:02:42.593
+PASS #7: PrimingPass                                              I@06:02:42.612
+  > Introducing CInitPrimed for CInit'                            I@06:02:42.615
+  > Introducing InitPrimed for Init'                              I@06:02:42.635
+PASS #8: VCGen                                                    I@06:02:42.638
+  > Producing verification conditions from the invariant Termination I@06:02:42.639
+Counter.tla:93:16-93:57: Input error (see the manual): Expected a state invariant or an action invariant in Termination, found a temporal property (did you mean to use --temporal?) E@06:02:42.683
+It took me 0 days  0 hours  0 min  2 sec                          I@06:02:42.687
+Total time: 2.981 sec                                             I@06:02:42.687
+EXITCODE: ERROR (255)

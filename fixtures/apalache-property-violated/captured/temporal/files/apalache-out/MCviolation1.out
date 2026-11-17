@@ -1,0 +1,69 @@
+@!@!@STARTMSG 2262:0 @!@!@
+Created by Apalache on Tue Nov 17 06:04:20 GMT 2026
+@!@!@ENDMSG 2262 @!@!@
+@!@!@STARTMSG 2110:1 @!@!@
+Invariant is violated.
+@!@!@ENDMSG 2110 @!@!@
+@!@!@STARTMSG 2121:1 @!@!@
+The behavior up to this point is:
+@!@!@ENDMSG 2121 @!@!@
+@!@!@STARTMSG 2217:4 @!@!@
+1: <Initial predicate>
+/\ __InLoop = FALSE
+/\ __NeverThree_init = FALSE
+/\ __saved___temporal_t_1 = FALSE
+/\ __saved_x = 0
+/\ __temporal_t_1 = FALSE
+/\ __temporal_t_1_unroll = TRUE
+/\ __temporal_t_1_unroll_prev = TRUE
+/\ x = 0
+
+@!@!@ENDMSG 2217 @!@!@
+@!@!@STARTMSG 2217:4 @!@!@
+2: <Next>
+/\ __InLoop = FALSE
+/\ __NeverThree_init = FALSE
+/\ __saved___temporal_t_1 = FALSE
+/\ __saved_x = 0
+/\ __temporal_t_1 = FALSE
+/\ __temporal_t_1_unroll = TRUE
+/\ __temporal_t_1_unroll_prev = TRUE
+/\ x = 1
+
+@!@!@ENDMSG 2217 @!@!@
+@!@!@STARTMSG 2217:4 @!@!@
+3: <Next>
+/\ __InLoop = FALSE
+/\ __NeverThree_init = FALSE
+/\ __saved___temporal_t_1 = FALSE
+/\ __saved_x = 0
+/\ __temporal_t_1 = FALSE
+/\ __temporal_t_1_unroll = TRUE
+/\ __temporal_t_1_unroll_prev = TRUE
+/\ x = 2
+
+@!@!@ENDMSG 2217 @!@!@
+@!@!@STARTMSG 2217:4 @!@!@
+4: <Next>
+/\ __InLoop = FALSE
+/\ __NeverThree_init = FALSE
+/\ __saved___temporal_t_1 = FALSE
+/\ __saved_x = 0
+/\ __temporal_t_1 = FALSE
+/\ __temporal_t_1_unroll = FALSE
+/\ __temporal_t_1_unroll_prev = TRUE
+/\ x = 3
+
+@!@!@ENDMSG 2217 @!@!@
+@!@!@STARTMSG 2217:4 @!@!@
+5: <Next>
+/\ __InLoop = TRUE
+/\ __NeverThree_init = FALSE
+/\ __saved___temporal_t_1 = FALSE
+/\ __saved_x = 3
+/\ __temporal_t_1 = FALSE
+/\ __temporal_t_1_unroll = FALSE
+/\ __temporal_t_1_unroll_prev = FALSE
+/\ x = 3
+
+@!@!@ENDMSG 2217 @!@!@

@@ -1,0 +1,22 @@
+{
+  "suite": "vocabulary",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "ASSERTION_VIOLATED",
+  "outcome": "assertion failed",
+  "purpose": "A PlusCal assert, translated by the pinned translator into TLC's Assert, failing on the third pass of the loop.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "Assertion.cfg", "Assertion.tla"],
+      "exit": 14,
+      "key_lines": ["The first argument of Assert evaluated to FALSE; the second argument was:"]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-dumpTrace", "json", "trace.json", "-config", "Assertion.cfg", "Assertion.tla"],
+      "exit": 14,
+      "key_lines": ["The first argument of Assert evaluated to FALSE; the second argument was:"]
+    }
+  ]
+}

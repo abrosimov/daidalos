@@ -1,0 +1,22 @@
+{
+  "suite": "outside",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "ERROR",
+  "outcome": "specification parse error",
+  "purpose": "The SANY fixture's module with a syntax error, given to TLC.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "Broken.cfg", "Broken.tla"],
+      "exit": 150,
+      "key_lines": ["Error: Parsing or semantic analysis failed.", "***Parse Error***"]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-config", "Broken.cfg", "Broken.tla"],
+      "exit": 150,
+      "key_lines": ["Parsing or semantic analysis failed.", "***Parse Error***"]
+    }
+  ]
+}

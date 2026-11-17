@@ -1,0 +1,16 @@
+{
+  "suite": "vocabulary",
+  "tool": "APALACHE",
+  "mode": "TEST",
+  "class": "HOLDS",
+  "outcome": "the assertion holds after the action",
+  "purpose": "The template's check counter.apalache.write: from TestBefore, one TestAction step, TestAssertion holds.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["apalache", "test", "--cinit=CInit", "ApaCounterMin.tla", "TestBefore", "TestAction", "TestAssertion"],
+      "exit": 0,
+      "key_lines": ["The outcome is: NoError", "EXITCODE: OK"]
+    }
+  ]
+}

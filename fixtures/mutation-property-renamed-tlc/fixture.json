@@ -1,0 +1,25 @@
+{
+  "suite": "mutation",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "INVARIANT_VIOLATED",
+  "violates": ["Mutex"],
+  "declared": {"class": "INVARIANT_VIOLATED", "violates": "MutualExclusion"},
+  "verdict": "FAIL",
+  "outcome": "the violated property is renamed",
+  "purpose": "The template's contrast counter.mutex.no-lock with MutualExclusion renamed to Mutex in the module and the configuration: TLC reports Mutex violated, which is not the property the check declares.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "Counter_nolock.cfg", "Counter.tla"],
+      "exit": 12,
+      "key_lines": ["Error: Invariant Mutex is violated."]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-config", "Counter_nolock.cfg", "Counter.tla"],
+      "exit": 12,
+      "key_lines": ["Invariant Mutex is violated."]
+    }
+  ]
+}

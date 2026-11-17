@@ -1,0 +1,23 @@
+{
+  "suite": "outside",
+  "tool": "SANY",
+  "mode": "PARSE",
+  "class": "ERROR",
+  "outcome": "syntax error",
+  "purpose": "A module with a syntax error, parsed with the injected -error-codes and, raw, without it: the pinned SANY exits 255 both ways.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["sany", "Broken.tla"],
+      "exit": 255,
+      "key_lines": ["***Parse Error***", "Could not parse module Broken from file Broken.tla"]
+    },
+    {
+      "name": "raw-no-error-codes",
+      "entrypoint": "/opt/daidalos/jdk/home/bin/java",
+      "args": ["-cp", "/opt/daidalos/tla2tools/tla2tools.jar", "tla2sany.SANY", "Broken.tla"],
+      "exit": 255,
+      "key_lines": ["***Parse Error***", "Could not parse module Broken from file Broken.tla"]
+    }
+  ]
+}

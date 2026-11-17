@@ -1,0 +1,34 @@
+{
+  "suite": "outside",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "ERROR",
+  "outcome": "configuration error",
+  "purpose": "The template's module with a configuration naming an undefined invariant, one that leaves a constant without a value, and one with a negative literal, which the configuration syntax does not admit.",
+  "runs": [
+    {
+      "name": "undefined-invariant",
+      "args": ["tlc", "-config", "Counter_undefined.cfg", "Counter.tla"],
+      "exit": 151,
+      "key_lines": ["Error: The invariant NoSuchInvariant specified in the configuration file"]
+    },
+    {
+      "name": "undefined-invariant-tool",
+      "args": ["tlc", "-tool", "-config", "Counter_undefined.cfg", "Counter.tla"],
+      "exit": 151,
+      "key_lines": ["The invariant NoSuchInvariant specified in the configuration file"]
+    },
+    {
+      "name": "unassigned-constant",
+      "args": ["tlc", "-config", "Counter_unassigned.cfg", "Counter.tla"],
+      "exit": 151,
+      "key_lines": ["Error: The constant parameter UseLock is not assigned a value by the configuration file."]
+    },
+    {
+      "name": "negative-literal",
+      "args": ["tlc", "-config", "Counter_negative.cfg", "Counter.tla"],
+      "exit": 151,
+      "key_lines": ["Error: TLC found an error in the configuration file at line 7", "It was expecting = or <-, but did not find it."]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "suite": "vocabulary",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "PROPERTY_VIOLATED",
+  "violates": ["Positive"],
+  "outcome": "property violated by the initial state",
+  "purpose": "A state predicate checked as a PROPERTY that is false in the initial state.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "Initial.cfg", "Initial.tla"],
+      "exit": 13,
+      "key_lines": ["Error: Property Positive is violated by the initial state:"]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-dumpTrace", "json", "trace.json", "-config", "Initial.cfg", "Initial.tla"],
+      "exit": 13,
+      "key_lines": ["Property Positive is violated by the initial state:"]
+    }
+  ]
+}

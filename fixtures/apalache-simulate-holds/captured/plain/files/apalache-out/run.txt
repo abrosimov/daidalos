@@ -1,0 +1,1 @@
+ simulate --config-file=/opt/daidalos/apalache-empty-config.json --out-dir=/work/.build/apalache-out --cinit=CInit --inv=MutualExclusion --length=10 --max-run=5 ApaCounterMin.tla

@@ -1,0 +1,22 @@
+{
+  "suite": "outside",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "ERROR",
+  "outcome": "_POSSIBLE predicate never witnessed",
+  "purpose": "A _POSSIBLE predicate of the configuration that no reachable state satisfies; exit 10, the code assumptions also use.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "Possible.cfg", "Possible.tla"],
+      "exit": 10,
+      "key_lines": ["Error: The _POSSIBLE predicate Reached at line"]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-config", "Possible.cfg", "Possible.tla"],
+      "exit": 10,
+      "key_lines": ["The _POSSIBLE predicate Reached at line"]
+    }
+  ]
+}

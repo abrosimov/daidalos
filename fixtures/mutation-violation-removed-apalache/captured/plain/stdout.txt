@@ -1,0 +1,163 @@
+# Usage statistics is OFF. We care about your privacy.
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+
+Output directory: /work/.build/apalache-out/ApaCounterMin.tla/2026-11-17T06-06-44_15413652596074703071
+# APALACHE version: 0.62.4 | build: 7954daf                       I@06:06:44.560
+Tuning:                                                           I@06:06:44.573
+PASS #0: SanyParser                                               I@06:06:45.062
+PASS #1: TypeCheckerSnowcat                                       I@06:06:45.964
+ > Running Snowcat .::.                                           I@06:06:45.965
+ > Your types are purrfect!                                       I@06:06:46.897
+ > All expressions are typed                                      I@06:06:46.898
+PASS #2: ConfigurationPass                                        I@06:06:46.903
+  > Set the initialization predicate to Init                      I@06:06:46.909
+  > Set the transition predicate to Next                          I@06:06:46.910
+  > Set the constant initialization predicate to CInitNoLock      I@06:06:46.911
+  > Set an invariant to MutualExclusion                           I@06:06:46.911
+PASS #3: DesugarerPass                                            I@06:06:46.934
+  > Desugaring...                                                 I@06:06:46.934
+PASS #4: InlinePass                                               I@06:06:47.190
+Leaving only relevant operators: CInitNoLock, CInitNoLockPrimed, Init, InitPrimed, MutualExclusion, Next I@06:06:47.194
+PASS #5: TemporalPass                                             I@06:06:47.359
+  > Rewriting temporal operators...                               I@06:06:47.359
+  > No temporal property specified, nothing to encode             I@06:06:47.359
+PASS #6: InlinePass                                               I@06:06:47.361
+Leaving only relevant operators: CInitNoLock, CInitNoLockPrimed, Init, InitPrimed, MutualExclusion, Next I@06:06:47.363
+PASS #7: PrimingPass                                              I@06:06:47.386
+  > Introducing CInitNoLockPrimed for CInitNoLock'                I@06:06:47.390
+  > Introducing InitPrimed for Init'                              I@06:06:47.416
+PASS #8: VCGen                                                    I@06:06:47.420
+  > Producing verification conditions from the invariant MutualExclusion I@06:06:47.421
+  > VCGen produced 1 verification condition(s)                    I@06:06:47.429
+PASS #9: PreprocessingPass                                        I@06:06:47.442
+  > Before preprocessing: unique renaming                         I@06:06:47.442
+ > Applying standard transformations:                             I@06:06:47.450
+  > PrimePropagation                                              I@06:06:47.450
+  > Desugarer                                                     I@06:06:47.454
+  > UniqueRenamer                                                 I@06:06:47.480
+  > Normalizer                                                    I@06:06:47.495
+  > SetMembershipSimplifier                                       I@06:06:47.502
+  > Keramelizer                                                   I@06:06:47.511
+  > After preprocessing: UniqueRenamer                            I@06:06:47.523
+PASS #10: TransitionFinderPass                                    I@06:06:47.543
+  > Found 1 initializing transitions                              I@06:06:47.599
+  > Found 6 transitions                                           I@06:06:47.635
+  > Found constant initializer CInitNoLock                        I@06:06:47.637
+  > Applying unique renaming                                      I@06:06:47.643
+PASS #11: OptimizationPass                                        I@06:06:47.651
+ > Applying optimizations:                                        I@06:06:47.656
+  > ConstSimplifier                                               I@06:06:47.658
+  > ExprOptimizer                                                 I@06:06:47.664
+  > SetMembershipSimplifier                                       I@06:06:47.667
+  > ConstSimplifier                                               I@06:06:47.671
+PASS #12: AnalysisPass                                            I@06:06:47.679
+ > Marking skolemizable existentials and sets to be expanded...   I@06:06:47.682
+  > Skolemization                                                 I@06:06:47.683
+  > Expansion                                                     I@06:06:47.684
+  > Remove unused let-in defs                                     I@06:06:47.698
+ > Running analyzers...                                           I@06:06:47.701
+  > Introduced expression grades                                  I@06:06:47.705
+PASS #13: BoundedChecker                                          I@06:06:47.706
+State 0: Checking 1 state invariants                              I@06:06:48.740
+State 0: state invariant 0 holds.                                 I@06:06:48.846
+Step 0: picking a transition out of 1 transition(s)               I@06:06:48.859
+Step 1: Transition #0 is disabled                                 I@06:06:48.910
+State 1: Checking 1 state invariants                              I@06:06:49.010
+State 1: state invariant 0 holds.                                 I@06:06:49.054
+Step 1: Transition #2 is disabled                                 I@06:06:49.087
+Step 1: Transition #3 is disabled                                 I@06:06:49.117
+Step 1: Transition #4 is disabled                                 I@06:06:49.164
+Step 1: Transition #5 is disabled                                 I@06:06:49.211
+Step 1: picking a transition out of 1 transition(s)               I@06:06:49.213
+Step 2: Transition #0 is disabled                                 I@06:06:49.232
+State 2: Checking 1 state invariants                              I@06:06:49.294
+State 2: state invariant 0 holds.                                 I@06:06:49.318
+Step 2: Transition #2 is disabled                                 I@06:06:49.352
+State 2: Checking 1 state invariants                              I@06:06:49.371
+State 2: state invariant 0 holds.                                 I@06:06:49.416
+Step 2: Transition #4 is disabled                                 I@06:06:49.447
+Step 2: Transition #5 is disabled                                 I@06:06:49.484
+Step 2: picking a transition out of 2 transition(s)               I@06:06:49.487
+Step 3: Transition #0 is disabled                                 I@06:06:49.536
+State 3: Checking 1 state invariants                              I@06:06:49.558
+State 3: state invariant 0 holds.                                 I@06:06:49.573
+Step 3: Transition #2 is disabled                                 I@06:06:49.594
+State 3: Checking 1 state invariants                              I@06:06:49.607
+State 3: state invariant 0 holds.                                 I@06:06:49.629
+State 3: Checking 1 state invariants                              I@06:06:49.659
+State 3: state invariant 0 holds.                                 I@06:06:49.678
+Step 3: Transition #5 is disabled                                 I@06:06:49.712
+Step 3: picking a transition out of 3 transition(s)               I@06:06:49.714
+Step 4: Transition #0 is disabled                                 I@06:06:49.818
+State 4: Checking 1 state invariants                              I@06:06:49.832
+State 4: state invariant 0 holds.                                 I@06:06:49.843
+Step 4: Transition #2 is disabled                                 I@06:06:49.862
+Step 4: Transition #3 is disabled                                 I@06:06:49.879
+State 4: Checking 1 state invariants                              I@06:06:49.897
+State 4: state invariant 0 holds.                                 I@06:06:49.934
+State 4: Checking 1 state invariants                              I@06:06:49.962
+State 4: state invariant 0 holds.                                 I@06:06:49.973
+Step 4: picking a transition out of 3 transition(s)               I@06:06:49.975
+Step 5: Transition #0 is disabled                                 I@06:06:50.005
+State 5: Checking 1 state invariants                              I@06:06:50.020
+State 5: state invariant 0 holds.                                 I@06:06:50.047
+Step 5: Transition #2 is disabled                                 I@06:06:50.114
+Step 5: Transition #3 is disabled                                 I@06:06:50.137
+Step 5: Transition #4 is disabled                                 I@06:06:50.160
+State 5: Checking 1 state invariants                              I@06:06:50.185
+State 5: state invariant 0 holds.                                 I@06:06:50.196
+Step 5: picking a transition out of 2 transition(s)               I@06:06:50.197
+Step 6: Transition #0 is disabled                                 I@06:06:50.220
+State 6: Checking 1 state invariants                              I@06:06:50.243
+State 6: state invariant 0 holds.                                 I@06:06:50.256
+Step 6: Transition #2 is disabled                                 I@06:06:50.280
+State 6: Checking 1 state invariants                              I@06:06:50.298
+State 6: state invariant 0 holds.                                 I@06:06:50.318
+Step 6: Transition #4 is disabled                                 I@06:06:50.346
+Step 6: Transition #5 is disabled                                 I@06:06:50.378
+Step 6: picking a transition out of 2 transition(s)               I@06:06:50.380
+Step 7: Transition #0 is disabled                                 I@06:06:50.400
+State 7: Checking 1 state invariants                              I@06:06:50.421
+State 7: state invariant 0 holds.                                 I@06:06:50.439
+Step 7: Transition #2 is disabled                                 I@06:06:50.477
+State 7: Checking 1 state invariants                              I@06:06:50.488
+State 7: state invariant 0 holds.                                 I@06:06:50.504
+State 7: Checking 1 state invariants                              I@06:06:50.518
+State 7: state invariant 0 holds.                                 I@06:06:50.549
+Step 7: Transition #5 is disabled                                 I@06:06:50.573
+Step 7: picking a transition out of 3 transition(s)               I@06:06:50.574
+Step 8: Transition #0 is disabled                                 I@06:06:50.667
+State 8: Checking 1 state invariants                              I@06:06:50.696
+State 8: state invariant 0 holds.                                 I@06:06:50.713
+Step 8: Transition #2 is disabled                                 I@06:06:50.732
+Step 8: Transition #3 is disabled                                 I@06:06:50.757
+State 8: Checking 1 state invariants                              I@06:06:50.777
+State 8: state invariant 0 holds.                                 I@06:06:50.807
+State 8: Checking 1 state invariants                              I@06:06:50.828
+State 8: state invariant 0 holds.                                 I@06:06:50.846
+Step 8: picking a transition out of 3 transition(s)               I@06:06:50.847
+Step 9: Transition #0 is disabled                                 I@06:06:50.893
+State 9: Checking 1 state invariants                              I@06:06:50.908
+State 9: state invariant 0 holds.                                 I@06:06:50.920
+State 9: Checking 1 state invariants                              I@06:06:50.971
+State 9: state invariant 0 holds.                                 I@06:06:50.989
+Step 9: Transition #3 is disabled                                 I@06:06:51.042
+Step 9: Transition #4 is disabled                                 I@06:06:51.124
+State 9: Checking 1 state invariants                              I@06:06:51.146
+State 9: state invariant 0 holds.                                 I@06:06:51.162
+Step 9: picking a transition out of 3 transition(s)               I@06:06:51.164
+Step 10: Transition #0 is disabled                                I@06:06:51.225
+State 10: Checking 1 state invariants                             I@06:06:51.249
+State 10: state invariant 0 holds.                                I@06:06:51.285
+State 10: Checking 1 state invariants                             I@06:06:51.331
+State 10: state invariant 0 holds.                                I@06:06:51.344
+State 10: Checking 1 state invariants                             I@06:06:51.375
+State 10: state invariant 0 holds.                                I@06:06:51.429
+Step 10: Transition #4 is disabled                                I@06:06:51.526
+Step 10: Transition #5 is disabled                                I@06:06:51.617
+Step 10: picking a transition out of 3 transition(s)              I@06:06:51.618
+The outcome is: NoError                                           I@06:06:51.643
+Checker reports no error up to computation length 10              I@06:06:51.644
+It took me 0 days  0 hours  0 min  7 sec                          I@06:06:51.646
+Total time: 7.80 sec                                              I@06:06:51.647
+EXITCODE: OK

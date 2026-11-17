@@ -1,0 +1,24 @@
+{
+  "suite": "mutation",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "HOLDS",
+  "declared": {"class": "INVARIANT_VIOLATED", "violates": "MutualExclusion"},
+  "verdict": "FAIL",
+  "outcome": "the contrast's violation is removed",
+  "purpose": "The template's contrast counter.mutex.no-lock with UseLock = TRUE in Counter_nolock.cfg: the lock is back, MutualExclusion holds, and the contrast must fail.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "Counter_nolock.cfg", "Counter.tla"],
+      "exit": 0,
+      "key_lines": ["Model checking completed. No error has been found."]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-config", "Counter_nolock.cfg", "Counter.tla"],
+      "exit": 0,
+      "key_lines": ["Model checking completed. No error has been found."]
+    }
+  ]
+}

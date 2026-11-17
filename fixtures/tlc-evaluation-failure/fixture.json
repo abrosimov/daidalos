@@ -1,0 +1,58 @@
+{
+  "suite": "outside",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "ERROR",
+  "outcome": "evaluation failure",
+  "purpose": "An integer compared with a string in the initial predicate, the next-state relation, an invariant and a temporal property (each first in the initial state, then only in a later state), and a postcondition that reads a variable: one run each, to show the exit status TLC gives each place.",
+  "runs": [
+    {
+      "name": "init",
+      "args": ["tlc", "-config", "Eval_init.cfg", "Eval.tla"],
+      "exit": 75,
+      "key_lines": ["Error: Attempted to check equality of integer 0 with non-integer:"]
+    },
+    {
+      "name": "next",
+      "args": ["tlc", "-config", "Eval_next.cfg", "Eval.tla"],
+      "exit": 75,
+      "key_lines": ["Error: TLC threw an unexpected exception.", ": Attempted to check equality of integer 1 with non-integer:"]
+    },
+    {
+      "name": "invariant-initial",
+      "args": ["tlc", "-config", "Eval_invariant.cfg", "Eval.tla"],
+      "exit": 75,
+      "key_lines": ["Error: Attempted to check equality of integer 0 with non-integer:"]
+    },
+    {
+      "name": "invariant-later",
+      "args": ["tlc", "-config", "Eval_invariant_later.cfg", "Eval.tla"],
+      "exit": 76,
+      "key_lines": ["Error: Evaluating invariant BadInvariantLater failed.", "Attempted to check equality of integer 1 with non-integer:"]
+    },
+    {
+      "name": "invariant-later-tool",
+      "args": ["tlc", "-tool", "-config", "Eval_invariant_later.cfg", "Eval.tla"],
+      "exit": 76,
+      "key_lines": ["Attempted to check equality of integer 1 with non-integer:"]
+    },
+    {
+      "name": "liveness-initial",
+      "args": ["tlc", "-config", "Eval_liveness.cfg", "Eval.tla"],
+      "exit": 255,
+      "key_lines": ["Error: Attempted to check equality of integer 0 with non-integer:"]
+    },
+    {
+      "name": "liveness-later",
+      "args": ["tlc", "-config", "Eval_liveness_later.cfg", "Eval.tla"],
+      "exit": 255,
+      "key_lines": ["Error: TLC threw an unexpected exception.", ": Attempted to check equality of integer 1 with non-integer:"]
+    },
+    {
+      "name": "postcondition",
+      "args": ["tlc", "-config", "Eval_postcondition.cfg", "Eval.tla"],
+      "exit": 10,
+      "key_lines": ["Error: Evaluating postcondition BadPostcondition at line"]
+    }
+  ]
+}

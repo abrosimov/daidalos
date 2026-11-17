@@ -1,0 +1,17 @@
+{
+  "suite": "outside",
+  "tool": "APALACHE",
+  "mode": "CHECK",
+  "class": "TIMED_OUT",
+  "outcome": "timeout",
+  "purpose": "The template's check counter.apalache.mutex with a length of 400, stopped with docker stop after 30 seconds.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["apalache", "check", "--cinit=CInit", "--inv=MutualExclusion", "--length=400", "ApaCounterMin.tla"],
+      "timeout_seconds": 30,
+      "exit": 143,
+      "key_lines": ["Step 1: picking a transition out of"]
+    }
+  ]
+}

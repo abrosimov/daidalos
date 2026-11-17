@@ -1,0 +1,6 @@
+File "./Fails.tla", line 9, characters 3-9:
+[ERROR]: Could not prove or check:
+           1 + 1 = 3
+File "./Fails.tla", line 1, character 1 to line 11, character 4:
+[ERROR]: 1/2 obligations failed.
+There were backend errors processing module `"Fails"`.

@@ -1,0 +1,22 @@
+{
+  "suite": "vocabulary",
+  "tool": "TLAPS",
+  "mode": "PROVE",
+  "class": "PROVED",
+  "outcome": "every obligation proved",
+  "purpose": "The template's check counter.proof: Counter_proof.tla with the translation it extends; and tlapm's help, which the comparison reads for the cache-directory option.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlapm", "Counter_proof.tla"],
+      "exit": 0,
+      "key_lines": ["All 35 obligations proved."]
+    },
+    {
+      "name": "help",
+      "args": ["tlapm", "--help"],
+      "exit": 0,
+      "key_lines": ["--cache-dir <directory>"]
+    }
+  ]
+}

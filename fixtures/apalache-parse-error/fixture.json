@@ -1,0 +1,22 @@
+{
+  "suite": "outside",
+  "tool": "APALACHE",
+  "mode": "CHECK",
+  "class": "ERROR",
+  "outcome": "parse error",
+  "purpose": "A module with a syntax error and one with an undefined identifier, given to apalache check.",
+  "runs": [
+    {
+      "name": "syntax",
+      "args": ["apalache", "check", "--length=1", "ApaBroken.tla"],
+      "exit": 255,
+      "key_lines": ["Parsing error: Syntax errors:", "EXITCODE: ERROR (255)"]
+    },
+    {
+      "name": "semantic",
+      "args": ["apalache", "check", "--length=1", "ApaUndefined.tla"],
+      "exit": 255,
+      "key_lines": ["Parsing error: Semantic errors:", "EXITCODE: ERROR (255)"]
+    }
+  ]
+}

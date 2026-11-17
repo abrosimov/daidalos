@@ -1,0 +1,111 @@
+TLC2 Version 2026.11.15.002146 (rev: bc1b506)
+Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 95 and seed 1645624893441702464 with 1 worker on 10 cores with 2736MB heap and 64MB offheap memory [pid: 13] (Linux 7.0.14-linuxkit amd64, Eclipse Adoptium 25.0.5 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /work/MCCounter.tla
+Parsing file /work/Counter.tla
+Parsing file /work/.build/tmp/tlc-2718230630/tlc-13806636540166512230/Naturals.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module Counter
+Semantic processing of module MCCounter
+Linting of module Counter
+Linting of module MCCounter
+Starting... (2026-11-17 06:09:06)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-11-17 06:09:07.
+Error: Action property CounterNeverDecreases is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = FALSE
+/\ pc = (p1 :> "Loop" @@ p2 :> "Loop")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+State 2: <Loop(p1) line 58, col 15 to line 62, col 57 of module Counter>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = FALSE
+/\ pc = (p1 :> "Acquire" @@ p2 :> "Loop")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+State 3: <Acquire(p1) line 64, col 18 to line 68, col 54 of module Counter>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = TRUE
+/\ pc = (p1 :> "Read" @@ p2 :> "Loop")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+State 4: <Read(p1) line 70, col 15 to line 73, col 52 of module Counter>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = TRUE
+/\ pc = (p1 :> "Write" @@ p2 :> "Loop")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+State 5: <Loop(p2) line 58, col 15 to line 62, col 57 of module Counter>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = TRUE
+/\ pc = (p1 :> "Write" @@ p2 :> "Acquire")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+State 6: <Acquire(p2) line 64, col 18 to line 68, col 54 of module Counter>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = TRUE
+/\ pc = (p1 :> "Write" @@ p2 :> "Read")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+State 7: <Read(p2) line 70, col 15 to line 73, col 52 of module Counter>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = TRUE
+/\ pc = (p1 :> "Write" @@ p2 :> "Write")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+State 8: <Write(p1) line 75, col 16 to line 80, col 28 of module Counter>
+/\ counter = 1
+/\ done = (p1 :> 1 @@ p2 :> 0)
+/\ lock = FALSE
+/\ pc = (p1 :> "Loop" @@ p2 :> "Write")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+State 9: <Loop(p1) line 58, col 15 to line 62, col 57 of module Counter>
+/\ counter = 1
+/\ done = (p1 :> 1 @@ p2 :> 0)
+/\ lock = FALSE
+/\ pc = (p1 :> "Acquire" @@ p2 :> "Write")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+State 10: <Acquire(p1) line 64, col 18 to line 68, col 54 of module Counter>
+/\ counter = 1
+/\ done = (p1 :> 1 @@ p2 :> 0)
+/\ lock = TRUE
+/\ pc = (p1 :> "Read" @@ p2 :> "Write")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+State 11: <Read(p1) line 70, col 15 to line 73, col 52 of module Counter>
+/\ counter = 1
+/\ done = (p1 :> 1 @@ p2 :> 0)
+/\ lock = TRUE
+/\ pc = (p1 :> "Write" @@ p2 :> "Write")
+/\ tmp = (p1 :> 1 @@ p2 :> 0)
+
+State 12: <Write(p1) line 75, col 16 to line 80, col 28 of module Counter>
+/\ counter = 2
+/\ done = (p1 :> 2 @@ p2 :> 0)
+/\ lock = FALSE
+/\ pc = (p1 :> "Loop" @@ p2 :> "Write")
+/\ tmp = (p1 :> 1 @@ p2 :> 0)
+
+State 13: <Write(p2) line 75, col 16 to line 80, col 28 of module Counter>
+/\ counter = 1
+/\ done = (p1 :> 2 @@ p2 :> 1)
+/\ lock = FALSE
+/\ pc = (p1 :> "Loop" @@ p2 :> "Loop")
+/\ tmp = (p1 :> 1 @@ p2 :> 0)
+
+217 states generated, 146 distinct states found, 34 states left on queue.
+The depth of the complete state graph search is 13.
+Finished in 01s at (2026-11-17 06:09:07)

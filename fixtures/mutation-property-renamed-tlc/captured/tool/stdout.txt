@@ -1,0 +1,92 @@
+@!@!@STARTMSG 2262:0 @!@!@
+TLC2 Version 2026.11.15.002146 (rev: bc1b506)
+@!@!@ENDMSG 2262 @!@!@
+@!@!@STARTMSG 2401:3 @!@!@
+Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
+@!@!@ENDMSG 2401 @!@!@
+@!@!@STARTMSG 2187:0 @!@!@
+Running breadth-first search Model-Checking with fp 128 and seed 6611144863691694888 with 1 worker on 10 cores with 2736MB heap and 64MB offheap memory [pid: 13] (Linux 7.0.14-linuxkit amd64, Eclipse Adoptium 25.0.5 64bit, MSBDiskFPSet, DiskStateQueue).
+@!@!@ENDMSG 2187 @!@!@
+@!@!@STARTMSG 2220:0 @!@!@
+Starting SANY...
+@!@!@ENDMSG 2220 @!@!@
+Parsing file /work/Counter.tla
+Parsing file /work/.build/tmp/tlc-2691280591/tlc-9388598396456902844/Naturals.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module Counter
+Linting of module Counter
+@!@!@STARTMSG 2219:0 @!@!@
+SANY finished.
+@!@!@ENDMSG 2219 @!@!@
+@!@!@STARTMSG 2185:0 @!@!@
+Starting... (2026-11-17 06:05:47)
+@!@!@ENDMSG 2185 @!@!@
+@!@!@STARTMSG 2189:0 @!@!@
+Computing initial states...
+@!@!@ENDMSG 2189 @!@!@
+@!@!@STARTMSG 2190:0 @!@!@
+Finished computing initial states: 1 distinct state generated at 2026-11-17 06:05:47.
+@!@!@ENDMSG 2190 @!@!@
+@!@!@STARTMSG 2110:1 @!@!@
+Invariant Mutex is violated.
+@!@!@ENDMSG 2110 @!@!@
+@!@!@STARTMSG 2121:1 @!@!@
+The behavior up to this point is:
+@!@!@ENDMSG 2121 @!@!@
+@!@!@STARTMSG 2217:4 @!@!@
+1: <Initial predicate>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = FALSE
+/\ pc = (p1 :> "Loop" @@ p2 :> "Loop")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+@!@!@ENDMSG 2217 @!@!@
+@!@!@STARTMSG 2217:4 @!@!@
+2: <Loop(p1) line 58, col 15 to line 62, col 57 of module Counter>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = FALSE
+/\ pc = (p1 :> "Acquire" @@ p2 :> "Loop")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+@!@!@ENDMSG 2217 @!@!@
+@!@!@STARTMSG 2217:4 @!@!@
+3: <Acquire(p1) line 64, col 18 to line 68, col 54 of module Counter>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = TRUE
+/\ pc = (p1 :> "Read" @@ p2 :> "Loop")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+@!@!@ENDMSG 2217 @!@!@
+@!@!@STARTMSG 2217:4 @!@!@
+4: <Loop(p2) line 58, col 15 to line 62, col 57 of module Counter>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = TRUE
+/\ pc = (p1 :> "Read" @@ p2 :> "Acquire")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+@!@!@ENDMSG 2217 @!@!@
+@!@!@STARTMSG 2217:4 @!@!@
+5: <Acquire(p2) line 64, col 18 to line 68, col 54 of module Counter>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = TRUE
+/\ pc = (p1 :> "Read" @@ p2 :> "Read")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+@!@!@ENDMSG 2217 @!@!@
+@!@!@STARTMSG 2200:0 @!@!@
+Progress(5) at 2026-11-17 06:05:48: 17 states generated (817 s/min), 13 distinct states found (625 ds/min), 4 states left on queue.
+@!@!@ENDMSG 2200 @!@!@
+@!@!@STARTMSG 2199:0 @!@!@
+17 states generated, 13 distinct states found, 4 states left on queue.
+@!@!@ENDMSG 2199 @!@!@
+@!@!@STARTMSG 2194:0 @!@!@
+The depth of the complete state graph search is 5.
+@!@!@ENDMSG 2194 @!@!@
+@!@!@STARTMSG 2186:0 @!@!@
+Finished in 1253ms at (2026-11-17 06:05:48)
+@!@!@ENDMSG 2186 @!@!@

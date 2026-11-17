@@ -1,0 +1,25 @@
+{
+  "suite": "mutation",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "PROPERTY_VIOLATED",
+  "violates": ["EveryProcessFinishes", "Termination"],
+  "declared": {"class": "PROPERTY_VIOLATED", "violates": "Termination"},
+  "verdict": "FAIL",
+  "outcome": "a second temporal property is violated",
+  "purpose": "A check declaring Termination violated, whose configuration gains a second temporal property, EveryProcessFinishes, listed first: TLC names both in one message, so the named set is not exactly the declared property. With Termination listed first, TLC names only Termination (tlc-property-violated-two-temporal).",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "MCCounter.cfg", "MCCounter.tla"],
+      "exit": 13,
+      "key_lines": ["Error: Temporal properties EveryProcessFinishes and Termination were violated."]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-config", "MCCounter.cfg", "MCCounter.tla"],
+      "exit": 13,
+      "key_lines": ["Temporal properties EveryProcessFinishes and Termination were violated."]
+    }
+  ]
+}

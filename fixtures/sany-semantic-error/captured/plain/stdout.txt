@@ -1,0 +1,16 @@
+
+****** SANY2 Version 2.2 created 08 July 2020
+
+Parsing file /work/Undefined.tla
+Parsing file /work/.build/tmp/sany-1788159088/tlc-15453675471058929003/Naturals.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module Undefined
+Semantic errors:
+
+*** Errors: 1
+
+line 8, col 14 to line 8, col 14 of module Undefined
+
+Unknown operator: `y'.
+
+

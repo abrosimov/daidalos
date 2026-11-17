@@ -1,0 +1,51 @@
+{
+  "fixture": "apalache-config-error",
+  "run": "undefined-invariant",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-apalache-config-error-undefined-invariant-d9e3172a",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "apalache",
+    "check",
+    "--cinit=CInit",
+    "--inv=NoSuchInvariant",
+    "--length=1",
+    "ApaCounterMin.tla"
+  ],
+  "started": "2026-11-17T06:02:31Z",
+  "wall_seconds": 5.3,
+  "exit": 255,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-02-34_15867594701846409162/detailed.log",
+      "copy": "apalache-out/detailed.log",
+      "size": 4603,
+      "sha256": "b25f8f31cf6d2db13ff7a7f5d67e70bed8df8295d69ea79c5ef489806ac4066c"
+    },
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-02-34_15867594701846409162/run.txt",
+      "copy": "apalache-out/run.txt",
+      "size": 163,
+      "sha256": "327c746f6e5f5bd7a7ec9f1eea106f403f8f72a685d6d3a8c30d1a14e23a92c8"
+    }
+  ],
+  "not_copied": []
+}

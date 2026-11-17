@@ -1,0 +1,55 @@
+{
+  "fixture": "tlapm-proved",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-tlapm-proved-plain-8c40d0a4",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "tlapm",
+    "Counter_proof.tla"
+  ],
+  "started": "2026-11-17T06:07:22Z",
+  "wall_seconds": 1.8,
+  "exit": 0,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [],
+  "not_copied": [
+    {
+      "path": ".tlacache/Counter_proof.tlaps/Counter_proof.thy",
+      "size": 2630,
+      "sha256": "c6a728582be0d3592aa823cf35e9c8755928e0dbfdf6edd7b8dd594f3af180c3"
+    },
+    {
+      "path": ".tlacache/Counter_proof.tlaps/fingerprints",
+      "size": 2720,
+      "sha256": "ff7d458aed07c45b5e50ee1476e58bcc89b25930d271dc9f39d67e92d5b42f49"
+    },
+    {
+      "path": ".tlacache/Counter_proof.tlaps/fingerprints.history/2026-11-17_06_07_23/Counter.tla",
+      "size": 3659,
+      "sha256": "8dcaeba89ab5c6df6558279962f9bc938a2b9a0945b990948895d527ea49698d"
+    },
+    {
+      "path": ".tlacache/Counter_proof.tlaps/fingerprints.history/2026-11-17_06_07_23/Counter_proof.tla",
+      "size": 2132,
+      "sha256": "d0de0ec48650e869129278f318b87e777e0eb3c8c4f4c5c8f826752962c86916"
+    }
+  ]
+}

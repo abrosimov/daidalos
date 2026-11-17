@@ -1,0 +1,24 @@
+{
+  "suite": "outside",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "TIMED_OUT",
+  "outcome": "timeout",
+  "purpose": "An unbounded counter: the search never ends, and the container is stopped with docker stop after 30 seconds.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "Endless.cfg", "Endless.tla"],
+      "timeout_seconds": 30,
+      "exit": 143,
+      "key_lines": ["Finished computing initial states"]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-config", "Endless.cfg", "Endless.tla"],
+      "timeout_seconds": 30,
+      "exit": 143,
+      "key_lines": ["Finished computing initial states"]
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+(* created new ".tlacache/Omitted.tlaps/Omitted.thy" *)
+(* fingerprints written in ".tlacache/Omitted.tlaps/fingerprints" *)

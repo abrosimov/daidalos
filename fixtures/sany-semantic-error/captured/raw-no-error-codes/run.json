@@ -1,0 +1,38 @@
+{
+  "fixture": "sany-semantic-error",
+  "run": "raw-no-error-codes",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-sany-semantic-error-raw-no-error-codes-39cdbb08",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "--entrypoint",
+    "/opt/daidalos/jdk/home/bin/java",
+    "daidalos:dev",
+    "-cp",
+    "/opt/daidalos/tla2tools/tla2tools.jar",
+    "tla2sany.SANY",
+    "Undefined.tla"
+  ],
+  "started": "2026-11-17T06:07:03Z",
+  "wall_seconds": 1.1,
+  "exit": 0,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [],
+  "not_copied": []
+}

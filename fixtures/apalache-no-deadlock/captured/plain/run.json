@@ -1,0 +1,56 @@
+{
+  "fixture": "apalache-no-deadlock",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-apalache-no-deadlock-plain-3b622c0b",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "apalache",
+    "check",
+    "--no-deadlock",
+    "--length=5",
+    "ApaDeadlock.tla"
+  ],
+  "started": "2026-11-17T06:03:47Z",
+  "wall_seconds": 5.5,
+  "exit": 0,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": ".build/apalache-out/ApaDeadlock.tla/2026-11-17T06-03-50_1093406565608622869/detailed.log",
+      "copy": "apalache-out/detailed.log",
+      "size": 8959,
+      "sha256": "c5ebb38cfc8e387e2024156ae58c3efb567edce81d701c8ff033932bbb5b0b12"
+    },
+    {
+      "path": ".build/apalache-out/ApaDeadlock.tla/2026-11-17T06-03-50_1093406565608622869/log0.smt",
+      "copy": "apalache-out/log0.smt",
+      "size": 76,
+      "sha256": "c0a6e962b48d940e2c94211ebf831179df3ab27bac218e2147423717c09ea517"
+    },
+    {
+      "path": ".build/apalache-out/ApaDeadlock.tla/2026-11-17T06-03-50_1093406565608622869/run.txt",
+      "copy": "apalache-out/run.txt",
+      "size": 139,
+      "sha256": "65ee7fe35ba7505b6decd9759316e6a85b46b4cce101ccbc01623879d22606a1"
+    }
+  ],
+  "not_copied": []
+}

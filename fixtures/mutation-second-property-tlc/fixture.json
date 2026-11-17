@@ -1,0 +1,25 @@
+{
+  "suite": "mutation",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "INVARIANT_VIOLATED",
+  "violates": ["LockNeverTaken"],
+  "declared": {"class": "INVARIANT_VIOLATED", "violates": "MutualExclusion"},
+  "verdict": "FAIL",
+  "outcome": "a second property is violated",
+  "purpose": "The template's contrast with a second invariant, LockNeverTaken, that fails one step after the lock is first taken: TLC stops at that violation and never reports MutualExclusion.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "MCCounter.cfg", "MCCounter.tla"],
+      "exit": 12,
+      "key_lines": ["Error: Invariant LockNeverTaken is violated."]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-config", "MCCounter.cfg", "MCCounter.tla"],
+      "exit": 12,
+      "key_lines": ["Invariant LockNeverTaken is violated."]
+    }
+  ]
+}

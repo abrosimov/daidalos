@@ -1,0 +1,28 @@
+{
+  "suite": "vocabulary",
+  "tool": "APALACHE",
+  "mode": "CHECK",
+  "class": "PROPERTY_VIOLATED",
+  "outcome": "action invariant, trace invariant or temporal property violated",
+  "purpose": "One run per kind of property D-028 reads as property violated for Apalache: an action invariant, a trace invariant and a temporal property, each the only property of its run.",
+  "runs": [
+    {
+      "name": "action-invariant",
+      "args": ["apalache", "check", "--inv=NeverMoves", "--length=5", "ApaSteps.tla"],
+      "exit": 12,
+      "key_lines": ["action invariant 0 violated.", "EXITCODE: ERROR (12)"]
+    },
+    {
+      "name": "trace-invariant",
+      "args": ["apalache", "check", "--inv=ShortHistory", "--length=5", "ApaSteps.tla"],
+      "exit": 12,
+      "key_lines": ["trace invariant 0 violated.", "EXITCODE: ERROR (12)"]
+    },
+    {
+      "name": "temporal",
+      "args": ["apalache", "check", "--temporal=NeverThree", "--length=5", "ApaSteps.tla"],
+      "exit": 12,
+      "key_lines": ["state invariant 0 violated.", "EXITCODE: ERROR (12)"]
+    }
+  ]
+}

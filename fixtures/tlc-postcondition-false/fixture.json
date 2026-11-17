@@ -1,0 +1,22 @@
+{
+  "suite": "outside",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "ERROR",
+  "outcome": "postcondition false",
+  "purpose": "A POSTCONDITION over TLC's statistics that is false when the search ends; exit 10, the code assumptions also use.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "Post.cfg", "Post.tla"],
+      "exit": 10,
+      "key_lines": ["Error: Postcondition FiveStates at line"]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-config", "Post.cfg", "Post.tla"],
+      "exit": 10,
+      "key_lines": ["Postcondition FiveStates at line"]
+    }
+  ]
+}

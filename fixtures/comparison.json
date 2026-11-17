@@ -1,0 +1,721 @@
+[
+  {
+    "id": "TLC-01",
+    "tool": "TLC",
+    "quoted": "exit 0: success",
+    "source": "TLC, exit codes",
+    "status": "CONFIRMED",
+    "finding": "A model that holds exits 0 with the completion line.",
+    "evidence": [
+      {"fixture": "tlc-holds", "run": "plain", "exit": 0},
+      {"fixture": "tlc-holds", "run": "plain", "text": "Model checking completed. No error has been found."}
+    ]
+  },
+  {
+    "id": "TLC-02",
+    "tool": "TLC",
+    "quoted": "Invariant X is violated. → 12",
+    "source": "TLC, mapping from message to code",
+    "status": "CONFIRMED",
+    "finding": "Verbatim, with the invariant's name, exit 12; -tool message 2110.",
+    "evidence": [
+      {"fixture": "tlc-invariant-violated", "run": "plain", "text": "Error: Invariant MutualExclusion is violated."},
+      {"fixture": "tlc-invariant-violated", "run": "plain", "exit": 12},
+      {"fixture": "tlc-invariant-violated", "run": "tool", "text": "@!@!@STARTMSG 2110:1 @!@!@\nInvariant MutualExclusion is violated."}
+    ]
+  },
+  {
+    "id": "TLC-03",
+    "tool": "TLC",
+    "quoted": "Invariant X is violated (... by the initial state) → 12",
+    "source": "TLC, mapping from message to code",
+    "status": "CONFIRMED",
+    "finding": "Verbatim, followed by a colon and the state, exit 12; -tool message 2107.",
+    "evidence": [
+      {"fixture": "tlc-invariant-violated-initial", "run": "plain", "text": "Error: Invariant Positive is violated by the initial state:"},
+      {"fixture": "tlc-invariant-violated-initial", "run": "plain", "exit": 12},
+      {"fixture": "tlc-invariant-violated-initial", "run": "tool", "text": "@!@!@STARTMSG 2107:1 @!@!@"}
+    ]
+  },
+  {
+    "id": "TLC-04",
+    "tool": "TLC",
+    "quoted": "Action property X is violated. → 13 (apme read it as 12 on 1.7.4)",
+    "source": "TLC, mapping from message to code; apme's class for action properties",
+    "status": "CONFIRMED",
+    "finding": "Verbatim with the name, exit 13 on the pinned build, -tool message 2112: apme's migration must read 13.",
+    "evidence": [
+      {"fixture": "tlc-property-violated-action", "run": "plain", "text": "Error: Action property CounterNeverDecreases is violated."},
+      {"fixture": "tlc-property-violated-action", "run": "plain", "exit": 13},
+      {"fixture": "tlc-property-violated-action", "run": "tool", "text": "@!@!@STARTMSG 2112:1 @!@!@\nAction property CounterNeverDecreases is violated."}
+    ]
+  },
+  {
+    "id": "TLC-05",
+    "tool": "TLC",
+    "quoted": "Temporal property X was violated. → 13; temporal properties are named only in the 1.8.0 line (2.19 printed 'Temporal properties were violated.')",
+    "source": "TLC, mapping from message to code; temporal properties are named only in the 1.8.0 line",
+    "status": "CONFIRMED",
+    "finding": "The pinned build names the property, exit 13, -tool message 2116.",
+    "evidence": [
+      {"fixture": "tlc-property-violated-temporal", "run": "plain", "text": "Error: Temporal property Termination was violated."},
+      {"fixture": "tlc-property-violated-temporal", "run": "plain", "exit": 13},
+      {"fixture": "tlc-property-violated-temporal", "run": "tool", "text": "@!@!@STARTMSG 2116:1 @!@!@\nTemporal property Termination was violated."}
+    ]
+  },
+  {
+    "id": "TLC-06",
+    "tool": "TLC",
+    "quoted": "Temporal properties X and Y were violated. → 13",
+    "source": "TLC, mapping from message to code",
+    "status": "CONFIRMED",
+    "finding": "Verbatim when the second property is listed first; with the same two properties listed the other way round TLC names only Termination, so a second violated temporal property can go unnamed.",
+    "evidence": [
+      {"fixture": "mutation-second-property-temporal-tlc", "run": "plain", "text": "Error: Temporal properties EveryProcessFinishes and Termination were violated."},
+      {"fixture": "mutation-second-property-temporal-tlc", "run": "plain", "exit": 13},
+      {"fixture": "tlc-property-violated-two-temporal", "run": "plain", "text": "Error: Temporal property Termination was violated."}
+    ]
+  },
+  {
+    "id": "TLC-07",
+    "tool": "TLC",
+    "quoted": "Property X is violated by the initial state → 13",
+    "source": "TLC, mapping from message to code",
+    "status": "CONFIRMED",
+    "finding": "Verbatim, followed by a colon and the state, exit 13; -tool message 2108.",
+    "evidence": [
+      {"fixture": "tlc-property-violated-initial", "run": "plain", "text": "Error: Property Positive is violated by the initial state:"},
+      {"fixture": "tlc-property-violated-initial", "run": "plain", "exit": 13},
+      {"fixture": "tlc-property-violated-initial", "run": "tool", "text": "@!@!@STARTMSG 2108:1 @!@!@"}
+    ]
+  },
+  {
+    "id": "TLC-08",
+    "tool": "TLC",
+    "quoted": "Deadlock reached. → 11",
+    "source": "TLC, mapping from message to code",
+    "status": "CONFIRMED",
+    "finding": "Verbatim, exit 11; -tool message 2114.",
+    "evidence": [
+      {"fixture": "tlc-deadlock", "run": "plain", "text": "Error: Deadlock reached."},
+      {"fixture": "tlc-deadlock", "run": "plain", "exit": 11},
+      {"fixture": "tlc-deadlock", "run": "tool", "text": "@!@!@STARTMSG 2114:1 @!@!@"}
+    ]
+  },
+  {
+    "id": "TLC-09",
+    "tool": "TLC",
+    "quoted": "Assumption X is false. → 10",
+    "source": "TLC, mapping from message to code",
+    "status": "DIFFERS",
+    "finding": "Exit 10 and -tool message 2104 as stated, but X is the assumption's location, not its name, although the ASSUME is named (CounterAssumption): the report names no property, so ReportsName(TLC, ASSUMPTION_VIOLATED) does not hold by the message alone.",
+    "evidence": [
+      {"fixture": "tlc-assumption-violated", "run": "plain", "text": "Error: Assumption line 15, col 29 to line 15, col 69 of module Counter is false."},
+      {"fixture": "tlc-assumption-violated", "run": "plain", "exit": 10},
+      {"fixture": "tlc-assumption-violated", "run": "tool", "text": "@!@!@STARTMSG 2104:1 @!@!@"}
+    ]
+  },
+  {
+    "id": "TLC-10",
+    "tool": "TLC",
+    "quoted": "Postcondition X at L is false. → 10",
+    "source": "TLC, mapping from message to code",
+    "status": "CONFIRMED",
+    "finding": "Verbatim with name and location, exit 10; -tool message 2404.",
+    "evidence": [
+      {"fixture": "tlc-postcondition-false", "run": "plain", "text": "Error: Postcondition FiveStates at line 14, col 15 to line 14, col 42 of module Post is false."},
+      {"fixture": "tlc-postcondition-false", "run": "plain", "exit": 10},
+      {"fixture": "tlc-postcondition-false", "run": "tool", "text": "@!@!@STARTMSG 2404:1 @!@!@"}
+    ]
+  },
+  {
+    "id": "TLC-11",
+    "tool": "TLC",
+    "quoted": "The _POSSIBLE predicate X at L was never witnessed. → 10",
+    "source": "TLC, mapping from message to code",
+    "status": "CONFIRMED",
+    "finding": "Verbatim with name and location, exit 10; -tool message 2780. The predicate is declared in the configuration as `_POSSIBLE Reached`.",
+    "evidence": [
+      {"fixture": "tlc-possible-unwitnessed", "run": "plain", "text": "Error: The _POSSIBLE predicate Reached at line 13, col 12 to line 13, col 16 of module Possible was never witnessed."},
+      {"fixture": "tlc-possible-unwitnessed", "run": "plain", "exit": 10},
+      {"fixture": "tlc-possible-unwitnessed", "run": "tool", "text": "@!@!@STARTMSG 2780:1 @!@!@"}
+    ]
+  },
+  {
+    "id": "TLC-12",
+    "tool": "TLC",
+    "quoted": "The first argument of Assert evaluated to FALSE; ... → 14",
+    "source": "TLC, mapping from message to code",
+    "status": "CONFIRMED",
+    "finding": "Verbatim, the second argument on the next line (the translator's 'Failure of assertion at line 14, column 9.'), exit 14; -tool message 2132.",
+    "evidence": [
+      {"fixture": "tlc-assertion-violated", "run": "plain", "text": "Error: The first argument of Assert evaluated to FALSE; the second argument was:\n\"Failure of assertion at line 14, column 9.\""},
+      {"fixture": "tlc-assertion-violated", "run": "plain", "exit": 14},
+      {"fixture": "tlc-assertion-violated", "run": "tool", "text": "@!@!@STARTMSG 2132:1 @!@!@"}
+    ]
+  },
+  {
+    "id": "TLC-13",
+    "tool": "TLC",
+    "quoted": "75, 76, 77: evaluation failures of the specification, of safety and of liveness",
+    "source": "TLC, exit codes",
+    "status": "DIFFERS",
+    "finding": "75 for the initial predicate, the next-state relation and an invariant that fails in the initial state; 76 only for an invariant that fails in a later state; a temporal property that fails to evaluate exits 255 (initial or later state), never 77; a postcondition that fails to evaluate exits 10.",
+    "evidence": [
+      {"fixture": "tlc-evaluation-failure", "run": "init", "exit": 75},
+      {"fixture": "tlc-evaluation-failure", "run": "next", "exit": 75},
+      {"fixture": "tlc-evaluation-failure", "run": "invariant-initial", "exit": 75},
+      {"fixture": "tlc-evaluation-failure", "run": "invariant-later", "exit": 76},
+      {"fixture": "tlc-evaluation-failure", "run": "invariant-later", "text": "Error: Evaluating invariant BadInvariantLater failed."},
+      {"fixture": "tlc-evaluation-failure", "run": "liveness-initial", "exit": 255},
+      {"fixture": "tlc-evaluation-failure", "run": "liveness-later", "exit": 255},
+      {"fixture": "tlc-evaluation-failure", "run": "liveness-later", "text": "Error: TLC threw an unexpected exception."},
+      {"fixture": "tlc-evaluation-failure", "run": "postcondition", "exit": 10},
+      {"fixture": "tlc-evaluation-failure", "run": "postcondition", "text": "Error: Evaluating postcondition BadPostcondition at line"}
+    ]
+  },
+  {
+    "id": "TLC-14",
+    "tool": "TLC",
+    "quoted": "150: specification parse error",
+    "source": "TLC, exit codes",
+    "status": "CONFIRMED",
+    "finding": "Exit 150 with SANY's parse error and TLC's own line; -tool message 3002.",
+    "evidence": [
+      {"fixture": "tlc-parse-error", "run": "plain", "exit": 150},
+      {"fixture": "tlc-parse-error", "run": "plain", "text": "Error: Parsing or semantic analysis failed."},
+      {"fixture": "tlc-parse-error", "run": "tool", "text": "@!@!@STARTMSG 3002:1 @!@!@"}
+    ]
+  },
+  {
+    "id": "TLC-15",
+    "tool": "TLC",
+    "quoted": "151: configuration error",
+    "source": "TLC, exit codes",
+    "status": "CONFIRMED",
+    "finding": "Exit 151 for an undefined invariant, an unassigned constant and a negative literal, which the configuration syntax does not admit.",
+    "evidence": [
+      {"fixture": "tlc-config-error", "run": "undefined-invariant", "exit": 151},
+      {"fixture": "tlc-config-error", "run": "undefined-invariant", "text": "Error: The invariant NoSuchInvariant specified in the configuration file\nis not defined in the specification."},
+      {"fixture": "tlc-config-error", "run": "unassigned-constant", "text": "Error: The constant parameter UseLock is not assigned a value by the configuration file."},
+      {"fixture": "tlc-config-error", "run": "negative-literal", "exit": 151}
+    ]
+  },
+  {
+    "id": "TLC-16",
+    "tool": "TLC",
+    "quoted": "152: state space too large; 153: system error",
+    "source": "TLC, exit codes",
+    "status": "NOT_CAPTURED",
+    "finding": "No fixture produces either: 152 needs a state space beyond TLC's fingerprint capacity, 153 a failure of the JVM or the disk, neither reproducible in a small model.",
+    "evidence": []
+  },
+  {
+    "id": "TLC-17",
+    "tool": "TLC",
+    "quoted": "255: anything else",
+    "source": "TLC, exit codes",
+    "status": "CONFIRMED",
+    "finding": "Seen for a temporal property that fails to evaluate (TLC-13).",
+    "evidence": [
+      {"fixture": "tlc-evaluation-failure", "run": "liveness-initial", "exit": 255}
+    ]
+  },
+  {
+    "id": "TLC-18",
+    "tool": "TLC",
+    "quoted": "On a violation the 1.8.0 build writes <Spec>_TTrace_<n>.tla and .bin beside the module",
+    "source": "TLC, implicit output",
+    "status": "CONFIRMED",
+    "finding": "Without the injected -noGenerateSpecTE (raw) and with -generateSpecTE given (pass-through), TLC writes Counter_TTrace_<n>.tla and .bin into the working directory; the plain pass-through run writes neither.",
+    "evidence": [
+      {"fixture": "tlc-invariant-violated", "run": "raw-no-defaults", "listed": "Counter_TTrace_"},
+      {"fixture": "tlc-invariant-violated", "run": "spec-te", "listed": "Counter_TTrace_"},
+      {"fixture": "tlc-invariant-violated", "run": "spec-te", "text": "Trace exploration spec path: ./Counter_TTrace_"}
+    ]
+  },
+  {
+    "id": "TLC-19",
+    "tool": "TLC",
+    "quoted": "Without -metadir, TLC stores states/ in the directory containing the specification",
+    "source": "TLC, implicit output",
+    "status": "CONFIRMED",
+    "finding": "The raw run leaves states/<timestamp>/ beside the module; the pass-through run's injected -metadir puts it under .build/states/.",
+    "evidence": [
+      {"fixture": "tlc-invariant-violated", "run": "raw-no-defaults", "listed": "states/"},
+      {"fixture": "tlc-invariant-violated", "run": "plain", "listed": ".build/states/"}
+    ]
+  },
+  {
+    "id": "TLC-20",
+    "tool": "TLC",
+    "quoted": "One worker is TLC's default",
+    "source": "TLC, reproducibility",
+    "status": "CONFIRMED",
+    "finding": "A run with no -workers option reports one worker.",
+    "evidence": [
+      {"fixture": "tlc-holds", "run": "plain", "text": "with 1 worker on "}
+    ]
+  },
+  {
+    "id": "TLC-21",
+    "tool": "TLC",
+    "quoted": "(not in the note) -continue",
+    "source": "observed",
+    "status": "OBSERVED",
+    "finding": "With -continue TLC prints 127 invariant violations, names only LockNeverTaken (it stops at the first invariant a state violates, so MutualExclusion is never named), then prints that no error has been found and exits 0: exit status and report disagree.",
+    "evidence": [
+      {"fixture": "mutation-second-property-tlc-continue", "run": "plain", "text": "Error: Invariant LockNeverTaken is violated."},
+      {"fixture": "mutation-second-property-tlc-continue", "run": "plain", "text": "Model checking completed. No error has been found."},
+      {"fixture": "mutation-second-property-tlc-continue", "run": "plain", "exit": 0}
+    ]
+  },
+  {
+    "id": "TLC-22",
+    "tool": "TLC",
+    "quoted": "(not in the note) a simulation that finds no violation",
+    "source": "observed",
+    "status": "OBSERVED",
+    "finding": "A simulation with no violation prints no completion line like the exhaustive search's `No error has been found.`: only the count of states, the traces generated and the seed, then exit 0. A reader of HOLDS for SIMULATE reads exit 0 and the absence of an error message.",
+    "evidence": [
+      {"fixture": "tlc-simulate-holds", "run": "plain", "text": "The number of states generated: 50001"},
+      {"fixture": "tlc-simulate-holds", "run": "plain", "text": "Simulation using seed 20261117 and aril 0"},
+      {"fixture": "tlc-simulate-holds", "run": "plain", "exit": 0}
+    ]
+  },
+  {
+    "id": "SANY-01",
+    "tool": "SANY",
+    "quoted": "0 OK",
+    "source": "SANY",
+    "status": "CONFIRMED",
+    "finding": "The template's module parses and SANY exits 0.",
+    "evidence": [
+      {"fixture": "sany-parses", "run": "plain", "exit": 0}
+    ]
+  },
+  {
+    "id": "SANY-02",
+    "tool": "SANY",
+    "quoted": "2 syntax failure; −1 (255) other errors",
+    "source": "SANY",
+    "status": "DIFFERS",
+    "finding": "A syntax error exits 255, the code the note gives for other errors, not 2, with -error-codes as without it.",
+    "evidence": [
+      {"fixture": "sany-syntax-error", "run": "plain", "exit": 255},
+      {"fixture": "sany-syntax-error", "run": "plain", "text": "***Parse Error***"},
+      {"fixture": "sany-syntax-error", "run": "raw-no-error-codes", "exit": 255}
+    ]
+  },
+  {
+    "id": "SANY-03",
+    "tool": "SANY",
+    "quoted": "4 semantic or level-checking failure",
+    "source": "SANY",
+    "status": "CONFIRMED",
+    "finding": "An undefined identifier exits 4 with -error-codes.",
+    "evidence": [
+      {"fixture": "sany-semantic-error", "run": "plain", "exit": 4},
+      {"fixture": "sany-semantic-error", "run": "plain", "text": "Unknown operator: `y'."}
+    ]
+  },
+  {
+    "id": "SANY-04",
+    "tool": "SANY",
+    "quoted": "A pass-through parse that fails therefore exits 0 [without -error-codes]",
+    "source": "SANY",
+    "status": "DIFFERS",
+    "finding": "Holds for a semantic error (exit 0 without the flag) but not for a syntax error, which exits 255 without it; -error-codes is still needed for the first.",
+    "evidence": [
+      {"fixture": "sany-semantic-error", "run": "raw-no-error-codes", "exit": 0},
+      {"fixture": "sany-semantic-error", "run": "raw-no-error-codes", "text": "Semantic errors:"},
+      {"fixture": "sany-syntax-error", "run": "raw-no-error-codes", "exit": 255}
+    ]
+  },
+  {
+    "id": "PCAL-01",
+    "tool": "PLUSCAL",
+    "quoted": "pcal.trans renames the module to <Spec>.old before writing the translation unless -noold is given",
+    "source": "The PlusCal translator",
+    "status": "CONFIRMED",
+    "finding": "Without the injected -noold the translator leaves Counter.old beside the module; it prints nothing about it.",
+    "evidence": [
+      {"fixture": "pcal-current", "run": "raw-no-defaults", "listed": "Counter.old"}
+    ]
+  },
+  {
+    "id": "PCAL-02",
+    "tool": "PLUSCAL",
+    "quoted": "writes or overwrites <Spec>.cfg unless -nocfg is given",
+    "source": "The PlusCal translator",
+    "status": "CONFIRMED",
+    "finding": "Without the injected -nocfg the translator writes Counter.cfg and says so.",
+    "evidence": [
+      {"fixture": "pcal-current", "run": "raw-no-defaults", "listed": "Counter.cfg"},
+      {"fixture": "pcal-current", "run": "raw-no-defaults", "text": "New file Counter.cfg written."}
+    ]
+  },
+  {
+    "id": "PCAL-03",
+    "tool": "PLUSCAL",
+    "quoted": "Its statuses are 0 and −1",
+    "source": "The PlusCal translator",
+    "status": "CONFIRMED",
+    "finding": "0 for a translation, including a stale one it rewrites; 255 for an algorithm it refuses.",
+    "evidence": [
+      {"fixture": "pcal-current", "run": "plain", "exit": 0},
+      {"fixture": "pcal-stale", "run": "plain", "exit": 0},
+      {"fixture": "pcal-translation-error", "run": "plain", "exit": 255},
+      {"fixture": "pcal-translation-error", "run": "plain", "text": "Unrecoverable error:\n -- Empty right-hand side of assignment at \n    line 8, column 7."}
+    ]
+  },
+  {
+    "id": "PCAL-04",
+    "tool": "PLUSCAL",
+    "quoted": "The translator's source writes a checksum template into the BEGIN TRANSLATION line; ... when it does so was not established",
+    "source": "The PlusCal translator",
+    "status": "DIFFERS",
+    "finding": "The pinned translator writes no checksum: the template's module is rewritten byte for byte (no changed input), and the stale module's new translation opens with a bare BEGIN TRANSLATION line.",
+    "evidence": [
+      {"fixture": "pcal-stale", "run": "plain", "file": "Counter.tla", "text": "\\* BEGIN TRANSLATION\nVARIABLES pc, counter, lock, tmp, done"}
+    ]
+  },
+  {
+    "id": "APA-01",
+    "tool": "APALACHE",
+    "quoted": "0 no error",
+    "source": "Apalache, exit codes",
+    "status": "CONFIRMED",
+    "finding": "Exit 0 with the outcome NoError and the EXITCODE line `EXITCODE: OK`.",
+    "evidence": [
+      {"fixture": "apalache-holds", "run": "plain", "exit": 0},
+      {"fixture": "apalache-holds", "run": "plain", "text": "The outcome is: NoError"},
+      {"fixture": "apalache-holds", "run": "plain", "text": "EXITCODE: OK"}
+    ]
+  },
+  {
+    "id": "APA-02",
+    "tool": "APALACHE",
+    "quoted": "12 a counterexample of any kind: deadlock, invariant, temporal property and a failed test assertion all exit 12",
+    "source": "Apalache, exit codes",
+    "status": "CONFIRMED",
+    "finding": "State, action and trace invariants, a temporal property, a deadlock and a failed test assertion all exit 12 with `EXITCODE: ERROR (12)`.",
+    "evidence": [
+      {"fixture": "apalache-invariant-violated", "run": "plain", "exit": 12},
+      {"fixture": "apalache-property-violated", "run": "action-invariant", "exit": 12},
+      {"fixture": "apalache-property-violated", "run": "trace-invariant", "exit": 12},
+      {"fixture": "apalache-property-violated", "run": "temporal", "exit": 12},
+      {"fixture": "apalache-deadlock", "run": "plain", "exit": 12},
+      {"fixture": "apalache-test-assertion-violated", "run": "plain", "exit": 12},
+      {"fixture": "apalache-invariant-violated", "run": "plain", "text": "EXITCODE: ERROR (12)"}
+    ]
+  },
+  {
+    "id": "APA-03",
+    "tool": "APALACHE",
+    "quoted": "75 evaluation failure",
+    "source": "Apalache, exit codes",
+    "status": "CONFIRMED",
+    "finding": "ENABLED is refused as unsupported with 75; choosing from an infinite set fails inside the rewriter with 255 instead.",
+    "evidence": [
+      {"fixture": "apalache-evaluation-failure", "run": "unsupported", "exit": 75},
+      {"fixture": "apalache-evaluation-failure", "run": "unsupported", "text": "unsupported expression: ENABLED"},
+      {"fixture": "apalache-evaluation-failure", "run": "infinite-set", "exit": 255}
+    ]
+  },
+  {
+    "id": "APA-04",
+    "tool": "APALACHE",
+    "quoted": "120 typecheck error",
+    "source": "Apalache, exit codes",
+    "status": "CONFIRMED",
+    "finding": "A type mismatch exits 120; a variable with no annotation exits 255 (the case D-058 recorded).",
+    "evidence": [
+      {"fixture": "apalache-typecheck-error", "run": "type-mismatch", "exit": 120},
+      {"fixture": "apalache-typecheck-error", "run": "type-mismatch", "text": "Error when computing the type of Mistyped"},
+      {"fixture": "apalache-typecheck-error", "run": "missing-annotation", "exit": 255},
+      {"fixture": "apalache-typecheck-error", "run": "missing-annotation", "text": "Typing input error: Expected a type annotation for VARIABLE tmp"}
+    ]
+  },
+  {
+    "id": "APA-05",
+    "tool": "APALACHE",
+    "quoted": "150 parse error",
+    "source": "Apalache, exit codes",
+    "status": "DIFFERS",
+    "finding": "A syntax error and a semantic error both exit 255 with `Parsing error:`; 150 is never used.",
+    "evidence": [
+      {"fixture": "apalache-parse-error", "run": "syntax", "exit": 255},
+      {"fixture": "apalache-parse-error", "run": "syntax", "text": "Parsing error: Syntax errors:"},
+      {"fixture": "apalache-parse-error", "run": "semantic", "exit": 255},
+      {"fixture": "apalache-parse-error", "run": "semantic", "text": "Parsing error: Semantic errors:"}
+    ]
+  },
+  {
+    "id": "APA-06",
+    "tool": "APALACHE",
+    "quoted": "255 other errors",
+    "source": "Apalache, exit codes",
+    "status": "CONFIRMED",
+    "finding": "An invariant the module does not define, and a temporal property given as an invariant, exit 255.",
+    "evidence": [
+      {"fixture": "apalache-config-error", "run": "undefined-invariant", "exit": 255},
+      {"fixture": "apalache-config-error", "run": "undefined-invariant", "text": "Configuration error (see the manual): Operator NoSuchInvariant not found (used as an invariant)"},
+      {"fixture": "apalache-config-error", "run": "temporal-as-invariant", "text": "found a temporal property (did you mean to use --temporal?)"}
+    ]
+  },
+  {
+    "id": "APA-07",
+    "tool": "APALACHE",
+    "quoted": "The report reads State N: state invariant K violated.; action and trace invariants are counted separately",
+    "source": "Apalache, the violated invariant is numbered, not named",
+    "status": "CONFIRMED",
+    "finding": "Verbatim for a state invariant, and `action invariant 0` and `trace invariant 0` for the other two kinds; no report line names the invariant.",
+    "evidence": [
+      {"fixture": "apalache-invariant-violated", "run": "plain", "text": "State 4: state invariant 0 violated."},
+      {"fixture": "apalache-property-violated", "run": "action-invariant", "text": "State 0: action invariant 0 violated."},
+      {"fixture": "apalache-property-violated", "run": "trace-invariant", "text": "State 2: trace invariant 0 violated."}
+    ]
+  },
+  {
+    "id": "APA-08",
+    "tool": "APALACHE",
+    "quoted": "cannot tell apart the violations of several --inv arguments",
+    "source": "Apalache, the violated invariant is numbered, not named (PC-00011)",
+    "status": "CONFIRMED",
+    "finding": "With --inv=LockNeverTaken,MutualExclusion the violation line says `state invariant 0`, never a name. The set-up lines do name each invariant in order (`Set an invariant to LockNeverTaken`, then `... MutualExclusion`), so the index could be mapped to a name from the report itself, provided state and action invariants are told apart, which these lines do not do.",
+    "evidence": [
+      {"fixture": "mutation-second-property-apalache", "run": "plain", "text": "State 0: Checking 2 state invariants"},
+      {"fixture": "mutation-second-property-apalache", "run": "plain", "text": "State 2: state invariant 0 violated."},
+      {"fixture": "mutation-second-property-apalache", "run": "plain", "text": "  > Set an invariant to LockNeverTaken"},
+      {"fixture": "mutation-second-property-apalache", "run": "plain", "text": "  > Set an invariant to MutualExclusion"}
+    ]
+  },
+  {
+    "id": "APA-09",
+    "tool": "APALACHE",
+    "quoted": "The class must come from the report [deadlock]",
+    "source": "Apalache, exit codes",
+    "status": "CONFIRMED",
+    "finding": "A deadlock is reported as `Found a deadlock.` with the outcome Deadlock, where a violation's outcome is Error.",
+    "evidence": [
+      {"fixture": "apalache-deadlock", "run": "plain", "text": "Found a deadlock."},
+      {"fixture": "apalache-deadlock", "run": "plain", "text": "The outcome is: Deadlock"},
+      {"fixture": "apalache-invariant-violated", "run": "plain", "text": "The outcome is: Error"}
+    ]
+  },
+  {
+    "id": "APA-10",
+    "tool": "APALACHE",
+    "quoted": "--no-deadlock disables deadlock-checking, when --discard-disabled=false is on. When --discard-disabled=true, deadlocks are found in any case",
+    "source": "Apalache, deadlock checking",
+    "status": "DIFFERS",
+    "finding": "Under the default --discard-disabled, --no-deadlock finds no deadlock: the run exits 0 with the outcome ExecutionsTooShort.",
+    "evidence": [
+      {"fixture": "apalache-no-deadlock", "run": "plain", "exit": 0},
+      {"fixture": "apalache-no-deadlock", "run": "plain", "text": "The outcome is: ExecutionsTooShort"}
+    ]
+  },
+  {
+    "id": "APA-11",
+    "tool": "APALACHE",
+    "quoted": "the default output directory is _apalache-out in the working directory",
+    "source": "Apalache, configuration and output",
+    "status": "CONFIRMED",
+    "finding": "The raw launcher writes _apalache-out/<Module>.tla/<timestamp>/ into the working directory; the pass-through run's injected --out-dir puts it under .build/apalache-out/.",
+    "evidence": [
+      {"fixture": "apalache-invariant-violated", "run": "raw-no-defaults", "listed": "_apalache-out/"},
+      {"fixture": "apalache-invariant-violated", "run": "plain", "listed": ".build/apalache-out/"}
+    ]
+  },
+  {
+    "id": "APA-12",
+    "tool": "APALACHE",
+    "quoted": "Without --config-file, .apalache.json in the working directory and ~/.tlaplus/apalache.json are read; the launcher adds -Xmx4096m when JVM_ARGS sets no heap",
+    "source": "Apalache, configuration and output; launcher",
+    "status": "NOT_CAPTURED",
+    "finding": "Neither shows in a report: no fixture carries an .apalache.json, and the launcher's JVM options are not printed.",
+    "evidence": []
+  },
+  {
+    "id": "APA-13",
+    "tool": "APALACHE",
+    "quoted": "(not in the note) EXITCODE lines and outcomes",
+    "source": "observed",
+    "status": "OBSERVED",
+    "finding": "Every run ends with `EXITCODE: OK` or `EXITCODE: ERROR (<code>)`; checks print `The outcome is: ` NoError, Error, Deadlock or ExecutionsTooShort (exit 0); a failed test adds `Found a violation of the postcondition.`",
+    "evidence": [
+      {"fixture": "apalache-typechecks", "run": "plain", "text": "EXITCODE: OK"},
+      {"fixture": "apalache-evaluation-failure", "run": "unsupported", "text": "EXITCODE: ERROR (75)"},
+      {"fixture": "apalache-typecheck-error", "run": "type-mismatch", "text": "EXITCODE: ERROR (120)"},
+      {"fixture": "apalache-test-assertion-violated", "run": "plain", "text": "Found a violation of the postcondition. Check violation.tla."},
+      {"fixture": "apalache-test-assertion-violated", "run": "plain", "text": "State 0: action invariant 0 violated."}
+    ]
+  },
+  {
+    "id": "APA-14",
+    "tool": "APALACHE",
+    "quoted": "(not in the note) a temporal property's violation",
+    "source": "observed",
+    "status": "OBSERVED",
+    "finding": "A violated --temporal property is reported as `state invariant 0 violated.`, the same line as a state invariant; only the set-up lines (`Found 1 temporal properties`) and the command line tell it apart, so D-028's 'temporal ... violation' must be read from the check's options, not the violation line.",
+    "evidence": [
+      {"fixture": "apalache-property-violated", "run": "temporal", "text": "State 4: state invariant 0 violated."},
+      {"fixture": "apalache-property-violated", "run": "temporal", "text": "Found 1 temporal properties"}
+    ]
+  },
+  {
+    "id": "TLAPS-01",
+    "tool": "TLAPS",
+    "quoted": "By default tlapm exits 0 on a completed run (issue #287: tlapm exits 0 when proof obligations fail)",
+    "source": "TLAPS, exit status",
+    "status": "DIFFERS",
+    "finding": "Without --strict the pinned tlapm does not exit 0 on a failed obligation: it ends abnormally with 3.",
+    "evidence": [
+      {"fixture": "tlapm-obligation-failed", "run": "raw-no-strict", "exit": 3},
+      {"fixture": "tlapm-obligation-failed", "run": "raw-no-strict", "text": "tlapm ending abnormally with Failure(\"backend errors: there are unproved obligations\")"}
+    ]
+  },
+  {
+    "id": "TLAPS-02",
+    "tool": "TLAPS",
+    "quoted": "Under --strict ... 10 a proof obligation failed",
+    "source": "TLAPS, exit status",
+    "status": "CONFIRMED",
+    "finding": "Exit 10 with the obligation and the count of failures.",
+    "evidence": [
+      {"fixture": "tlapm-obligation-failed", "run": "plain", "exit": 10},
+      {"fixture": "tlapm-obligation-failed", "run": "plain", "text": "[ERROR]: Could not prove or check:"},
+      {"fixture": "tlapm-obligation-failed", "run": "plain", "text": "[ERROR]: 1/2 obligations failed."}
+    ]
+  },
+  {
+    "id": "TLAPS-03",
+    "tool": "TLAPS",
+    "quoted": "11 incomplete proof (missing or omitted steps)",
+    "source": "TLAPS, exit status",
+    "status": "CONFIRMED",
+    "finding": "Exit 11 for an omitted and for a missing proof, each counted in one line; the run also prints `All 0 obligation proved.`",
+    "evidence": [
+      {"fixture": "tlapm-incomplete", "run": "omitted", "exit": 11},
+      {"fixture": "tlapm-incomplete", "run": "omitted", "text": "[ERROR]: Proof incomplete in module \"Omitted\": 0 missing, 1 omitted proof step(s)."},
+      {"fixture": "tlapm-incomplete", "run": "missing", "exit": 11},
+      {"fixture": "tlapm-incomplete", "run": "missing", "text": "[ERROR]: Proof incomplete in module \"Missing\": 1 missing, 0 omitted proof step(s)."},
+      {"fixture": "tlapm-incomplete", "run": "missing", "text": "[INFO]: All 0 obligation proved."}
+    ]
+  },
+  {
+    "id": "TLAPS-04",
+    "tool": "TLAPS",
+    "quoted": "12 an explicit target selected no obligation",
+    "source": "TLAPS, exit status",
+    "status": "CONFIRMED",
+    "finding": "--line on a line with no proof exits 12; the run also prints `All 0 obligation proved.`",
+    "evidence": [
+      {"fixture": "tlapm-no-obligation", "run": "plain", "exit": 12},
+      {"fixture": "tlapm-no-obligation", "run": "plain", "text": "[ERROR]: No proof obligation found for the selected target."},
+      {"fixture": "tlapm-no-obligation", "run": "plain", "text": "[INFO]: All 0 obligation proved."}
+    ]
+  },
+  {
+    "id": "TLAPS-05",
+    "tool": "TLAPS",
+    "quoted": "3 internal error, reported regardless",
+    "source": "TLAPS, exit status",
+    "status": "CONFIRMED",
+    "finding": "3 is every abnormal ending: a parse error under --strict, a failed obligation without it, and a SIGTERM.",
+    "evidence": [
+      {"fixture": "tlapm-parse-error", "run": "plain", "exit": 3},
+      {"fixture": "tlapm-parse-error", "run": "plain", "text": "tlapm ending abnormally with Failure(\"Module.Parser.parse_file\")"},
+      {"fixture": "tlapm-timeout", "run": "plain", "exit": 3}
+    ]
+  },
+  {
+    "id": "TLAPS-06",
+    "tool": "TLAPS",
+    "quoted": "--strict is probably in [the pinned build] — inference, to be checked at image build",
+    "source": "TLAPS, exit status",
+    "status": "CONFIRMED",
+    "finding": "The pinned tlapm documents --strict in its help, and every pass-through run carries it.",
+    "evidence": [
+      {"fixture": "tlapm-proved", "run": "help", "text": "--strict                report incomplete proofs, empty proof targets and failed obligations as errors and exit with a non-zero status"},
+      {"fixture": "tlapm-no-obligation", "run": "plain", "text": "/opt/daidalos/tlapm/home/bin/tlapm --strict --line 1 Proved.tla"}
+    ]
+  },
+  {
+    "id": "TLAPS-07",
+    "tool": "TLAPS",
+    "quoted": "Fingerprints and back-end files live under .tlacache/<Module>.tlaps/",
+    "source": "TLAPS, implicit output",
+    "status": "CONFIRMED",
+    "finding": "Every proof run writes .tlacache/<Module>.tlaps/ beside the module and says so.",
+    "evidence": [
+      {"fixture": "tlapm-obligation-failed", "run": "plain", "listed": ".tlacache/Fails.tlaps/"},
+      {"fixture": "tlapm-obligation-failed", "run": "plain", "text": "(* fingerprints written in \".tlacache/Fails.tlaps/fingerprints\" *)"}
+    ]
+  },
+  {
+    "id": "TLAPS-08",
+    "tool": "TLAPS",
+    "quoted": "no option to move [.tlacache] was found",
+    "source": "TLAPS, implicit output",
+    "status": "DIFFERS",
+    "finding": "The pinned tlapm has --cache-dir <directory> and the variable TLAPM_CACHE_DIR.",
+    "evidence": [
+      {"fixture": "tlapm-proved", "run": "help", "text": "--cache-dir <directory> save auxiliary and temporary files under <directory>. Alternatively, this directory can be defined via the variable `TLAPM_CACHE_DIR` of the runtime environment."}
+    ]
+  },
+  {
+    "id": "TLAPS-09",
+    "tool": "TLAPS",
+    "quoted": "(not in the note) the obligation lines",
+    "source": "observed",
+    "status": "OBSERVED",
+    "finding": "A proof that holds ends with `[INFO]: All <n> obligations proved.`; a failure adds `[ERROR]: Could not prove or check:` per obligation and `[ERROR]: <k>/<n> obligations failed.`; an incomplete proof or an empty target still prints `[INFO]: All 0 obligation proved.`, so the line alone does not mean proved.",
+    "evidence": [
+      {"fixture": "tlapm-proved", "run": "plain", "text": "[INFO]: All 35 obligations proved."},
+      {"fixture": "tlapm-proved", "run": "plain", "exit": 0},
+      {"fixture": "tlapm-no-obligation", "run": "plain", "text": "[INFO]: All 0 obligation proved."}
+    ]
+  },
+  {
+    "id": "TLAPS-10",
+    "tool": "TLAPS",
+    "quoted": "tlapm's handling of [SIGTERM, SIGINT, SIGHUP] was not checked",
+    "source": "The container, PID 1",
+    "status": "OBSERVED",
+    "finding": "docker stop's SIGTERM reaches tlapm, which ends abnormally on the interrupted select and exits 3 within the grace period, not 143.",
+    "evidence": [
+      {"fixture": "tlapm-timeout", "run": "plain", "exit": 3},
+      {"fixture": "tlapm-timeout", "run": "plain", "text": "tlapm ending abnormally with Unix.Unix_error(Unix.EINTR, \"select\", \"\")"}
+    ]
+  },
+  {
+    "id": "CTR-01",
+    "tool": "container",
+    "quoted": "Docker ... reports 128+N for a process killed by signal N (137, 143)",
+    "source": "The container, exit codes in use",
+    "status": "CONFIRMED",
+    "finding": "TLC and Apalache stopped by docker stop exit 143; tlapm handles the signal itself and exits 3 (TLAPS-10).",
+    "evidence": [
+      {"fixture": "tlc-timeout", "run": "plain", "exit": 143},
+      {"fixture": "mutation-timeout", "run": "plain", "exit": 143},
+      {"fixture": "apalache-timeout", "run": "plain", "exit": 143}
+    ]
+  },
+  {
+    "id": "CTR-02",
+    "tool": "container",
+    "quoted": "The union of tool codes is 0, 2, 3, 4, 10–14, 75–77, 120, 150–153, 255, and the JVM launcher exits 1",
+    "source": "The container, exit codes in use",
+    "status": "CONFIRMED",
+    "finding": "Every code a tool exited with lies in the union: 0, 3, 4, 10 to 14, 75, 76, 120, 150, 151 and 255; no fixture produced 1, 2, 77, 152 or 153.",
+    "evidence": [
+      {"fixture": "tlapm-parse-error", "run": "plain", "exit": 3},
+      {"fixture": "sany-semantic-error", "run": "plain", "exit": 4},
+      {"fixture": "tlc-evaluation-failure", "run": "invariant-later", "exit": 76},
+      {"fixture": "apalache-typecheck-error", "run": "type-mismatch", "exit": 120},
+      {"fixture": "tlc-config-error", "run": "unassigned-constant", "exit": 151}
+    ]
+  }
+]

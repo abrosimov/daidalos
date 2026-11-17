@@ -1,0 +1,4 @@
+# Captured files are tool output and are committed as written: the root
+# .gitignore's *.out (Go coverage) would otherwise drop Apalache's
+# MCviolation<N>.out.
+!*.out

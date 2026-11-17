@@ -1,0 +1,23 @@
+{
+  "suite": "vocabulary",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "INVARIANT_VIOLATED",
+  "violates": ["Positive"],
+  "outcome": "state invariant violated by the initial state",
+  "purpose": "An invariant that is false in the initial state, which TLC reports with its own message.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "Initial.cfg", "Initial.tla"],
+      "exit": 12,
+      "key_lines": ["Error: Invariant Positive is violated by the initial state:"]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-dumpTrace", "json", "trace.json", "-config", "Initial.cfg", "Initial.tla"],
+      "exit": 12,
+      "key_lines": ["Invariant Positive is violated by the initial state:"]
+    }
+  ]
+}

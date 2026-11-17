@@ -1,0 +1,17 @@
+{
+  "suite": "outside",
+  "tool": "TLAPS",
+  "mode": "PROVE",
+  "class": "TIMED_OUT",
+  "outcome": "timeout",
+  "purpose": "An obligation the SMT back end cannot discharge, with its time limit stretched a hundredfold, stopped with docker stop after 30 seconds: tlapm turns the SIGTERM into an abnormal ending and exits 3, its internal-error code, not 143.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlapm", "--stretch", "100", "Slow.tla"],
+      "timeout_seconds": 30,
+      "exit": 3,
+      "key_lines": ["tlapm ending abnormally with Unix.Unix_error(Unix.EINTR, \"select\", \"\")"]
+    }
+  ]
+}

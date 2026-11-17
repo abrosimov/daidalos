@@ -1,0 +1,8 @@
+
+****** SANY2 Version 2.2 created 08 July 2020
+
+Parsing file /work/Counter.tla
+Parsing file /work/.build/tmp/sany-2432233984/tlc-11010030936694943541/Naturals.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module Counter
+Linting of module Counter

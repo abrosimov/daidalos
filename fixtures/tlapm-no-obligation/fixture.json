@@ -1,0 +1,16 @@
+{
+  "suite": "outside",
+  "tool": "TLAPS",
+  "mode": "PROVE",
+  "class": "ERROR",
+  "outcome": "the target selects no obligation (--strict 12)",
+  "purpose": "tlapm asked with --line to prove line 1 of a module whose only theorem is on line 5.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlapm", "--line", "1", "Proved.tla"],
+      "exit": 12,
+      "key_lines": ["[ERROR]: No proof obligation found for the selected target."]
+    }
+  ]
+}

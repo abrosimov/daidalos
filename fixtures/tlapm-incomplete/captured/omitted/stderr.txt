@@ -1,0 +1,5 @@
+Omitted proof at File "./Omitted.tla", line 6, characters 3-9
+File "./Omitted.tla", line 1, character 1 to line 8, character 4:
+[ERROR]: Proof incomplete in module "Omitted": 0 missing, 1 omitted proof step(s).
+File "./Omitted.tla", line 1, character 1 to line 8, character 4:
+[INFO]: All 0 obligation proved.

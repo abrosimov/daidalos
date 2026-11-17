@@ -1,0 +1,23 @@
+{
+  "suite": "outside",
+  "tool": "TLAPS",
+  "mode": "PROVE",
+  "class": "ERROR",
+  "outcome": "obligation failed (--strict 10)",
+  "purpose": "A false theorem beside a true one, under the injected --strict (exit 10) and, raw, without it (the pinned tlapm then ends abnormally with 3).",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlapm", "Fails.tla"],
+      "exit": 10,
+      "key_lines": ["[ERROR]: Could not prove or check:", "[ERROR]: 1/2 obligations failed."]
+    },
+    {
+      "name": "raw-no-strict",
+      "entrypoint": "/opt/daidalos/tlapm/home/bin/tlapm",
+      "args": ["Fails.tla"],
+      "exit": 3,
+      "key_lines": ["[ERROR]: 1/2 obligations failed.", "tlapm ending abnormally with Failure(\"backend errors: there are unproved obligations\")"]
+    }
+  ]
+}

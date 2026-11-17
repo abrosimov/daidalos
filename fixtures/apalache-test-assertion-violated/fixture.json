@@ -1,0 +1,17 @@
+{
+  "suite": "vocabulary",
+  "tool": "APALACHE",
+  "mode": "TEST",
+  "class": "ASSERTION_VIOLATED",
+  "violates": ["TestAssertionByTwo"],
+  "outcome": "the assertion fails after the action",
+  "purpose": "The template's test with an assertion that claims the write raises the counter by two.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["apalache", "test", "--cinit=CInit", "ApaCounterTest.tla", "TestBefore", "TestAction", "TestAssertionByTwo"],
+      "exit": 12,
+      "key_lines": ["Found a violation of the postcondition.", "EXITCODE: ERROR (12)"]
+    }
+  ]
+}
