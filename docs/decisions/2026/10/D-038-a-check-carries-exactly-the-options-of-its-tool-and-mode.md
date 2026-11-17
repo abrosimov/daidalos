@@ -7,7 +7,7 @@ subtype: decision
 retention: active
 aliases:
   - "D-038"
-status: proposed
+status: accepted
 supersedes: []
 superseded_by: []
 authorship: agent

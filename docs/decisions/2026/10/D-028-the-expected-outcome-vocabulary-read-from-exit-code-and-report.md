@@ -7,7 +7,7 @@ subtype: decision
 retention: active
 aliases:
   - "D-028"
-status: proposed
+status: accepted
 supersedes:
   - "[[D-018-the-expected-outcome-vocabulary]]"
 superseded_by: []
