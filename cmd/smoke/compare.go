@@ -12,6 +12,7 @@ import (
 	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
 	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
+	"github.com/abrosimov/daidalos/internal/smokeresults"
 )
 
 // maxListedDifferences keeps a comparison of two unrelated records readable.
@@ -23,8 +24,8 @@ const maxListedDifferences = 20
 // for byte with the platform field removed from both. Each record must be of
 // its platform and in the stable layout, so that the comparison is of the
 // bytes the judge wrote.
-func comparePlatforms(amd64, arm64 []byte) (PlatformComparison, error) {
-	c := PlatformComparison{
+func comparePlatforms(amd64, arm64 []byte) (smokeresults.PlatformComparison, error) {
+	c := smokeresults.PlatformComparison{
 		AMD64RecordSHA256: fmt.Sprintf("%x", sha256.Sum256(amd64)),
 		ARM64RecordSHA256: fmt.Sprintf("%x", sha256.Sum256(arm64)),
 		Differences:       []string{},

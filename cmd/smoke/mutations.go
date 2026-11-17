@@ -17,6 +17,7 @@ import (
 	"github.com/abrosimov/daidalos/internal/judging"
 	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
+	"github.com/abrosimov/daidalos/internal/smokeresults"
 )
 
 // Beside each mutation fixture's model: the manifest that declares its check,
@@ -166,7 +167,7 @@ func copyFile(from, to string) error {
 // the fixture's, and that verdict comes from the outcome rather than from a
 // missing kept counterexample, which would hide a false pass. A mutation that
 // validation refuses must report exactly the expected findings.
-func assessMutation(m *Mutation, findings *string, r ran, record []byte) []string {
+func assessMutation(m *smokeresults.Mutation, findings *string, r ran, record []byte) []string {
 	m.Exit = r.exit
 	m.Findings = []string{}
 	if findings != nil {
@@ -209,25 +210,25 @@ func assessMutation(m *Mutation, findings *string, r ran, record []byte) []strin
 	return problems
 }
 
-func (s *suite) mutations(ctx context.Context) []Mutation {
+func (s *suite) mutations(ctx context.Context) []smokeresults.Mutation {
 	dirs, err := mutationFixtures(s.fixtures)
 	if err != nil {
 		s.problem("mutations: %v", err)
-		return []Mutation{}
+		return []smokeresults.Mutation{}
 	}
 	if len(dirs) == 0 {
 		s.problem("mutations: %s holds no fixture of the mutation suite", s.fixtures)
 	}
-	results := []Mutation{}
+	results := []smokeresults.Mutation{}
 	for _, dir := range dirs {
 		results = append(results, s.mutation(ctx, dir))
 	}
 	return results
 }
 
-func (s *suite) mutation(ctx context.Context, fixtureDir string) Mutation {
-	m := Mutation{Fixture: filepath.Base(fixtureDir), Findings: []string{}}
-	fail := func(format string, a ...any) Mutation {
+func (s *suite) mutation(ctx context.Context, fixtureDir string) smokeresults.Mutation {
+	m := smokeresults.Mutation{Fixture: filepath.Base(fixtureDir), Findings: []string{}}
+	fail := func(format string, a ...any) smokeresults.Mutation {
 		s.problem("mutation %s: "+format, append([]any{m.Fixture}, a...)...)
 		return m
 	}

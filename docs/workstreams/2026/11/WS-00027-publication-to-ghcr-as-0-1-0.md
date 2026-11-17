@@ -17,7 +17,7 @@ verifies:
 depends_on:
   - "[[WS-00026-the-smoke-suite]]"
 agent: "software-engineer-go"
-status: planned
+status: in-progress
 supersedes: []
 superseded_by: []
 authorship: agent

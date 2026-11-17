@@ -5,10 +5,12 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/abrosimov/daidalos/internal/smokeresults"
 )
 
 func TestTheResultsAreLaidOutInFieldOrderWithTwoSpacesAndAFinalNewline(t *testing.T) {
-	data, err := stableJSON(PlatformComparison{
+	data, err := stableJSON(smokeresults.PlatformComparison{
 		AMD64RecordSHA256:       "a",
 		ARM64RecordSHA256:       "b",
 		IdenticalExceptPlatform: false,

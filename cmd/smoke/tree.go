@@ -13,6 +13,7 @@ import (
 	"syscall"
 
 	"github.com/abrosimov/daidalos/internal/execution"
+	"github.com/abrosimov/daidalos/internal/smokeresults"
 )
 
 // The ways the owned directory is laid out: a host directory bound into the
@@ -329,8 +330,8 @@ func under(path, dir string) bool {
 // assessTree sorts the changes into those outside .build/, which fail
 // SC-00047, and the documented pass-through exception, and lists every entry
 // not owned by the directory's owner.
-func assessTree(owner string, entries []entry, changes []change) OwnedDirectory {
-	o := OwnedDirectory{
+func assessTree(owner string, entries []entry, changes []change) smokeresults.OwnedDirectory {
+	o := smokeresults.OwnedDirectory{
 		Owner:                 owner,
 		Entries:               len(entries),
 		EntriesByOwner:        map[string]int{},

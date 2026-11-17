@@ -3,8 +3,16 @@
 # platform's image runs the smoke suite on its own runner (WS-00026), and the
 # two are merged into one multi-platform image in a registry local to the
 # merge job once their template records compare equal but for the platform.
-# Nothing is pushed anywhere: publication is WS-00027. The platform images,
-# the smoke results and the merged image stay behind as build artefacts.
+# The platform images, the smoke results and the merged image stay behind as
+# build artefacts.
+#
+# Publication (WS-00027) runs only for a pushed v* tag, never for a manual
+# run: the merged image is pushed as ghcr.io/abrosimov/daidalos:<version>, the
+# tag without its v, unless that version tag already exists; no other tag is
+# pushed. Every runner then pulls the tag without credentials and checks its
+# licence directory, and only then is the GitHub release of the tag created,
+# with the notes `supply release-notes` writes from the pins and the smoke
+# results.
 #
 # Until tlapm has a linux/arm64 artefact in toolchain/pins.txtpb (WS-00023, from
 # the fork's release), the linux/arm64 build is expected to fail at
@@ -223,3 +231,182 @@ jobs:
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
+
+  # Pushes the merged image under its version tag. Everything that can refuse
+  # the release runs before the push, so that a refusal publishes nothing.
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [version, merge]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: publish-${{ needs.version.outputs.version }}
+      cancel-in-progress: false
+    outputs:
+      digest: ${{ steps.index.outputs.digest }}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      IMAGE: ghcr.io/abrosimov/daidalos
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Install Task
+        run: go install github.com/go-task/task/v3/cmd/task@v3.54.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image-multi-platform
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: smoke-*
+          path: smoke
+      # The index bytes the registry will serve: their sha256 is the image's digest.
+      - name: Read the multi-platform index
+        id: index
+        run: |
+          skopeo inspect --raw "oci-archive:daidalos-$VERSION.oci.tar" > index.json
+          digest="sha256:$(sha256sum index.json | cut -d ' ' -f 1)"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "The multi-platform digest of $IMAGE:$VERSION is $digest." | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Write the release notes, refused unless both platforms passed the smoke suite and every pin covers both
+        run: |
+          task proto
+          go run ./cmd/supply release-notes --pins toolchain/pins.txtpb --version "$VERSION" --revision "$GITHUB_SHA" \
+            --index index.json --smoke smoke/smoke-amd64/smoke.json --smoke smoke/smoke-arm64/smoke.json \
+            --comparison smoke/smoke-platform-comparison/platform-comparison.json > release-notes.md
+      # The registry answers 404 for a tag it does not hold; anything but 404
+      # stops the release, so an unreadable registry never counts as absent.
+      # ariadne-kadmou[version-tag-is-never-moved|implements|kadmos://oikos/invariants/2026/10/INV-00009-a-version-tag-names-one-image-digest.md#Statement]
+      - name: Refuse a version tag the registry already holds (INV-00009)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          token="$(curl --fail --silent --show-error --user "$GITHUB_ACTOR:$GITHUB_TOKEN" \
+            "https://ghcr.io/token?service=ghcr.io&scope=repository:abrosimov/daidalos:pull,push" | jq --raw-output .token)"
+          echo "::add-mask::$token"
+          status="$(curl --silent --show-error --head --output /dev/null --write-out '%{http_code}' \
+            --header "Authorization: Bearer $token" \
+            --header "Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json" \
+            "https://ghcr.io/v2/abrosimov/daidalos/manifests/$VERSION")"
+          case "$status" in
+            404) echo "$IMAGE:$VERSION does not exist yet." ;;
+            200) echo "::error::$IMAGE:$VERSION already exists, and a version tag is never moved; release a new version instead."; exit 1 ;;
+            *) echo "::error::the registry answered $status for $IMAGE:$VERSION, so whether the tag exists is unknown."; exit 1 ;;
+          esac
+      - name: Log in to the registry
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GITHUB_TOKEN" | skopeo login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Push the version tag, and no other
+        run: skopeo copy --all --preserve-digests "oci-archive:daidalos-$VERSION.oci.tar" "docker://$IMAGE:$VERSION"
+      # ariadne-kadmou[release-tag-names-the-recorded-digest|tests|kadmos://oikos/scenarios/2026/11/SC-00049-the-tag-0-1-0-names-the-digest-its-release-notes-record.md]
+      - name: The registry names the digest the release notes record (SC-00049)
+        env:
+          DIGEST: ${{ steps.index.outputs.digest }}
+        run: |
+          skopeo inspect --raw "docker://$IMAGE:$VERSION" > pushed-index.json
+          pushed="sha256:$(sha256sum pushed-index.json | cut -d ' ' -f 1)"
+          if [ "$pushed" != "$DIGEST" ]; then
+            echo "::error::the registry names $IMAGE:$VERSION by $pushed, not by the pushed digest $DIGEST"
+            exit 1
+          fi
+          grep --quiet --fixed-strings "$IMAGE@$DIGEST" release-notes.md
+          grep --quiet --fixed-strings "| multi-platform | \`$DIGEST\` |" release-notes.md
+      - name: Log out of the registry
+        if: ${{ always() }}
+        run: skopeo logout ghcr.io || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes
+          path: |
+            release-notes.md
+            index.json
+          retention-days: 90
+          if-no-files-found: error
+
+  # Anyone can pull the published tag: each platform's runner pulls it with no
+  # credentials at all and checks its licence directory against the pins. On
+  # the first publication the package may still be private; once the owner
+  # makes it public, re-running the failed jobs completes the release.
+  # ariadne-kadmou[anonymous-pull-on-both-platforms-with-licences|tests|kadmos://oikos/scenarios/2026/11/SC-00048-anyone-pulls-0-1-0-on-both-platforms-with-its-licences.md]
+  pull:
+    name: anonymous pull ${{ matrix.platform }}
+    needs: [version, publish]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-latest
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions: {}
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      REFERENCE: ghcr.io/abrosimov/daidalos:${{ needs.version.outputs.version }}
+      DIGEST_REFERENCE: ghcr.io/abrosimov/daidalos@${{ needs.publish.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Install Task
+        run: go install github.com/go-task/task/v3/cmd/task@v3.54.0
+      - name: Use a Docker configuration that holds no credentials
+        run: |
+          mkdir -p "$RUNNER_TEMP/anonymous-docker"
+          echo '{}' > "$RUNNER_TEMP/anonymous-docker/config.json"
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/anonymous-docker" >> "$GITHUB_ENV"
+      - name: Pull the version tag without credentials
+        run: |
+          docker pull --platform "$PLATFORM" "$REFERENCE"
+          docker image inspect --format '{{join .RepoDigests "\n"}}' "$REFERENCE" | grep --line-regexp --fixed-strings "$DIGEST_REFERENCE"
+      - name: List the licence directory
+        run: |
+          docker run --rm --platform "$PLATFORM" --network none --entrypoint find "$REFERENCE" /opt/daidalos/licenses -type f \
+            | sort | tee licences.txt
+          { echo "### Licence directory of $REFERENCE on $PLATFORM"; echo '```'; cat licences.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: The licence directory holds this repository's licence and every pin's and component's
+        env:
+          DAIDALOS_IMAGE: ${{ env.REFERENCE }}
+          DAIDALOS_IMAGE_PLATFORM: ${{ matrix.platform }}
+        run: |
+          task proto
+          go test -count=1 -tags image -run '^TestTheLicenceDirectoryHoldsTheTextsOfThisRepositoryAndOfEveryPinAndComponent$' -v ./internal/imagetest/
+
+  release:
+    needs: [version, publish, pull]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-notes
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: smoke-*
+          path: smoke
+      - name: Create the release of the tag with its notes and the smoke results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp smoke/smoke-amd64/smoke.json smoke-linux-amd64.json
+          cp smoke/smoke-arm64/smoke.json smoke-linux-arm64.json
+          cp smoke/smoke-platform-comparison/platform-comparison.json platform-comparison.json
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "daidalos $VERSION" --notes-file release-notes.md \
+            smoke-linux-amd64.json smoke-linux-arm64.json platform-comparison.json

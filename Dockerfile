@@ -33,6 +33,7 @@ COPY cmd/supply cmd/supply
 COPY internal/layout internal/layout
 COPY internal/pins internal/pins
 COPY internal/registry internal/registry
+COPY internal/smokeresults internal/smokeresults
 COPY internal/supply internal/supply
 ARG TARGETOS TARGETARCH
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \

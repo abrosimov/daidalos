@@ -9,6 +9,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 
 	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
+	"github.com/abrosimov/daidalos/internal/smokeresults"
 )
 
 func mutationRecord(t *testing.T, id string, verdict evidencev0.Verdict, kept evidencev0.KeptOutcome) []byte {
@@ -23,8 +24,8 @@ func mutationRecord(t *testing.T, id string, verdict evidencev0.Verdict, kept ev
 	return data
 }
 
-func judgedMutation() Mutation {
-	return Mutation{Fixture: "mutation-violation-removed-tlc", Check: "counter.mutex.no-lock", DeclaredVerdict: "FAIL"}
+func judgedMutation() smokeresults.Mutation {
+	return smokeresults.Mutation{Fixture: "mutation-violation-removed-tlc", Check: "counter.mutex.no-lock", DeclaredVerdict: "FAIL"}
 }
 
 func TestAMutationJudgedAsItsFixtureExpectsPasses(t *testing.T) {
