@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"os"
 	"path/filepath"
+	"regexp"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -50,7 +51,9 @@ func TestAWrongDigestStopsTheImageBuild(t *testing.T) {
 		"--build-context", "pins="+pinsDir, "--tag", tag, root)
 
 	require.Error(t, err, out)
-	require.Contains(t, out, "ArtefactRejected tla2tools "+pin.GetVersion()+" linux/amd64: "+artefact.GetUrl())
+	// tla2tools is a moving-tag build: the mirror refuses it once it holds the file, upstream until then.
+	require.Regexp(t, "ArtefactRejected tla2tools "+regexp.QuoteMeta(pin.GetVersion())+" linux/amd64: ("+
+		regexp.QuoteMeta(artefact.GetUrl())+"|"+regexp.QuoteMeta(artefact.GetMirrorUrl())+") has sha256 ", out)
 	require.Contains(t, out, "the pin says "+altered+"; refusing it")
 	_, err = docker(context.Background(), "image", "inspect", tag)
 	require.Error(t, err, "no image is produced")

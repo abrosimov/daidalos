@@ -85,6 +85,12 @@ func TestValidateRefusesAMalformedPinSet(t *testing.T) {
 			set:  &pinsv0.PinSet{Pin: []*pinsv0.Pin{pin("jdk", amd64("http://a.example/x"))}},
 			want: "is not an https URL",
 		},
+		{
+			name: "a plain http mirror URL",
+			set: &pinsv0.PinSet{Pin: []*pinsv0.Pin{pin("jdk",
+				&pinsv0.Artefact{Platform: pinsv0.Platform_PLATFORM_LINUX_AMD64, Url: "https://a.example/x", MirrorUrl: "http://m.example/x", Sha256: digest})}},
+			want: `mirror_url "http://m.example/x" is not an https URL`,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

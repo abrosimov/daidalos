@@ -4,8 +4,7 @@ package supply
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -46,7 +45,7 @@ type selected struct {
 
 // Install downloads every artefact of the pin set for the platform, verifies
 // each against its sha256 and places it under Dest; it stops at the first
-// artefact that does not match.
+// artefact that no source serves as pinned.
 func (in Installer) Install(ctx context.Context, set *pinsv0.PinSet, platform pinsv0.Platform) error {
 	var all []selected
 	for _, pin := range set.GetPin() {
@@ -72,74 +71,100 @@ func (in Installer) Install(ctx context.Context, set *pinsv0.PinSet, platform pi
 }
 
 func (in Installer) installOne(ctx context.Context, s selected, platform pinsv0.Platform) error {
-	pin, a := s.pin, s.artefact
+	pin := s.pin
 	dir := filepath.Join(in.Dest, pin.GetName())
 	if err := os.Mkdir(dir, 0o755); err != nil {
 		return fmt.Errorf("pin %q: creating %s: %w", pin.GetName(), dir, err)
 	}
-	part, err := os.CreateTemp(in.Dest, "."+pin.GetName()+"-*.part")
+	part, err := in.fetch(ctx, s, platform)
 	if err != nil {
-		return fmt.Errorf("pin %q: creating the download file: %w", pin.GetName(), err)
+		return err
 	}
-	defer func() { _ = os.Remove(part.Name()) }()
-
-	got, err := in.download(ctx, a.GetUrl(), part)
-	if closeErr := part.Close(); err == nil && closeErr != nil {
-		err = fmt.Errorf("closing %s: %w", part.Name(), closeErr)
-	}
-	if err != nil {
-		return fmt.Errorf("pin %q: %w", pin.GetName(), err)
-	}
-	if got != a.GetSha256() {
-		return &ArtefactRejectedError{
-			Pin:      pin.GetName(),
-			Version:  pin.GetVersion(),
-			Platform: pins.PlatformName(platform),
-			URL:      a.GetUrl(),
-			Want:     a.GetSha256(),
-			Got:      got,
-		}
-	}
-	if _, err := fmt.Fprintf(in.Log, "ArtefactVerified %s %s %s sha256 %s build %s commit %s from %s\n",
-		pin.GetName(), pin.GetVersion(), pins.PlatformName(platform), got,
-		pin.GetBuild().GetBuildId(), pin.GetBuild().GetCommit(), a.GetUrl()); err != nil {
-		return fmt.Errorf("pin %q: writing the build log: %w", pin.GetName(), err)
-	}
+	defer func() { _ = os.Remove(part) }()
 
 	if layout.IsArchive(s.fileName) {
-		if err := unpack(part.Name(), dir); err != nil {
+		if err := unpack(part, dir); err != nil {
 			return fmt.Errorf("pin %q: unpacking %s: %w", pin.GetName(), s.fileName, err)
 		}
 		return linkHome(dir)
 	}
-	if err := os.Chmod(part.Name(), 0o644); err != nil {
+	if err := os.Chmod(part, 0o644); err != nil {
 		return fmt.Errorf("pin %q: %w", pin.GetName(), err)
 	}
-	if err := os.Rename(part.Name(), filepath.Join(dir, s.fileName)); err != nil {
+	if err := os.Rename(part, filepath.Join(dir, s.fileName)); err != nil {
 		return fmt.Errorf("pin %q: placing %s: %w", pin.GetName(), s.fileName, err)
 	}
 	return nil
 }
 
-func (in Installer) download(ctx context.Context, rawURL string, w io.Writer) (string, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
+// fetch returns the path of the verified download and logs which source served it.
+func (in Installer) fetch(ctx context.Context, s selected, platform pinsv0.Platform) (string, error) {
+	var failures []sourceFailure
+	for _, src := range readOrder(s.pin, s.artefact) {
+		part, err := in.fetchFrom(ctx, s, src, platform)
+		if err == nil {
+			if err := in.logVerified(s, platform, src, failures); err != nil {
+				_ = os.Remove(part)
+				return "", err
+			}
+			return part, nil
+		}
+		failures = append(failures, sourceFailure{source: src, err: err})
+		if ctx.Err() != nil || !fallsBack(src, err) {
+			break
+		}
+	}
+	return "", unavailable(s.pin.GetName(), failures)
+}
+
+func (in Installer) fetchFrom(ctx context.Context, s selected, src source, platform pinsv0.Platform) (string, error) {
+	part, got, err := writeTemp(in.Dest, "."+s.pin.GetName()+"-*.part", func(w io.Writer) error {
+		return download(ctx, in.Client, src.url, w)
+	})
 	if err != nil {
-		return "", fmt.Errorf("building the request for %s: %w", rawURL, err)
+		return "", err
 	}
-	req.Header.Set("User-Agent", "daidalos-supply")
-	resp, err := in.Client.Do(req)
-	if err != nil {
-		return "", fmt.Errorf("downloading %s: %w", rawURL, err)
+	if got != s.artefact.GetSha256() {
+		_ = os.Remove(part)
+		return "", &ArtefactRejectedError{
+			Pin:      s.pin.GetName(),
+			Version:  s.pin.GetVersion(),
+			Platform: pins.PlatformName(platform),
+			URL:      src.url,
+			Want:     s.artefact.GetSha256(),
+			Got:      got,
+		}
 	}
-	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("downloading %s: %s", rawURL, resp.Status)
+	return part, nil
+}
+
+func (in Installer) logVerified(s selected, platform pinsv0.Platform, src source, failures []sourceFailure) error {
+	pin := s.pin
+	line := fmt.Sprintf("ArtefactVerified %s %s %s sha256 %s build %s commit %s from %s",
+		pin.GetName(), pin.GetVersion(), pins.PlatformName(platform), s.artefact.GetSha256(),
+		pin.GetBuild().GetBuildId(), pin.GetBuild().GetCommit(), src)
+	for _, f := range failures {
+		line += fmt.Sprintf(" after %s failed: %s", f.source.kind, f.reason())
 	}
-	h := sha256.New()
-	if _, err := io.Copy(io.MultiWriter(w, h), resp.Body); err != nil {
-		return "", fmt.Errorf("downloading %s: %w", rawURL, err)
+	if _, err := fmt.Fprintln(in.Log, line); err != nil {
+		return fmt.Errorf("pin %q: writing the build log: %w", pin.GetName(), err)
 	}
-	return hex.EncodeToString(h.Sum(nil)), nil
+	return nil
+}
+
+// unavailable keeps the error of a single source as it read before the mirror
+// existed, and names both sources when both were read.
+func unavailable(pin string, failures []sourceFailure) error {
+	if len(failures) == 1 {
+		var rejected *ArtefactRejectedError
+		if errors.As(failures[0].err, &rejected) {
+			return rejected
+		}
+		return fmt.Errorf("pin %q: %w", pin, failures[0].err)
+	}
+	first, second := failures[0], failures[1]
+	return fmt.Errorf("pin %q: no source serves the pinned bytes: %s: %w; %s: %w",
+		pin, first.source.kind, first.err, second.source.kind, second.err)
 }
 
 func linkHome(dir string) error {

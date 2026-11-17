@@ -68,12 +68,19 @@ func validateArtefacts(pin *pinsv0.Pin) error {
 		if !sha256Pattern.MatchString(a.GetSha256()) {
 			return fmt.Errorf("artefact for %s: sha256 %q is not 64 lowercase hex digits", platformNames[platform], a.GetSha256())
 		}
-		u, err := url.Parse(a.GetUrl())
-		if err != nil || u.Scheme != "https" || u.Host == "" {
+		if !isHTTPS(a.GetUrl()) {
 			return fmt.Errorf("artefact for %s: url %q is not an https URL", platformNames[platform], a.GetUrl())
+		}
+		if a.GetMirrorUrl() != "" && !isHTTPS(a.GetMirrorUrl()) {
+			return fmt.Errorf("artefact for %s: mirror_url %q is not an https URL", platformNames[platform], a.GetMirrorUrl())
 		}
 	}
 	return nil
+}
+
+func isHTTPS(rawURL string) bool {
+	u, err := url.Parse(rawURL)
+	return err == nil && u.Scheme == "https" && u.Host != ""
 }
 
 func ParsePlatform(name string) (pinsv0.Platform, error) {
