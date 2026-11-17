@@ -93,3 +93,26 @@ func TestAFileWithoutAModuleHeaderHasNoReferences(t *testing.T) {
 
 	require.Empty(t, m.references)
 }
+
+func TestANamedAssumptionSpansItsExpressionToTheLastCharacterBeforeTheNextUnit(t *testing.T) {
+	text := `---- MODULE Spec ----
+CONSTANT N
+ASSUME Positive == N > 0 \* a comment after the expression
+ASSUMPTION Labelled ==
+    /\ N # "a string with ASSUME X == in it"
+    /\ N < 10   (* trailing *)
+
+ASSUME N = N
+ASSUME Unicode == N \in {"é"}
+Def == 1
+====
+`
+	module, found := NamedAssumptions([]byte(text))
+
+	require.Equal(t, "Spec", module)
+	require.Equal(t, []NamedAssumption{
+		{Name: "Positive", BeginLine: 3, BeginColumn: 20, EndLine: 3, EndColumn: 24},
+		{Name: "Labelled", BeginLine: 5, BeginColumn: 5, EndLine: 6, EndColumn: 13},
+		{Name: "Unicode", BeginLine: 9, BeginColumn: 19, EndLine: 9, EndColumn: 29},
+	}, found)
+}

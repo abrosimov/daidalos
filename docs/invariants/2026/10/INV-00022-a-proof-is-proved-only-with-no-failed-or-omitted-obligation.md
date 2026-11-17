@@ -9,10 +9,11 @@ aliases:
   - "INV-00022"
 predicate: '∀ r ∈ R, e ∈ Exec(r): e.check.tool = TLAPS ∧ ¬e.timedOut ⇒ (e.observed.class = PROVED ⇔ e.tlapm.completed ∧ e.tlapm.failed = 0 ∧ e.tlapm.missing = 0 ∧ e.tlapm.omitted = 0 ∧ e.tlapm.selected ≥ 1)'
 severity: critical
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "tlapm-reader-proves-only-a-complete-proof"
 authorship: agent
 assistant: claude-fable-5-1
 ---

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 )
 
 // tlaModule is what the rules read from a module's text without parsing it:
@@ -63,13 +64,91 @@ func lineAt(text []byte, offset int) int {
 	return bytes.Count(text[:offset], []byte("\n")) + 1
 }
 
+// NamedAssumption is a named ASSUME and the range of its expression as TLC
+// prints a location: lines and columns from 1, the last character included.
+type NamedAssumption struct {
+	Name        string
+	BeginLine   int
+	BeginColumn int
+	EndLine     int
+	EndColumn   int
+}
+
+var assumeDefinition = regexp.MustCompile(`\b(?:ASSUME|ASSUMPTION)\s+([A-Za-z0-9_]+)\s*==`)
+
+// NamedAssumptions reads the name of the module a text declares and the
+// range of each named assumption's expression, which runs to the last
+// character before the next line that starts in column 1.
+func NamedAssumptions(text []byte) (string, []NamedAssumption) {
+	code := blankCommentsAndStrings(text)
+	content := blankComments(text)
+	header := moduleHeader.FindSubmatchIndex(code)
+	if header == nil {
+		return "", nil
+	}
+	module := string(code[header[2]:header[3]])
+	var found []NamedAssumption
+	for _, m := range assumeDefinition.FindAllSubmatchIndex(code[header[1]:], -1) {
+		after := header[1] + m[1]
+		if after < len(code) && code[after] == '=' {
+			continue
+		}
+		begin, end, ok := expressionRange(content, after)
+		if !ok {
+			continue
+		}
+		a := NamedAssumption{Name: string(code[header[1]+m[2] : header[1]+m[3]])}
+		a.BeginLine, a.BeginColumn = position(text, begin)
+		a.EndLine, a.EndColumn = position(text, end)
+		found = append(found, a)
+	}
+	return module, found
+}
+
+func expressionRange(content []byte, from int) (int, int, bool) {
+	begin := from
+	for begin < len(content) && isBlank(content[begin]) {
+		begin++
+	}
+	if begin == len(content) {
+		return 0, 0, false
+	}
+	stop := len(content)
+	for i := begin; i < len(content); i++ {
+		if content[i] == '\n' && i+1 < len(content) && !isBlank(content[i+1]) {
+			stop = i
+			break
+		}
+	}
+	end := stop - 1
+	for end > begin && isBlank(content[end]) {
+		end--
+	}
+	return begin, end, true
+}
+
+func isBlank(c byte) bool { return c == ' ' || c == '\t' || c == '\n' || c == '\r' }
+
+func position(text []byte, offset int) (int, int) {
+	lineStart := bytes.LastIndexByte(text[:offset], '\n') + 1
+	return lineAt(text, offset), utf8.RuneCount(text[lineStart:offset]) + 1
+}
+
 // blankCommentsAndStrings replaces every character of a comment (`\*` to the
 // end of the line, nested `(* *)`) and of a string literal by a space,
 // keeping line breaks, so that offsets and line numbers stay those of the
 // text.
 func blankCommentsAndStrings(text []byte) []byte {
+	return blank(text, true)
+}
+
+func blankComments(text []byte) []byte {
+	return blank(text, false)
+}
+
+func blank(text []byte, stringsToo bool) []byte {
 	out := bytes.Clone(text)
-	blank := func(from, to int) {
+	erase := func(from, to int) {
 		for i := from; i < to && i < len(out); i++ {
 			if out[i] != '\n' {
 				out[i] = ' '
@@ -90,29 +169,31 @@ func blankCommentsAndStrings(text []byte) []byte {
 			switch {
 			case c == '(' && next(i) == '*':
 				depth++
-				blank(i, i+2)
+				erase(i, i+2)
 				i++
 			case c == '*' && next(i) == ')':
 				depth--
-				blank(i, i+2)
+				erase(i, i+2)
 				i++
 			default:
-				blank(i, i+1)
+				erase(i, i+1)
 			}
 		case c == '(' && next(i) == '*':
 			depth = 1
-			blank(i, i+2)
+			erase(i, i+2)
 			i++
 		case c == '\\' && next(i) == '*':
 			end := bytes.IndexByte(out[i:], '\n')
 			if end < 0 {
 				end = len(out) - i
 			}
-			blank(i, i+end)
+			erase(i, i+end)
 			i += end - 1
 		case c == '"':
 			end := closingQuote(out, i+1)
-			blank(i, end+1)
+			if stringsToo {
+				erase(i, end+1)
+			}
 			i = end
 		}
 	}

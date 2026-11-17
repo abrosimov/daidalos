@@ -24,7 +24,7 @@ depends_on:
   - "[[WS-00016-converter-conformance-vectors-and-the-vector-schema]]"
   - "[[WS-00008-the-trace-evidence-and-journal-schemas]]"
 agent: "software-engineer-go"
-status: planned
+status: done
 supersedes: []
 superseded_by: []
 authorship: agent

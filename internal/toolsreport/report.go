@@ -5,17 +5,14 @@ package toolsreport
 // ariadne-kadmou[tools-report|implements|kadmos://oikos/requirements/2026/10/REQ-00013-report-the-tools-inside.md]
 
 import (
-	"bytes"
-	"encoding/json"
 	"fmt"
 	"io"
 	"path/filepath"
 	"slices"
 	"strings"
 
-	"google.golang.org/protobuf/encoding/protojson"
-
 	"github.com/abrosimov/daidalos/internal/execution"
+	"github.com/abrosimov/daidalos/internal/jsonform"
 	"github.com/abrosimov/daidalos/internal/layout"
 	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	registryv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/registry/v0"
@@ -108,19 +105,10 @@ func verifierDefaults(d execution.VerifierDefaults) (*toolsv0.VerifierDefaults, 
 	return entry, nil
 }
 
-// WriteJSON writes the report as protobuf JSON indented by two spaces, a
-// layout of its own: protojson varies its whitespace on purpose (D-002).
+// WriteJSON writes the report in the stable layout every file a program
+// writes has (D-057): protojson varies its whitespace on purpose (D-002).
 func WriteJSON(w io.Writer, report *toolsv0.ToolsReport) error {
-	data, err := protojson.Marshal(report)
-	if err != nil {
-		return fmt.Errorf("encoding the tools report: %w", err)
-	}
-	var out bytes.Buffer
-	if err := json.Indent(&out, data, "", "  "); err != nil {
-		return fmt.Errorf("laying out the tools report: %w", err)
-	}
-	out.WriteByte('\n')
-	if _, err := w.Write(out.Bytes()); err != nil {
+	if err := jsonform.Write(w, report); err != nil {
 		return fmt.Errorf("writing the tools report: %w", err)
 	}
 	return nil
