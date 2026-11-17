@@ -18,7 +18,7 @@ verifies:
   - "[[INV-00033-every-expected-violation-keeps-its-counterexample-and-no-policy-is-declared]]"
 depends_on: []
 agent: "api-designer"
-status: planned
+status: done
 supersedes: []
 superseded_by: []
 authorship: agent

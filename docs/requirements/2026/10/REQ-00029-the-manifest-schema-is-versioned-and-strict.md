@@ -13,7 +13,8 @@ serves:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "manifest-schema"
 authorship: agent
 assistant: claude-fable-5-1
 ---
