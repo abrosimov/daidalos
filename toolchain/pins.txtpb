@@ -61,24 +61,25 @@ pin {
 
 # TLAPS. Rolling pre-release of tlaplus/tlapm main, taken from upstream until
 # the owner's fork has its release (D-052). Upstream names the build only by the
-# run of its rolling-prerelease workflow: run 42922968513 built the commit below
-# and uploaded this archive on 2026-11-10; the tlapm binary in it embeds the
-# short hash ff40755.
+# run of its rolling-prerelease workflow: run 43825070744 built the commit below
+# and uploaded this archive on 2026-11-16; the tlapm binary in it embeds the
+# short hash bf665f4. Refreshed on 2026-11-17 from the build of 2026-11-10,
+# whose bytes upstream no longer served (D-052).
 pin {
   name: "tlapm"
   version: "1.6.0-pre"
   build {
     repository: "https://github.com/tlaplus/tlapm"
-    build_id: "42922968513"
-    commit: "ff40755301b84455d368f9f8b13fe9fdb0bc9407"
+    build_id: "43825070744"
+    commit: "bf665f4d162c1ae5010ca878578cd50a810ec205"
     moving_tag: "1.6.0-pre"
-    pinned_on: "2026-11-15"
+    pinned_on: "2026-11-17"
   }
   artefact {
     platform: PLATFORM_LINUX_AMD64
     url: "https://github.com/tlaplus/tlapm/releases/download/1.6.0-pre/tlapm-1.6.0-pre-x86_64-linux-gnu.tar.gz"
     mirror_url: ""
-    sha256: "99db29f119cb6f43ffed653b212ba2d005e5bf8e242c53468876cb0d08da6bcc"
+    sha256: "1fcb037a300929d4bed8539511f65073fc19762abd9cea5260fe91d0f2d617df"
     origin: ORIGIN_RELEASE
   }
   # The back ends and the jars the archive bundles. Versions are those
@@ -116,13 +117,14 @@ pin {
     path: "tlapm/lib/tlapm/backends/bin/ptl_to_trp"
     sha256: "fbcb8a422ed4a8d25f07700de7986c9b2748ff8812e4fafb6749232f0e49ba78"
   }
-  # tlapm's own copy of the TLA+ tools, older than the tla2tools pin above.
+  # tlapm's own copy of the TLA+ tools; in this build, the same bytes as the
+  # tla2tools pin above.
   component {
     name: "tla2tools"
-    version: "2.0 2026-11-06"
+    version: "2.0 2026-11-15"
     path: "tlapm/lib/tlapm/backends/bin/tla2tools.jar"
-    sha256: "e1f11b75c4b5bc4478ba0ac5cb6ae28e40a01b0016bc33e0aa97da22dfdbcd7f"
-    commit: "d8fb231de4e4b5d02c1b2ed1ac759c086f694021"
+    sha256: "7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f"
+    commit: "bc1b506bdcad80bb518bf3776a9161c34ff0fc4c"
   }
   # tlapm's own copy of Community Modules. Its manifest carries no version,
   # so the version stays empty.

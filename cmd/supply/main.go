@@ -1,0 +1,102 @@
+// Command supply is the Go step of the image build: it installs the pinned
+// artefacts after verifying each against its sha256, and records the facts the
+// first build must establish about tlapm.
+package main
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"syscall"
+	"time"
+
+	"github.com/alecthomas/kong"
+
+	"github.com/abrosimov/daidalos/internal/pins"
+	"github.com/abrosimov/daidalos/internal/supply"
+)
+
+type cli struct {
+	Install         installCmd         `cmd:"" help:"Download every artefact the pins file names for one platform, verify each against its sha256 and install it under the destination, one directory per pin."`
+	CheckTlapm      checkTlapmCmd      `cmd:"" name:"check-tlapm" help:"Refuse a tlapm that does not accept --strict."`
+	ObserveIsabelle observeIsabelleCmd `cmd:"" name:"observe-isabelle" help:"Print what the installed tlapm's Isabelle-install contains."`
+}
+
+type installCmd struct {
+	Pins     string        `required:"" type:"existingfile" help:"The pins file."`
+	Platform string        `required:"" help:"The platform to install, as linux/amd64."`
+	Dest     string        `required:"" help:"The directory that receives one directory per pin."`
+	Timeout  time.Duration `default:"30m" help:"Time limit for the download of one artefact."`
+}
+
+func (c *installCmd) Run(ctx context.Context) error {
+	set, err := pins.Load(c.Pins)
+	if err != nil {
+		return err
+	}
+	platform, err := pins.ParsePlatform(c.Platform)
+	if err != nil {
+		return err
+	}
+	in := supply.Installer{
+		Client: &http.Client{Timeout: c.Timeout},
+		Dest:   c.Dest,
+		Log:    os.Stderr,
+	}
+	return in.Install(ctx, set, platform)
+}
+
+type checkTlapmCmd struct {
+	Tlapm   string        `default:"tlapm" help:"The tlapm executable."`
+	Timeout time.Duration `default:"5m" help:"Time limit for tlapm to answer."`
+}
+
+func (c *checkTlapmCmd) Run(ctx context.Context) error {
+	ctx, cancel := context.WithTimeout(ctx, c.Timeout)
+	defer cancel()
+	return supply.CheckTlapmStrict(ctx, c.Tlapm, os.Stderr)
+}
+
+type observeIsabelleCmd struct {
+	Pins      string `required:"" type:"existingfile" help:"The pins file."`
+	Dest      string `required:"" type:"existingdir" help:"The directory the pins were installed into."`
+	Pin       string `default:"tlapm" help:"The pin whose artefact bundles Isabelle."`
+	Component string `default:"isabelle" help:"The component of that pin that is the Isabelle-install."`
+}
+
+func (c *observeIsabelleCmd) Run() error {
+	set, err := pins.Load(c.Pins)
+	if err != nil {
+		return err
+	}
+	pin, err := pins.Find(set, c.Pin)
+	if err != nil {
+		return err
+	}
+	for _, comp := range pin.GetComponent() {
+		if comp.GetName() != c.Component {
+			continue
+		}
+		obs, err := supply.ObserveIsabelle(filepath.Join(c.Dest, pin.GetName(), filepath.FromSlash(comp.GetPath())))
+		if err != nil {
+			return err
+		}
+		return obs.Print(os.Stderr)
+	}
+	return fmt.Errorf("pin %q has no component %q", c.Pin, c.Component)
+}
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	var c cli
+	k := kong.Parse(&c,
+		kong.Name("supply"),
+		kong.Description("The Go step of the image build: install the pinned artefacts, verified by sha256."),
+		kong.UsageOnError(),
+		kong.BindTo(ctx, (*context.Context)(nil)))
+	k.FatalIfErrorf(k.Run())
+}

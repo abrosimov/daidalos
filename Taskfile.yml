@@ -1,0 +1,32 @@
+# The repository's tasks, run from its root (D-001).
+version: "3"
+
+vars:
+  IMAGE: daidalos:dev
+  PLATFORM: linux/amd64
+
+tasks:
+  proto:
+    desc: Generate the Go types of the schemas under proto/ into internal/pb, which git ignores
+    cmds:
+      - go tool buf generate
+
+  test:
+    desc: Unit tests
+    deps: [proto]
+    cmds:
+      - go test -count=1 ./...
+
+  image:build:
+    desc: Build the linux/amd64 image; every pinned artefact is verified by sha256 before it enters it
+    cmds:
+      - docker build --platform {{.PLATFORM}} --progress plain --tag {{.IMAGE}} .
+
+  image:test:
+    desc: "Build the image, then run its scenarios: a wrong digest stops the build (SC-00002), every verifier runs with the network disabled (SC-00003)"
+    deps: [proto]
+    env:
+      DAIDALOS_IMAGE: "{{.IMAGE}}"
+    cmds:
+      - task: image:build
+      - go test -count=1 -tags image -timeout 60m -v ./internal/imagetest/...

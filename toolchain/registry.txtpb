@@ -126,12 +126,13 @@ library {
 # The TLAPS library, as the tlapm archive ships it in its stdlib directory.
 # The same directory also holds tlapm's own Bags, FiniteSets, RealTime, Folds,
 # Functions and FunctionTheorems (listed under the libraries that define them)
-# and a CommunityModules.jar.
+# and a CommunityModules.jar. Re-read on 2026-11-17 from the refreshed tlapm
+# build: the same modules.
 library {
   name: "tlaps"
   implicit: false
   pin: "tlapm"
-  pin_build_id: "42922968513"
+  pin_build_id: "43825070744"
   location: "tlapm/lib/tlapm/stdlib"
   module { name: "BagsTheorems" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
   module { name: "BagsTheorems_proofs" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
