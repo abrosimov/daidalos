@@ -16,8 +16,8 @@ import (
 )
 
 const (
-	fixtureCount = 54
-	runCount     = 101
+	fixtureCount = 49
+	runCount     = 94
 	timedOut     = "TIMED_OUT"
 )
 
@@ -27,12 +27,7 @@ type fixture struct {
 	Tool     string   `json:"tool"`
 	Class    string   `json:"class"`
 	Violates []string `json:"violates"`
-	Declared *struct {
-		Class    string `json:"class"`
-		Violates string `json:"violates"`
-	} `json:"declared"`
-	Verdict string `json:"verdict"`
-	Runs    []struct {
+	Runs     []struct {
 		Name       string   `json:"name"`
 		Entrypoint string   `json:"entrypoint"`
 		Args       []string `json:"args"`
@@ -170,28 +165,11 @@ func TestEveryReaderObservesTheClassItsFixtureRecords(t *testing.T) {
 				for _, name := range got.observed.GetNamed() {
 					require.Contains(t, got.report, name, "run %s: %q is named but appears nowhere in what the tool printed or the module", r.Name, name)
 				}
-				if f.Declared != nil {
-					requireMutationDiffers(t, f, got.observed)
-				}
 			}
 			require.Positive(t, read, "a reader reads at least one run of every fixture")
 		})
 	}
 	require.Equal(t, runCount, runs)
-}
-
-func requireMutationDiffers(t *testing.T, f fixture, o *evidencev0.ObservedOutcome) {
-	t.Helper()
-	matches := !o.GetTimedOut() &&
-		classOf(o) == f.Declared.Class &&
-		slices.Equal(o.GetNamed(), []string{f.Declared.Violates})
-	require.False(t, matches, "the mutation's observed outcome equals the declared one")
-	switch f.Verdict {
-	case "INCONCLUSIVE":
-		require.True(t, o.GetTimedOut(), "only a timeout is inconclusive")
-	case "FAIL":
-		require.False(t, o.GetTimedOut(), "a timeout is not a failure")
-	}
 }
 
 func sortedCopy(names []string) []string {

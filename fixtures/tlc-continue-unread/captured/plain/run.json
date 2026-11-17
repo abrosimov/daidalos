@@ -1,0 +1,37 @@
+{
+  "fixture": "tlc-continue-unread",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-tlc-continue-unread-plain-69fb3eb3",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "tlc",
+    "-continue",
+    "-config",
+    "MCCounter.cfg",
+    "MCCounter.tla"
+  ],
+  "started": "2026-11-17T06:06:05Z",
+  "wall_seconds": 2.9,
+  "exit": 0,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [],
+  "not_copied": []
+}

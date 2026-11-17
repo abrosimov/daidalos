@@ -285,26 +285,6 @@ func (ix *index) render() string {
 	}
 	w("\n")
 
-	w("## Mutation suite\n\n")
-	w("Each mutation changes a check's model so that the declared outcome no longer occurs; a judge must not pass it.\n\n")
-	w("| Fixture | Declared | Observed class | Verdict a judge must give | What changed |\n")
-	w("|---|---|---|---|---|\n")
-	for _, f := range ix.fixtures {
-		if f.Suite != suiteMutation {
-			continue
-		}
-		declared := f.Declared.Class
-		if f.Declared.Violates != "" {
-			declared += " " + f.Declared.Violates
-		}
-		observed := f.Class
-		if len(f.Violates) > 0 {
-			observed += " " + strings.Join(f.Violates, ", ")
-		}
-		w("| [%s](%s/) | %s | %s | %s | %s |\n", f.ID, f.ID, cell(declared), cell(observed), f.Verdict, cell(f.Purpose))
-	}
-	w("\n")
-
 	w("## Messages of the verifier-behaviour note against the captures\n\n")
 	w("Every message and exit code `domain-analysis-verifier-behaviour` quotes from source, with what the pinned build printed. CONFIRMED: a capture shows it verbatim; DIFFERS: the capture shows something else, quoted; NOT_CAPTURED: no fixture produces it, with the reason; OBSERVED: a behaviour the note does not quote that a reader must handle, shown by a capture. Every piece of evidence is checked against its capture when the index is written.\n\n")
 	w("| Id | Tool | Quoted in the note | Status | Finding | Evidence |\n")

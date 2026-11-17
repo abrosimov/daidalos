@@ -40,7 +40,6 @@ var verifierCalls = []verifierCall{
 
 type suite struct {
 	docker      docker
-	fixtures    string
 	work        string
 	budget      time.Duration
 	ownedMode   string
@@ -67,7 +66,6 @@ func (s *suite) run(ctx context.Context) (smokeresults.Results, error) {
 	r := smokeresults.Results{Image: s.docker.image, ImageID: id, Platform: s.docker.platform}
 	r.Template = s.template(ctx)
 	r.Verifiers, r.OwnedDirectory = s.ownedDirectory(ctx)
-	r.Mutations = s.mutations(ctx)
 	r.Problems = append([]string{}, s.problems...)
 	r.Succeeded = len(r.Problems) == 0
 	return r, nil

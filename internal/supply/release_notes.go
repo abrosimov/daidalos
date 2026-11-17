@@ -300,9 +300,6 @@ func (n *notes) smoke() {
 		}
 		return fmt.Sprintf("%d entries, %d not owned by %s", o.Entries, len(o.NotOwnedByOwner), cell(o.Owner))
 	})
-	n.smokeRow("Mutation fixtures", func(s *smokeresults.Results) string {
-		return fmt.Sprintf("%d of %d judged as declared, none pass", passed(s.Mutations, func(m smokeresults.Mutation) bool { return m.Passed }), len(s.Mutations))
-	})
 	if len(n.images) > 1 {
 		n.line("")
 		n.line("The template's run records of the platforms are identical except for the platform field.")

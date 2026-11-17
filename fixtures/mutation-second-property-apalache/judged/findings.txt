@@ -1,1 +1,0 @@
-manifest.txtpb: R7 check[counter.apalache.mutex.no-lock].apalache.inv: the check expects MutualExclusion violated and lists the invariants LockNeverTaken and MutualExclusion; Apalache's report does not say which of them failed, so a check expecting a named violation lists only MutualExclusion

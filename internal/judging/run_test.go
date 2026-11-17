@@ -346,8 +346,8 @@ func TestAJudgedRunSucceedsOnlyWhenEverySelectedCheckPassesAndSomeCheckIsSelecte
 	for id, r := range templateCaptures {
 		failing[id] = r
 	}
-	failing["counter.mutex.no-lock"] = replay{capture: "mutation-violation-removed-tlc/captured/tool"}
-	timedOut := map[string]replay{"counter.mutex": {capture: "mutation-timeout/captured/plain"}}
+	failing["counter.mutex.no-lock"] = replay{capture: "tlc-holds/captured/tool"}
+	timedOut := map[string]replay{"counter.mutex": {capture: "tlc-timeout/captured/plain"}}
 
 	t.Run("one check fails", func(t *testing.T) {
 		r := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, failing, "*").record
@@ -403,7 +403,7 @@ func TestAConstructNoPassingHoldingCheckEstablishesFailsARunOfEveryCheck(t *test
 
 // ariadne-kadmou[held-checks-judged-as-active-ones|tests|kadmos://oikos/invariants/2026/10/INV-00016-held-checks-run-and-are-judged-as-active-ones.md#Statement]
 func TestAHeldModelsChecksRunAndAreJudgedExactlyAsAnActiveModels(t *testing.T) {
-	for _, captures := range []map[string]replay{templateCaptures, {"counter.mutex": {capture: "mutation-timeout/captured/plain"}}} {
+	for _, captures := range []map[string]replay{templateCaptures, {"counter.mutex": {capture: "tlc-timeout/captured/plain"}}} {
 		for _, texts := range [][]string{{"*"}, {"counter.mutex"}} {
 			if _, ok := captures["counter.parse"]; !ok && texts[0] == "*" {
 				continue

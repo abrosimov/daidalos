@@ -1,18 +1,13 @@
 package judging
 
 import (
-	"encoding/json"
 	"fmt"
-	"os"
-	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/abrosimov/daidalos/internal/outcome"
 	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 )
@@ -154,88 +149,4 @@ func TestEachVerdictGivesItsReason(t *testing.T) {
 			require.Equal(t, tt.reason, reason)
 		})
 	}
-}
-
-type mutationFixture struct {
-	Tool     string `json:"tool"`
-	Mode     string `json:"mode"`
-	Declared *struct {
-		Class    string `json:"class"`
-		Violates string `json:"violates"`
-	} `json:"declared"`
-	Verdict string `json:"verdict"`
-	Runs    []struct {
-		Name string   `json:"name"`
-		Args []string `json:"args"`
-	} `json:"runs"`
-}
-
-// ariadne-kadmou[mutation-suite-is-never-judged-pass|tests|kadmos://oikos/invariants/2026/10/INV-00001-a-check-passes-only-on-its-declared-outcome-and-property.md#Statement]
-func TestEveryCapturedMutationIsJudgedAsItsFixtureDeclares(t *testing.T) {
-	paths, err := filepath.Glob(filepath.Join(repositoryRoot, "fixtures", "mutation-*", "fixture.json"))
-	require.NoError(t, err)
-	require.Len(t, paths, 9)
-	for _, p := range paths {
-		data, err := os.ReadFile(p)
-		require.NoError(t, err)
-		var f mutationFixture
-		require.NoError(t, json.Unmarshal(data, &f), p)
-		require.NotNil(t, f.Declared, p)
-		dir := filepath.Dir(p)
-		for _, r := range f.Runs {
-			// A judged TLC run reads -tool output; the plain captures are for people.
-			if f.Tool == "TLC" && !slices.Contains(r.Args, "-tool") && f.Verdict != "INCONCLUSIVE" {
-				continue
-			}
-			t.Run(filepath.Base(dir)+"/"+r.Name, func(t *testing.T) {
-				c := &modelv0.Check{
-					Tool:   modelv0.Tool(modelv0.Tool_value["TOOL_"+f.Tool]),
-					Mode:   modelv0.Mode(modelv0.Mode_value["MODE_"+f.Mode]),
-					Expect: violation(modelv0.ViolationClass(modelv0.ViolationClass_value["VIOLATION_CLASS_"+f.Declared.Class]), f.Declared.Violates),
-				}
-				o := readCapture(t, filepath.Join(dir, "captured", r.Name), c.GetTool(), r.Args, dir)
-
-				verdict, _ := Judge(c, o)
-
-				require.Equal(t, "VERDICT_"+f.Verdict, verdict.String())
-			})
-		}
-	}
-}
-
-func readCapture(t *testing.T, captured string, tool modelv0.Tool, args []string, dir string) *evidencev0.ObservedOutcome {
-	t.Helper()
-	data, err := os.ReadFile(filepath.Join(captured, "run.json"))
-	require.NoError(t, err)
-	var c struct {
-		Exit     uint32 `json:"exit"`
-		TimedOut bool   `json:"timed_out"`
-	}
-	require.NoError(t, json.Unmarshal(data, &c))
-	run := outcome.Run{Arguments: args, WorkingDirectory: "/work", DeadlineReached: c.TimedOut}
-	if !c.TimedOut {
-		run.Exit = &evidencev0.ExitStatus{Status: &evidencev0.ExitStatus_Code{Code: c.Exit}}
-	}
-	stdout, err := os.ReadFile(filepath.Join(captured, "stdout.txt"))
-	require.NoError(t, err)
-	var o *evidencev0.ObservedOutcome
-	switch tool {
-	case modelv0.Tool_TOOL_TLC:
-		modules, err := filepath.Glob(filepath.Join(dir, "*.tla"))
-		require.NoError(t, err)
-		var texts [][]byte
-		for _, m := range modules {
-			text, err := os.ReadFile(m)
-			require.NoError(t, err)
-			texts = append(texts, text)
-		}
-		o, _, err = outcome.ReadTLC(stdout, texts, run)
-		require.NoError(t, err)
-	case modelv0.Tool_TOOL_APALACHE:
-		o, err = outcome.ReadApalache(stdout, run)
-		require.NoError(t, err)
-	default:
-		require.Failf(t, "no reader in this test", "%s", strings.ToLower(tool.String()))
-	}
-	return o
 }

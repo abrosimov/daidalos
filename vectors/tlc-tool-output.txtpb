@@ -5469,12 +5469,12 @@ vector {
   cites: "D-063"
 }
 vector {
-  name: "mutation-second-property-temporal-tlc.tool"
+  name: "tlc-property-violated-two-temporal-both-named.tool"
   note: "The same two properties in the other order: `Temporal properties EveryProcessFinishes and Termination were violated.` names both."
   document {
     role: DOCUMENT_ROLE_STDOUT
     origin: ORIGIN_CAPTURED
-    path: "fixtures/mutation-second-property-temporal-tlc/captured/tool/stdout.txt"
+    path: "fixtures/tlc-property-violated-two-temporal-both-named/captured/tool/stdout.txt"
   }
   run {
     argument: "tlc"
@@ -7140,12 +7140,12 @@ vector {
   cites: "INV-00006"
 }
 vector {
-  name: "mutation-second-property-tlc-continue.tool"
+  name: "tlc-continue-unread.tool"
   note: "Under `-continue` TLC reports LockNeverTaken violated many times, then `No error has been found.`, and exits 0: report and status disagree, so the class is UNREAD; the report prints several behaviours, so no trace."
   document {
     role: DOCUMENT_ROLE_STDOUT
     origin: ORIGIN_CAPTURED
-    path: "fixtures/mutation-second-property-tlc-continue/captured/tool/stdout.txt"
+    path: "fixtures/tlc-continue-unread/captured/tool/stdout.txt"
   }
   run {
     argument: "tlc"

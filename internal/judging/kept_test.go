@@ -316,7 +316,7 @@ func TestAKeptCounterexampleIsWrittenOnlyOnTheUpdateRequestOrForAnUnexpectedViol
 		editKept(t, dir, contrast, differs)
 		before := modelFiles(t, dir)
 
-		r := judgeDir(t, dir, templateManifest(t), capturesWith(map[string]replay{contrast: {capture: "mutation-violation-removed-tlc/captured/tool"}}), true, contrast)
+		r := judgeDir(t, dir, templateManifest(t), capturesWith(map[string]replay{contrast: {capture: "tlc-holds/captured/tool"}}), true, contrast)
 
 		require.Equal(t, before, modelFiles(t, dir))
 		c := resultOf(t, r, contrast)

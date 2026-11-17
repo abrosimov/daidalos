@@ -71,8 +71,8 @@
     "status": "CONFIRMED",
     "finding": "Verbatim when the second property is listed first; with the same two properties listed the other way round TLC names only Termination, so a second violated temporal property can go unnamed.",
     "evidence": [
-      {"fixture": "mutation-second-property-temporal-tlc", "run": "plain", "text": "Error: Temporal properties EveryProcessFinishes and Termination were violated."},
-      {"fixture": "mutation-second-property-temporal-tlc", "run": "plain", "exit": 13},
+      {"fixture": "tlc-property-violated-two-temporal-both-named", "run": "plain", "text": "Error: Temporal properties EveryProcessFinishes and Termination were violated."},
+      {"fixture": "tlc-property-violated-two-temporal-both-named", "run": "plain", "exit": 13},
       {"fixture": "tlc-property-violated-two-temporal", "run": "plain", "text": "Error: Temporal property Termination was violated."}
     ]
   },
@@ -265,9 +265,9 @@
     "status": "OBSERVED",
     "finding": "With -continue TLC prints 127 invariant violations, names only LockNeverTaken (it stops at the first invariant a state violates, so MutualExclusion is never named), then prints that no error has been found and exits 0: exit status and report disagree.",
     "evidence": [
-      {"fixture": "mutation-second-property-tlc-continue", "run": "plain", "text": "Error: Invariant LockNeverTaken is violated."},
-      {"fixture": "mutation-second-property-tlc-continue", "run": "plain", "text": "Model checking completed. No error has been found."},
-      {"fixture": "mutation-second-property-tlc-continue", "run": "plain", "exit": 0}
+      {"fixture": "tlc-continue-unread", "run": "plain", "text": "Error: Invariant LockNeverTaken is violated."},
+      {"fixture": "tlc-continue-unread", "run": "plain", "text": "Model checking completed. No error has been found."},
+      {"fixture": "tlc-continue-unread", "run": "plain", "exit": 0}
     ]
   },
   {
@@ -485,10 +485,10 @@
     "status": "CONFIRMED",
     "finding": "With --inv=LockNeverTaken,MutualExclusion the violation line says `state invariant 0`, never a name. The set-up lines do name each invariant in order (`Set an invariant to LockNeverTaken`, then `... MutualExclusion`), so the index could be mapped to a name from the report itself, provided state and action invariants are told apart, which these lines do not do.",
     "evidence": [
-      {"fixture": "mutation-second-property-apalache", "run": "plain", "text": "State 0: Checking 2 state invariants"},
-      {"fixture": "mutation-second-property-apalache", "run": "plain", "text": "State 2: state invariant 0 violated."},
-      {"fixture": "mutation-second-property-apalache", "run": "plain", "text": "  > Set an invariant to LockNeverTaken"},
-      {"fixture": "mutation-second-property-apalache", "run": "plain", "text": "  > Set an invariant to MutualExclusion"}
+      {"fixture": "apalache-invariant-violated-two-listed", "run": "plain", "text": "State 0: Checking 2 state invariants"},
+      {"fixture": "apalache-invariant-violated-two-listed", "run": "plain", "text": "State 2: state invariant 0 violated."},
+      {"fixture": "apalache-invariant-violated-two-listed", "run": "plain", "text": "  > Set an invariant to LockNeverTaken"},
+      {"fixture": "apalache-invariant-violated-two-listed", "run": "plain", "text": "  > Set an invariant to MutualExclusion"}
     ]
   },
   {
@@ -699,7 +699,6 @@
     "finding": "TLC and Apalache stopped by docker stop exit 143; tlapm handles the signal itself and exits 3 (TLAPS-10).",
     "evidence": [
       {"fixture": "tlc-timeout", "run": "plain", "exit": 143},
-      {"fixture": "mutation-timeout", "run": "plain", "exit": 143},
       {"fixture": "apalache-timeout", "run": "plain", "exit": 143}
     ]
   },

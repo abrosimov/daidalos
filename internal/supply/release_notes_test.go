@@ -60,10 +60,9 @@ func manifestJSON(arch, digest string) string {
 
 func succeededSmoke(platform, record string) smokeresults.Results {
 	verifiers := slices.Repeat([]smokeresults.VerifierCall{{Passed: true}}, 5)
-	mutations := slices.Repeat([]smokeresults.Mutation{{Passed: true}}, 9)
 	return smokeresults.Results{
 		Image: "daidalos:test", Platform: platform, Succeeded: true, Problems: []string{},
-		Verifiers: verifiers, Mutations: mutations,
+		Verifiers: verifiers,
 		Template: smokeresults.TemplateRuns{CPUs: 2, BudgetSeconds: 120, ValidationSeconds: 3.6, JudgedRunSeconds: 70.1,
 			TotalSeconds: 73.8, Checks: 11, RunSucceeded: true, RecordSHA256: record, SecondRecordSHA256: record, RecordsIdentical: true},
 		OwnedDirectory: smokeresults.OwnedDirectory{Entries: 158, Owner: "1234:1234", NotOwnedByOwner: []string{}},
@@ -139,7 +138,6 @@ Each platform's image ran the smoke suite on a runner of its own platform, with 
 | Second judged run | identical record | identical record |
 | Verifiers | 5 of 5 as expected | 5 of 5 as expected |
 | Directory owned by a non-root user | 158 entries, all owned by 1234:1234 | 158 entries, all owned by 1234:1234 |
-| Mutation fixtures | 9 of 9 judged as declared, none pass | 9 of 9 judged as declared, none pass |
 
 The template's run records of the platforms are identical except for the platform field.
 `)

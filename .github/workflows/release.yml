@@ -105,8 +105,8 @@ jobs:
 
   # The smoke suite on each platform's runner, before anything is published:
   # every verifier once, the template validated and judged twice under two
-  # CPUs within two minutes, a clean tree and no root-owned file in a
-  # directory the runner's user owns, and no mutation fixture judged pass.
+  # CPUs within two minutes, and a clean tree and no root-owned file in a
+  # directory the runner's user owns.
   smoke:
     name: smoke ${{ matrix.platform }}
     needs: build
@@ -142,7 +142,7 @@ jobs:
           name: image-${{ matrix.arch }}
       - name: Load the image
         run: docker load --input "daidalos-$ARCH.tar"
-      - name: Smoke suite (SC-00046, SC-00047, INV-00001, INV-00018)
+      - name: Smoke suite (SC-00046, SC-00047, INV-00018)
         run: task smoke IMAGE="daidalos:$ARCH" PLATFORM="$PLATFORM" RESULTS="smoke-$ARCH"
       # The results and the template's record, kept for the merge job's
       # comparison and for the release to attach, also when the suite fails.

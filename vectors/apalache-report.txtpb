@@ -232,12 +232,12 @@ vector {
   cites: "REQ-00031"
 }
 vector {
-  name: "mutation-second-property-apalache.plain"
+  name: "apalache-invariant-violated-two-listed.plain"
   note: "Two invariants in `--inv` and `state invariant 0 violated.`: Apalache numbers the invariant instead of naming it, so none is named (SC-00031)."
   document {
     role: DOCUMENT_ROLE_STDOUT
     origin: ORIGIN_CAPTURED
-    path: "fixtures/mutation-second-property-apalache/captured/plain/stdout.txt"
+    path: "fixtures/apalache-invariant-violated-two-listed/captured/plain/stdout.txt"
   }
   run {
     argument: "apalache"
