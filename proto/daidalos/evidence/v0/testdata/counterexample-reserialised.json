@@ -1,0 +1,487 @@
+{
+	"traceSha256":"59d8bd160a4994f749294e7a21928785bacc1bb1aa8201ef52f2ac9201231aba",
+	"trace":{
+		"variable":[ "counter" , "done" , "lock" , "pc" , "tmp" ],
+		"state":[ {
+				"variable":{
+					"tmp":{
+						"functionValue":{
+							"entry":[ {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p1"
+									}
+								} , {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p2"
+									}
+								} ]
+						}
+					},
+					"pc":{
+						"functionValue":{
+							"entry":[ {
+									"value":{
+										"stringValue":"Loop"
+									},
+									"key":{
+										"modelValue":"p1"
+									}
+								} , {
+									"value":{
+										"stringValue":"Loop"
+									},
+									"key":{
+										"modelValue":"p2"
+									}
+								} ]
+						}
+					},
+					"lock":{
+						"boolValue":false
+					},
+					"done":{
+						"functionValue":{
+							"entry":[ {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p1"
+									}
+								} , {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p2"
+									}
+								} ]
+						}
+					},
+					"counter":{
+						"intValue":"0"
+					}
+				},
+				"index":1,
+				"action":{
+					"name":"Init",
+					"location":{
+						"module":"Counter",
+						"endLine":56,
+						"endColumn":45,
+						"beginLine":51,
+						"beginColumn":9
+					}
+				}
+			} , {
+				"variable":{
+					"tmp":{
+						"functionValue":{
+							"entry":[ {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p1"
+									}
+								} , {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p2"
+									}
+								} ]
+						}
+					},
+					"pc":{
+						"functionValue":{
+							"entry":[ {
+									"value":{
+										"stringValue":"Acquire"
+									},
+									"key":{
+										"modelValue":"p1"
+									}
+								} , {
+									"value":{
+										"stringValue":"Loop"
+									},
+									"key":{
+										"modelValue":"p2"
+									}
+								} ]
+						}
+					},
+					"lock":{
+						"boolValue":false
+					},
+					"done":{
+						"functionValue":{
+							"entry":[ {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p1"
+									}
+								} , {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p2"
+									}
+								} ]
+						}
+					},
+					"counter":{
+						"intValue":"0"
+					}
+				},
+				"index":2,
+				"action":{
+					"param":{
+						"self":{
+							"modelValue":"p1"
+						}
+					},
+					"name":"Loop",
+					"location":{
+						"module":"Counter",
+						"endLine":62,
+						"endColumn":52,
+						"beginLine":58,
+						"beginColumn":15
+					}
+				}
+			} , {
+				"variable":{
+					"tmp":{
+						"functionValue":{
+							"entry":[ {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p1"
+									}
+								} , {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p2"
+									}
+								} ]
+						}
+					},
+					"pc":{
+						"functionValue":{
+							"entry":[ {
+									"value":{
+										"stringValue":"Read"
+									},
+									"key":{
+										"modelValue":"p1"
+									}
+								} , {
+									"value":{
+										"stringValue":"Loop"
+									},
+									"key":{
+										"modelValue":"p2"
+									}
+								} ]
+						}
+					},
+					"lock":{
+						"boolValue":true
+					},
+					"done":{
+						"functionValue":{
+							"entry":[ {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p1"
+									}
+								} , {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p2"
+									}
+								} ]
+						}
+					},
+					"counter":{
+						"intValue":"0"
+					}
+				},
+				"index":3,
+				"action":{
+					"param":{
+						"self":{
+							"modelValue":"p1"
+						}
+					},
+					"name":"Acquire",
+					"location":{
+						"module":"Counter",
+						"endLine":68,
+						"endColumn":54,
+						"beginLine":64,
+						"beginColumn":18
+					}
+				}
+			} , {
+				"variable":{
+					"tmp":{
+						"functionValue":{
+							"entry":[ {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p1"
+									}
+								} , {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p2"
+									}
+								} ]
+						}
+					},
+					"pc":{
+						"functionValue":{
+							"entry":[ {
+									"value":{
+										"stringValue":"Read"
+									},
+									"key":{
+										"modelValue":"p1"
+									}
+								} , {
+									"value":{
+										"stringValue":"Acquire"
+									},
+									"key":{
+										"modelValue":"p2"
+									}
+								} ]
+						}
+					},
+					"lock":{
+						"boolValue":true
+					},
+					"done":{
+						"functionValue":{
+							"entry":[ {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p1"
+									}
+								} , {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p2"
+									}
+								} ]
+						}
+					},
+					"counter":{
+						"intValue":"0"
+					}
+				},
+				"index":4,
+				"action":{
+					"param":{
+						"self":{
+							"modelValue":"p2"
+						}
+					},
+					"name":"Loop",
+					"location":{
+						"module":"Counter",
+						"endLine":62,
+						"endColumn":52,
+						"beginLine":58,
+						"beginColumn":15
+					}
+				}
+			} , {
+				"variable":{
+					"tmp":{
+						"functionValue":{
+							"entry":[ {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p1"
+									}
+								} , {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p2"
+									}
+								} ]
+						}
+					},
+					"pc":{
+						"functionValue":{
+							"entry":[ {
+									"value":{
+										"stringValue":"Read"
+									},
+									"key":{
+										"modelValue":"p1"
+									}
+								} , {
+									"value":{
+										"stringValue":"Read"
+									},
+									"key":{
+										"modelValue":"p2"
+									}
+								} ]
+						}
+					},
+					"lock":{
+						"boolValue":true
+					},
+					"done":{
+						"functionValue":{
+							"entry":[ {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p1"
+									}
+								} , {
+									"value":{
+										"intValue":"0"
+									},
+									"key":{
+										"modelValue":"p2"
+									}
+								} ]
+						}
+					},
+					"counter":{
+						"intValue":"0"
+					}
+				},
+				"index":5,
+				"action":{
+					"param":{
+						"self":{
+							"modelValue":"p2"
+						}
+					},
+					"name":"Acquire",
+					"location":{
+						"module":"Counter",
+						"endLine":68,
+						"endColumn":54,
+						"beginLine":64,
+						"beginColumn":18
+					}
+				}
+			} ],
+		"param":{
+			"UseLock":{
+				"boolValue":false
+			},
+			"Procs":{
+				"setValue":{
+					"element":[ {
+							"modelValue":"p1"
+						} , {
+							"modelValue":"p2"
+						} ]
+				}
+			},
+			"Increments":{
+				"intValue":"2"
+			}
+		},
+		"meta":{
+			"format":"NATIVE_FORMAT_TLC_TOOL_OUTPUT",
+			"description":"Conformance example of daidalos.evidence.v0.Counterexample: the template's contrast. Illustrative; the digests, banner and state counts are not those of a real run."
+		}
+	},
+	"schemaVersion":"daidalos.evidence.v0",
+	"provenance":{
+		"tool":{
+			"version":"2026.01.02.030405",
+			"sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"name":"tla2tools",
+			"banner":"TLC2 Version 2.20 of Day Month 20?? (rev: 1111111)"
+		},
+		"source":[ {
+				"sha256":"1111111111111111111111111111111111111111111111111111111111111111",
+				"path":"Counter.cfg"
+			} , {
+				"sha256":"2222222222222222222222222222222222222222222222222222222222222222",
+				"path":"Counter.tla"
+			} , {
+				"sha256":"3333333333333333333333333333333333333333333333333333333333333333",
+				"path":"Counter_nolock.cfg"
+			} , {
+				"sha256":"4444444444444444444444444444444444444444444444444444444444444444",
+				"path":"Counter_proof.tla"
+			} , {
+				"sha256":"5555555555555555555555555555555555555555555555555555555555555555",
+				"path":"manifest.txtpb"
+			} ],
+		"platform":"PLATFORM_LINUX_AMD64",
+		"module":"Counter.tla",
+		"model":"Counter",
+		"imageVersion":"0.0.0-dev.example",
+		"config":"Counter_nolock.cfg",
+		"checkId":"counter.mutex.no-lock"
+	},
+	"options":{
+		"workers":1,
+		"fingerprint":0,
+		"checkDeadlock":true
+	},
+	"key":{
+		"violated":[ "MutualExclusion" ],
+		"traceLength":5,
+		"observedClass":"OUTCOME_CLASS_INVARIANT_VIOLATED",
+		"counts":{
+			"statesGenerated":"57",
+			"distinctStates":"38",
+			"depth":5
+		}
+	},
+	"expected":{
+		"violation":{
+			"violates":"MutualExclusion",
+			"kind":"KIND_CONTRAST",
+			"class":"VIOLATION_CLASS_INVARIANT_VIOLATED"
+		}
+	},
+	"claim":"Without the lock, both processes enter the critical section."
+}

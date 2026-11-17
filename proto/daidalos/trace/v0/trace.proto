@@ -1,0 +1,232 @@
+// The one trace form every tool's output converts into: a value, a state and a
+// trace, with the canonical form over which two traces are judged equal and
+// the canonical JSON a digest is taken over. A kept counterexample and a run
+// record carry their traces in this form; a tool's native output (TLC's
+// `-tool` output and `-dumpTrace json`, TLC's `*_TTrace_*.tla`, Apalache's
+// ITF) is only ever the input of a converter into it.
+// ariadne-kadmou[trace-schema|implements|kadmos://oikos/requirements/2026/11/REQ-00038-keep-every-expected-violations-counterexample-and-compare-it-structurally.md]
+//
+// Definitions.
+//
+// Value: one TLA+ value as a tool reported it, typed: a Boolean, an integer
+// (an int64, or a bigint outside the int64 range), a string, a model value, a
+// set, a sequence (a tuple is a sequence), a record, a function, or a value no
+// converter could type, kept as the tool printed it.
+//
+// Trace: the behaviour a tool reported, as a list of states, each with every
+// variable in full and the action that produced it, plus the constants the
+// run fixed and, for a lasso, the state it returns to.
+//
+// Conformance vector: one pair "native document -> message" that a converter
+// ships beside its code: the document a pinned tool wrote, verbatim, and the
+// message the converter must produce from it, or the statement that it must
+// refuse the document. A new tool pin that breaks a vector is caught before it
+// corrupts a record. The vectors and their schema are not in this package.
+//
+// Canonical form of a value, canon(v). The form over which equality of
+// values is decided; a writer writes values only in this form, and canon is
+// idempotent.
+//
+//   1. Integer: `int_value` when the integer lies in [-2^63, 2^63-1], and
+//      `big_int_value` only outside it. A `big_int_value` is the decimal
+//      numeral: an optional `-`, then digits with no leading zero.
+//   2. Sequence: every element in canonical form, order kept.
+//   3. Set: every element in canonical form, sorted ascending by the order on
+//      values below, with duplicates removed.
+//   4. Function: every key and result in canonical form, entries sorted by
+//      key in the order on values; two entries with equal keys make the value
+//      invalid (it is not a function). Then, as TLA+ identifies them: a
+//      function whose domain is exactly {1, ..., n}, n >= 0, is the sequence
+//      of its results in key order (so the empty function is the empty
+//      sequence); otherwise a function whose keys are all strings is the
+//      record of those fields.
+//   5. Record: every field value in canonical form; the empty record is the
+//      empty sequence.
+//   6. Boolean, string, model value and unserializable value: unchanged.
+//      Strings are compared by code point, with no Unicode normalisation.
+//
+// The order on canonical values. First by kind, in this rank: Boolean,
+// integer, string, model value, sequence, set, record, function,
+// unserializable. Within a kind: FALSE before TRUE; integers by numeric value
+// (an `int_value` and a `big_int_value` are one kind); strings, model values
+// and unserializable texts by their UTF-8 bytes; sequences lexicographically
+// by element, a proper prefix first; sets lexicographically over their sorted
+// elements, a proper prefix first; records lexicographically over their
+// (field name, value) pairs sorted by field name, then likewise; functions
+// lexicographically over their (key, result) entries in key order, then
+// likewise.
+//
+// Canonical form of a trace, canon(t). The trace with every value in
+// canonical form, the variable names sorted by their UTF-8 bytes, each
+// state's `index` equal to its position counting from 1, and `meta` and every
+// action's `location` cleared. Two traces are equal exactly when canon(a)
+// and canon(b) are equal messages (protobuf's message equality); no byte of
+// any file is compared. A writer writes a trace as canon(t) with its `meta`
+// and locations kept, so a written trace differs from its canonical form in
+// those two fields only. Locations are left out of equality because an edit
+// elsewhere in a module moves them without changing the behaviour.
+//
+// Canonical JSON of a message. The RFC 8785 (JSON Canonicalization Scheme)
+// serialisation of the message's proto3 JSON mapping, with the default
+// lowerCamelCase field names, fields at their default value omitted (a set
+// member of a oneof is always present), int64 and uint64 as decimal strings
+// and enums by name. It is defined for every message of the daidalos
+// packages; none of them holds a floating-point field. A digest named
+// `*_sha256` is the lowercase hex SHA-256 of the UTF-8 bytes of the canonical
+// JSON of the message it names, after canon where the message is a value or a
+// trace.
+//
+// Stable layout of a file a program writes (a kept counterexample, a run
+// record, a converted trace). The proto3 JSON mapping with the same choices
+// as the canonical JSON, fields in field-number order, map entries sorted by
+// key, indented by two spaces with `": "` after each key, and one newline at
+// the end. Two writes of the same message give the same bytes. A reader
+// accepts any whitespace and any key order: equality is the messages', never
+// the files'.
+syntax = "proto3";
+
+package daidalos.trace.v0;
+
+option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/trace/v0;tracev0";
+
+// One TLA+ value. Exactly one member of `kind` is set.
+message Value {
+  oneof kind {
+    bool bool_value = 1;
+    // An integer in the int64 range. In JSON a decimal string, as the proto3
+    // JSON mapping writes every int64.
+    int64 int_value = 2;
+    // An integer outside the int64 range, as its decimal numeral (canonical
+    // form, rule 1). A reader that finds one inside the range reads it as
+    // `int_value`.
+    string big_int_value = 3;
+    string string_value = 4;
+    // A model value, by its name as the configuration declares it (`p1`).
+    string model_value = 5;
+    SetValue set_value = 6;
+    // A sequence or a tuple: TLA+ does not tell them apart, and neither does
+    // equality here.
+    SequenceValue sequence_value = 7;
+    RecordValue record_value = 8;
+    FunctionValue function_value = 9;
+    UnserializableValue unserializable_value = 10;
+  }
+}
+
+// A finite set. In canonical form the elements are sorted and distinct.
+message SetValue {
+  repeated Value element = 1;
+}
+
+// A finite sequence, the first element first.
+message SequenceValue {
+  repeated Value element = 1;
+}
+
+// A record: field name to value. A record is a function whose domain is a set
+// of strings; a converter may produce either form, and canon turns the
+// function into the record.
+message RecordValue {
+  map<string, Value> field = 1;
+}
+
+// A function with a finite domain that is neither 1..n nor a set of strings
+// once in canonical form, for example one whose domain is a set of model
+// values.
+message FunctionValue {
+  // One entry per element of the domain. In canonical form sorted by key, with
+  // no two keys equal.
+  repeated FunctionEntry entry = 1;
+}
+
+// One element of a function's domain and the function's result at it.
+message FunctionEntry {
+  Value key = 1;
+  Value value = 2;
+}
+
+// A value no converter could bring into the kinds above: an infinite set the
+// tool printed by its definition, a lambda, a value of a tool-specific kind.
+// Recorded rather than hidden; two such values are equal when their texts are.
+message UnserializableValue {
+  // The tool's printing of the value, line breaks kept.
+  string text = 1;
+}
+
+// One behaviour, as a tool reported it.
+message Trace {
+  // Where the trace came from. Not part of the canonical form.
+  TraceMeta meta = 1;
+  // The constants the run fixed, by name, as the tool or the configuration
+  // states them. Empty when the converter's input does not report them.
+  map<string, Value> param = 2;
+  // The names of the model's variables. In canonical form sorted. Every state
+  // carries exactly these names.
+  repeated string variable = 3;
+  // The states, the initial state first. The trace's length is the number of
+  // states.
+  repeated State state = 4;
+  // For a lasso (a trace of a temporal property's violation), the `index` of
+  // the state the last state returns to. Absent for a finite trace.
+  optional uint32 loop_to = 5;
+  // True when the behaviour ends by stuttering for ever in its last state, as
+  // TLC reports a violation of a liveness property that way.
+  bool stuttering = 6;
+}
+
+// The native document a trace was converted from.
+message TraceMeta {
+  NativeFormat format = 1;
+  // The tool's type of each variable, where the format records one (ITF's
+  // `varTypes`), by variable name.
+  map<string, string> variable_type = 2;
+  // Free text the native document carried about itself (ITF's `description`).
+  string description = 3;
+}
+
+// A tool's native trace format, which a converter reads.
+enum NativeFormat {
+  NATIVE_FORMAT_UNSPECIFIED = 0;
+  // TLC's `-tool` output.
+  NATIVE_FORMAT_TLC_TOOL_OUTPUT = 1;
+  // TLC's `-dumpTrace json` file.
+  NATIVE_FORMAT_TLC_DUMP_TRACE_JSON = 2;
+  // TLC's trace-exploration module `*_TTrace_*.tla`.
+  NATIVE_FORMAT_TLC_TTRACE = 3;
+  // Apalache's Informal Trace Format (ADR-015).
+  NATIVE_FORMAT_ITF = 4;
+}
+
+// One state of a trace: every variable in full, never a difference against the
+// previous state.
+message State {
+  // The state's position in the trace, counting from 1, as TLC numbers states.
+  uint32 index = 1;
+  // The step that produced this state. For the initial state, the initial
+  // predicate when the tool names it (TLC's `Init`), absent otherwise.
+  Action action = 2;
+  // Every variable of `Trace.variable`, by name.
+  map<string, Value> variable = 3;
+}
+
+// The action of one step.
+message Action {
+  // The action's name as the tool reports it (`Acquire`, `Next`).
+  string name = 1;
+  // Where the action is defined. Not part of the canonical form.
+  SourceLocation location = 2;
+  // The action's parameters, by name, where the tool reports them
+  // (`self` -> `p1`).
+  map<string, Value> param = 3;
+}
+
+// A range in a module, as TLC prints it: line and column, both counting from
+// 1, of the first and the last character.
+message SourceLocation {
+  // The module's name, without `.tla`.
+  string module = 1;
+  uint32 begin_line = 2;
+  uint32 begin_column = 3;
+  uint32 end_line = 4;
+  uint32 end_column = 5;
+}

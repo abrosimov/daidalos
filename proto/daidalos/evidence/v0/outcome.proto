@@ -1,0 +1,49 @@
+// The observed side of the vocabulary a judged run's evidence is written in:
+// the outcome classes a tool can be read to report and the state counts it
+// reports. The declared side — the tool, the mode, the expected outcome with
+// its kind, and the model's status — is the manifest's own, imported from
+// daidalos.model.v0, so that the record and the kept counterexample can never
+// spell a declaration differently from the manifest that made it.
+syntax = "proto3";
+
+package daidalos.evidence.v0;
+
+option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0;evidencev0";
+
+// An observed outcome class: one of the classes a check can expect (the
+// manifest's daidalos.model.v0.HoldingClass and ViolationClass, by the same
+// names), or `UNREAD`, or `ERROR`. It is one enumeration rather than the
+// manifest's oneof because the outcome reader yields any of them, including
+// the two a manifest can never declare.
+enum OutcomeClass {
+  OUTCOME_CLASS_UNSPECIFIED = 0;
+  // Holding outcomes (daidalos.model.v0.HoldingClass).
+  OUTCOME_CLASS_HOLDS = 1;
+  OUTCOME_CLASS_PROVED = 2;
+  OUTCOME_CLASS_PARSES = 3;
+  OUTCOME_CLASS_TYPECHECKS = 4;
+  OUTCOME_CLASS_CURRENT = 5;
+  // Violations (daidalos.model.v0.ViolationClass).
+  OUTCOME_CLASS_INVARIANT_VIOLATED = 6;
+  OUTCOME_CLASS_PROPERTY_VIOLATED = 7;
+  OUTCOME_CLASS_DEADLOCK = 8;
+  OUTCOME_CLASS_ASSUMPTION_VIOLATED = 9;
+  OUTCOME_CLASS_ASSERTION_VIOLATED = 10;
+  // Observed only: the exit status and the report disagree, or the report is
+  // not one the outcome reader knows.
+  OUTCOME_CLASS_UNREAD = 11;
+  // Observed only: an outcome outside the vocabulary (an evaluation failure, a
+  // parse or configuration error, a tool that could not start).
+  OUTCOME_CLASS_ERROR = 12;
+}
+
+// The state counts a tool reports, as it reports them. A count the tool does
+// not report is absent; zero is a reported count (a run that distinguished no
+// state).
+message StateCounts {
+  optional uint64 states_generated = 1;
+  optional uint64 distinct_states = 2;
+  // The depth of the state graph, or the length of the longest behaviour a
+  // simulation explored.
+  optional uint32 depth = 3;
+}

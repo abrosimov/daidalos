@@ -1,0 +1,156 @@
+{
+  "schemaVersion": "daidalos.evidence.v0",
+  "imageVersion": "0.0.0-dev.example",
+  "platform": "PLATFORM_LINUX_AMD64",
+  "tool": [
+    {
+      "name": "tla2tools",
+      "version": "2026.01.02.030405",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "banner": "TLC2 Version 2.20 of Day Month 20?? (rev: 1111111)"
+    }
+  ],
+  "model": "Counter",
+  "modelStatus": "MODEL_STATUS_ACTIVE",
+  "selection": {
+    "pattern": [
+      "*"
+    ],
+    "all": true
+  },
+  "check": [
+    {
+      "id": "counter.mutex",
+      "tool": "TOOL_TLC",
+      "mode": "MODE_EXHAUSTIVE",
+      "expected": {
+        "holding": "HOLDING_CLASS_HOLDS"
+      },
+      "observed": {
+        "exit": {
+          "code": 0
+        },
+        "outcomeClass": "OUTCOME_CLASS_HOLDS",
+        "counts": {
+          "statesGenerated": "91",
+          "distinctStates": "52",
+          "depth": 17
+        }
+      },
+      "verdict": "VERDICT_PASS",
+      "reason": "outcome matches",
+      "kept": {
+        "outcome": "KEPT_OUTCOME_NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "counter.mutex.large",
+      "tool": "TOOL_TLC",
+      "mode": "MODE_EXHAUSTIVE",
+      "expected": {
+        "holding": "HOLDING_CLASS_HOLDS"
+      },
+      "observed": {
+        "timedOut": true
+      },
+      "verdict": "VERDICT_INCONCLUSIVE",
+      "reason": "the check's deadline of 900 s stopped the tool",
+      "kept": {
+        "outcome": "KEPT_OUTCOME_NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "counter.mutex.no-lock",
+      "tool": "TOOL_TLC",
+      "mode": "MODE_EXHAUSTIVE",
+      "expected": {
+        "violation": {
+          "class": "VIOLATION_CLASS_INVARIANT_VIOLATED",
+          "violates": "MutualExclusion",
+          "kind": "KIND_CONTRAST"
+        }
+      },
+      "observed": {
+        "exit": {
+          "code": 12
+        },
+        "outcomeClass": "OUTCOME_CLASS_INVARIANT_VIOLATED",
+        "named": [
+          "MutualExclusion"
+        ],
+        "counts": {
+          "statesGenerated": "57",
+          "distinctStates": "38",
+          "depth": 5
+        }
+      },
+      "verdict": "VERDICT_PASS",
+      "reason": "outcome matches and the kept counterexample is equal",
+      "kept": {
+        "outcome": "KEPT_OUTCOME_MATCHED",
+        "keptTraceSha256": "59d8bd160a4994f749294e7a21928785bacc1bb1aa8201ef52f2ac9201231aba",
+        "producedTraceSha256": "59d8bd160a4994f749294e7a21928785bacc1bb1aa8201ef52f2ac9201231aba"
+      }
+    },
+    {
+      "id": "counter.parse",
+      "tool": "TOOL_SANY",
+      "mode": "MODE_PARSE",
+      "expected": {
+        "holding": "HOLDING_CLASS_PARSES"
+      },
+      "observed": {
+        "exit": {
+          "code": 0
+        },
+        "outcomeClass": "OUTCOME_CLASS_PARSES"
+      },
+      "verdict": "VERDICT_PASS",
+      "reason": "outcome matches",
+      "kept": {
+        "outcome": "KEPT_OUTCOME_NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "counter.witness.both-waiting",
+      "tool": "TOOL_TLC",
+      "mode": "MODE_EXHAUSTIVE",
+      "expected": {
+        "violation": {
+          "class": "VIOLATION_CLASS_INVARIANT_VIOLATED",
+          "violates": "NotBothWaiting",
+          "kind": "KIND_WITNESS"
+        }
+      },
+      "observed": {
+        "exit": {
+          "code": 12
+        },
+        "outcomeClass": "OUTCOME_CLASS_INVARIANT_VIOLATED",
+        "named": [
+          "NotBothWaiting"
+        ],
+        "counts": {
+          "statesGenerated": "44",
+          "distinctStates": "30",
+          "depth": 4
+        }
+      },
+      "verdict": "VERDICT_FAIL",
+      "reason": "kept counterexample differs",
+      "kept": {
+        "outcome": "KEPT_OUTCOME_DIFFERED",
+        "differingKeyField": [
+          "REGRESSION_KEY_FIELD_COUNTS",
+          "REGRESSION_KEY_FIELD_TRACE_LENGTH"
+        ],
+        "firstDifferingState": 3,
+        "keptTraceSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "producedTraceSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    }
+  ],
+  "unestablishedConstruct": [
+    "lock-released"
+  ]
+}

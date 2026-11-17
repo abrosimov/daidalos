@@ -16,7 +16,7 @@ verifies:
   - "[[INV-00034-a-kept-counterexample-must-match-the-run-structurally-unless-it-is-rewritten]]"
 depends_on: []
 agent: "api-designer"
-status: planned
+status: done
 supersedes: []
 superseded_by: []
 authorship: agent

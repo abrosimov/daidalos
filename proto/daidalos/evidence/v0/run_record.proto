@@ -1,0 +1,181 @@
+// The record of a judged run, written by `check` under `.build/` or a path the
+// caller names, in the stable layout of daidalos.trace.v0. It carries no times
+// and no absolute paths, so two runs of one commit in one image give the same
+// bytes; checks are in id order. The Published Language of Judging, read by
+// people, the modelling agent and CI.
+// ariadne-kadmou[run-record-schema|implements|kadmos://oikos/requirements/2026/10/REQ-00020-write-the-record-of-a-run.md]
+//
+// Definition. RunRecord: what one judged run of one model leaves behind: the
+// image and tools it ran with, the model's status, and per selected check what
+// was expected, what the tool reported, the verdict and the comparison with
+// the kept counterexample.
+//
+// Superset of apme's apme.tlamodels.v1.Results (apme master b57c255,
+// proto/apme/tlamodels/v1/results.proto). Its fields map so:
+//
+//   Results.tools (pin name -> banner) -> tool (name, banner; version and
+//                                         sha256 added), sorted by name
+//   Results.checks                     -> check, in id order
+//   CheckResult.id                     -> check.id
+//   CheckResult.status                 -> check.verdict: pass, fail and
+//                                         inconclusive; `notRun` has no
+//                                         counterpart, since nothing selected
+//                                         is skipped
+//   CheckResult.expect                 -> check.expected, the manifest's
+//                                         ExpectedOutcome: `holding` with its
+//                                         class, or `violation` with class,
+//                                         violates and kind
+//   CheckResult.observed               -> check.observed: `ok` as the holding
+//                                         class the tool reports, `deadlock`,
+//                                         `invariant` and `temporal` as the
+//                                         violation classes, `error` as
+//                                         ERROR, `timeout` as timed_out with
+//                                         the verdict inconclusive
+//   CheckResult.detail                 -> check.reason, and the tool's own
+//                                         message in check.observed.message
+//   CheckResult.violated               -> check.observed.named, a set
+//   CheckResult.states_generated, distinct_states, depth
+//                                      -> check.observed.counts
+//
+// Added: the schema version, image version and platform, the model's name and
+// status, the selection, tool and mode per check, the exit status, the kept
+// comparison, the unestablished constructs and the run's success.
+//
+// The declared side of each check — tool, mode, expected outcome — and the
+// model's status are daidalos.model.v0's types, copied from the manifest the
+// run judged; only the observed side is this package's own.
+syntax = "proto3";
+
+package daidalos.evidence.v0;
+
+import "daidalos/evidence/v0/counterexample.proto";
+import "daidalos/evidence/v0/outcome.proto";
+import "daidalos/evidence/v0/provenance.proto";
+import "daidalos/model/v0/manifest.proto";
+import "daidalos/pins/v0/pins.proto";
+
+option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0;evidencev0";
+
+// One judged run of one model.
+message RunRecord {
+  // The package this message belongs to, `daidalos.evidence.v0`.
+  string schema_version = 1;
+  // The image's version, as its tools report states it.
+  string image_version = 2;
+  daidalos.pins.v0.Platform platform = 3;
+  // Every tool the run started, once each, sorted by pin name.
+  repeated ToolIdentity tool = 4;
+  // The model's name and status. A run judges one model, so the status holds
+  // for every check of the record.
+  string model = 5;
+  daidalos.model.v0.ModelStatus model_status = 6;
+  Selection selection = 7;
+  // One result per selected check, sorted by id.
+  repeated CheckResult check = 8;
+  // The constructs the manifest declares that no holding check of this run
+  // establishes, sorted. Computed only when every check was selected
+  // (`selection.all`); empty otherwise.
+  repeated string unestablished_construct = 9;
+  // True exactly when every check's verdict is pass and, with every check
+  // selected, no construct is unestablished.
+  bool succeeded = 10;
+}
+
+// What the run was asked to judge.
+message Selection {
+  // The id patterns as given, in the order given.
+  repeated string pattern = 1;
+  // True when the patterns selected every check of the manifest.
+  bool all = 2;
+  // True when the run carried the update request (`--update-kept`).
+  bool update_kept = 3;
+}
+
+// One selected check, judged.
+message CheckResult {
+  string id = 1;
+  // The check's `tool`, `mode` and `expect`, as the manifest declares them.
+  daidalos.model.v0.Tool tool = 2;
+  daidalos.model.v0.Mode mode = 3;
+  daidalos.model.v0.ExpectedOutcome expected = 4;
+  // Absent only when the tool was never started.
+  ObservedOutcome observed = 5;
+  Verdict verdict = 6;
+  // Why the verdict is what it is, in one sentence (`outcome does not match`,
+  // `no state was distinguished`, `kept counterexample differs`).
+  string reason = 7;
+  KeptComparison kept = 8;
+}
+
+// What the tool reported, as the outcome reader read it from the exit status
+// and the report together.
+message ObservedOutcome {
+  // Absent when the tool did not exit by itself (a timeout) or never started.
+  ExitStatus exit = 1;
+  // True when the check's deadline stopped the tool.
+  bool timed_out = 2;
+  // Unspecified when timed out.
+  OutcomeClass outcome_class = 3;
+  // The names of the properties the report names as violated, sorted and
+  // distinct; only the report supplies them.
+  repeated string named = 4;
+  // The tool's message, for an outcome outside the vocabulary, an unread
+  // report, or a TLC assertion; empty otherwise. With absolute paths of the
+  // run's scratch directory made relative to the model directory.
+  string message = 5;
+  StateCounts counts = 6;
+}
+
+// How a process ended.
+message ExitStatus {
+  oneof status {
+    // The exit code.
+    uint32 code = 1;
+    // The number of the signal that ended the process.
+    uint32 signal = 2;
+  }
+}
+
+// The judged result of one check.
+enum Verdict {
+  VERDICT_UNSPECIFIED = 0;
+  VERDICT_PASS = 1;
+  VERDICT_FAIL = 2;
+  // A timeout, and nothing else.
+  VERDICT_INCONCLUSIVE = 3;
+}
+
+// The comparison of a check's produced counterexample with its kept one.
+message KeptComparison {
+  KeptOutcome outcome = 1;
+  // For `DIFFERED`: every field of the regression key that differs, in key
+  // order.
+  repeated RegressionKeyField differing_key_field = 2;
+  // For `DIFFERED`: the index of the first state whose canonical form
+  // differs; absent when the canonical traces are equal up to the shorter
+  // one's length and only their lengths differ, or when they are equal.
+  optional uint32 first_differing_state = 3;
+  // The `trace_sha256` of the kept file, when one was read.
+  string kept_trace_sha256 = 4;
+  // The `trace_sha256` of this run's counterexample, when it produced one.
+  string produced_trace_sha256 = 5;
+}
+
+// The result of the comparison with the kept counterexample.
+enum KeptOutcome {
+  KEPT_OUTCOME_UNSPECIFIED = 0;
+  // A check expecting a holding outcome whose outcome matched, or a check
+  // whose outcome did not match so that nothing was compared.
+  KEPT_OUTCOME_NOT_APPLICABLE = 1;
+  // The regression keys and the canonical traces are equal.
+  KEPT_OUTCOME_MATCHED = 2;
+  // They differ; the check fails.
+  KEPT_OUTCOME_DIFFERED = 3;
+  // No kept file exists; the check fails.
+  KEPT_OUTCOME_MISSING = 4;
+  // The update request rewrote the file from this run.
+  KEPT_OUTCOME_REWRITTEN = 5;
+  // A check expecting a holding outcome was violated; the run wrote the trace
+  // to `counterexamples/<check id>.json` and the check fails.
+  KEPT_OUTCOME_RECORDED = 6;
+}

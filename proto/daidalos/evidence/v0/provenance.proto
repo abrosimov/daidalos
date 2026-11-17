@@ -1,0 +1,55 @@
+// Provenance: where a piece of evidence came from. The model and the check, the
+// configuration and module the tool was pointed at, every source file the run
+// read with its sha256, the tool with its version, sha256 and banner, and the
+// image and platform the run executed in. Provenance identifies the evidence;
+// it is never part of a structural comparison, so a tool upgrade or an edit of
+// an unrelated module changes the provenance of a kept counterexample without
+// making it differ.
+syntax = "proto3";
+
+package daidalos.evidence.v0;
+
+import "daidalos/pins/v0/pins.proto";
+
+option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0;evidencev0";
+
+// Where one counterexample, or one check's evidence, came from. Every path is
+// relative to the model directory, with `/` as separator; no path is absolute.
+message Provenance {
+  // The model's name, as the manifest names it.
+  string model = 1;
+  // The check's id.
+  string check_id = 2;
+  // The TLC configuration file the check names; empty for other tools.
+  string config = 3;
+  // The module the tool was pointed at.
+  string module = 4;
+  // Every file of the source snapshot the run executed, sorted by path.
+  repeated SourceFile source = 5;
+  // The tool that ran the check.
+  ToolIdentity tool = 6;
+  // The image's version, as its tools report states it.
+  string image_version = 7;
+  // The platform the image ran on.
+  daidalos.pins.v0.Platform platform = 8;
+}
+
+// One source file and its digest.
+message SourceFile {
+  // Relative to the model directory.
+  string path = 1;
+  // Lowercase hex sha256 of the file's bytes as the run read them.
+  string sha256 = 2;
+}
+
+// A pinned tool as a run started it.
+message ToolIdentity {
+  // The pin's name in the pins file (`tla2tools`, `apalache`, `tlapm`).
+  string name = 1;
+  // The pin's version.
+  string version = 2;
+  // The sha256 of this platform's artefact the image was built from.
+  string sha256 = 3;
+  // The first line the tool prints when asked for its version.
+  string banner = 4;
+}
