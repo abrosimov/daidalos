@@ -1,0 +1,190 @@
+# proto-file: proto/daidalos/model/v0/manifest.proto
+# proto-message: daidalos.model.v0.Manifest
+
+model: "Counter"
+status: MODEL_STATUS_ACTIVE
+qualification: "Several processes add to one shared counter under a lock. Checks mutual exclusion for two processes and two increments each with TLC and Apalache, samples three processes and three increments by simulation, shows that every process can finish, and proves mutual exclusion for any instance; not a claim about any lock implementation, the final count or termination."
+assumptions: "The lock is one indivisible step that waits until the lock is free and takes it."
+assumptions: "Two processes making two increments each exercise the interleaving that loses an increment."
+libraries: "tlaps"
+
+constructs {
+  name: "mutual-exclusion"
+  claim: "At most one process is in the critical section at any time."
+}
+
+module {
+  path: "Counter.tla"
+  pluscal: true
+}
+module {
+  path: "ApaCounterMin.tla"
+}
+module {
+  path: "Counter_proof.tla"
+}
+
+check {
+  id: "counter.parse"
+  tool: TOOL_SANY
+  mode: MODE_PARSE
+  module: "Counter.tla"
+  expect {
+    holding: HOLDING_CLASS_PARSES
+  }
+  claim: "The algorithm's module parses."
+}
+
+check {
+  id: "counter.translation"
+  tool: TOOL_PLUSCAL
+  mode: MODE_TRANSLATION_CURRENT
+  module: "Counter.tla"
+  expect {
+    holding: HOLDING_CLASS_CURRENT
+  }
+  claim: "The committed translation is the translation of the committed algorithm."
+}
+
+check {
+  id: "counter.mutex"
+  tool: TOOL_TLC
+  mode: MODE_EXHAUSTIVE
+  module: "Counter.tla"
+  config: "Counter.cfg"
+  expect {
+    holding: HOLDING_CLASS_HOLDS
+  }
+  claim: "With the lock, at most one process is in the critical section in every reachable state of two processes making two increments each."
+  constructs: "mutual-exclusion"
+}
+
+check {
+  id: "counter.mutex.no-lock"
+  tool: TOOL_TLC
+  mode: MODE_EXHAUSTIVE
+  module: "Counter.tla"
+  config: "Counter_nolock.cfg"
+  expect {
+    violation {
+      class: VIOLATION_CLASS_INVARIANT_VIOLATED
+      violates: "MutualExclusion"
+      kind: KIND_CONTRAST
+    }
+  }
+  claim: "Without the lock, both processes enter the critical section."
+}
+
+check {
+  id: "counter.done.reachable"
+  tool: TOOL_TLC
+  mode: MODE_EXHAUSTIVE
+  module: "Counter.tla"
+  config: "Counter_done.cfg"
+  expect {
+    violation {
+      class: VIOLATION_CLASS_INVARIANT_VIOLATED
+      violates: "NeverAllDone"
+      kind: KIND_WITNESS
+    }
+  }
+  claim: "With the lock, a behaviour in which every process finishes its increments exists, so the lock does not hold mutual exclusion by stopping the processes."
+}
+
+check {
+  id: "counter.mutex.simulate"
+  tool: TOOL_TLC
+  mode: MODE_SIMULATE
+  module: "Counter.tla"
+  config: "Counter_sim.cfg"
+  expect {
+    holding: HOLDING_CLASS_HOLDS
+  }
+  claim: "With the lock, a thousand random behaviours of three processes making three increments each show no violation of mutual exclusion; a simulation, not an exhaustive result."
+  simulate {
+    traces: 1000
+    depth: 50
+    seed: 20261117
+  }
+  workers: 1
+}
+
+# The Apalache checks name ApaCounterMin.tla, which declares the types Apalache
+# needs and instantiates Counter unchanged: the translator erases any type
+# written inside the algorithm (D-058).
+check {
+  id: "counter.apalache.typecheck"
+  tool: TOOL_APALACHE
+  mode: MODE_TYPECHECK
+  module: "ApaCounterMin.tla"
+  expect {
+    holding: HOLDING_CLASS_TYPECHECKS
+  }
+  claim: "The Apalache entry module and the specification it instantiates are well typed."
+}
+
+check {
+  id: "counter.apalache.mutex"
+  tool: TOOL_APALACHE
+  mode: MODE_CHECK
+  module: "ApaCounterMin.tla"
+  expect {
+    holding: HOLDING_CLASS_HOLDS
+  }
+  claim: "With the lock, mutual exclusion holds in every behaviour of up to eighteen steps of two processes making two increments each, which reaches every reachable state."
+  constructs: "mutual-exclusion"
+  apalache {
+    cinit: "CInit"
+    inv: "MutualExclusion"
+    length: 18
+  }
+}
+
+check {
+  id: "counter.apalache.mutex.no-lock"
+  tool: TOOL_APALACHE
+  mode: MODE_CHECK
+  module: "ApaCounterMin.tla"
+  expect {
+    violation {
+      class: VIOLATION_CLASS_INVARIANT_VIOLATED
+      violates: "MutualExclusion"
+      kind: KIND_CONTRAST
+    }
+  }
+  claim: "Without the lock, Apalache finds a behaviour of up to ten steps in which both processes enter the critical section."
+  apalache {
+    cinit: "CInitNoLock"
+    inv: "MutualExclusion"
+    length: 10
+  }
+}
+
+check {
+  id: "counter.apalache.write"
+  tool: TOOL_APALACHE
+  mode: MODE_TEST
+  module: "ApaCounterMin.tla"
+  expect {
+    holding: HOLDING_CLASS_HOLDS
+  }
+  claim: "While one process holds the lock and is about to write, the next step is its write, which raises the counter by exactly one and frees the lock."
+  apalache {
+    cinit: "CInit"
+    before: "TestBefore"
+    action: "TestAction"
+    assertion: "TestAssertion"
+  }
+}
+
+check {
+  id: "counter.proof"
+  tool: TOOL_TLAPS
+  mode: MODE_PROVE
+  module: "Counter_proof.tla"
+  expect {
+    holding: HOLDING_CLASS_PROVED
+  }
+  claim: "With the lock, mutual exclusion holds in every reachable state of every instance."
+  constructs: "mutual-exclusion"
+}

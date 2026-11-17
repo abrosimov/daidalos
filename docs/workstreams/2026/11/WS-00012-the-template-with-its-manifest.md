@@ -20,7 +20,7 @@ depends_on:
   - "[[WS-00013-spike-apalache-on-a-pluscal-translation]]"
   - "[[WS-00014-spike-a-seed-for-apalache-simulate]]"
 agent: "formal-model-writer"
-status: planned
+status: done
 supersedes: []
 superseded_by: []
 authorship: agent

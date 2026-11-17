@@ -48,7 +48,7 @@ func TestEveryTemplateModuleParsesAndPlusCalLeavesCounterByteIdentical(t *testin
 	counter, err := os.ReadFile(filepath.Join(template, "Counter.tla"))
 	require.NoError(t, err)
 
-	for _, module := range []string{"Counter.tla", "Counter_proof.tla"} {
+	for _, module := range []string{"Counter.tla", "ApaCounterMin.tla", "Counter_proof.tla"} {
 		t.Run(module, func(t *testing.T) {
 			_, out, code := runInImage(t, template, "sany", module)
 
@@ -166,6 +166,17 @@ func TestTheImageRefusesATargetOutsideTheMountWithTheUsageCode(t *testing.T) {
 
 	require.Equal(t, int(execution.ExitUsage), code, out)
 	require.Equal(t, "daidalos: error: /srv/counter lies outside the mount /model, so the copy would be lost with the container; name a directory inside it\n", out)
+}
+
+// ariadne-kadmou[template-validates-with-no-finding|tests|kadmos://oikos/scenarios/2026/11/SC-00027-the-template-validates-with-no-finding.md]
+func TestTheTemplateValidatesWithNoFinding(t *testing.T) {
+	model := t.TempDir()
+	copyDir(t, templateDir(t), model)
+
+	out, code := validateModel(t, model)
+
+	require.Equal(t, 0, code, out)
+	require.Empty(t, out)
 }
 
 func scratchOutsideBuild(t *testing.T, model string) []string {
