@@ -13,6 +13,31 @@ option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0;
 message PinSet {
   // One pin per external artefact. Pin names are unique within the file.
   repeated Pin pin = 1;
+  // The image the recipe builds on. Docker pulls it by digest; supply neither
+  // downloads nor installs it.
+  BaseImage base_image = 2;
+}
+
+// The base image, one manifest per platform the image is built for.
+message BaseImage {
+  // The name Docker resolves, with its tag: `ubuntu:24.04`. The tag records
+  // where the manifests were found, not what they are.
+  string name = 1;
+  // The digest of the multi-platform index the manifests were read from,
+  // `sha256:<hex>`. Informational: the build pulls one platform's manifest.
+  string index_digest = 2;
+  // One entry per platform; an entry for the platform being built must exist,
+  // or the build stops.
+  repeated ImageManifest manifest = 3;
+  // The date the digests were read from the registry, `YYYY-MM-DD` (UTC).
+  string pinned_on = 4;
+}
+
+// The image manifest of one platform.
+message ImageManifest {
+  Platform platform = 1;
+  // `sha256:<64 lowercase hex digits>`, as the registry names the manifest.
+  string digest = 2;
 }
 
 // One external artefact: a tool archive, a jar or the JDK.
@@ -47,6 +72,22 @@ message Pin {
   repeated Component component = 6;
   // SPDX licence expression of the artefact as distributed.
   string licence = 7;
+  // The licence texts of the artefact, which the image build copies into its
+  // licence directory (REQ-00028). Every pin names at least one.
+  repeated LicenceText licence_text = 8;
+}
+
+// One licence text: a file or directory the artefact ships, or, for a part
+// that ships none, a file of this repository taken from the part's source at
+// its pinned version, whose URL the comment beside it records.
+message LicenceText {
+  oneof source {
+    // Relative to the pin's directory, as a component's path is;
+    // `<jar>!/<member>` names a member of a jar. A directory is copied whole.
+    string path = 1;
+    // Relative to toolchain/licences/ of this repository.
+    string repository_file = 2;
+  }
 }
 
 // Where the bytes were built from. For an immutable release, the release tag
@@ -117,4 +158,9 @@ message Component {
   string sha256 = 4;
   // The commit the part was built from, where the bundled bytes name one.
   string commit = 5;
+  // SPDX licence expression of the part.
+  string licence = 6;
+  // The part's licence texts, as for a pin. Every component names at least
+  // one.
+  repeated LicenceText licence_text = 7;
 }

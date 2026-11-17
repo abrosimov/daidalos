@@ -157,14 +157,20 @@ func TestInstallRefusesAWrongDigestAndNamesTheArtefact(t *testing.T) {
 	require.Empty(t, matches, "the rejected download is removed")
 }
 
-func TestInstallRefusesAPinWithoutAnArtefactForThePlatformBeforeAnyDownload(t *testing.T) {
+func TestInstallNamesEveryPinWithoutAnArtefactForThePlatformBeforeAnyDownload(t *testing.T) {
 	up := serve(t, map[string][]byte{"/releases/a.jar": jar})
 	in, _ := up.installer(t)
-	set := &pinsv0.PinSet{Pin: []*pinsv0.Pin{up.pin("a", "a.jar", sum(jar))}}
+	both := up.pin("a", "a.jar", sum(jar))
+	both.Artefact = append(both.Artefact, &pinsv0.Artefact{Platform: pinsv0.Platform_PLATFORM_LINUX_ARM64, Url: both.Artefact[0].Url, Sha256: sum(jar)})
+	set := &pinsv0.PinSet{Pin: []*pinsv0.Pin{both, up.pin("tlapm", "tlapm.tar.gz", sum(jar)), up.pin("z", "z.jar", sum(jar))}}
 
 	err := in.Install(context.Background(), set, pinsv0.Platform_PLATFORM_LINUX_ARM64)
 
-	require.EqualError(t, err, `pin "a" has no artefact for linux/arm64`)
+	require.EqualError(t, err, "ArtefactMissing tlapm 1.0 linux/arm64: the pins file names no artefact of this pin for the platform, so the image cannot be built for it; nothing was downloaded\n"+
+		"ArtefactMissing z 1.0 linux/arm64: the pins file names no artefact of this pin for the platform, so the image cannot be built for it; nothing was downloaded")
+	var missing *ArtefactMissingError
+	require.ErrorAs(t, err, &missing)
+	require.Equal(t, "tlapm", missing.Pin)
 	require.Zero(t, up.hits.Load())
 }
 

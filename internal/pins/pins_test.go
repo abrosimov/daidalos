@@ -38,6 +38,43 @@ func TestTheRepositoryPinsFileNamesAnArtefactOfEveryPinForLinuxAmd64(t *testing.
 	require.Equal(t, map[string]bool{"tla2tools": true, "apalache": true, "tlapm": true, "community-modules": true, "jdk": true}, names)
 }
 
+func TestTheRepositoryPinsFileNamesEveryArtefactForLinuxArm64ButTlapm(t *testing.T) {
+	set, err := Load(filepath.Join("..", "..", "toolchain", "pins.txtpb"))
+	require.NoError(t, err)
+
+	var missing []string
+	for _, p := range set.GetPin() {
+		arm64, err := ArtefactFor(p, pinsv0.Platform_PLATFORM_LINUX_ARM64)
+		if err != nil {
+			missing = append(missing, p.GetName())
+			continue
+		}
+		amd64, err := ArtefactFor(p, pinsv0.Platform_PLATFORM_LINUX_AMD64)
+		require.NoError(t, err)
+		if p.GetName() == "jdk" {
+			require.NotEqual(t, amd64.GetSha256(), arm64.GetSha256(), "the JDK is built per platform")
+			continue
+		}
+		require.Equal(t, amd64.GetUrl(), arm64.GetUrl(), "%s is platform-independent", p.GetName())
+		require.Equal(t, amd64.GetMirrorUrl(), arm64.GetMirrorUrl(), "%s is platform-independent", p.GetName())
+		require.Equal(t, amd64.GetSha256(), arm64.GetSha256(), "%s is platform-independent", p.GetName())
+	}
+	require.Equal(t, []string{"tlapm"}, missing, "only tlapm waits for the fork's release (WS-00023)")
+}
+
+func TestBaseImageForNamesTheManifestOfThePlatform(t *testing.T) {
+	set := &pinsv0.PinSet{BaseImage: &pinsv0.BaseImage{Name: "ubuntu:24.04", Manifest: []*pinsv0.ImageManifest{
+		{Platform: pinsv0.Platform_PLATFORM_LINUX_AMD64, Digest: "sha256:" + digest},
+	}}}
+
+	got, err := BaseImageFor(set, pinsv0.Platform_PLATFORM_LINUX_AMD64)
+	require.NoError(t, err)
+	require.Equal(t, "ubuntu:24.04@sha256:"+digest, got)
+
+	_, err = BaseImageFor(set, pinsv0.Platform_PLATFORM_LINUX_ARM64)
+	require.EqualError(t, err, "the base image ubuntu:24.04 has no manifest for linux/arm64")
+}
+
 func TestAPinsFileWithAnUndeclaredFieldIsRefused(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "pins.txtpb")
 	require.NoError(t, os.WriteFile(path, []byte(`pin { name: "jdk" colour: "red" }`), 0o600))
@@ -90,6 +127,47 @@ func TestValidateRefusesAMalformedPinSet(t *testing.T) {
 			set: &pinsv0.PinSet{Pin: []*pinsv0.Pin{pin("jdk",
 				&pinsv0.Artefact{Platform: pinsv0.Platform_PLATFORM_LINUX_AMD64, Url: "https://a.example/x", MirrorUrl: "http://m.example/x", Sha256: digest})}},
 			want: `mirror_url "http://m.example/x" is not an https URL`,
+		},
+		{
+			name: "a licence text outside the pin's directory",
+			set: &pinsv0.PinSet{Pin: []*pinsv0.Pin{{Name: "jdk", LicenceText: []*pinsv0.LicenceText{
+				{Source: &pinsv0.LicenceText_Path{Path: "../tlapm/LICENSE"}}}}}},
+			want: `pin "jdk": licence_text path "../tlapm/LICENSE" is not a relative path inside the pin's directory`,
+		},
+		{
+			name: "a jar member outside the jar",
+			set: &pinsv0.PinSet{Pin: []*pinsv0.Pin{{Name: "jdk", LicenceText: []*pinsv0.LicenceText{
+				{Source: &pinsv0.LicenceText_Path{Path: "a.jar!//etc/passwd"}}}}}},
+			want: `licence_text path "a.jar!//etc/passwd" is not a relative path inside the pin's directory`,
+		},
+		{
+			name: "a component's licence text with an absolute repository file",
+			set: &pinsv0.PinSet{Pin: []*pinsv0.Pin{{Name: "tlapm", Component: []*pinsv0.Component{{Name: "z3", LicenceText: []*pinsv0.LicenceText{
+				{Source: &pinsv0.LicenceText_RepositoryFile{RepositoryFile: "/etc/passwd"}}}}}}}},
+			want: `pin "tlapm" component "z3": licence_text repository_file "/etc/passwd" is not a relative path inside toolchain/licences`,
+		},
+		{
+			name: "a licence text with no source",
+			set:  &pinsv0.PinSet{Pin: []*pinsv0.Pin{{Name: "jdk", LicenceText: []*pinsv0.LicenceText{{}}}}},
+			want: "licence_text names neither a path nor a repository_file",
+		},
+		{
+			name: "a base image digest without its algorithm",
+			set: &pinsv0.PinSet{BaseImage: &pinsv0.BaseImage{Name: "ubuntu:24.04", Manifest: []*pinsv0.ImageManifest{
+				{Platform: pinsv0.Platform_PLATFORM_LINUX_AMD64, Digest: digest}}}},
+			want: `base_image: manifest for linux/amd64: digest "` + digest + `" is not sha256:<64 lowercase hex digits>`,
+		},
+		{
+			name: "two base manifests for one platform",
+			set: &pinsv0.PinSet{BaseImage: &pinsv0.BaseImage{Name: "ubuntu:24.04", Manifest: []*pinsv0.ImageManifest{
+				{Platform: pinsv0.Platform_PLATFORM_LINUX_AMD64, Digest: "sha256:" + digest},
+				{Platform: pinsv0.Platform_PLATFORM_LINUX_AMD64, Digest: "sha256:" + digest}}}},
+			want: "base_image: two manifests for linux/amd64",
+		},
+		{
+			name: "a base image without a name",
+			set:  &pinsv0.PinSet{BaseImage: &pinsv0.BaseImage{}},
+			want: "base_image: name is empty",
 		},
 	}
 	for _, tt := range tests {
