@@ -6,8 +6,11 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
+	"os/signal"
 	"runtime"
+	"strings"
 
 	"github.com/alecthomas/kong"
 
@@ -27,18 +30,21 @@ type verifierCmd struct {
 	Args []string `arg:"" optional:"" help:"The tool's own arguments, passed to it unchanged."`
 }
 
+// runVerifier starts a verifier and returns the container's exit status.
+type runVerifier func(v execution.Verifier, args []string) (int, error)
+
 type toolExited int
 
 func (e toolExited) Error() string {
 	return fmt.Sprintf("the tool exited with status %d", int(e))
 }
 
-func (c *verifierCmd) Run(kctx *kong.Context, runner *execution.Runner) error {
+func (c *verifierCmd) Run(kctx *kong.Context, run runVerifier) error {
 	v, err := execution.ParseVerifier(kctx.Selected().Name)
 	if err != nil {
 		return err
 	}
-	code, err := runner.Run(v, c.Args)
+	code, err := run(v, c.Args)
 	if err != nil {
 		return err
 	}
@@ -48,17 +54,44 @@ func (c *verifierCmd) Run(kctx *kong.Context, runner *execution.Runner) error {
 	return nil
 }
 
-const description = `Run a bundled verifier on the working directory. Every argument after the
+func description() string {
+	var codes strings.Builder
+	for _, c := range execution.EntrypointExitCodes {
+		fmt.Fprintf(&codes, "    %d  %s: %s\n", c.Code, c.Name, c.Meaning)
+	}
+	return `Run a bundled verifier on the working directory. Every argument after the
 verifier's name goes to the tool unchanged; the entrypoint adds only the
 documented defaults, each of which yields to the same option given by the
 caller. ` + execution.JVMArgsVariable + ` sets the JVM heap and options of every Java tool,
-for example -e ` + execution.JVMArgsVariable + `=-Xmx4g.`
+for example -e ` + execution.JVMArgsVariable + `=-Xmx4g.
+
+Started as root on a working directory another user owns, the entrypoint
+runs every tool as that user. Every tool gets HOME, ISABELLE_HOME_USER and
+its temporary files under ` + execution.ScratchDir + `/ in the working directory, or under a
+temporary directory outside it when the mount is read-only.
+
+Exit status: the tool's own, or 128 plus the signal number when a signal
+ended it. The entrypoint's own outcomes use these codes, which no bundled
+tool, the JVM launcher or the container runtime uses:
+
+` + codes.String()
+}
 
 func main() {
+	signals := make(chan os.Signal, 8)
+	signal.Notify(signals, execution.ForwardedSignals...)
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, func(v execution.Verifier, args []string) (int, error) {
+		return runInWorkingDirectory(v, args, signals)
+	}))
+}
+
+func runInWorkingDirectory(v execution.Verifier, args []string, signals <-chan os.Signal) (int, error) {
 	wd, err := os.Getwd()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "daidalos: error: reading the working directory: %v\n", err)
-		os.Exit(1)
+		return 0, fmt.Errorf("reading the working directory: %w", err)
+	}
+	if err := execution.BecomeOwnerOf(wd); err != nil {
+		return 0, err
 	}
 	runner := &execution.Runner{
 		Root:     layout.Root,
@@ -68,17 +101,51 @@ func main() {
 		Stdin:    os.Stdin,
 		Stdout:   os.Stdout,
 		Stderr:   os.Stderr,
+		Signals:  signals,
 	}
+	return runner.Run(v, args)
+}
+
+// run returns the exit status: the tool's, or one of the entrypoint's own.
+// It prints the usage only for a usage error, and nothing when a tool ran.
+func run(args []string, stdout, stderr io.Writer, start runVerifier) int {
 	var c cli
-	k := kong.Parse(&c,
+	helpExit := -1
+	parser, err := kong.New(&c,
 		kong.Name("daidalos"),
-		kong.Description(description),
-		kong.UsageOnError(),
-		kong.Bind(runner))
-	err = k.Run()
+		kong.Description(description()),
+		kong.Writers(stdout, stderr),
+		kong.Exit(func(code int) { helpExit = code }),
+		kong.Bind(start))
+	if err != nil {
+		printError(stderr, err)
+		return int(execution.ExitRunFailed)
+	}
+	kctx, err := parser.Parse(args)
+	if helpExit >= 0 {
+		return helpExit
+	}
+	if err != nil {
+		var parseErr *kong.ParseError
+		if errors.As(err, &parseErr) {
+			_ = parseErr.Context.PrintUsage(false)
+			_, _ = fmt.Fprintln(stdout)
+		}
+		printError(stderr, err)
+		return int(execution.ExitUsage)
+	}
+	err = kctx.Run()
 	var exited toolExited
 	if errors.As(err, &exited) {
-		os.Exit(int(exited))
+		return int(exited)
 	}
-	k.FatalIfErrorf(err)
+	if err != nil {
+		printError(stderr, err)
+		return int(execution.ExitCodeOf(err))
+	}
+	return 0
+}
+
+func printError(stderr io.Writer, err error) {
+	_, _ = fmt.Fprintf(stderr, "daidalos: error: %v\n", err)
 }

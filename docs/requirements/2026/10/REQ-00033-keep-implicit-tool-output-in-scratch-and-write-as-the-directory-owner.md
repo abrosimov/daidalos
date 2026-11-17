@@ -15,7 +15,9 @@ status: proposed
 supersedes:
   - "[[REQ-00015-write-only-inside-the-model-directory-as-the-caller]]"
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "run-as-directory-owner"
+  - "read-only-mount-scratch"
 authorship: agent
 assistant: claude-fable-5-1
 ---

@@ -1,7 +1,6 @@
 package execution
 
 import (
-	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -21,13 +20,25 @@ import (
 	registryv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/registry/v0"
 )
 
-// The test binary stands in for java, apalache-mc and tlapm: started with this
-// variable set, it prints its arguments and TMPDIR, and exits with its value.
-const fakeToolExit = "DAIDALOS_FAKE_TOOL_EXIT"
+// The test binary stands in for java, apalache-mc and tlapm: started with
+// fakeToolExit set, it prints the variables of runEnvironment and its
+// arguments, and exits with its value; with fakeToolMode set, it plays the
+// part that mode names instead.
+const (
+	fakeToolExit = "DAIDALOS_FAKE_TOOL_EXIT"
+	fakeToolMode = "DAIDALOS_FAKE_TOOL_MODE"
+)
+
+var runEnvironment = []string{"TMPDIR", "HOME", "ISABELLE_HOME_USER"}
 
 func TestMain(m *testing.M) {
+	if mode, ok := os.LookupEnv(fakeToolMode); ok {
+		os.Exit(playFakeTool(mode))
+	}
 	if code, ok := os.LookupEnv(fakeToolExit); ok {
-		fmt.Println("TMPDIR=" + os.Getenv("TMPDIR"))
+		for _, name := range runEnvironment {
+			fmt.Println(name + "=" + os.Getenv(name))
+		}
 		fmt.Println(strings.Join(os.Args[1:], "\n"))
 		n, err := strconv.Atoi(code)
 		if err != nil {
@@ -111,22 +122,40 @@ func fakeImage(t *testing.T) string {
 	return root
 }
 
-func fakeRunner(t *testing.T, root, exit string) (*Runner, *bytes.Buffer) {
+func fakeRunner(t *testing.T, root, exit string) (*Runner, *os.File) {
 	t.Helper()
-	var stdout bytes.Buffer
+	stdout, err := os.Create(filepath.Join(t.TempDir(), "stdout"))
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = stdout.Close() })
 	return &Runner{
 		Root:     root,
 		Platform: "linux/amd64",
 		WorkDir:  t.TempDir(),
 		Environ:  append(os.Environ(), fakeToolExit+"="+exit, "TMPDIR=", JVMArgsVariable+"="),
-		Stdout:   &stdout,
+		Stdout:   stdout,
 		Stderr:   os.Stderr,
-	}, &stdout
+	}, stdout
 }
 
-func startedArgs(stdout *bytes.Buffer) (string, []string) {
-	lines := strings.Split(strings.TrimSuffix(stdout.String(), "\n"), "\n")
-	return lines[0], lines[1:]
+func printed(t *testing.T, stdout *os.File) string {
+	t.Helper()
+	data, err := os.ReadFile(stdout.Name())
+	require.NoError(t, err)
+	return string(data)
+}
+
+// startedTool is what the fake tool printed: the run environment it saw, and
+// its arguments.
+func startedTool(t *testing.T, stdout *os.File) (map[string]string, []string) {
+	t.Helper()
+	lines := strings.Split(strings.TrimSuffix(printed(t, stdout), "\n"), "\n")
+	require.GreaterOrEqual(t, len(lines), len(runEnvironment), "the fake tool printed %q", lines)
+	env := map[string]string{}
+	for _, kv := range lines[:len(runEnvironment)] {
+		name, value, _ := strings.Cut(kv, "=")
+		env[name] = value
+	}
+	return env, lines[len(runEnvironment):]
 }
 
 func TestRunStartsTLCWithTheDefaultsInTheWorkingDirectoryAndReturnsItsExitStatus(t *testing.T) {
@@ -137,7 +166,7 @@ func TestRunStartsTLCWithTheDefaultsInTheWorkingDirectoryAndReturnsItsExitStatus
 
 	require.NoError(t, err)
 	require.Equal(t, 12, code)
-	_, args := startedArgs(stdout)
+	_, args := startedTool(t, stdout)
 	scratch := filepath.Join(runner.WorkDir, ScratchDir)
 	require.Len(t, args, 11)
 	tmp := strings.TrimPrefix(args[0], "-Djava.io.tmpdir=")
@@ -161,7 +190,7 @@ func TestRunGivesSANYNoLibraryPathWhenTheRegistryServesItNothingBeyondItsOwnModu
 
 	require.NoError(t, err)
 	require.Equal(t, 0, code)
-	_, args := startedArgs(stdout)
+	_, args := startedTool(t, stdout)
 	require.Equal(t, []string{"-cp", filepath.Join(root, "tla2tools", "tla2tools.jar"), "tla2sany.SANY", "-error-codes", "Spec.tla"}, args[1:])
 }
 
@@ -173,9 +202,9 @@ func TestRunStartsApalacheThroughItsLauncherWithATemporaryDirectoryUnderScratch(
 
 	require.NoError(t, err)
 	require.Equal(t, 0, code)
-	tmpdir, args := startedArgs(stdout)
+	env, args := startedTool(t, stdout)
 	scratch := filepath.Join(runner.WorkDir, ScratchDir)
-	require.Equal(t, filepath.Join(scratch, "tmp"), filepath.Dir(strings.TrimPrefix(tmpdir, "TMPDIR=")))
+	require.Equal(t, filepath.Join(scratch, "tmp"), filepath.Dir(env["TMPDIR"]))
 	require.Equal(t, []string{
 		"check",
 		"--config-file=" + filepath.Join(root, layout.ApalacheEmptyConfig),
@@ -194,11 +223,12 @@ func TestRunRefusesAJarThatDoesNotMatchItsPinAndStartsNoTool(t *testing.T) {
 
 	var mismatch *PinMismatchError
 	require.True(t, errors.As(err, &mismatch), "%v", err)
+	require.Equal(t, ExitPinMismatch, ExitCodeOf(err))
 	require.Equal(t, "tla2tools", mismatch.Pin)
 	require.Equal(t, jar, mismatch.File)
 	require.Equal(t, sha([]byte("another jar")), mismatch.Got)
 	require.Contains(t, err.Error(), jar)
-	require.Empty(t, stdout.String())
+	require.Empty(t, printed(t, stdout))
 }
 
 func TestRunRefusesAComponentThatDoesNotMatchItsPin(t *testing.T) {
@@ -212,7 +242,7 @@ func TestRunRefusesAComponentThatDoesNotMatchItsPin(t *testing.T) {
 	var mismatch *PinMismatchError
 	require.True(t, errors.As(err, &mismatch), "%v", err)
 	require.Equal(t, z3, mismatch.File)
-	require.Empty(t, stdout.String())
+	require.Empty(t, printed(t, stdout))
 }
 
 func TestRunRefusesAMissingJarAndNamesIt(t *testing.T) {
@@ -224,7 +254,8 @@ func TestRunRefusesAMissingJarAndNamesIt(t *testing.T) {
 	_, err := runner.Run(TLC, []string{"Counter.tla"})
 
 	require.ErrorContains(t, err, jar)
-	require.Empty(t, stdout.String())
+	require.Equal(t, ExitPinMismatch, ExitCodeOf(err))
+	require.Empty(t, printed(t, stdout))
 }
 
 func TestRunDoesNotCheckThePinsOfOtherVerifiers(t *testing.T) {

@@ -5,12 +5,11 @@ package execution
 import (
 	"errors"
 	"fmt"
-	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 
 	"github.com/abrosimov/daidalos/internal/layout"
 	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
@@ -29,13 +28,17 @@ type Runner struct {
 	Platform string
 	WorkDir  string
 	Environ  []string
-	Stdin    io.Reader
-	Stdout   io.Writer
-	Stderr   io.Writer
+	Stdin    *os.File
+	Stdout   *os.File
+	Stderr   *os.File
+	// Signals are forwarded to the tool's process group while it runs; those
+	// received before it starts reach it as soon as it has started.
+	Signals <-chan os.Signal
 }
 
 // Run starts the verifier with the caller's arguments and the defaults, and
-// returns the tool's exit status.
+// returns the tool's exit status, or 128 plus the signal number when a signal
+// ended it.
 func (r *Runner) Run(v Verifier, args []string) (int, error) {
 	set, err := pins.Load(filepath.Join(r.Root, layout.PinsFile))
 	if err != nil {
@@ -50,23 +53,42 @@ func (r *Runner) Run(v Verifier, args []string) (int, error) {
 		return 0, err
 	}
 	if err := CheckPins(r.Root, set, platform, v); err != nil {
-		return 0, err
+		return 0, &RefusedError{Code: ExitPinMismatch, Err: err}
 	}
 	image, err := imageOf(r.Root, set, reg, platform)
 	if err != nil {
 		return 0, err
 	}
-	scratch, err := prepareScratch(r.WorkDir, v)
+	scratch, cleanup, err := prepareScratch(r.WorkDir, v)
 	if err != nil {
 		return 0, err
 	}
-	defer func() { _ = os.RemoveAll(scratch.TmpDir) }()
+	defer cleanup()
 
 	inv, err := Build(Request{Verifier: v, Args: args, Getenv: r.getenv, Image: image, Scratch: scratch})
 	if err != nil {
 		return 0, err
 	}
-	return r.start(inv)
+	env := withEnv(r.Environ, slices.Concat(inv.Env, []string{
+		"HOME=" + scratch.Home,
+		"ISABELLE_HOME_USER=" + scratch.IsabelleHomeUser,
+	}))
+	return r.supervise(inv, env)
+}
+
+// withEnv sets each name=value of set in environ, replacing an earlier entry
+// of the same name, since a C program's getenv reads the first one.
+func withEnv(environ, set []string) []string {
+	names := map[string]bool{}
+	for _, kv := range set {
+		name, _, _ := strings.Cut(kv, "=")
+		names[name] = true
+	}
+	kept := slices.DeleteFunc(slices.Clone(environ), func(kv string) bool {
+		name, _, _ := strings.Cut(kv, "=")
+		return names[name]
+	})
+	return append(kept, set...)
 }
 
 // getenv reads the last entry of a name, the one the started tool sees.
@@ -77,25 +99,6 @@ func (r *Runner) getenv(name string) string {
 		}
 	}
 	return ""
-}
-
-func (r *Runner) start(inv Invocation) (int, error) {
-	cmd := exec.Command(inv.Path, inv.Args...)
-	cmd.Dir = r.WorkDir
-	cmd.Env = append(append([]string{}, r.Environ...), inv.Env...)
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = r.Stdin, r.Stdout, r.Stderr
-	err := cmd.Run()
-	var exited *exec.ExitError
-	if errors.As(err, &exited) {
-		if code := exited.ExitCode(); code >= 0 {
-			return code, nil
-		}
-		return 0, fmt.Errorf("%s %s ended without an exit status: %w", inv.Verifier, inv.Path, err)
-	}
-	if err != nil {
-		return 0, fmt.Errorf("starting %s %s: %w", inv.Verifier, inv.Path, err)
-	}
-	return 0, nil
 }
 
 func imageOf(root string, set *pinsv0.PinSet, reg *registryv0.LibraryRegistry, platform pinsv0.Platform) (Image, error) {
@@ -143,21 +146,51 @@ func jarOf(root string, set *pinsv0.PinSet, name string, platform pinsv0.Platfor
 	return filepath.Join(layout.PinDir(root, name), file), nil
 }
 
-// prepareScratch gives each run its own temporary directory, removed when the
-// tool ends, and TLC its own metadata directory, as TLC's default does.
-func prepareScratch(workDir string, v Verifier) (Scratch, error) {
-	scratch := filepath.Join(workDir, ScratchDir)
-	tmpRoot := filepath.Join(scratch, "tmp")
-	if err := os.MkdirAll(tmpRoot, 0o755); err != nil {
-		return Scratch{}, fmt.Errorf("creating the scratch directory: %w", err)
+// prepareScratch lays the run's scratch out under .build/ in the working
+// directory or, when the mount is read-only, under a temporary directory
+// outside it that is removed when the tool ends (D-027). The cleanup removes
+// the run's own temporary directory in either case.
+func prepareScratch(workDir string, v Verifier) (Scratch, func(), error) {
+	scratch, err := layOutScratch(filepath.Join(workDir, ScratchDir), v)
+	if err == nil {
+		return scratch, func() { _ = os.RemoveAll(scratch.TmpDir) }, nil
+	}
+	if !errors.Is(err, syscall.EROFS) {
+		return Scratch{}, nil, err
+	}
+	outside, err := os.MkdirTemp("", "daidalos-scratch-")
+	if err != nil {
+		return Scratch{}, nil, fmt.Errorf("the mount %s is read-only, and creating a scratch directory outside it failed: %w", workDir, err)
+	}
+	removeOutside := func() { _ = os.RemoveAll(outside) }
+	scratch, err = layOutScratch(outside, v)
+	if err != nil {
+		removeOutside()
+		return Scratch{}, nil, fmt.Errorf("the mount %s is read-only: %w", workDir, err)
+	}
+	return scratch, removeOutside, nil
+}
+
+// layOutScratch gives each run its own temporary directory and TLC its own
+// metadata directory, as TLC's default does, and every tool one home.
+func layOutScratch(root string, v Verifier) (Scratch, error) {
+	tmpRoot := filepath.Join(root, "tmp")
+	home := filepath.Join(root, "home")
+	isabelleHomeUser := filepath.Join(home, ".isabelle")
+	for _, dir := range []string{tmpRoot, isabelleHomeUser} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return Scratch{}, fmt.Errorf("creating the scratch directory %s: %w", dir, err)
+		}
 	}
 	tmp, err := os.MkdirTemp(tmpRoot, string(v)+"-")
 	if err != nil {
-		return Scratch{}, fmt.Errorf("creating the run's temporary directory: %w", err)
+		return Scratch{}, fmt.Errorf("creating the run's temporary directory under %s: %w", tmpRoot, err)
 	}
 	return Scratch{
-		TmpDir:  tmp,
-		MetaDir: filepath.Join(scratch, "states", filepath.Base(tmp)),
-		OutDir:  filepath.Join(scratch, "apalache-out"),
+		TmpDir:           tmp,
+		MetaDir:          filepath.Join(root, "states", filepath.Base(tmp)),
+		OutDir:           filepath.Join(root, "apalache-out"),
+		Home:             home,
+		IsabelleHomeUser: isabelleHomeUser,
 	}, nil
 }

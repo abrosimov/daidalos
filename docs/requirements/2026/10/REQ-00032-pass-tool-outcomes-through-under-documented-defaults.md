@@ -18,6 +18,7 @@ superseded_by: []
 anchored_by:
   - "pass-through-defaults"
   - "pin-check-before-start"
+  - "tool-supervision"
 authorship: agent
 assistant: claude-fable-5-1
 ---

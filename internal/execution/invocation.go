@@ -46,9 +46,11 @@ type Image struct {
 }
 
 type Scratch struct {
-	TmpDir  string
-	MetaDir string
-	OutDir  string
+	TmpDir           string
+	MetaDir          string
+	OutDir           string
+	Home             string
+	IsabelleHomeUser string
 }
 
 type Request struct {

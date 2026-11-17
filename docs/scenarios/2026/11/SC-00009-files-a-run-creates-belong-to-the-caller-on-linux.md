@@ -14,7 +14,8 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "files-belong-to-the-caller"
 authorship: agent
 assistant: claude-fable-5-1
 ---
