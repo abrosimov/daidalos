@@ -1,0 +1,8681 @@
+# Conformance vectors of the converter of TLC's -tool output: stdout and the run's exit status and
+# deadline into daidalos.evidence.v0.ObservedOutcome and, when the report prints one behaviour, a
+# daidalos.trace.v0.Trace.
+#
+# Read strictly as daidalos.conformance.v0.VectorSet (proto/daidalos/conformance/v0/conformance.proto),
+# which defines when a converter passes a vector. Documents are referenced by path from the
+# repository root: captures of fixtures/ (never edited) or files under vectors/constructed/, each
+# naming the capture it was derived from and the edit. Expected traces are in written form:
+# every value canonical, variables sorted, indices from 1, meta and locations kept (D-057).
+#
+# Readings the vectors pin (D-062, D-063, INV-00006):
+# - A message is a block from `@!@!@STARTMSG <code>:<severity> @!@!@` to `@!@!@ENDMSG <code> @!@!@`;
+#   lines outside blocks are not read. A block left open is refused.
+# - Named properties come only from the report: messages 2110, 2112, 2116, 2107 and 2108 name them;
+#   an assumption (2104) is named by its location, mapped through the MODULE document to the
+#   named ASSUME whose expression spans exactly that range, and is unnamed when none does.
+# - A violation message with exit 0 (under -continue) is UNREAD.
+# - Counts come from the final messages only: 2199 (generated, distinct) and 2194 (depth), the depth
+#   only when message 2187 says one worker; for a simulation, 2210 (generated) when it holds and
+#   no counts when it finds a violation. A count TLC prints as -1, or does not print, is absent.
+# - `message` is the body of the first severity-1 message, its lines joined by a newline and
+#   trailing empty lines removed, for ERROR, UNREAD and ASSERTION_VIOLATED; empty otherwise.
+# - A trace is produced when the report prints exactly one behaviour. `<Initial predicate>` gives
+#   no action; `<Name(args) line L, col C to line L', col C' of module M>` gives the name and the
+#   location and no parameters, since the output does not name them; an unquoted identifier is a
+#   model value and `(k :> v @@ ...)` a function; message 2218 sets `stuttering`.
+# - A reached deadline gives `timed_out` with no exit, class, counts or trace.
+schema_version: "daidalos.conformance.v0"
+converter: CONVERTER_TLC_TOOL_OUTPUT
+image_id: "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8"
+vector {
+  name: "tlc-holds.tool"
+  note: "A holding exhaustive check: the class from `No error has been found.` with exit 0, and the three counts of one worker."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-holds/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-config"
+    argument: "Counter.cfg"
+    argument: "Counter.tla"
+    working_directory: "/work"
+    exit {
+      code: 0
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 0
+      }
+      outcome_class: OUTCOME_CLASS_HOLDS
+      counts {
+        states_generated: 211
+        distinct_states: 136
+        depth: 19
+      }
+    }
+  }
+}
+vector {
+  name: "tlc-invariant-violated.tool"
+  note: "The template's contrast: an invariant named by message 2110 and the five-state behaviour; model values print unquoted and become model values, process maps become functions over them."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-invariant-violated/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-dumpTrace"
+    argument: "json"
+    argument: "trace.json"
+    argument: "-config"
+    argument: "Counter_nolock.cfg"
+    argument: "Counter.tla"
+    working_directory: "/work"
+    exit {
+      code: 12
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 12
+      }
+      outcome_class: OUTCOME_CLASS_INVARIANT_VIOLATED
+      named: "MutualExclusion"
+      counts {
+        states_generated: 17
+        distinct_states: 13
+        depth: 5
+      }
+    }
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_TOOL_OUTPUT
+      }
+      variable: "counter"
+      variable: "done"
+      variable: "lock"
+      variable: "pc"
+      variable: "tmp"
+      state {
+        index: 1
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 4
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 5
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "tlc-invariant-violated-initial.tool"
+  note: "An invariant false in the initial state: the one state is printed inside message 2107, not as a state message, and no count line follows."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-invariant-violated-initial/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-dumpTrace"
+    argument: "json"
+    argument: "trace.json"
+    argument: "-config"
+    argument: "Initial.cfg"
+    argument: "Initial.tla"
+    working_directory: "/work"
+    exit {
+      code: 12
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 12
+      }
+      outcome_class: OUTCOME_CLASS_INVARIANT_VIOLATED
+      named: "Positive"
+    }
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_TOOL_OUTPUT
+      }
+      variable: "x"
+      state {
+        index: 1
+        variable {
+          key: "x"
+          value {
+            int_value: 0
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "tlc-property-violated-initial.tool"
+  note: "A state-level PROPERTY false in the initial state: message 2108 names it and carries the one state."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-property-violated-initial/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-dumpTrace"
+    argument: "json"
+    argument: "trace.json"
+    argument: "-config"
+    argument: "Initial.cfg"
+    argument: "Initial.tla"
+    working_directory: "/work"
+    exit {
+      code: 13
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 13
+      }
+      outcome_class: OUTCOME_CLASS_PROPERTY_VIOLATED
+      named: "Positive"
+    }
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_TOOL_OUTPUT
+      }
+      variable: "x"
+      state {
+        index: 1
+        variable {
+          key: "x"
+          value {
+            int_value: 0
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "tlc-deadlock.tool"
+  note: "A deadlock: no property is named; the trace ends in the state with no successor."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-deadlock/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-dumpTrace"
+    argument: "json"
+    argument: "trace.json"
+    argument: "-config"
+    argument: "Deadlock.cfg"
+    argument: "Deadlock.tla"
+    working_directory: "/work"
+    exit {
+      code: 11
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 11
+      }
+      outcome_class: OUTCOME_CLASS_DEADLOCK
+      counts {
+        states_generated: 3
+        distinct_states: 3
+        depth: 3
+      }
+    }
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_TOOL_OUTPUT
+      }
+      variable: "x"
+      state {
+        index: 1
+        variable {
+          key: "x"
+          value {
+            int_value: 0
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Next"
+          location {
+            module: "Deadlock"
+            begin_line: 9
+            begin_column: 9
+            end_line: 9
+            end_column: 27
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 1
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Next"
+          location {
+            module: "Deadlock"
+            begin_line: 9
+            begin_column: 9
+            end_line: 9
+            end_column: 27
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 2
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "tlc-property-violated-action.tool"
+  note: "An action property named by message 2112, with a finite behaviour."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-property-violated-action/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-dumpTrace"
+    argument: "json"
+    argument: "trace.json"
+    argument: "-config"
+    argument: "MCCounter.cfg"
+    argument: "MCCounter.tla"
+    working_directory: "/work"
+    exit {
+      code: 13
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 13
+      }
+      outcome_class: OUTCOME_CLASS_PROPERTY_VIOLATED
+      named: "CounterNeverDecreases"
+      counts {
+        states_generated: 217
+        distinct_states: 146
+        depth: 13
+      }
+    }
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_TOOL_OUTPUT
+      }
+      variable: "counter"
+      variable: "done"
+      variable: "lock"
+      variable: "pc"
+      variable: "tmp"
+      state {
+        index: 1
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 4
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 5
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 6
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 7
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 8
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 9
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 10
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 11
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 12
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 13
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "tlc-property-violated-temporal.tool"
+  note: "A temporal property violated by stuttering: eighteen states, then message 2218 `19: Stuttering`, which sets `stuttering`."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-property-violated-temporal/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-dumpTrace"
+    argument: "json"
+    argument: "trace.json"
+    argument: "-config"
+    argument: "Counter_termination.cfg"
+    argument: "Counter.tla"
+    working_directory: "/work"
+    exit {
+      code: 13
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 13
+      }
+      outcome_class: OUTCOME_CLASS_PROPERTY_VIOLATED
+      named: "Termination"
+      counts {
+        states_generated: 211
+        distinct_states: 136
+        depth: 19
+      }
+    }
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_TOOL_OUTPUT
+      }
+      variable: "counter"
+      variable: "done"
+      variable: "lock"
+      variable: "pc"
+      variable: "tmp"
+      state {
+        index: 1
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 4
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 5
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 6
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 7
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 8
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 9
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 10
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 11
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 12
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 13
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 14
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 15
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 16
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 3
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 17
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 4
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 3
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 18
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 4
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Done"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 3
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      stuttering: true
+    }
+  }
+}
+vector {
+  name: "tlc-property-violated-two-temporal.tool"
+  note: "Two temporal properties in the configuration with Termination listed first: TLC names only Termination, and the reader names what the report names."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-property-violated-two-temporal/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-config"
+    argument: "MCCounter.cfg"
+    argument: "MCCounter.tla"
+    working_directory: "/work"
+    exit {
+      code: 13
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 13
+      }
+      outcome_class: OUTCOME_CLASS_PROPERTY_VIOLATED
+      named: "Termination"
+      counts {
+        states_generated: 211
+        distinct_states: 136
+        depth: 19
+      }
+    }
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_TOOL_OUTPUT
+      }
+      variable: "counter"
+      variable: "done"
+      variable: "lock"
+      variable: "pc"
+      variable: "tmp"
+      state {
+        index: 1
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 4
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 5
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 6
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 7
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 8
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 9
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 10
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 11
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 12
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 13
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 14
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 15
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Done"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 16
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Done"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 17
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Done"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 3
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 18
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 4
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Done"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 3
+                }
+              }
+            }
+          }
+        }
+      }
+      stuttering: true
+    }
+  }
+  cites: "D-063"
+}
+vector {
+  name: "mutation-second-property-temporal-tlc.tool"
+  note: "The same two properties in the other order: `Temporal properties EveryProcessFinishes and Termination were violated.` names both."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/mutation-second-property-temporal-tlc/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-config"
+    argument: "MCCounter.cfg"
+    argument: "MCCounter.tla"
+    working_directory: "/work"
+    exit {
+      code: 13
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 13
+      }
+      outcome_class: OUTCOME_CLASS_PROPERTY_VIOLATED
+      named: "EveryProcessFinishes"
+      named: "Termination"
+      counts {
+        states_generated: 211
+        distinct_states: 136
+        depth: 19
+      }
+    }
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_TOOL_OUTPUT
+      }
+      variable: "counter"
+      variable: "done"
+      variable: "lock"
+      variable: "pc"
+      variable: "tmp"
+      state {
+        index: 1
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 4
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 5
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 6
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 7
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 8
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 9
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 10
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 11
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 12
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Done"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 13
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Done"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 14
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Done"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 15
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Done"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 16
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Done"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 17
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Done"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 3
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      stuttering: true
+    }
+  }
+  cites: "D-063"
+}
+vector {
+  name: "tlc-assumption-violated.tool"
+  note: "TLC names the false assumption by its location only; the reader maps line 15, col 29 to line 15, col 69 of module Counter through the module's text to the named ASSUME whose expression spans exactly that range."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-assumption-violated/captured/tool/stdout.txt"
+  }
+  document {
+    role: DOCUMENT_ROLE_MODULE
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-assumption-violated/Counter.tla"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-config"
+    argument: "Counter_assume.cfg"
+    argument: "MCCounter.tla"
+    working_directory: "/work"
+    exit {
+      code: 10
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 10
+      }
+      outcome_class: OUTCOME_CLASS_ASSUMPTION_VIOLATED
+      named: "CounterAssumption"
+    }
+  }
+  cites: "D-063"
+  cites: "INV-00006"
+}
+vector {
+  name: "mutation-second-property-tlc-continue.tool"
+  note: "Under `-continue` TLC reports LockNeverTaken violated many times, then `No error has been found.`, and exits 0: report and status disagree, so the class is UNREAD; the report prints several behaviours, so no trace."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/mutation-second-property-tlc-continue/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-continue"
+    argument: "-config"
+    argument: "MCCounter.cfg"
+    argument: "MCCounter.tla"
+    working_directory: "/work"
+    exit {
+      code: 0
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 0
+      }
+      outcome_class: OUTCOME_CLASS_UNREAD
+      named: "LockNeverTaken"
+      message: "Invariant LockNeverTaken is violated."
+      counts {
+        states_generated: 555
+        distinct_states: 331
+        depth: 19
+      }
+    }
+  }
+  cites: "D-063"
+}
+vector {
+  name: "tlc-assertion-violated.tool"
+  note: "A failed Assert: the class and the message from message 2132, no property named; the behaviour is in the report, while the run wrote no -dumpTrace file (D-063)."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-assertion-violated/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-dumpTrace"
+    argument: "json"
+    argument: "trace.json"
+    argument: "-config"
+    argument: "Assertion.cfg"
+    argument: "Assertion.tla"
+    working_directory: "/work"
+    exit {
+      code: 14
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 14
+      }
+      outcome_class: OUTCOME_CLASS_ASSERTION_VIOLATED
+      message: "The first argument of Assert evaluated to FALSE; the second argument was:\n\"Failure of assertion at line 14, column 9.\""
+      counts {
+        states_generated: 6
+        distinct_states: 6
+        depth: 6
+      }
+    }
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_TOOL_OUTPUT
+      }
+      variable: "pc"
+      variable: "x"
+      state {
+        index: 1
+        variable {
+          key: "pc"
+          value {
+            string_value: "Loop"
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 0
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Loop"
+          location {
+            module: "Assertion"
+            begin_line: 28
+            begin_column: 9
+            end_line: 30
+            end_column: 17
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            string_value: "Step"
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 0
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Step"
+          location {
+            module: "Assertion"
+            begin_line: 32
+            begin_column: 9
+            end_line: 35
+            end_column: 23
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            string_value: "Loop"
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 1
+          }
+        }
+      }
+      state {
+        index: 4
+        action {
+          name: "Loop"
+          location {
+            module: "Assertion"
+            begin_line: 28
+            begin_column: 9
+            end_line: 30
+            end_column: 17
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            string_value: "Step"
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 1
+          }
+        }
+      }
+      state {
+        index: 5
+        action {
+          name: "Step"
+          location {
+            module: "Assertion"
+            begin_line: 32
+            begin_column: 9
+            end_line: 35
+            end_column: 23
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            string_value: "Loop"
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 2
+          }
+        }
+      }
+      state {
+        index: 6
+        action {
+          name: "Loop"
+          location {
+            module: "Assertion"
+            begin_line: 28
+            begin_column: 9
+            end_line: 30
+            end_column: 17
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            string_value: "Step"
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 2
+          }
+        }
+      }
+    }
+  }
+  cites: "D-063"
+}
+vector {
+  name: "tlc-simulate-invariant-violated.tool"
+  note: "A simulation that finds a violation: the initial state is `<Init ...>`, an action with a location; no counts, since they vary between runs (D-062)."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-simulate-invariant-violated/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-dumpTrace"
+    argument: "json"
+    argument: "trace.json"
+    argument: "-simulate"
+    argument: "num=1000"
+    argument: "-depth"
+    argument: "50"
+    argument: "-seed"
+    argument: "20261117"
+    argument: "-workers"
+    argument: "1"
+    argument: "-config"
+    argument: "Counter_nolock.cfg"
+    argument: "Counter.tla"
+    working_directory: "/work"
+    exit {
+      code: 12
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 12
+      }
+      outcome_class: OUTCOME_CLASS_INVARIANT_VIOLATED
+      named: "MutualExclusion"
+    }
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_TOOL_OUTPUT
+      }
+      variable: "counter"
+      variable: "done"
+      variable: "lock"
+      variable: "pc"
+      variable: "tmp"
+      state {
+        index: 1
+        action {
+          name: "Init"
+          location {
+            module: "Counter"
+            begin_line: 51
+            begin_column: 9
+            end_line: 56
+            end_column: 45
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 4
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Write"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 5
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 6
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 7
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 8
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 9
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  cites: "D-062"
+}
+vector {
+  name: "tlc-simulate-holds.tool"
+  note: "A holding simulation: the generated count from message 2210; TLC prints -1 for the distinct count and no depth, so both are absent."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-simulate-holds/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-simulate"
+    argument: "num=1000"
+    argument: "-depth"
+    argument: "50"
+    argument: "-seed"
+    argument: "20261117"
+    argument: "-workers"
+    argument: "1"
+    argument: "-config"
+    argument: "Counter_sim.cfg"
+    argument: "Counter.tla"
+    working_directory: "/work"
+    exit {
+      code: 0
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 0
+      }
+      outcome_class: OUTCOME_CLASS_HOLDS
+      counts {
+        states_generated: 50001
+      }
+    }
+  }
+  cites: "D-062"
+}
+vector {
+  name: "tlc-evaluation-failure.invariant-later-tool"
+  note: "An invariant that fails to evaluate after the initial state exits 76; the class is ERROR from the message, and the report's one behaviour is still a trace."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-evaluation-failure/captured/invariant-later-tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-config"
+    argument: "Eval_invariant_later.cfg"
+    argument: "Eval.tla"
+    working_directory: "/work"
+    exit {
+      code: 76
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 76
+      }
+      outcome_class: OUTCOME_CLASS_ERROR
+      message: "Evaluating invariant BadInvariantLater failed.\nAttempted to check equality of integer 1 with non-integer:\n\"two\""
+      counts {
+        states_generated: 2
+        distinct_states: 2
+        depth: 2
+      }
+    }
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_TOOL_OUTPUT
+      }
+      variable: "x"
+      state {
+        index: 1
+        variable {
+          key: "x"
+          value {
+            int_value: 0
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Next"
+          location {
+            module: "Eval"
+            begin_line: 11
+            begin_column: 9
+            end_line: 11
+            end_column: 27
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 1
+          }
+        }
+      }
+    }
+  }
+  cites: "D-063"
+}
+vector {
+  name: "tlc-parse-error.tool"
+  note: "A parse error exits 150 with message 3002; SANY's own lines outside the message blocks are not part of the message."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-parse-error/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-config"
+    argument: "Broken.cfg"
+    argument: "Broken.tla"
+    working_directory: "/work"
+    exit {
+      code: 150
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 150
+      }
+      outcome_class: OUTCOME_CLASS_ERROR
+      message: "Parsing or semantic analysis failed."
+    }
+  }
+}
+vector {
+  name: "tlc-config-error.undefined-invariant-tool"
+  note: "A configuration naming an undefined invariant exits 151 with message 2229."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-config-error/captured/undefined-invariant-tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-config"
+    argument: "Counter_undefined.cfg"
+    argument: "Counter.tla"
+    working_directory: "/work"
+    exit {
+      code: 151
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 151
+      }
+      outcome_class: OUTCOME_CLASS_ERROR
+      message: "The invariant NoSuchInvariant specified in the configuration file\nis not defined in the specification."
+    }
+  }
+}
+vector {
+  name: "tlc-postcondition-false.tool"
+  note: "A false postcondition exits 10, the code of an assumption violation, and is ERROR by its message."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-postcondition-false/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-config"
+    argument: "Post.cfg"
+    argument: "Post.tla"
+    working_directory: "/work"
+    exit {
+      code: 10
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 10
+      }
+      outcome_class: OUTCOME_CLASS_ERROR
+      message: "Postcondition FiveStates at line 14, col 15 to line 14, col 42 of module Post is false."
+      counts {
+        states_generated: 4
+        distinct_states: 4
+        depth: 4
+      }
+    }
+  }
+  cites: "D-063"
+}
+vector {
+  name: "tlc-timeout.tool"
+  note: "The deadline stopped TLC: a timeout whatever the exit status; no class, no counts (only progress lines were printed), no trace."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-timeout/captured/tool/stdout.txt"
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-config"
+    argument: "Endless.cfg"
+    argument: "Endless.tla"
+    working_directory: "/work"
+    exit {
+      code: 143
+    }
+    deadline_reached: true
+  }
+  converted {
+    outcome {
+      timed_out: true
+    }
+  }
+  cites: "D-063"
+}
+vector {
+  name: "constructed.holds-four-workers"
+  note: "A holding check with four workers: generated and distinct counts are kept, the depth is omitted because TLC's depth varies across multi-worker runs (D-062)."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CONSTRUCTED
+    path: "vectors/constructed/tlc-tool-output/holds-four-workers.stdout.txt"
+    derived_from: "fixtures/tlc-holds/captured/tool/stdout.txt"
+    construction: "In message 2187, `with 1 worker on` replaced by `with 4 workers on`; nothing else changed."
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-config"
+    argument: "Counter.cfg"
+    argument: "Counter.tla"
+    working_directory: "/work"
+    exit {
+      code: 0
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 0
+      }
+      outcome_class: OUTCOME_CLASS_HOLDS
+      counts {
+        states_generated: 211
+        distinct_states: 136
+      }
+    }
+  }
+  cites: "D-062"
+}
+vector {
+  name: "constructed.unnamed-assumption"
+  note: "The same report with a module whose ASSUME at that location has no name: the location matches no named ASSUME, so the assumption is not named and a check expecting it fails (D-063, INV-00006)."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-assumption-violated/captured/tool/stdout.txt"
+  }
+  document {
+    role: DOCUMENT_ROLE_MODULE
+    origin: ORIGIN_CONSTRUCTED
+    path: "vectors/constructed/tlc-tool-output/unnamed-assume/Counter.tla"
+    derived_from: "fixtures/tlc-assumption-violated/Counter.tla"
+    construction: "Line 15 `ASSUME CounterAssumption == <expr>` replaced by `ASSUME` and spaces up to column 29, so the same expression is unnamed and spans the same columns."
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-config"
+    argument: "Counter_assume.cfg"
+    argument: "MCCounter.tla"
+    working_directory: "/work"
+    exit {
+      code: 10
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 10
+      }
+      outcome_class: OUTCOME_CLASS_ASSUMPTION_VIOLATED
+    }
+  }
+  cites: "D-063"
+  cites: "INV-00006"
+}
+vector {
+  name: "constructed.int-outside-int64"
+  note: "Integers at the int64 maximum, below the int64 minimum and above the int64 maximum: the first is an int_value, the other two keep their printed numerals as big_int_value (SC-00016). TLC's own integers are 32-bit, so no capture can show this."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CONSTRUCTED
+    path: "vectors/constructed/tlc-tool-output/int-outside-int64.stdout.txt"
+    derived_from: "fixtures/tlc-deadlock/captured/tool/stdout.txt"
+    construction: "The values of x in states 1, 2 and 3 (`x = 0`, `x = 1`, `x = 2`) replaced by 9223372036854775807, -9223372036854775809 and 18446744073709551616."
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-dumpTrace"
+    argument: "json"
+    argument: "trace.json"
+    argument: "-config"
+    argument: "Deadlock.cfg"
+    argument: "Deadlock.tla"
+    working_directory: "/work"
+    exit {
+      code: 11
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 11
+      }
+      outcome_class: OUTCOME_CLASS_DEADLOCK
+      counts {
+        states_generated: 3
+        distinct_states: 3
+        depth: 3
+      }
+    }
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_TOOL_OUTPUT
+      }
+      variable: "x"
+      state {
+        index: 1
+        variable {
+          key: "x"
+          value {
+            int_value: 9223372036854775807
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Next"
+          location {
+            module: "Deadlock"
+            begin_line: 9
+            begin_column: 9
+            end_line: 9
+            end_column: 27
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            big_int_value: "-9223372036854775809"
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Next"
+          location {
+            module: "Deadlock"
+            begin_line: 9
+            begin_column: 9
+            end_line: 9
+            end_column: 27
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            big_int_value: "18446744073709551616"
+          }
+        }
+      }
+    }
+  }
+  cites: "SC-00016"
+}
+vector {
+  name: "constructed.truncated"
+  note: "A report cut off inside a state message (as a killed or crashed run leaves it, though the status says 12): the converter refuses it rather than return a shorter trace."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CONSTRUCTED
+    path: "vectors/constructed/tlc-tool-output/truncated.stdout.txt"
+    derived_from: "fixtures/tlc-invariant-violated/captured/tool/stdout.txt"
+    construction: "Cut after the line `/\\ lock = TRUE` of state 3, before that message's other variables and its ENDMSG line."
+  }
+  run {
+    argument: "tlc"
+    argument: "-tool"
+    argument: "-dumpTrace"
+    argument: "json"
+    argument: "trace.json"
+    argument: "-config"
+    argument: "Counter_nolock.cfg"
+    argument: "Counter.tla"
+    working_directory: "/work"
+    exit {
+      code: 12
+    }
+  }
+  refused {
+    reason: "A message block is not closed, so state 3 and the report's end are missing."
+  }
+}

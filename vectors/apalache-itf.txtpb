@@ -1,0 +1,1869 @@
+# Conformance vectors of the converter of Apalache's Informal Trace Format (ADR-015) into
+# daidalos.trace.v0.Trace.
+#
+# Read strictly as daidalos.conformance.v0.VectorSet (proto/daidalos/conformance/v0/conformance.proto),
+# which defines when a converter passes a vector. Documents are referenced by path from the
+# repository root: captures of fixtures/ (never edited) or files under vectors/constructed/, each
+# naming the capture it was derived from and the edit. Expected traces are in written form:
+# every value canonical, variables sorted, indices from 1, meta and locations kept (D-057).
+#
+# Readings the vectors pin:
+# - `vars` gives the variables; `params` the parameters, valued from the first state, and a
+#   parameter whose value changes between states is refused; any other key of a state but
+#   `#meta` is refused. `#meta.varTypes` and `#meta.description` go to meta. No state has an
+#   action: the pinned ITF names none.
+# - `#bigint` is an integer, `#set` a set, `#tup` and a JSON array a sequence, `#map` a function,
+#   `#unserializable` an unserializable value, a plain object a record; another `#` key is refused.
+# - `loop` (0-based) gives `loop_to` (from 1). Every variable ITF lists is kept, including the
+#   auxiliaries of Apalache's temporal encoding.
+schema_version: "daidalos.conformance.v0"
+converter: CONVERTER_APALACHE_ITF
+image_id: "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8"
+vector {
+  name: "apalache-invariant-violated.plain"
+  note: "The template's Apalache contrast: `params` become the trace's parameters with the first state's values, `vars` its variables; `#bigint` integers, a `#set` of strings, `#map`s over strings that become records; `varTypes` and `description` go to meta; ITF's 0-based index becomes the position from 1."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-invariant-violated/captured/plain/files/apalache-out/violation1.itf.json"
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_ITF
+        variable_type {
+          key: "counter"
+          value: "Int"
+        }
+        variable_type {
+          key: "done"
+          value: "(Str -> Int)"
+        }
+        variable_type {
+          key: "lock"
+          value: "Bool"
+        }
+        variable_type {
+          key: "pc"
+          value: "(Str -> Str)"
+        }
+        variable_type {
+          key: "tmp"
+          value: "(Str -> Int)"
+        }
+        description: "Created by Apalache on Tue Nov 17 06:03:39 GMT 2026"
+      }
+      param {
+        key: "Increments"
+        value {
+          int_value: 2
+        }
+      }
+      param {
+        key: "Procs"
+        value {
+          set_value {
+            element {
+              string_value: "p1"
+            }
+            element {
+              string_value: "p2"
+            }
+          }
+        }
+      }
+      param {
+        key: "UseLock"
+        value {
+          bool_value: false
+        }
+      }
+      variable: "counter"
+      variable: "done"
+      variable: "lock"
+      variable: "pc"
+      variable: "tmp"
+      state {
+        index: 1
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 2
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 3
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 4
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 5
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "apalache-deadlock.plain"
+  note: "A deadlock: three states of one integer variable, no parameters."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-deadlock/captured/plain/files/apalache-out/violation0.itf.json"
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_ITF
+        variable_type {
+          key: "x"
+          value: "Int"
+        }
+        description: "Created by Apalache on Tue Nov 17 06:02:48 GMT 2026"
+      }
+      variable: "x"
+      state {
+        index: 1
+        variable {
+          key: "x"
+          value {
+            int_value: 0
+          }
+        }
+      }
+      state {
+        index: 2
+        variable {
+          key: "x"
+          value {
+            int_value: 1
+          }
+        }
+      }
+      state {
+        index: 3
+        variable {
+          key: "x"
+          value {
+            int_value: 2
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "apalache-property-violated.action-invariant"
+  note: "An action-invariant violation: two states."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-property-violated/captured/action-invariant/files/apalache-out/violation1.itf.json"
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_ITF
+        variable_type {
+          key: "x"
+          value: "Int"
+        }
+        description: "Created by Apalache on Tue Nov 17 06:04:06 GMT 2026"
+      }
+      variable: "x"
+      state {
+        index: 1
+        variable {
+          key: "x"
+          value {
+            int_value: 0
+          }
+        }
+      }
+      state {
+        index: 2
+        variable {
+          key: "x"
+          value {
+            int_value: 1
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "apalache-property-violated.temporal"
+  note: "A temporal violation. The pinned Apalache writes no `loop`; it encodes the lasso in auxiliary variables (`__InLoop`, `__saved_x`, `__temporal_t_1` and the rest), which are in `vars`. The converter keeps every variable ITF lists and sets no `loop_to`: decoding Apalache's internal encoding is not part of reading ITF."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-property-violated/captured/temporal/files/apalache-out/violation1.itf.json"
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_ITF
+        variable_type {
+          key: "__InLoop"
+          value: "Bool"
+        }
+        variable_type {
+          key: "__NeverThree_init"
+          value: "Bool"
+        }
+        variable_type {
+          key: "__saved___temporal_t_1"
+          value: "Bool"
+        }
+        variable_type {
+          key: "__saved_x"
+          value: "Int"
+        }
+        variable_type {
+          key: "__temporal_t_1"
+          value: "Bool"
+        }
+        variable_type {
+          key: "__temporal_t_1_unroll"
+          value: "Bool"
+        }
+        variable_type {
+          key: "__temporal_t_1_unroll_prev"
+          value: "Bool"
+        }
+        variable_type {
+          key: "x"
+          value: "Int"
+        }
+        description: "Created by Apalache on Tue Nov 17 06:04:20 GMT 2026"
+      }
+      variable: "__InLoop"
+      variable: "__NeverThree_init"
+      variable: "__saved___temporal_t_1"
+      variable: "__saved_x"
+      variable: "__temporal_t_1"
+      variable: "__temporal_t_1_unroll"
+      variable: "__temporal_t_1_unroll_prev"
+      variable: "x"
+      state {
+        index: 1
+        variable {
+          key: "__InLoop"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__NeverThree_init"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved___temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved_x"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "__temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll_prev"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 0
+          }
+        }
+      }
+      state {
+        index: 2
+        variable {
+          key: "__InLoop"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__NeverThree_init"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved___temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved_x"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "__temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll_prev"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 1
+          }
+        }
+      }
+      state {
+        index: 3
+        variable {
+          key: "__InLoop"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__NeverThree_init"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved___temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved_x"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "__temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll_prev"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 2
+          }
+        }
+      }
+      state {
+        index: 4
+        variable {
+          key: "__InLoop"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__NeverThree_init"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved___temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved_x"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "__temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll_prev"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 3
+          }
+        }
+      }
+      state {
+        index: 5
+        variable {
+          key: "__InLoop"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "__NeverThree_init"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved___temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved_x"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "__temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll_prev"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 3
+          }
+        }
+      }
+    }
+  }
+  cites: "D-063"
+}
+vector {
+  name: "apalache-simulate-invariant-violated.plain"
+  note: "A simulation's violation: five states."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-simulate-invariant-violated/captured/plain/files/apalache-out/violation1.itf.json"
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_ITF
+        variable_type {
+          key: "counter"
+          value: "Int"
+        }
+        variable_type {
+          key: "done"
+          value: "(Str -> Int)"
+        }
+        variable_type {
+          key: "lock"
+          value: "Bool"
+        }
+        variable_type {
+          key: "pc"
+          value: "(Str -> Str)"
+        }
+        variable_type {
+          key: "tmp"
+          value: "(Str -> Int)"
+        }
+        description: "Created by Apalache on Tue Nov 17 06:04:38 GMT 2026"
+      }
+      param {
+        key: "Increments"
+        value {
+          int_value: 2
+        }
+      }
+      param {
+        key: "Procs"
+        value {
+          set_value {
+            element {
+              string_value: "p1"
+            }
+            element {
+              string_value: "p2"
+            }
+          }
+        }
+      }
+      param {
+        key: "UseLock"
+        value {
+          bool_value: false
+        }
+      }
+      variable: "counter"
+      variable: "done"
+      variable: "lock"
+      variable: "pc"
+      variable: "tmp"
+      state {
+        index: 1
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 2
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 3
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 4
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 5
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "apalache-test-assertion-violated.plain"
+  note: "A test's violation: the prepared state and the state after the action."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-test-assertion-violated/captured/plain/files/apalache-out/violation1.itf.json"
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_ITF
+        variable_type {
+          key: "counter"
+          value: "Int"
+        }
+        variable_type {
+          key: "done"
+          value: "(Str -> Int)"
+        }
+        variable_type {
+          key: "lock"
+          value: "Bool"
+        }
+        variable_type {
+          key: "pc"
+          value: "(Str -> Str)"
+        }
+        variable_type {
+          key: "tmp"
+          value: "(Str -> Int)"
+        }
+        description: "Created by Apalache on Tue Nov 17 06:04:47 GMT 2026"
+      }
+      param {
+        key: "Increments"
+        value {
+          int_value: 2
+        }
+      }
+      param {
+        key: "Procs"
+        value {
+          set_value {
+            element {
+              string_value: "p1"
+            }
+            element {
+              string_value: "p2"
+            }
+          }
+        }
+      }
+      param {
+        key: "UseLock"
+        value {
+          bool_value: true
+        }
+      }
+      variable: "counter"
+      variable: "done"
+      variable: "lock"
+      variable: "pc"
+      variable: "tmp"
+      state {
+        index: 1
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 2
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "constructed.int-outside-int64"
+  note: "`#bigint` numerals at the int64 maximum, below its minimum and above its maximum: an int_value and two big_int_values with the numerals unchanged (SC-00016)."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CONSTRUCTED
+    path: "vectors/constructed/apalache-itf/int-outside-int64.itf.json"
+    derived_from: "fixtures/apalache-deadlock/captured/plain/files/apalache-out/violation0.itf.json"
+    construction: "The `#bigint` values \"0\", \"1\" and \"2\" of x replaced by \"9223372036854775807\", \"-9223372036854775809\" and \"18446744073709551616\"."
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_ITF
+        variable_type {
+          key: "x"
+          value: "Int"
+        }
+        description: "Created by Apalache on Tue Nov 17 06:02:48 GMT 2026"
+      }
+      variable: "x"
+      state {
+        index: 1
+        variable {
+          key: "x"
+          value {
+            int_value: 9223372036854775807
+          }
+        }
+      }
+      state {
+        index: 2
+        variable {
+          key: "x"
+          value {
+            big_int_value: "-9223372036854775809"
+          }
+        }
+      }
+      state {
+        index: 3
+        variable {
+          key: "x"
+          value {
+            big_int_value: "18446744073709551616"
+          }
+        }
+      }
+    }
+  }
+  cites: "SC-00016"
+}
+vector {
+  name: "constructed.loop"
+  note: "ADR-015's optional `loop`, the 0-based index of the state the last state loops back to, becomes `loop_to` counted from 1. The pinned Apalache does not write it."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CONSTRUCTED
+    path: "vectors/constructed/apalache-itf/loop.itf.json"
+    derived_from: "fixtures/apalache-property-violated/captured/temporal/files/apalache-out/violation1.itf.json"
+    construction: "A top-level `\"loop\": 3` added after `states`."
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_ITF
+        variable_type {
+          key: "__InLoop"
+          value: "Bool"
+        }
+        variable_type {
+          key: "__NeverThree_init"
+          value: "Bool"
+        }
+        variable_type {
+          key: "__saved___temporal_t_1"
+          value: "Bool"
+        }
+        variable_type {
+          key: "__saved_x"
+          value: "Int"
+        }
+        variable_type {
+          key: "__temporal_t_1"
+          value: "Bool"
+        }
+        variable_type {
+          key: "__temporal_t_1_unroll"
+          value: "Bool"
+        }
+        variable_type {
+          key: "__temporal_t_1_unroll_prev"
+          value: "Bool"
+        }
+        variable_type {
+          key: "x"
+          value: "Int"
+        }
+        description: "Created by Apalache on Tue Nov 17 06:04:20 GMT 2026"
+      }
+      variable: "__InLoop"
+      variable: "__NeverThree_init"
+      variable: "__saved___temporal_t_1"
+      variable: "__saved_x"
+      variable: "__temporal_t_1"
+      variable: "__temporal_t_1_unroll"
+      variable: "__temporal_t_1_unroll_prev"
+      variable: "x"
+      state {
+        index: 1
+        variable {
+          key: "__InLoop"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__NeverThree_init"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved___temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved_x"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "__temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll_prev"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 0
+          }
+        }
+      }
+      state {
+        index: 2
+        variable {
+          key: "__InLoop"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__NeverThree_init"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved___temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved_x"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "__temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll_prev"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 1
+          }
+        }
+      }
+      state {
+        index: 3
+        variable {
+          key: "__InLoop"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__NeverThree_init"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved___temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved_x"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "__temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll_prev"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 2
+          }
+        }
+      }
+      state {
+        index: 4
+        variable {
+          key: "__InLoop"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__NeverThree_init"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved___temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved_x"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "__temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll_prev"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 3
+          }
+        }
+      }
+      state {
+        index: 5
+        variable {
+          key: "__InLoop"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "__NeverThree_init"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved___temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__saved_x"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "__temporal_t_1"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "__temporal_t_1_unroll_prev"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 3
+          }
+        }
+      }
+      loop_to: 4
+    }
+  }
+}
+vector {
+  name: "constructed.unknown-hash-key"
+  note: "A `#`-key ADR-015 does not define is refused rather than guessed (devbox-setup's itf_vectors.txtpb has the same case)."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CONSTRUCTED
+    path: "vectors/constructed/apalache-itf/unknown-hash-key.itf.json"
+    derived_from: "fixtures/apalache-deadlock/captured/plain/files/apalache-out/violation0.itf.json"
+    construction: "The value of x in the second state, `{\"#bigint\": \"1\"}`, replaced by `{\"#seq\": [{\"#bigint\": \"1\"}]}`."
+  }
+  refused {
+    reason: "`#seq` is not a key of ITF."
+  }
+}

@@ -18,6 +18,7 @@ superseded_by: []
 anchored_by:
   - "trace-schema"
   - "counterexample-schema"
+  - "converter-vectors-schema"
 authorship: agent
 assistant: claude-fable-5-1
 ---

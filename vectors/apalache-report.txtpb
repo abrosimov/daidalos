@@ -1,0 +1,471 @@
+# Conformance vectors of the outcome reader of Apalache: stdout and the run's arguments, exit status
+# and deadline into daidalos.evidence.v0.ObservedOutcome.
+#
+# Read strictly as daidalos.conformance.v0.VectorSet (proto/daidalos/conformance/v0/conformance.proto),
+# which defines when a converter passes a vector. Documents are referenced by path from the
+# repository root: captures of fixtures/ (never edited) or files under vectors/constructed/, each
+# naming the capture it was derived from and the edit. Expected traces are in written form:
+# every value canonical, variables sorted, indices from 1, meta and locations kept (D-057).
+#
+# Readings the vectors pin (D-063, REQ-00031):
+# - `The outcome is: NoError` is HOLDS; `The outcome is: ExecutionsTooShort` is HOLDS with the
+#   message `ExecutionsTooShort`; `Type checker [OK]` is TYPECHECKS; `Found a deadlock.` DEADLOCK;
+#   `Found a violation of the postcondition.` ASSERTION_VIOLATED; `action invariant N` and
+#   `trace invariant N violated.` PROPERTY_VIOLATED; `state invariant N violated.` is
+#   PROPERTY_VIOLATED when the arguments carry `--temporal` and the report `Found M temporal
+#   properties`, INVARIANT_VIOLATED otherwise; any other report with a non-zero exit is ERROR.
+# - A property is named only when the argument the report's number refers to lists exactly one:
+#   `--inv` for an invariant, `--temporal` for a temporal property, the test's assertion operator.
+# - Apalache reports no state counts. `message` is, for ERROR, the first entry logged at level E
+#   (the line carrying `E@` and the unmarked lines before it back to the previous marked line),
+#   each line trimmed and its marker removed, blank lines dropped, joined by a newline, with the
+#   working directory removed from absolute paths.
+schema_version: "daidalos.conformance.v0"
+converter: CONVERTER_APALACHE_REPORT
+image_id: "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8"
+vector {
+  name: "apalache-holds.plain"
+  note: "A bounded check that holds: `The outcome is: NoError` with exit 0."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-holds/captured/plain/stdout.txt"
+  }
+  run {
+    argument: "apalache"
+    argument: "check"
+    argument: "--cinit=CInit"
+    argument: "--inv=MutualExclusion"
+    argument: "--length=18"
+    argument: "ApaCounterMin.tla"
+    working_directory: "/work"
+    exit {
+      code: 0
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 0
+      }
+      outcome_class: OUTCOME_CLASS_HOLDS
+    }
+  }
+}
+vector {
+  name: "apalache-no-deadlock.plain"
+  note: "Under `--no-deadlock` every execution is shorter than the bound: `The outcome is: ExecutionsTooShort` with exit 0 is HOLDS, and the outcome's name is kept as the message (D-063)."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-no-deadlock/captured/plain/stdout.txt"
+  }
+  run {
+    argument: "apalache"
+    argument: "check"
+    argument: "--no-deadlock"
+    argument: "--length=5"
+    argument: "ApaDeadlock.tla"
+    working_directory: "/work"
+    exit {
+      code: 0
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 0
+      }
+      outcome_class: OUTCOME_CLASS_HOLDS
+      message: "ExecutionsTooShort"
+    }
+  }
+  cites: "D-063"
+}
+vector {
+  name: "apalache-simulate-holds.plain"
+  note: "A simulation that holds."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-simulate-holds/captured/plain/stdout.txt"
+  }
+  run {
+    argument: "apalache"
+    argument: "simulate"
+    argument: "--cinit=CInit"
+    argument: "--inv=MutualExclusion"
+    argument: "--length=10"
+    argument: "--max-run=5"
+    argument: "ApaCounterMin.tla"
+    working_directory: "/work"
+    exit {
+      code: 0
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 0
+      }
+      outcome_class: OUTCOME_CLASS_HOLDS
+    }
+  }
+}
+vector {
+  name: "apalache-test-holds.plain"
+  note: "A test that holds."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-test-holds/captured/plain/stdout.txt"
+  }
+  run {
+    argument: "apalache"
+    argument: "test"
+    argument: "--cinit=CInit"
+    argument: "ApaCounterMin.tla"
+    argument: "TestBefore"
+    argument: "TestAction"
+    argument: "TestAssertion"
+    working_directory: "/work"
+    exit {
+      code: 0
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 0
+      }
+      outcome_class: OUTCOME_CLASS_HOLDS
+    }
+  }
+}
+vector {
+  name: "apalache-typechecks.plain"
+  note: "`Type checker [OK]` with exit 0."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-typechecks/captured/plain/stdout.txt"
+  }
+  run {
+    argument: "apalache"
+    argument: "typecheck"
+    argument: "ApaCounterMin.tla"
+    working_directory: "/work"
+    exit {
+      code: 0
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 0
+      }
+      outcome_class: OUTCOME_CLASS_TYPECHECKS
+    }
+  }
+}
+vector {
+  name: "apalache-invariant-violated.plain"
+  note: "`state invariant 0 violated.` with one invariant in `--inv`: the invariant is named, as REQ-00031 allows when exactly one is listed."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-invariant-violated/captured/plain/stdout.txt"
+  }
+  run {
+    argument: "apalache"
+    argument: "check"
+    argument: "--cinit=CInitNoLock"
+    argument: "--inv=MutualExclusion"
+    argument: "--length=10"
+    argument: "ApaCounterMin.tla"
+    working_directory: "/work"
+    exit {
+      code: 12
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 12
+      }
+      outcome_class: OUTCOME_CLASS_INVARIANT_VIOLATED
+      named: "MutualExclusion"
+    }
+  }
+  cites: "REQ-00031"
+}
+vector {
+  name: "apalache-simulate-invariant-violated.plain"
+  note: "The same in a simulation."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-simulate-invariant-violated/captured/plain/stdout.txt"
+  }
+  run {
+    argument: "apalache"
+    argument: "simulate"
+    argument: "--cinit=CInitNoLock"
+    argument: "--inv=MutualExclusion"
+    argument: "--length=10"
+    argument: "--max-run=20"
+    argument: "ApaCounterMin.tla"
+    working_directory: "/work"
+    exit {
+      code: 12
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 12
+      }
+      outcome_class: OUTCOME_CLASS_INVARIANT_VIOLATED
+      named: "MutualExclusion"
+    }
+  }
+  cites: "REQ-00031"
+}
+vector {
+  name: "mutation-second-property-apalache.plain"
+  note: "Two invariants in `--inv` and `state invariant 0 violated.`: Apalache numbers the invariant instead of naming it, so none is named (SC-00031)."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/mutation-second-property-apalache/captured/plain/stdout.txt"
+  }
+  run {
+    argument: "apalache"
+    argument: "check"
+    argument: "--cinit=CInitNoLock"
+    argument: "--inv=LockNeverTaken,MutualExclusion"
+    argument: "--length=10"
+    argument: "ApaCounterMin.tla"
+    working_directory: "/work"
+    exit {
+      code: 12
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 12
+      }
+      outcome_class: OUTCOME_CLASS_INVARIANT_VIOLATED
+    }
+  }
+  cites: "REQ-00031"
+  cites: "SC-00031"
+}
+vector {
+  name: "apalache-property-violated.temporal"
+  note: "A temporal violation printed as `state invariant 0 violated.`: `--temporal` with `Found 1 temporal properties` makes it PROPERTY_VIOLATED, and the one temporal property listed is named (D-063)."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-property-violated/captured/temporal/stdout.txt"
+  }
+  run {
+    argument: "apalache"
+    argument: "check"
+    argument: "--temporal=NeverThree"
+    argument: "--length=5"
+    argument: "ApaSteps.tla"
+    working_directory: "/work"
+    exit {
+      code: 12
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 12
+      }
+      outcome_class: OUTCOME_CLASS_PROPERTY_VIOLATED
+      named: "NeverThree"
+    }
+  }
+  cites: "D-063"
+  cites: "REQ-00031"
+}
+vector {
+  name: "apalache-property-violated.action-invariant"
+  note: "`action invariant 0 violated.` is PROPERTY_VIOLATED; one invariant is listed, so it is named."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-property-violated/captured/action-invariant/stdout.txt"
+  }
+  run {
+    argument: "apalache"
+    argument: "check"
+    argument: "--inv=NeverMoves"
+    argument: "--length=5"
+    argument: "ApaSteps.tla"
+    working_directory: "/work"
+    exit {
+      code: 12
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 12
+      }
+      outcome_class: OUTCOME_CLASS_PROPERTY_VIOLATED
+      named: "NeverMoves"
+    }
+  }
+  cites: "REQ-00031"
+}
+vector {
+  name: "apalache-property-violated.trace-invariant"
+  note: "`trace invariant 0 violated.` is PROPERTY_VIOLATED; one invariant is listed, so it is named."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-property-violated/captured/trace-invariant/stdout.txt"
+  }
+  run {
+    argument: "apalache"
+    argument: "check"
+    argument: "--inv=ShortHistory"
+    argument: "--length=5"
+    argument: "ApaSteps.tla"
+    working_directory: "/work"
+    exit {
+      code: 12
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 12
+      }
+      outcome_class: OUTCOME_CLASS_PROPERTY_VIOLATED
+      named: "ShortHistory"
+    }
+  }
+  cites: "REQ-00031"
+}
+vector {
+  name: "apalache-deadlock.plain"
+  note: "`Found a deadlock.`: no property is named."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-deadlock/captured/plain/stdout.txt"
+  }
+  run {
+    argument: "apalache"
+    argument: "check"
+    argument: "--length=5"
+    argument: "ApaDeadlock.tla"
+    working_directory: "/work"
+    exit {
+      code: 12
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 12
+      }
+      outcome_class: OUTCOME_CLASS_DEADLOCK
+    }
+  }
+}
+vector {
+  name: "apalache-test-assertion-violated.plain"
+  note: "`Found a violation of the postcondition.` in a test: the test's one assertion operator is named."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-test-assertion-violated/captured/plain/stdout.txt"
+  }
+  run {
+    argument: "apalache"
+    argument: "test"
+    argument: "--cinit=CInit"
+    argument: "ApaCounterTest.tla"
+    argument: "TestBefore"
+    argument: "TestAction"
+    argument: "TestAssertionByTwo"
+    working_directory: "/work"
+    exit {
+      code: 12
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 12
+      }
+      outcome_class: OUTCOME_CLASS_ASSERTION_VIOLATED
+      named: "TestAssertionByTwo"
+    }
+  }
+  cites: "REQ-00031"
+}
+vector {
+  name: "apalache-parse-error.syntax"
+  note: "A syntax error exits 255, not 150 (D-063); the message is the first entry logged at level E, its lines trimmed, blank lines dropped, `/work/` made relative."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-parse-error/captured/syntax/stdout.txt"
+  }
+  run {
+    argument: "apalache"
+    argument: "check"
+    argument: "--length=1"
+    argument: "ApaBroken.tla"
+    working_directory: "/work"
+    exit {
+      code: 255
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 255
+      }
+      outcome_class: OUTCOME_CLASS_ERROR
+      message: "Parsing error: Syntax errors:\n*** Errors: 1\nIn module ApaBroken\nCould not parse module ApaBroken from file ApaBroken.tla"
+    }
+  }
+  cites: "D-063"
+}
+vector {
+  name: "apalache-timeout.plain"
+  note: "The deadline stopped Apalache: a timeout, nothing else read."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/apalache-timeout/captured/plain/stdout.txt"
+  }
+  run {
+    argument: "apalache"
+    argument: "check"
+    argument: "--cinit=CInit"
+    argument: "--inv=MutualExclusion"
+    argument: "--length=400"
+    argument: "ApaCounterMin.tla"
+    working_directory: "/work"
+    exit {
+      code: 143
+    }
+    deadline_reached: true
+  }
+  converted {
+    outcome {
+      timed_out: true
+    }
+  }
+  cites: "D-063"
+}

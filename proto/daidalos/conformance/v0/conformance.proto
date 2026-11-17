@@ -1,0 +1,189 @@
+// The conformance vectors of the converters: per converter, one file of pairs
+// "native document -> message" under `vectors/` at the repository root,
+// written by people in the text format of protobuf. Each pair is a document a
+// pinned tool wrote (a capture of `fixtures/`, referenced by path) or a
+// document constructed for a case no capture shows, and the message the
+// converter must produce from it, or the statement that it must refuse it. A
+// tool pin that changes a document so that a vector no longer passes is caught
+// before it corrupts a record (D-030, D-047).
+// ariadne-kadmou[converter-vectors-schema|implements|kadmos://oikos/requirements/2026/11/REQ-00038-keep-every-expected-violations-counterexample-and-compare-it-structurally.md]
+//
+// Definitions.
+//
+// Converter: the code that reads one native format of one tool into a
+// message of the daidalos packages: an outcome reader yields a
+// daidalos.evidence.v0.ObservedOutcome from a run's exit status and report,
+// a trace converter a daidalos.trace.v0.Trace from a trace document; TLC's
+// `-tool` output yields both.
+//
+// Conformance vector: one ConverterVector: the converter's inputs (documents
+// and, for an outcome reader, the facts of the run) and its expected result.
+//
+// Passing. A converter passes a vector exactly when, given the vector's
+// documents and run:
+//
+//   - `converted`: it succeeds, and each message it yields equals the
+//     expected one as a protobuf message (`proto.Equal`), field for field. An
+//     expected trace is written as a writer writes a trace (daidalos.trace.v0,
+//     "Canonical form of a trace"): every value canonical, variable names
+//     sorted, `index` from 1, with `meta` and action locations kept, so the
+//     comparison checks those two as well. An absent `trace` means the
+//     converter yields no trace; an absent `outcome` means the converter is a
+//     trace converter and yields no outcome.
+//   - `refused`: it fails with an error and yields no message. The error's
+//     text is not compared.
+//   - `absent`: the run wrote no document of the converter's format, and the
+//     caller must not run the converter nor treat the absence as a failure.
+//
+// Documents. Every path is relative to the repository root. A captured
+// document is a file under `fixtures/<fixture>/captured/<run>/`, byte for
+// byte as the capture program copied it, never edited. A constructed
+// document lies under `vectors/constructed/` and names the capture it was
+// derived from and the edit that made it; a document with no capture to start
+// from says so. The vector set reads every document as bytes; its text is not
+// copied into the set.
+syntax = "proto3";
+
+package daidalos.conformance.v0;
+
+import "daidalos/evidence/v0/run_record.proto";
+import "daidalos/trace/v0/trace.proto";
+
+option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/conformance/v0;conformancev0";
+
+// The vectors of one converter: one file `vectors/<converter>.txtpb`.
+message VectorSet {
+  // The package this message belongs to, `daidalos.conformance.v0`.
+  string schema_version = 1;
+  Converter converter = 2;
+  // The id of the image the captured documents came from, as
+  // `fixtures/image.json` names it.
+  string image_id = 3;
+  // The vectors, each name unique within the set, in the order the set's file
+  // lists them.
+  repeated ConverterVector vector = 4;
+}
+
+// A converter of one native format.
+enum Converter {
+  CONVERTER_UNSPECIFIED = 0;
+  // TLC's `-tool` output on stdout: the observed outcome and, when the report
+  // prints one behaviour, its trace.
+  CONVERTER_TLC_TOOL_OUTPUT = 1;
+  // TLC's `-dumpTrace json` file: the trace.
+  CONVERTER_TLC_DUMP_TRACE_JSON = 2;
+  // TLC's trace-exploration module `*_TTrace_*.tla` (`-generateSpecTE`): the
+  // trace.
+  CONVERTER_TLC_TTRACE = 3;
+  // Apalache's Informal Trace Format file `*.itf.json` (ADR-015): the trace.
+  CONVERTER_APALACHE_ITF = 4;
+  // Apalache's report on stdout: the observed outcome.
+  CONVERTER_APALACHE_REPORT = 5;
+  // tlapm's report on stdout and stderr: the observed outcome.
+  CONVERTER_TLAPM_REPORT = 6;
+}
+
+// One pair "documents -> expected result".
+message ConverterVector {
+  // Unique within the set: `<fixture>.<run>` for a captured document,
+  // `constructed.<what>` for a constructed one.
+  string name = 1;
+  // What the vector shows, in one or two sentences.
+  string note = 2;
+  // The converter's inputs, each by its role; at least one.
+  repeated Document document = 3;
+  // The facts of the run an outcome reader reads besides the report. Absent
+  // for a trace converter, which reads its document alone.
+  Run run = 4;
+  oneof expectation {
+    Conversion converted = 5;
+    Refusal refused = 6;
+    Absence absent = 7;
+  }
+  // The handles of the notes whose reading the vector pins (`D-063`,
+  // `SC-00016`, `REQ-00031`), for a reader who wants the reason; none is
+  // required.
+  repeated string cites = 8;
+}
+
+// One input document.
+message Document {
+  DocumentRole role = 1;
+  Origin origin = 2;
+  // The document's file, relative to the repository root.
+  string path = 3;
+  // For a constructed document: the captured file it was derived from;
+  // empty when no capture was a starting point.
+  string derived_from = 4;
+  // For a constructed document: the edit that made it from `derived_from`,
+  // or how it was written, in one or two sentences.
+  string construction = 5;
+}
+
+// What a document is to the converter.
+enum DocumentRole {
+  DOCUMENT_ROLE_UNSPECIFIED = 0;
+  // The tool's standard output.
+  DOCUMENT_ROLE_STDOUT = 1;
+  // The tool's standard error.
+  DOCUMENT_ROLE_STDERR = 2;
+  // A trace file the tool wrote: the `-dumpTrace json` file, the TTrace
+  // module, the ITF file.
+  DOCUMENT_ROLE_TRACE = 3;
+  // A module of the model, which the TLC outcome reader reads to name an
+  // assumption TLC reports by its location (D-063).
+  DOCUMENT_ROLE_MODULE = 4;
+  // The capture's `run.json`, cited for a vector whose expectation is
+  // `absent` as the evidence that the run wrote no document; not an input.
+  DOCUMENT_ROLE_CAPTURE_RECORD = 5;
+}
+
+// Where a document came from.
+enum Origin {
+  ORIGIN_UNSPECIFIED = 0;
+  // A pinned tool wrote it: a file of `fixtures/`.
+  ORIGIN_CAPTURED = 1;
+  // Written for the vector, under `vectors/constructed/`.
+  ORIGIN_CONSTRUCTED = 2;
+}
+
+// The facts of the run an outcome reader is given with the report.
+message Run {
+  // The entrypoint the run replaced the image's with, as `fixture.json`
+  // records it; empty for a run through the image's entrypoint, which injects
+  // the documented defaults (`--strict` for tlapm among them).
+  string entrypoint = 1;
+  // The arguments given to the entrypoint, the verifier's name first, as
+  // `fixture.json` records them. The Apalache reader reads `--inv`,
+  // `--temporal` and the test's operators here; the tlapm reader reads
+  // `--strict`.
+  repeated string argument = 2;
+  // The directory the tool ran in; an absolute path under it in a message is
+  // made relative to it.
+  string working_directory = 3;
+  // How the process ended, as the capture records it.
+  daidalos.evidence.v0.ExitStatus exit = 4;
+  // True when the caller's deadline stopped the tool. The outcome is then a
+  // timeout whatever the exit status and the report say (D-063).
+  bool deadline_reached = 5;
+}
+
+// The messages a converter must yield.
+message Conversion {
+  // The observed outcome, for an outcome reader.
+  daidalos.evidence.v0.ObservedOutcome outcome = 1;
+  // The trace, in written form.
+  daidalos.trace.v0.Trace trace = 2;
+}
+
+// The converter must refuse the document.
+message Refusal {
+  // Why, in one sentence.
+  string reason = 1;
+}
+
+// The run wrote no document of the converter's format.
+message Absence {
+  // Why, in one sentence.
+  string reason = 1;
+}

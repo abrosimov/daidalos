@@ -1,0 +1,119 @@
+// A vector: a scenario derived from the trace of a witness check that declares
+// `project` (daidalos.model.v0.Projection), written by the judge under
+// `.build/` as protobuf JSON in the stable layout of daidalos.trace.v0, and
+// read by the projects that turn scenarios into tests of an implementation.
+// ariadne-kadmou[vector-schema|implements|kadmos://oikos/requirements/2026/10/REQ-00019-run-declared-checks-and-judge-their-outcomes.md]
+//
+// Definition. Vector: one behaviour of a model, reduced to what an
+// implementation can be driven with and observed by: the situation it starts
+// in, the events that drive it one step at a time, what is observable after
+// each step and at the end, why the behaviour matters, the claims it bears
+// on, and where it came from.
+//
+// From the trace to the vector. The trace is the witness's counterexample in
+// daidalos.trace.v0 form, states 1 to n. With the check's projection
+// {event_var, observation_var, hide}:
+//
+//   situation           = state 1's value of observation_var
+//   step[k], k = 1..n-1 = {event: state k+1's value of event_var,
+//                          observation: state k+1's value of observation_var}
+//   observable_outcome  = the last step's observation; for a trace of one
+//                         state, which has no step, the situation
+//
+// State 1's value of event_var is not carried: no event led into the initial
+// state. No other variable appears in a vector, so no variable `hide` names
+// can appear in one either; `hide` documents which variables the author
+// deliberately left unobserved. Every value is in the canonical form of
+// daidalos.trace.v0.
+//
+// A lasso. A trace of a temporal property's violation is a lasso: states 1 to
+// n, then a return to state `loop_to` (or, when `stuttering`, the last state
+// repeated for ever). A vector has no loop field. It carries the lasso
+// unrolled once, as a finite behaviour an implementation can be driven
+// through: after the steps from states 2 to n, one further step whose event
+// and observation are those of state `loop_to` (of state n when stuttering).
+// The last step's observation then equals the observation of the state the
+// cycle returns to, and `rationale` says that the behaviour repeats from
+// there. A field that marks the step the cycle returns to can be added later
+// without breaking this package, if a consumer needs to tell a lasso from a
+// finite behaviour by reading the message rather than the rationale.
+//
+// Generalised from nomos's nomos.hosting.v1.HostingVector (nomos ae838bb,
+// proto/nomos/hosting/v1/conformance.proto): its Observation and Event
+// messages and their enumerations (EventKind, Phase and the rest) are nomos's
+// vocabulary and stay there; here an event and an observation are the
+// model's own values, and nomos projects a Vector onto its own types.
+// HostingVector's fields map so:
+//
+//   name               -> name
+//   situation          -> situation, a Value
+//   stimulus           -> stimulus
+//   steps              -> step; Step.event and Step.observation are Values
+//   observable_outcome -> observable_outcome, a Value
+//   rationale          -> rationale
+//   claim_refs         -> claim_ref
+//   provenance         -> provenance, daidalos.evidence.v0.Provenance:
+//                         model, config, sources and tool_sha256 as model,
+//                         config, source and tool.sha256; witness_module as
+//                         module; witness_operator by the check's id, whose
+//                         check names the operator through its configuration
+//
+// Added: the schema version.
+syntax = "proto3";
+
+package daidalos.vector.v0;
+
+import "daidalos/evidence/v0/provenance.proto";
+import "daidalos/trace/v0/trace.proto";
+
+option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/vector/v0;vectorv0";
+
+// One scenario, derived from one witness check's trace.
+message Vector {
+  // The package this message belongs to, `daidalos.vector.v0`, so that a
+  // vector file names its own schema when a later version migrates it.
+  string schema_version = 1;
+  // The witness check's id, which names the file.
+  string name = 2;
+  // The observation in the initial state: what holds before the first event.
+  daidalos.trace.v0.Value situation = 3;
+  // How a consumer drives the implementation through the vector, in one or two
+  // sentences: the events in step order, each compared with its observation.
+  // Written by the writer from the check; the same text for every vector of
+  // one model unless the check's notes say otherwise.
+  string stimulus = 4;
+  // The steps in order, the first being the step out of the initial state.
+  // Empty only for a trace of one state.
+  repeated Step step = 5;
+  // What is observable at the end: equal to the last step's observation, or to
+  // the situation when there is no step.
+  daidalos.trace.v0.Value observable_outcome = 6;
+  // Why the behaviour matters, in prose: the witness check's claim, and, for a
+  // lasso, the step from which the behaviour repeats.
+  string rationale = 7;
+  // The claims the behaviour bears on, in the order the check lists them.
+  repeated ClaimReference claim_ref = 8;
+  // Where the trace came from: the model, the check, the sources and the tool.
+  daidalos.evidence.v0.Provenance provenance = 9;
+}
+
+// One step of the behaviour: the event that drives it and what is observable
+// after it.
+message Step {
+  // The value of the projection's event variable in the state the step leads
+  // to.
+  daidalos.trace.v0.Value event = 1;
+  // The value of the projection's observation variable in that state.
+  daidalos.trace.v0.Value observation = 2;
+}
+
+// A claim the vector bears on.
+message ClaimReference {
+  // The document that states the claim: a `kadmos://` address where the
+  // repository has a kadmos vault, otherwise a repository-relative path or a
+  // URL, in the form of the manifest's `notes`.
+  string document = 1;
+  // The claim within the document: a construct's name of the manifest, an
+  // invariant's handle (`INV-00034`) or a heading.
+  string invariant = 2;
+}
