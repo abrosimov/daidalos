@@ -1,0 +1,305 @@
+# Conformance vectors of the outcome reader of tlapm: stdout, stderr and the run's arguments, exit
+# status and deadline into daidalos.evidence.v0.ObservedOutcome. tlapm's report carries no TLA+
+# value, so SC-00016 has no case here.
+#
+# Read strictly as daidalos.conformance.v0.VectorSet (proto/daidalos/conformance/v0/conformance.proto),
+# which defines when a converter passes a vector. Documents are referenced by path from the
+# repository root: captures of fixtures/ (never edited) or files under vectors/constructed/, each
+# naming the capture it was derived from and the edit. Expected traces are in written form:
+# every value canonical, variables sorted, indices from 1, meta and locations kept (D-057).
+#
+# Readings the vectors pin (D-063):
+# - Exit 0 with `[INFO]: All N obligations proved.` on stderr is PROVED; exit 0 without it is
+#   UNREAD. Any other exit is ERROR: 10, 11 and 12 under `--strict`, 3 without it or on a parse
+#   error.
+# - `message`, for ERROR, is the first `[ERROR]:` entry: the text after the prefix and its
+#   continuation lines up to the next `File "` line, each trimmed, joined by a newline; with no
+#   such entry, the first line starting `Error: `, without the prefix.
+# - A reached deadline gives `timed_out` with no exit and no class, whatever tlapm exited with.
+# - tlapm reports no state counts and names no property.
+schema_version: "daidalos.conformance.v0"
+converter: CONVERTER_TLAPM_REPORT
+image_id: "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8"
+vector {
+  name: "tlapm-proved.plain"
+  note: "Every obligation proved: exit 0 and `[INFO]: All 35 obligations proved.` on stderr."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-proved/captured/plain/stdout.txt"
+  }
+  document {
+    role: DOCUMENT_ROLE_STDERR
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-proved/captured/plain/stderr.txt"
+  }
+  run {
+    argument: "tlapm"
+    argument: "Counter_proof.tla"
+    working_directory: "/work"
+    exit {
+      code: 0
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 0
+      }
+      outcome_class: OUTCOME_CLASS_PROVED
+    }
+  }
+}
+vector {
+  name: "tlapm-obligation-failed.plain"
+  note: "A failed obligation under the entrypoint's `--strict`: exit 10, ERROR, the first `[ERROR]:` entry as the message."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-obligation-failed/captured/plain/stdout.txt"
+  }
+  document {
+    role: DOCUMENT_ROLE_STDERR
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-obligation-failed/captured/plain/stderr.txt"
+  }
+  run {
+    argument: "tlapm"
+    argument: "Fails.tla"
+    working_directory: "/work"
+    exit {
+      code: 10
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 10
+      }
+      outcome_class: OUTCOME_CLASS_ERROR
+      message: "Could not prove or check:\n1 + 1 = 3"
+    }
+  }
+}
+vector {
+  name: "tlapm-obligation-failed.raw-no-strict"
+  note: "The same without `--strict`: tlapm exits 3, not 0; still ERROR with the same message (D-063)."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-obligation-failed/captured/raw-no-strict/stdout.txt"
+  }
+  document {
+    role: DOCUMENT_ROLE_STDERR
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-obligation-failed/captured/raw-no-strict/stderr.txt"
+  }
+  run {
+    entrypoint: "/opt/daidalos/tlapm/home/bin/tlapm"
+    argument: "Fails.tla"
+    working_directory: "/work"
+    exit {
+      code: 3
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 3
+      }
+      outcome_class: OUTCOME_CLASS_ERROR
+      message: "Could not prove or check:\n1 + 1 = 3"
+    }
+  }
+  cites: "D-063"
+}
+vector {
+  name: "tlapm-incomplete.omitted"
+  note: "An omitted proof step: exit 11, although the last line says all 0 obligations were proved."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-incomplete/captured/omitted/stdout.txt"
+  }
+  document {
+    role: DOCUMENT_ROLE_STDERR
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-incomplete/captured/omitted/stderr.txt"
+  }
+  run {
+    argument: "tlapm"
+    argument: "Omitted.tla"
+    working_directory: "/work"
+    exit {
+      code: 11
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 11
+      }
+      outcome_class: OUTCOME_CLASS_ERROR
+      message: "Proof incomplete in module \"Omitted\": 0 missing, 1 omitted proof step(s)."
+    }
+  }
+}
+vector {
+  name: "tlapm-incomplete.missing"
+  note: "A missing proof: exit 11."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-incomplete/captured/missing/stdout.txt"
+  }
+  document {
+    role: DOCUMENT_ROLE_STDERR
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-incomplete/captured/missing/stderr.txt"
+  }
+  run {
+    argument: "tlapm"
+    argument: "Missing.tla"
+    working_directory: "/work"
+    exit {
+      code: 11
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 11
+      }
+      outcome_class: OUTCOME_CLASS_ERROR
+      message: "Proof incomplete in module \"Missing\": 1 missing, 0 omitted proof step(s)."
+    }
+  }
+}
+vector {
+  name: "tlapm-no-obligation.plain"
+  note: "No obligation for the selected target: exit 12."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-no-obligation/captured/plain/stdout.txt"
+  }
+  document {
+    role: DOCUMENT_ROLE_STDERR
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-no-obligation/captured/plain/stderr.txt"
+  }
+  run {
+    argument: "tlapm"
+    argument: "--line"
+    argument: "1"
+    argument: "Proved.tla"
+    working_directory: "/work"
+    exit {
+      code: 12
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 12
+      }
+      outcome_class: OUTCOME_CLASS_ERROR
+      message: "No proof obligation found for the selected target."
+    }
+  }
+}
+vector {
+  name: "tlapm-parse-error.plain"
+  note: "A parse error exits 3, the code of a failed obligation without `--strict`; with no `[ERROR]:` entry the message is the `Error:` line."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-parse-error/captured/plain/stdout.txt"
+  }
+  document {
+    role: DOCUMENT_ROLE_STDERR
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-parse-error/captured/plain/stderr.txt"
+  }
+  run {
+    argument: "tlapm"
+    argument: "BrokenProof.tla"
+    working_directory: "/work"
+    exit {
+      code: 3
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 3
+      }
+      outcome_class: OUTCOME_CLASS_ERROR
+      message: "Could not parse \"./BrokenProof.tla\" successfully."
+    }
+  }
+  cites: "D-063"
+}
+vector {
+  name: "tlapm-timeout.plain"
+  note: "The deadline stopped tlapm, which then exited 3 with `Unix.EINTR`: a timeout, from the deadline and not from the code (D-063)."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-timeout/captured/plain/stdout.txt"
+  }
+  document {
+    role: DOCUMENT_ROLE_STDERR
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-timeout/captured/plain/stderr.txt"
+  }
+  run {
+    argument: "tlapm"
+    argument: "--stretch"
+    argument: "100"
+    argument: "Slow.tla"
+    working_directory: "/work"
+    exit {
+      code: 3
+    }
+    deadline_reached: true
+  }
+  converted {
+    outcome {
+      timed_out: true
+    }
+  }
+  cites: "D-063"
+}
+vector {
+  name: "constructed.no-summary"
+  note: "Exit 0 without the `All N obligations proved.` line: the status and the report disagree, so the class is UNREAD."
+  document {
+    role: DOCUMENT_ROLE_STDOUT
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlapm-proved/captured/plain/stdout.txt"
+  }
+  document {
+    role: DOCUMENT_ROLE_STDERR
+    origin: ORIGIN_CONSTRUCTED
+    path: "vectors/constructed/tlapm-report/no-summary.stderr.txt"
+    derived_from: "fixtures/tlapm-proved/captured/plain/stderr.txt"
+    construction: "The line `[INFO]: All 35 obligations proved.` removed."
+  }
+  run {
+    argument: "tlapm"
+    argument: "Counter_proof.tla"
+    working_directory: "/work"
+    exit {
+      code: 0
+    }
+  }
+  converted {
+    outcome {
+      exit {
+        code: 0
+      }
+      outcome_class: OUTCOME_CLASS_UNREAD
+    }
+  }
+}

@@ -17,7 +17,7 @@ depends_on:
   - "[[WS-00015-fixtures-captured-from-the-pinned-builds]]"
   - "[[WS-00008-the-trace-evidence-and-journal-schemas]]"
 agent: "api-designer"
-status: planned
+status: done
 supersedes: []
 superseded_by: []
 authorship: agent

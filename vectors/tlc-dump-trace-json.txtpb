@@ -1,0 +1,5805 @@
+# Conformance vectors of the converter of TLC's -dumpTrace json file into daidalos.trace.v0.Trace.
+#
+# Read strictly as daidalos.conformance.v0.VectorSet (proto/daidalos/conformance/v0/conformance.proto),
+# which defines when a converter passes a vector. Documents are referenced by path from the
+# repository root: captures of fixtures/ (never edited) or files under vectors/constructed/, each
+# naming the capture it was derived from and the edit. Expected traces are in written form:
+# every value canonical, variables sorted, indices from 1, meta and locations kept (D-057).
+#
+# Readings the vectors pin:
+# - `vars` gives the variables and `counterexample.state` the states, numbered from 1. An action
+#   entry [[i, s_i], a, [i+1, s_i+1]] gives state i+1 its action: `name`, `location`, and the
+#   parameters from `context`; the initial state has none. The embedded states must equal the
+#   state list, or the document is refused.
+# - A last entry from the last state n to itself sets `stuttering`; one to an earlier state k sets
+#   `loop_to: k`. Any other edge is refused.
+# - Values have JSON's types only: number to integer, string to string, true/false to Boolean,
+#   array to sequence, object to record. TLC's JSON writes model values as strings, sets as
+#   arrays and functions as objects (tlaplus/tlaplus#1467), so a trace from this converter does not
+#   equal the -tool trace of the same run when the model has model values, sets or functions.
+schema_version: "daidalos.conformance.v0"
+converter: CONVERTER_TLC_DUMP_TRACE_JSON
+image_id: "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8"
+vector {
+  name: "tlc-invariant-violated.tool"
+  note: "The template's contrast: five states, each later one with the action, its location and `self` from `context`. TLC's JSON writes the model values p1 and p2 as strings, so the process maps become records over strings and `self` a string."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-invariant-violated/captured/tool/files/trace.json"
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_DUMP_TRACE_JSON
+      }
+      variable: "counter"
+      variable: "done"
+      variable: "lock"
+      variable: "pc"
+      variable: "tmp"
+      state {
+        index: 1
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 4
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 5
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "tlc-invariant-violated-initial.tool"
+  note: "A violation in the initial state: one state and no action entry."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-invariant-violated-initial/captured/tool/files/trace.json"
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_DUMP_TRACE_JSON
+      }
+      variable: "x"
+      state {
+        index: 1
+        variable {
+          key: "x"
+          value {
+            int_value: 0
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "tlc-property-violated-initial.tool"
+  note: "A state-level property false in the initial state: one state."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-property-violated-initial/captured/tool/files/trace.json"
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_DUMP_TRACE_JSON
+      }
+      variable: "x"
+      state {
+        index: 1
+        variable {
+          key: "x"
+          value {
+            int_value: 0
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "tlc-deadlock.tool"
+  note: "A deadlock: three states of one integer variable."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-deadlock/captured/tool/files/trace.json"
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_DUMP_TRACE_JSON
+      }
+      variable: "x"
+      state {
+        index: 1
+        variable {
+          key: "x"
+          value {
+            int_value: 0
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Next"
+          location {
+            module: "Deadlock"
+            begin_line: 9
+            begin_column: 9
+            end_line: 9
+            end_column: 27
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 1
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Next"
+          location {
+            module: "Deadlock"
+            begin_line: 9
+            begin_column: 9
+            end_line: 9
+            end_column: 27
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            int_value: 2
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "tlc-property-violated-action.tool"
+  note: "An action property: thirteen states."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-property-violated-action/captured/tool/files/trace.json"
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_DUMP_TRACE_JSON
+      }
+      variable: "counter"
+      variable: "done"
+      variable: "lock"
+      variable: "pc"
+      variable: "tmp"
+      state {
+        index: 1
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 4
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Write"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 5
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Write"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 6
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Write"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 7
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Write"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 8
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 9
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 10
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 11
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Write"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 12
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 2
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 13
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 2
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "tlc-property-violated-temporal.tool"
+  note: "A stuttering lasso: the last action entry leads from state 18 back to state 18, which sets `stuttering` and adds no state (the -tool output prints `19: Stuttering` for the same run)."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-property-violated-temporal/captured/tool/files/trace.json"
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_DUMP_TRACE_JSON
+      }
+      variable: "counter"
+      variable: "done"
+      variable: "lock"
+      variable: "pc"
+      variable: "tmp"
+      state {
+        index: 1
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 4
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 5
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Write"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 6
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 7
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 8
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 9
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 10
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 11
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 12
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 13
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 14
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 15
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 16
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Write"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 3
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 17
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 4
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 2
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 3
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 18
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 4
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 2
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Done"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 3
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      stuttering: true
+    }
+  }
+}
+vector {
+  name: "tlc-simulate-invariant-violated.tool"
+  note: "A simulation's violation: nine states; the initial state has no action entry, although the -tool output of the same run names it `Init`."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-simulate-invariant-violated/captured/tool/files/trace.json"
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_DUMP_TRACE_JSON
+      }
+      variable: "counter"
+      variable: "done"
+      variable: "lock"
+      variable: "pc"
+      variable: "tmp"
+      state {
+        index: 1
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 4
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Write"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 5
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 6
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 7
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 8
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 9
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+vector {
+  name: "tlc-assertion-violated.tool"
+  note: "A failed Assert: TLC was asked for `-dumpTrace json trace.json` and wrote no file, which the capture's file list shows; the caller expects no trace from this converter and takes the class from the report (D-063)."
+  document {
+    role: DOCUMENT_ROLE_CAPTURE_RECORD
+    origin: ORIGIN_CAPTURED
+    path: "fixtures/tlc-assertion-violated/captured/tool/run.json"
+  }
+  absent {
+    reason: "TLC writes no -dumpTrace file on an assertion failure."
+  }
+  cites: "D-063"
+}
+vector {
+  name: "constructed.int-outside-int64"
+  note: "JSON numbers at the int64 maximum, below its minimum and above its maximum: an int_value and two big_int_values with the printed numerals (SC-00016)."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CONSTRUCTED
+    path: "vectors/constructed/tlc-dump-trace-json/int-outside-int64.trace.json"
+    derived_from: "fixtures/tlc-deadlock/captured/tool/files/trace.json"
+    construction: "Every value of x, in the state list and in the action entries alike, mapped 0 to 9223372036854775807, 1 to -9223372036854775809 and 2 to 18446744073709551616."
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_DUMP_TRACE_JSON
+      }
+      variable: "x"
+      state {
+        index: 1
+        variable {
+          key: "x"
+          value {
+            int_value: 9223372036854775807
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Next"
+          location {
+            module: "Deadlock"
+            begin_line: 9
+            begin_column: 9
+            end_line: 9
+            end_column: 27
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            big_int_value: "-9223372036854775809"
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Next"
+          location {
+            module: "Deadlock"
+            begin_line: 9
+            begin_column: 9
+            end_line: 9
+            end_column: 27
+          }
+        }
+        variable {
+          key: "x"
+          value {
+            big_int_value: "18446744073709551616"
+          }
+        }
+      }
+    }
+  }
+  cites: "SC-00016"
+}
+vector {
+  name: "constructed.back-to-state-9"
+  note: "A lasso that returns to an earlier state: a last action entry from state 18 to state 9 sets `loop_to: 9`. No capture has such a lasso."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CONSTRUCTED
+    path: "vectors/constructed/tlc-dump-trace-json/back-to-state-9.trace.json"
+    derived_from: "fixtures/tlc-property-violated-temporal/captured/tool/files/trace.json"
+    construction: "The target of the last action entry, `[18, <state 18>]`, replaced by `[9, <state 9>]`."
+  }
+  converted {
+    trace {
+      meta {
+        format: NATIVE_FORMAT_TLC_DUMP_TRACE_JSON
+      }
+      variable: "counter"
+      variable: "done"
+      variable: "lock"
+      variable: "pc"
+      variable: "tmp"
+      state {
+        index: 1
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 2
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 3
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 4
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 5
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Write"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 6
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 7
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 8
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 9
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 10
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 11
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 12
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Read"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 13
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Write"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 14
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Acquire"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 15
+        action {
+          name: "Acquire"
+          location {
+            module: "Counter"
+            begin_line: 64
+            begin_column: 18
+            end_line: 68
+            end_column: 54
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Read"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 16
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 3
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Write"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 3
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 17
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 4
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 2
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 3
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 18
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 4
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 2
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Done"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 3
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      loop_to: 9
+    }
+  }
+}
+vector {
+  name: "constructed.embedded-state-differs"
+  note: "An action entry whose copy of its target state differs from the state list: the document contradicts itself, and the converter refuses it."
+  document {
+    role: DOCUMENT_ROLE_TRACE
+    origin: ORIGIN_CONSTRUCTED
+    path: "vectors/constructed/tlc-dump-trace-json/embedded-state-differs.trace.json"
+    derived_from: "fixtures/tlc-deadlock/captured/tool/files/trace.json"
+    construction: "In the first action entry, the target `[2,{\"x\":1}]` replaced by `[2,{\"x\":5}]`."
+  }
+  refused {
+    reason: "The first action's target state is not state 2 of the state list."
+  }
+}

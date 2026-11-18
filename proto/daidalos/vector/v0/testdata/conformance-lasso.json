@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "daidalos.vector.v0",
+  "name": "counter.witness.holder-stalls",
+  "situation": {
+    "recordValue": {
+      "field": {
+        "critical": {
+          "setValue": {}
+        },
+        "lock": {
+          "boolValue": false
+        }
+      }
+    }
+  },
+  "stimulus": "Drive the implementation with each step's event in step order and compare what it exposes after each event with that step's observation.",
+  "step": [
+    {
+      "event": {
+        "recordValue": {
+          "field": {
+            "actor": {
+              "modelValue": "p1"
+            },
+            "kind": {
+              "stringValue": "Acquire"
+            }
+          }
+        }
+      },
+      "observation": {
+        "recordValue": {
+          "field": {
+            "critical": {
+              "setValue": {
+                "element": [
+                  {
+                    "modelValue": "p1"
+                  }
+                ]
+              }
+            },
+            "lock": {
+              "boolValue": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": {
+        "recordValue": {
+          "field": {
+            "actor": {
+              "modelValue": "p1"
+            },
+            "kind": {
+              "stringValue": "Acquire"
+            }
+          }
+        }
+      },
+      "observation": {
+        "recordValue": {
+          "field": {
+            "critical": {
+              "setValue": {
+                "element": [
+                  {
+                    "modelValue": "p1"
+                  }
+                ]
+              }
+            },
+            "lock": {
+              "boolValue": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "observableOutcome": {
+    "recordValue": {
+      "field": {
+        "critical": {
+          "setValue": {
+            "element": [
+              {
+                "modelValue": "p1"
+              }
+            ]
+          }
+        },
+        "lock": {
+          "boolValue": true
+        }
+      }
+    }
+  },
+  "rationale": "Conformance example of daidalos.vector.v0.Vector for a lasso, illustrative and written by hand: a witness that a holder can keep the lock for ever, from a two-state trace that ends by stuttering. The lasso is unrolled once: the second step repeats state 2, in which the behaviour stutters for ever, so the behaviour repeats from the observation after step 1.",
+  "claimRef": [
+    {
+      "document": "kadmos://oikos/invariants/2026/11/INV-00000-example.md",
+      "invariant": "EveryWaiterEntersIsNotGuaranteed"
+    }
+  ],
+  "provenance": {
+    "model": "Counter",
+    "checkId": "counter.witness.holder-stalls",
+    "config": "Counter_stall.cfg",
+    "module": "Counter.tla",
+    "source": [
+      {
+        "path": "Counter.tla",
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      {
+        "path": "Counter_stall.cfg",
+        "sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      {
+        "path": "manifest.txtpb",
+        "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+      }
+    ],
+    "tool": {
+      "name": "tla2tools",
+      "version": "2026.01.02.030405",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "banner": "TLC2 Version 2.20 of Day Month 20?? (rev: 1111111)"
+    },
+    "imageVersion": "0.0.0-dev.example",
+    "platform": "PLATFORM_LINUX_AMD64"
+  }
+}
