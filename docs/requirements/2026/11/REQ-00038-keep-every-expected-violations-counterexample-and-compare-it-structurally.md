@@ -15,7 +15,9 @@ status: accepted
 supersedes:
   - "[[REQ-00021-keep-or-derive-counterexamples-by-declared-policy]]"
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "trace-schema"
+  - "counterexample-schema"
 authorship: agent
 assistant: claude-fable-5-1
 ---

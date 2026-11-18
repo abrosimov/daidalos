@@ -1,0 +1,118 @@
+// The kept counterexample, `counterexamples/<check id>.json` in a model
+// directory: the regression key and the trace of one check that expects a
+// violation, written by the tool and by nothing else, in the stable layout of
+// daidalos.trace.v0. A judged run compares the counterexample it produced with
+// the kept one structurally and fails the check on a difference.
+// ariadne-kadmou[counterexample-schema|implements|kadmos://oikos/requirements/2026/11/REQ-00038-keep-every-expected-violations-counterexample-and-compare-it-structurally.md]
+//
+// Definition. Counterexample: the evidence one violation leaves behind, kept
+// in the repository so that a decision can cite it: where it came from, what
+// the check declared, the options the tool ran with, the regression key and
+// the trace.
+//
+// Equality. Two counterexamples are equal exactly when their regression keys
+// are equal messages and the canonical forms of their traces are equal
+// (daidalos.trace.v0, canon(t)). Provenance, the declared outcome, the claim,
+// the options and the digest are not compared.
+//
+// Superset of apme's apme.tlamodels.v1.CounterexamplePackage (apme master
+// b57c255, proto/apme/tlamodels/v1/counterexample.proto). Its fields map so:
+//
+//   Run.id           -> provenance.check_id
+//   Run.kind         -> expected.violation.kind
+//   Run.claim        -> claim
+//   Run.tool         -> provenance.tool.banner
+//   Run.flags        -> options (workers, fp as fingerprint, check_deadlock;
+//                       init, next, inv, length, cinit under options.apalache)
+//   Run.violated     -> key.violated, a set of one name, empty for a deadlock;
+//                       the declared name is expected.violation.violates
+//   Trace.loop_to    -> trace.loop_to
+//   Trace.stuttering -> trace.stuttering
+//   State.n          -> trace.state.index
+//   State.action     -> trace.state.action.name
+//   State.vars, State.changed -> trace.state.variable, every variable in full
+//                       in every state, each value typed from TLC's printing
+//
+// Added: the rest of the provenance, the whole declared outcome (the
+// manifest's daidalos.model.v0.ExpectedOutcome), the observed class, the state
+// counts and the trace length of the key, typed values with their canonical
+// form, the constants, action locations and parameters, and the trace digest.
+syntax = "proto3";
+
+package daidalos.evidence.v0;
+
+import "daidalos/evidence/v0/outcome.proto";
+import "daidalos/evidence/v0/provenance.proto";
+import "daidalos/model/v0/manifest.proto";
+import "daidalos/trace/v0/trace.proto";
+
+option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0;evidencev0";
+
+// One kept counterexample. Its identity is the check id, which names the file.
+message Counterexample {
+  // The package this message belongs to, `daidalos.evidence.v0`, so that a
+  // kept file names its own schema when a later version migrates it.
+  string schema_version = 1;
+  Provenance provenance = 2;
+  // The check's `expect` when the file was written, exactly as the manifest
+  // declared it. For the trace of an unexpected violation it is the `holding`
+  // outcome the check expected, so the file has no kind until the author makes
+  // the check a violation of kind FINDING and the update request rewrites it.
+  daidalos.model.v0.ExpectedOutcome expected = 3;
+  // The check's claim when the file was written.
+  string claim = 4;
+  // The options the tool ran with.
+  RunOptions options = 5;
+  // What a judged run compares first.
+  RegressionKey key = 6;
+  // The behaviour that violates, in the canonical form of daidalos.trace.v0
+  // with its meta and locations kept.
+  daidalos.trace.v0.Trace trace = 7;
+  // The digest of the canonical JSON of canon(trace) (daidalos.trace.v0). It
+  // follows from `trace`; a file whose digest does not match its trace was not
+  // written by the tool and is refused.
+  string trace_sha256 = 8;
+}
+
+// The regression key: the part of a counterexample a change of the model is
+// most likely to move, compared field by field so that a difference names
+// the field.
+message RegressionKey {
+  // The class the tool reported: one of the violations.
+  OutcomeClass observed_class = 1;
+  // The names of the violated properties the tool's report names, sorted and
+  // distinct. Empty for a deadlock.
+  repeated string violated = 2;
+  // The state counts as the tool reported them. A violation runs with one
+  // worker, so the counts are those of one exploration order.
+  StateCounts counts = 3;
+  // The number of states of the trace.
+  uint32 trace_length = 4;
+}
+
+// A field of the regression key, as a difference names it.
+enum RegressionKeyField {
+  REGRESSION_KEY_FIELD_UNSPECIFIED = 0;
+  REGRESSION_KEY_FIELD_OBSERVED_CLASS = 1;
+  REGRESSION_KEY_FIELD_VIOLATED = 2;
+  REGRESSION_KEY_FIELD_COUNTS = 3;
+  REGRESSION_KEY_FIELD_TRACE_LENGTH = 4;
+}
+
+// The options the tool ran with that decide which trace it reports. Only the
+// fields of the check's tool and mode are set. The simulation and Apalache
+// settings are the manifest's own messages, copied from the check.
+message RunOptions {
+  // TLC's worker count as the run used it; exactly 1 for a violation.
+  uint32 workers = 1;
+  // TLC's fingerprint polynomial index (`-fp`).
+  optional uint32 fingerprint = 2;
+  // Whether deadlock was checked in effect: from the TLC configuration's
+  // `CHECK_DEADLOCK`, or the Apalache check's `apalache.deadlock` with its
+  // default applied.
+  optional bool check_deadlock = 3;
+  // TLC SIMULATE: the check's `simulate`.
+  daidalos.model.v0.SimulateOptions simulate = 4;
+  // Apalache: the check's `apalache`.
+  daidalos.model.v0.ApalacheOptions apalache = 5;
+}

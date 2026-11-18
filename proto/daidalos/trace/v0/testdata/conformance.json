@@ -1,0 +1,330 @@
+{
+  "meta": {
+    "format": "NATIVE_FORMAT_ITF",
+    "variableType": {
+      "balance": "Int",
+      "seen": "Set(Int)"
+    },
+    "description": "Conformance example of daidalos.trace.v0.Trace: every kind of value, an int64 at its maximum, integers above and below the int64 range, a lasso. Illustrative; written by hand in canonical form and stable layout, not converted from a tool's output."
+  },
+  "param": {
+    "Accounts": {
+      "setValue": {
+        "element": [
+          {
+            "modelValue": "a1"
+          },
+          {
+            "modelValue": "a2"
+          }
+        ]
+      }
+    },
+    "Limit": {
+      "intValue": "9223372036854775807"
+    }
+  },
+  "variable": [
+    "audit",
+    "balance",
+    "entries",
+    "flags",
+    "holder",
+    "mode",
+    "ok",
+    "owner",
+    "seen"
+  ],
+  "state": [
+    {
+      "index": 1,
+      "action": {
+        "name": "Init",
+        "location": {
+          "module": "Ledger",
+          "beginLine": 20,
+          "beginColumn": 9,
+          "endLine": 28,
+          "endColumn": 30
+        }
+      },
+      "variable": {
+        "audit": {
+          "unserializableValue": {
+            "text": "{x \\in Nat : x > Limit}"
+          }
+        },
+        "balance": {
+          "intValue": "9223372036854775807"
+        },
+        "entries": {
+          "sequenceValue": {}
+        },
+        "flags": {
+          "setValue": {
+            "element": [
+              {
+                "boolValue": false
+              },
+              {
+                "intValue": "3"
+              },
+              {
+                "stringValue": "x"
+              },
+              {
+                "modelValue": "m1"
+              }
+            ]
+          }
+        },
+        "holder": {
+          "functionValue": {
+            "entry": [
+              {
+                "key": {
+                  "modelValue": "a1"
+                },
+                "value": {
+                  "boolValue": true
+                }
+              },
+              {
+                "key": {
+                  "modelValue": "a2"
+                },
+                "value": {
+                  "boolValue": false
+                }
+              }
+            ]
+          }
+        },
+        "mode": {
+          "stringValue": "open"
+        },
+        "ok": {
+          "boolValue": true
+        },
+        "owner": {
+          "modelValue": "a1"
+        },
+        "seen": {
+          "setValue": {}
+        }
+      }
+    },
+    {
+      "index": 2,
+      "action": {
+        "name": "Deposit",
+        "location": {
+          "module": "Ledger",
+          "beginLine": 30,
+          "beginColumn": 15,
+          "endLine": 35,
+          "endColumn": 40
+        },
+        "param": {
+          "a": {
+            "modelValue": "a1"
+          }
+        }
+      },
+      "variable": {
+        "audit": {
+          "unserializableValue": {
+            "text": "{x \\in Nat : x > Limit}"
+          }
+        },
+        "balance": {
+          "bigIntValue": "18446744073709551616"
+        },
+        "entries": {
+          "sequenceValue": {
+            "element": [
+              {
+                "recordValue": {
+                  "field": {
+                    "amount": {
+                      "bigIntValue": "9223372036854775809"
+                    },
+                    "to": {
+                      "modelValue": "a1"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "flags": {
+          "setValue": {
+            "element": [
+              {
+                "boolValue": false
+              },
+              {
+                "intValue": "3"
+              },
+              {
+                "stringValue": "x"
+              },
+              {
+                "modelValue": "m1"
+              }
+            ]
+          }
+        },
+        "holder": {
+          "functionValue": {
+            "entry": [
+              {
+                "key": {
+                  "modelValue": "a1"
+                },
+                "value": {
+                  "boolValue": true
+                }
+              },
+              {
+                "key": {
+                  "modelValue": "a2"
+                },
+                "value": {
+                  "boolValue": false
+                }
+              }
+            ]
+          }
+        },
+        "mode": {
+          "stringValue": "open"
+        },
+        "ok": {
+          "boolValue": true
+        },
+        "owner": {
+          "modelValue": "a1"
+        },
+        "seen": {
+          "setValue": {
+            "element": [
+              {
+                "intValue": "1"
+              },
+              {
+                "intValue": "2"
+              },
+              {
+                "intValue": "10"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "index": 3,
+      "action": {
+        "name": "Withdraw",
+        "location": {
+          "module": "Ledger",
+          "beginLine": 37,
+          "beginColumn": 16,
+          "endLine": 42,
+          "endColumn": 41
+        },
+        "param": {
+          "a": {
+            "modelValue": "a2"
+          }
+        }
+      },
+      "variable": {
+        "audit": {
+          "unserializableValue": {
+            "text": "{x \\in Nat : x > Limit}"
+          }
+        },
+        "balance": {
+          "bigIntValue": "-9223372036854775809"
+        },
+        "entries": {
+          "sequenceValue": {
+            "element": [
+              {
+                "recordValue": {
+                  "field": {
+                    "amount": {
+                      "bigIntValue": "9223372036854775809"
+                    },
+                    "to": {
+                      "modelValue": "a1"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "flags": {
+          "setValue": {
+            "element": [
+              {
+                "boolValue": true
+              }
+            ]
+          }
+        },
+        "holder": {
+          "functionValue": {
+            "entry": [
+              {
+                "key": {
+                  "modelValue": "a1"
+                },
+                "value": {
+                  "boolValue": false
+                }
+              },
+              {
+                "key": {
+                  "modelValue": "a2"
+                },
+                "value": {
+                  "boolValue": true
+                }
+              }
+            ]
+          }
+        },
+        "mode": {
+          "stringValue": "closed"
+        },
+        "ok": {
+          "boolValue": false
+        },
+        "owner": {
+          "modelValue": "a2"
+        },
+        "seen": {
+          "setValue": {
+            "element": [
+              {
+                "intValue": "1"
+              },
+              {
+                "intValue": "2"
+              },
+              {
+                "intValue": "10"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "loopTo": 2
+}
