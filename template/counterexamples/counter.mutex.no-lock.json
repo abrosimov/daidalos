@@ -1,0 +1,512 @@
+{
+  "schemaVersion": "daidalos.evidence.v0",
+  "provenance": {
+    "model": "Counter",
+    "checkId": "counter.mutex.no-lock",
+    "config": "Counter_nolock.cfg",
+    "module": "Counter.tla",
+    "source": [
+      {
+        "path": "ApaCounterMin.tla",
+        "sha256": "6a3450e3ae5068db83c75417beb439636e38b371a324368c1c18a364c16f8ba1"
+      },
+      {
+        "path": "Counter.cfg",
+        "sha256": "c006812ab04a534c2c5bbf521bc65ed8d9d6dd047611562c52dbb5a847d80822"
+      },
+      {
+        "path": "Counter.tla",
+        "sha256": "8dcaeba89ab5c6df6558279962f9bc938a2b9a0945b990948895d527ea49698d"
+      },
+      {
+        "path": "Counter_done.cfg",
+        "sha256": "c01af04516be3c84d8aa9988dfab30790569fd8373edf11d53f81ebb8379b134"
+      },
+      {
+        "path": "Counter_nolock.cfg",
+        "sha256": "6fb4eb30a9d50b3a6b76874b0d6a781f3a1bacb31a8ad4f64f47ee9b7b744b30"
+      },
+      {
+        "path": "Counter_proof.tla",
+        "sha256": "d0de0ec48650e869129278f318b87e777e0eb3c8c4f4c5c8f826752962c86916"
+      },
+      {
+        "path": "Counter_sim.cfg",
+        "sha256": "3fda5a491c297270cc86b24ab36447ebf8cf24e8b05540a8fa0cc6ba72b2f9a0"
+      }
+    ],
+    "tool": {
+      "name": "tla2tools",
+      "version": "2026.11.15.002146",
+      "sha256": "7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f",
+      "banner": "TLC2 Version 2026.11.15.002146 (rev: bc1b506)"
+    },
+    "imageVersion": "0.1.0-dev",
+    "platform": "PLATFORM_LINUX_AMD64"
+  },
+  "expected": {
+    "violation": {
+      "class": "VIOLATION_CLASS_INVARIANT_VIOLATED",
+      "violates": "MutualExclusion",
+      "kind": "KIND_CONTRAST"
+    }
+  },
+  "claim": "Without the lock, both processes enter the critical section.",
+  "options": {
+    "workers": 1,
+    "fingerprint": 1,
+    "checkDeadlock": true
+  },
+  "key": {
+    "observedClass": "OUTCOME_CLASS_INVARIANT_VIOLATED",
+    "violated": [
+      "MutualExclusion"
+    ],
+    "counts": {
+      "statesGenerated": "17",
+      "distinctStates": "13",
+      "depth": 5
+    },
+    "traceLength": 5
+  },
+  "trace": {
+    "meta": {
+      "format": "NATIVE_FORMAT_TLC_TOOL_OUTPUT"
+    },
+    "variable": [
+      "counter",
+      "done",
+      "lock",
+      "pc",
+      "tmp"
+    ],
+    "state": [
+      {
+        "index": 1,
+        "variable": {
+          "counter": {
+            "intValue": "0"
+          },
+          "done": {
+            "functionValue": {
+              "entry": [
+                {
+                  "key": {
+                    "modelValue": "p1"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": {
+                    "modelValue": "p2"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                }
+              ]
+            }
+          },
+          "lock": {
+            "boolValue": false
+          },
+          "pc": {
+            "functionValue": {
+              "entry": [
+                {
+                  "key": {
+                    "modelValue": "p1"
+                  },
+                  "value": {
+                    "stringValue": "Loop"
+                  }
+                },
+                {
+                  "key": {
+                    "modelValue": "p2"
+                  },
+                  "value": {
+                    "stringValue": "Loop"
+                  }
+                }
+              ]
+            }
+          },
+          "tmp": {
+            "functionValue": {
+              "entry": [
+                {
+                  "key": {
+                    "modelValue": "p1"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": {
+                    "modelValue": "p2"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "index": 2,
+        "action": {
+          "name": "Loop",
+          "location": {
+            "module": "Counter",
+            "beginLine": 58,
+            "beginColumn": 15,
+            "endLine": 62,
+            "endColumn": 57
+          }
+        },
+        "variable": {
+          "counter": {
+            "intValue": "0"
+          },
+          "done": {
+            "functionValue": {
+              "entry": [
+                {
+                  "key": {
+                    "modelValue": "p1"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": {
+                    "modelValue": "p2"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                }
+              ]
+            }
+          },
+          "lock": {
+            "boolValue": false
+          },
+          "pc": {
+            "functionValue": {
+              "entry": [
+                {
+                  "key": {
+                    "modelValue": "p1"
+                  },
+                  "value": {
+                    "stringValue": "Acquire"
+                  }
+                },
+                {
+                  "key": {
+                    "modelValue": "p2"
+                  },
+                  "value": {
+                    "stringValue": "Loop"
+                  }
+                }
+              ]
+            }
+          },
+          "tmp": {
+            "functionValue": {
+              "entry": [
+                {
+                  "key": {
+                    "modelValue": "p1"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": {
+                    "modelValue": "p2"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "index": 3,
+        "action": {
+          "name": "Acquire",
+          "location": {
+            "module": "Counter",
+            "beginLine": 64,
+            "beginColumn": 18,
+            "endLine": 68,
+            "endColumn": 54
+          }
+        },
+        "variable": {
+          "counter": {
+            "intValue": "0"
+          },
+          "done": {
+            "functionValue": {
+              "entry": [
+                {
+                  "key": {
+                    "modelValue": "p1"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": {
+                    "modelValue": "p2"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                }
+              ]
+            }
+          },
+          "lock": {
+            "boolValue": true
+          },
+          "pc": {
+            "functionValue": {
+              "entry": [
+                {
+                  "key": {
+                    "modelValue": "p1"
+                  },
+                  "value": {
+                    "stringValue": "Read"
+                  }
+                },
+                {
+                  "key": {
+                    "modelValue": "p2"
+                  },
+                  "value": {
+                    "stringValue": "Loop"
+                  }
+                }
+              ]
+            }
+          },
+          "tmp": {
+            "functionValue": {
+              "entry": [
+                {
+                  "key": {
+                    "modelValue": "p1"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": {
+                    "modelValue": "p2"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "index": 4,
+        "action": {
+          "name": "Loop",
+          "location": {
+            "module": "Counter",
+            "beginLine": 58,
+            "beginColumn": 15,
+            "endLine": 62,
+            "endColumn": 57
+          }
+        },
+        "variable": {
+          "counter": {
+            "intValue": "0"
+          },
+          "done": {
+            "functionValue": {
+              "entry": [
+                {
+                  "key": {
+                    "modelValue": "p1"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": {
+                    "modelValue": "p2"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                }
+              ]
+            }
+          },
+          "lock": {
+            "boolValue": true
+          },
+          "pc": {
+            "functionValue": {
+              "entry": [
+                {
+                  "key": {
+                    "modelValue": "p1"
+                  },
+                  "value": {
+                    "stringValue": "Read"
+                  }
+                },
+                {
+                  "key": {
+                    "modelValue": "p2"
+                  },
+                  "value": {
+                    "stringValue": "Acquire"
+                  }
+                }
+              ]
+            }
+          },
+          "tmp": {
+            "functionValue": {
+              "entry": [
+                {
+                  "key": {
+                    "modelValue": "p1"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": {
+                    "modelValue": "p2"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "index": 5,
+        "action": {
+          "name": "Acquire",
+          "location": {
+            "module": "Counter",
+            "beginLine": 64,
+            "beginColumn": 18,
+            "endLine": 68,
+            "endColumn": 54
+          }
+        },
+        "variable": {
+          "counter": {
+            "intValue": "0"
+          },
+          "done": {
+            "functionValue": {
+              "entry": [
+                {
+                  "key": {
+                    "modelValue": "p1"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": {
+                    "modelValue": "p2"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                }
+              ]
+            }
+          },
+          "lock": {
+            "boolValue": true
+          },
+          "pc": {
+            "functionValue": {
+              "entry": [
+                {
+                  "key": {
+                    "modelValue": "p1"
+                  },
+                  "value": {
+                    "stringValue": "Read"
+                  }
+                },
+                {
+                  "key": {
+                    "modelValue": "p2"
+                  },
+                  "value": {
+                    "stringValue": "Read"
+                  }
+                }
+              ]
+            }
+          },
+          "tmp": {
+            "functionValue": {
+              "entry": [
+                {
+                  "key": {
+                    "modelValue": "p1"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": {
+                    "modelValue": "p2"
+                  },
+                  "value": {
+                    "intValue": "0"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "traceSha256": "df32ca1bac4bad385077126a58bfe8095d2d30cbbb425537c1ad31e0afb31696"
+}

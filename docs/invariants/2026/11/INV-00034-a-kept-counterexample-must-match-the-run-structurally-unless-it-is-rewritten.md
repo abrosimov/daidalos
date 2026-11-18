@@ -15,6 +15,7 @@ supersedes:
 superseded_by: []
 anchored_by:
   - "validation-reports-orphan-kept-counterexamples"
+  - "kept-counterexample-must-match-the-run-structurally"
 authorship: agent
 assistant: claude-fable-5-1
 ---

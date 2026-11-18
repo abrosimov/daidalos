@@ -1,0 +1,349 @@
+{
+  "schemaVersion": "daidalos.evidence.v0",
+  "provenance": {
+    "model": "Counter",
+    "checkId": "counter.apalache.mutex.no-lock",
+    "module": "ApaCounterMin.tla",
+    "source": [
+      {
+        "path": "ApaCounterMin.tla",
+        "sha256": "6a3450e3ae5068db83c75417beb439636e38b371a324368c1c18a364c16f8ba1"
+      },
+      {
+        "path": "Counter.cfg",
+        "sha256": "c006812ab04a534c2c5bbf521bc65ed8d9d6dd047611562c52dbb5a847d80822"
+      },
+      {
+        "path": "Counter.tla",
+        "sha256": "8dcaeba89ab5c6df6558279962f9bc938a2b9a0945b990948895d527ea49698d"
+      },
+      {
+        "path": "Counter_done.cfg",
+        "sha256": "c01af04516be3c84d8aa9988dfab30790569fd8373edf11d53f81ebb8379b134"
+      },
+      {
+        "path": "Counter_nolock.cfg",
+        "sha256": "6fb4eb30a9d50b3a6b76874b0d6a781f3a1bacb31a8ad4f64f47ee9b7b744b30"
+      },
+      {
+        "path": "Counter_proof.tla",
+        "sha256": "d0de0ec48650e869129278f318b87e777e0eb3c8c4f4c5c8f826752962c86916"
+      },
+      {
+        "path": "Counter_sim.cfg",
+        "sha256": "3fda5a491c297270cc86b24ab36447ebf8cf24e8b05540a8fa0cc6ba72b2f9a0"
+      }
+    ],
+    "tool": {
+      "name": "apalache",
+      "version": "0.62.4",
+      "sha256": "b781b53bba32fac14ac2e02b0332e1dc2edc64cb7b850c0608d8142cc7aa2ef4",
+      "banner": "0.62.4"
+    },
+    "imageVersion": "0.1.0-dev",
+    "platform": "PLATFORM_LINUX_AMD64"
+  },
+  "expected": {
+    "violation": {
+      "class": "VIOLATION_CLASS_INVARIANT_VIOLATED",
+      "violates": "MutualExclusion",
+      "kind": "KIND_CONTRAST"
+    }
+  },
+  "claim": "Without the lock, Apalache finds a behaviour of up to ten steps in which both processes enter the critical section.",
+  "options": {
+    "checkDeadlock": true,
+    "apalache": {
+      "cinit": "CInitNoLock",
+      "inv": [
+        "MutualExclusion"
+      ],
+      "length": 10
+    }
+  },
+  "key": {
+    "observedClass": "OUTCOME_CLASS_INVARIANT_VIOLATED",
+    "violated": [
+      "MutualExclusion"
+    ],
+    "traceLength": 5
+  },
+  "trace": {
+    "meta": {
+      "format": "NATIVE_FORMAT_ITF",
+      "variableType": {
+        "counter": "Int",
+        "done": "(Str -> Int)",
+        "lock": "Bool",
+        "pc": "(Str -> Str)",
+        "tmp": "(Str -> Int)"
+      },
+      "description": "Created by Apalache on Tue Nov 17 08:12:37 GMT 2026"
+    },
+    "param": {
+      "Increments": {
+        "intValue": "2"
+      },
+      "Procs": {
+        "setValue": {
+          "element": [
+            {
+              "stringValue": "p1"
+            },
+            {
+              "stringValue": "p2"
+            }
+          ]
+        }
+      },
+      "UseLock": {
+        "boolValue": false
+      }
+    },
+    "variable": [
+      "counter",
+      "done",
+      "lock",
+      "pc",
+      "tmp"
+    ],
+    "state": [
+      {
+        "index": 1,
+        "variable": {
+          "counter": {
+            "intValue": "0"
+          },
+          "done": {
+            "recordValue": {
+              "field": {
+                "p1": {
+                  "intValue": "0"
+                },
+                "p2": {
+                  "intValue": "0"
+                }
+              }
+            }
+          },
+          "lock": {
+            "boolValue": false
+          },
+          "pc": {
+            "recordValue": {
+              "field": {
+                "p1": {
+                  "stringValue": "Loop"
+                },
+                "p2": {
+                  "stringValue": "Loop"
+                }
+              }
+            }
+          },
+          "tmp": {
+            "recordValue": {
+              "field": {
+                "p1": {
+                  "intValue": "0"
+                },
+                "p2": {
+                  "intValue": "0"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "index": 2,
+        "variable": {
+          "counter": {
+            "intValue": "0"
+          },
+          "done": {
+            "recordValue": {
+              "field": {
+                "p1": {
+                  "intValue": "0"
+                },
+                "p2": {
+                  "intValue": "0"
+                }
+              }
+            }
+          },
+          "lock": {
+            "boolValue": false
+          },
+          "pc": {
+            "recordValue": {
+              "field": {
+                "p1": {
+                  "stringValue": "Acquire"
+                },
+                "p2": {
+                  "stringValue": "Loop"
+                }
+              }
+            }
+          },
+          "tmp": {
+            "recordValue": {
+              "field": {
+                "p1": {
+                  "intValue": "0"
+                },
+                "p2": {
+                  "intValue": "0"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "index": 3,
+        "variable": {
+          "counter": {
+            "intValue": "0"
+          },
+          "done": {
+            "recordValue": {
+              "field": {
+                "p1": {
+                  "intValue": "0"
+                },
+                "p2": {
+                  "intValue": "0"
+                }
+              }
+            }
+          },
+          "lock": {
+            "boolValue": true
+          },
+          "pc": {
+            "recordValue": {
+              "field": {
+                "p1": {
+                  "stringValue": "Read"
+                },
+                "p2": {
+                  "stringValue": "Loop"
+                }
+              }
+            }
+          },
+          "tmp": {
+            "recordValue": {
+              "field": {
+                "p1": {
+                  "intValue": "0"
+                },
+                "p2": {
+                  "intValue": "0"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "index": 4,
+        "variable": {
+          "counter": {
+            "intValue": "0"
+          },
+          "done": {
+            "recordValue": {
+              "field": {
+                "p1": {
+                  "intValue": "0"
+                },
+                "p2": {
+                  "intValue": "0"
+                }
+              }
+            }
+          },
+          "lock": {
+            "boolValue": true
+          },
+          "pc": {
+            "recordValue": {
+              "field": {
+                "p1": {
+                  "stringValue": "Read"
+                },
+                "p2": {
+                  "stringValue": "Acquire"
+                }
+              }
+            }
+          },
+          "tmp": {
+            "recordValue": {
+              "field": {
+                "p1": {
+                  "intValue": "0"
+                },
+                "p2": {
+                  "intValue": "0"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "index": 5,
+        "variable": {
+          "counter": {
+            "intValue": "0"
+          },
+          "done": {
+            "recordValue": {
+              "field": {
+                "p1": {
+                  "intValue": "0"
+                },
+                "p2": {
+                  "intValue": "0"
+                }
+              }
+            }
+          },
+          "lock": {
+            "boolValue": true
+          },
+          "pc": {
+            "recordValue": {
+              "field": {
+                "p1": {
+                  "stringValue": "Read"
+                },
+                "p2": {
+                  "stringValue": "Read"
+                }
+              }
+            }
+          },
+          "tmp": {
+            "recordValue": {
+              "field": {
+                "p1": {
+                  "intValue": "0"
+                },
+                "p2": {
+                  "intValue": "0"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "traceSha256": "1506c1ff6ef9bfffcdc57bedd011b95035cf489dc2107eda7118edfffaa01d60"
+}

@@ -45,8 +45,9 @@ func assemble(r Request, checks []*modelv0.Check, results []*evidencev0.CheckRes
 		Model:         m.GetModel(),
 		ModelStatus:   m.GetStatus(),
 		Selection: &evidencev0.Selection{
-			Pattern: patternTexts(r.Patterns),
-			All:     len(checks) == len(m.GetCheck()),
+			Pattern:    patternTexts(r.Patterns),
+			All:        len(checks) == len(m.GetCheck()),
+			UpdateKept: r.UpdateKept,
 		},
 		Check: results,
 	}
@@ -67,17 +68,33 @@ func toolIdentities(image Image, checks []*modelv0.Check) ([]*evidencev0.ToolIde
 	slices.Sort(names)
 	tools := make([]*evidencev0.ToolIdentity, 0, len(names))
 	for _, name := range names {
-		pin, err := pins.Find(image.Pins, name)
+		tool, err := pinIdentity(image, name)
 		if err != nil {
 			return nil, fmt.Errorf("naming the tools of the record: %w", err)
 		}
-		a, err := pins.ArtefactFor(pin, image.Platform)
-		if err != nil {
-			return nil, fmt.Errorf("naming the tools of the record: %w", err)
-		}
-		tools = append(tools, &evidencev0.ToolIdentity{Name: name, Version: pin.GetVersion(), Sha256: a.GetSha256(), Banner: pin.GetBanner()})
+		tools = append(tools, tool)
 	}
 	return tools, nil
+}
+
+func toolIdentity(image Image, tool modelv0.Tool) (*evidencev0.ToolIdentity, error) {
+	name, ok := pinOf[tool]
+	if !ok {
+		return nil, fmt.Errorf("the tool %s has no pin", tool)
+	}
+	return pinIdentity(image, name)
+}
+
+func pinIdentity(image Image, name string) (*evidencev0.ToolIdentity, error) {
+	pin, err := pins.Find(image.Pins, name)
+	if err != nil {
+		return nil, err
+	}
+	a, err := pins.ArtefactFor(pin, image.Platform)
+	if err != nil {
+		return nil, err
+	}
+	return &evidencev0.ToolIdentity{Name: name, Version: pin.GetVersion(), Sha256: a.GetSha256(), Banner: pin.GetBanner()}, nil
 }
 
 // unestablished is every declared construct that no holding check of the

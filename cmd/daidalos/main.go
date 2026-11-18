@@ -38,7 +38,7 @@ type cli struct {
 	Validate validateCmd `cmd:"" help:"Validate the model in the working directory: manifest.txtpb, the configurations and modules it names, the directory against it, its module references and its links, reporting every finding. Every module is parsed with SANY under .build/; nothing else is written."`
 	List     listCmd     `cmd:"" help:"List the checks manifest.txtpb declares, in manifest order, each with its id, tool, mode, expected outcome, violated property, kind and claim, under a line naming the model's status. The model is validated first, as validate does, and an invalid one exits 67 with its findings. Several patterns list every check any of them matches; a pattern that matches no check exits 64."`
 	Template templateCmd `cmd:"" help:"Copy the image's template model directory into the working directory, or into the directory given, and print the files written. The files belong to the working directory's owner. A target that already holds a file the template would write is refused with 68 and left unchanged; a directory outside the mount is refused with 64."`
-	Check    checkCmd    `cmd:"" help:"Run the checks the patterns select and judge each against its declared outcome: pass, fail, or inconclusive when its timeout stops it. The model is validated first, as validate does, and an invalid one exits 67 with its findings and runs nothing. The model's modules, configurations and source dependencies are copied once under .build/, every check runs on that copy with its declared tool, mode and options, and the run record is written as protobuf JSON, the message daidalos.evidence.v0.RunRecord, to .build/run-record.json. The run exits 69, judged run failed, when any selected check is not pass or a pattern selects no check."`
+	Check    checkCmd    `cmd:"" help:"Run the checks the patterns select and judge each against its declared outcome: pass, fail, or inconclusive when its timeout stops it. The model is validated first, as validate does, and an invalid one exits 67 with its findings and runs nothing. The model's modules, configurations and source dependencies are copied once under .build/, every check runs on that copy with its declared tool, mode and options, and the run record is written as protobuf JSON, the message daidalos.evidence.v0.RunRecord, to .build/run-record.json. A check that expects a violation and whose outcome matched passes only when counterexamples/<check id>.json holds the same counterexample, compared structurally; --update-kept rewrites that file from this run instead. A check that expects a holding outcome and is violated fails, and its trace is written to counterexamples/<check id>.json, which validation reports as an orphan until the check expects that violation as a finding or the file is deleted. The run exits 69, judged run failed, when any selected check is not pass or a pattern selects no check."`
 }
 
 type toolsCmd struct {
@@ -145,8 +145,8 @@ func main() {
 		return runInWorkingDirectory(v, args, signals)
 	}, reportImageTools, func() (*modelv0.Manifest, []validation.Finding, error) {
 		return validateWorkingDirectory(signals)
-	}, copyTemplateInto, func(patterns []selection.Pattern, record string) (judgedRun, error) {
-		return judgeWorkingDirectory(patterns, record, signals)
+	}, copyTemplateInto, func(patterns []selection.Pattern, record string, updateKept bool) (judgedRun, error) {
+		return judgeWorkingDirectory(patterns, record, updateKept, signals)
 	}))
 }
 

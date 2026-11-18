@@ -141,9 +141,22 @@ type judgedTemplate struct {
 	request Request
 }
 
-func judgeTemplate(t *testing.T, status modelv0.ModelStatus, captures map[string]replay, texts ...string) judgedTemplate {
+// keptTemplateCopy is a template copy whose expected violations have kept
+// counterexamples, written by an update run on the template's captures.
+func keptTemplateCopy(t *testing.T) string {
 	t.Helper()
 	dir := templateCopy(t)
+	tools := &fakeTools{t: t, captures: templateCaptures}
+	_, err := Run(Request{Model: Model{Manifest: templateManifest(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
+		Image: testImage(t), Start: tools.start, UpdateKept: true})
+	require.NoError(t, err)
+	require.NoError(t, os.RemoveAll(filepath.Join(dir, execution.ScratchDir)))
+	return dir
+}
+
+func judgeTemplate(t *testing.T, status modelv0.ModelStatus, captures map[string]replay, texts ...string) judgedTemplate {
+	t.Helper()
+	dir := keptTemplateCopy(t)
 	m := templateManifest(t)
 	m.Status = status
 	tools := &fakeTools{t: t, captures: captures}
@@ -214,7 +227,7 @@ func TestEveryCheckOfTheTemplateJudgedOnItsCapturePassesAndTheRecordListsThemByI
 	require.Equal(t, manifestOrder, order, "checks run in manifest order")
 }
 
-func TestTheRecordKeepsCountsTheProducedTraceAndNoKeptComparisonOfItsOwn(t *testing.T) {
+func TestTheRecordKeepsCountsAndTheKeptComparisonWithTheDigestsOfTLCTracesOnly(t *testing.T) {
 	r := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, templateCaptures, "*").record
 
 	mutex := resultOf(t, r, "counter.mutex")
@@ -229,11 +242,12 @@ func TestTheRecordKeepsCountsTheProducedTraceAndNoKeptComparisonOfItsOwn(t *test
 	for id, digestLength := range map[string]int{"counter.mutex.no-lock": 64, "counter.apalache.mutex.no-lock": 0} {
 		contrast := resultOf(t, r, id)
 		require.Equal(t, []string{"MutualExclusion"}, contrast.GetObserved().GetNamed(), id)
-		require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_UNSPECIFIED, contrast.GetKept().GetOutcome(), "%s: the comparison is WS-00019's", id)
+		require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_MATCHED, contrast.GetKept().GetOutcome(), id)
 		require.Len(t, contrast.GetKept().GetProducedTraceSha256(), digestLength, "%s: only a TLC trace is reproducible", id)
-		require.Empty(t, contrast.GetKept().GetKeptTraceSha256(), id)
+		require.Len(t, contrast.GetKept().GetKeptTraceSha256(), 64, id)
 	}
-	require.Nil(t, resultOf(t, r, "counter.apalache.mutex.no-lock").GetKept(), "nothing to say about the kept counterexample yet")
+	tlc := resultOf(t, r, "counter.mutex.no-lock").GetKept()
+	require.Equal(t, tlc.GetKeptTraceSha256(), tlc.GetProducedTraceSha256())
 	require.Nil(t, resultOf(t, r, "counter.mutex.simulate").GetObserved().GetCounts().Depth, "a simulation has no state graph depth")
 }
 
@@ -297,40 +311,29 @@ func TestASourceOutsideTheMountIsNeverRead(t *testing.T) {
 
 // ariadne-kadmou[judged-run-writes-only-under-the-scratch-directory|tests|kadmos://oikos/invariants/2026/10/INV-00011-a-judged-run-writes-only-under-the-scratch-directory.md#Statement]
 func TestAJudgedRunWritesNothingOutsideTheScratchDirectory(t *testing.T) {
-	dir := templateCopy(t)
-	before, err := os.ReadDir(dir)
-	require.NoError(t, err)
-	m := templateManifest(t)
-	tools := &fakeTools{t: t, captures: templateCaptures}
+	dir := keptTemplateCopy(t)
+	before := modelFiles(t, dir)
 
-	_, err = Run(Request{Model: Model{Manifest: m, Mount: dir, Dir: "."}, Patterns: patterns(t, "*"), Image: testImage(t), Start: tools.start})
+	_, err := Run(Request{Model: Model{Manifest: templateManifest(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
+		Image: testImage(t), Start: (&fakeTools{t: t, captures: templateCaptures}).start})
 
 	require.NoError(t, err)
-	after, err := os.ReadDir(dir)
-	require.NoError(t, err)
-	var added []string
-	for _, e := range after {
-		if !containsEntry(before, e.Name()) {
-			added = append(added, e.Name())
+	require.Equal(t, before, modelFiles(t, dir))
+	for name, content := range before {
+		if filepath.Dir(name) != "." {
+			continue
 		}
-	}
-	require.Equal(t, []string{execution.ScratchDir}, added)
-	for _, e := range before {
-		want, err := os.ReadFile(filepath.Join(repositoryRoot, "template", e.Name()))
+		want, err := os.ReadFile(filepath.Join(repositoryRoot, "template", name))
 		require.NoError(t, err)
-		got, err := os.ReadFile(filepath.Join(dir, e.Name()))
-		require.NoError(t, err)
-		require.Equal(t, string(want), string(got), e.Name())
+		require.Equal(t, string(want), content, name)
 	}
-}
-
-func containsEntry(entries []os.DirEntry, name string) bool {
+	entries, err := os.ReadDir(dir)
+	require.NoError(t, err)
+	var names []string
 	for _, e := range entries {
-		if e.Name() == name {
-			return true
-		}
+		names = append(names, e.Name())
 	}
-	return false
+	require.Contains(t, names, execution.ScratchDir)
 }
 
 // ariadne-kadmou[judged-run-passes-only-when-every-check-passes|tests|kadmos://oikos/invariants/2026/10/INV-00002-a-judged-run-passes-only-when-every-selected-check-passes.md#Statement]

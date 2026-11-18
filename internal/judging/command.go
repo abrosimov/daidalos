@@ -19,7 +19,7 @@ const DefaultTimeout = 900
 // fingerprint function and the banner are the same on every run (D-062); a
 // simulation's own seed takes the seed's place.
 const (
-	tlcFingerprint = "1"
+	tlcFingerprint = 1
 	tlcSeed        = "1"
 )
 
@@ -114,7 +114,7 @@ func tlcArgs(c *modelv0.Check, checkDir string) []string {
 		"-tool",
 		"-dumpTrace", "json", filepath.Join(checkDir, tlcTraceFile),
 		"-workers", strconv.FormatUint(uint64(Workers(c)), 10),
-		"-fp", tlcFingerprint,
+		"-fp", strconv.Itoa(tlcFingerprint),
 		"-seed", seed,
 	}
 	if c.GetMode() == modelv0.Mode_MODE_SIMULATE {
