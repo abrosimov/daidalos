@@ -10,12 +10,18 @@ prevents this: a process takes the lock before it reads and gives it back
 when it writes.
 
 The model states one property, `MutualExclusion`: at most one process is ever
-between reading and writing (the critical section). It shows two things:
+between reading and writing (the critical section). It shows four things:
 
 - with the lock, `MutualExclusion` holds: TLC checks every reachable state
-  of a small instance, and a TLAPS proof covers every instance;
-- without the lock, `MutualExclusion` fails: TLC finds the execution in
-  which both processes enter the critical section.
+  of a small instance, Apalache checks every behaviour of the same instance
+  up to its full length, TLC samples random behaviours of a larger instance,
+  and a TLAPS proof covers every instance;
+- without the lock, `MutualExclusion` fails: TLC and Apalache each find the
+  execution in which both processes enter the critical section;
+- with the lock, every process can still finish its increments, so the lock
+  does not keep processes apart by stopping them;
+- one step of the algorithm, tested on its own: while a process holds the
+  lock and is about to write, the next step is its write.
 
 The directory is also a working example of a model directory: copy it and
 replace the algorithm with your own.
@@ -28,55 +34,121 @@ replace the algorithm with your own.
 - It does not claim that the counter ends at the right value: no property
   about the final count is stated, although the lost update is what
   `MutualExclusion` prevents.
-- It does not claim that processes finish or that the lock is fair to them:
-  no liveness property is checked and no fairness is assumed.
-- The TLC result is for two processes making two increments each. The proof
-  is for any set of processes and any number of increments, but only with
-  the lock, and only for `MutualExclusion`.
+- It does not claim that processes always finish or that the lock is fair to
+  them: no liveness property is checked and no fairness is assumed. The
+  witness shows only that one behaviour exists in which every process
+  finishes.
+- The TLC and Apalache results are for two processes making two increments
+  each. The simulation samples three processes making three increments each
+  and is not exhaustive. The proof is for any set of processes and any number
+  of increments, but only with the lock, and only for `MutualExclusion`.
 
 ## Why PlusCal
 
 The algorithm is a loop around a lock, which an engineer reads more easily
 as code than as a set of TLA+ actions. PlusCal lets it be written as code in
 the comment at the top of `Counter.tla`; the translator writes the TLA+
-specification that TLC and TLAPS check into the same module, between
-`BEGIN TRANSLATION` and `END TRANSLATION`. One module therefore holds both
-the algorithm people read and the specification the tools check, instead of
-an action written by hand for every step. Each label (`Loop`, `Acquire`,
-`Read`, `Write`) is one indivisible step, which is why `Read` and `Write`
-are separate labels: the execution that loses an increment needs another
-process to run between them.
+specification that TLC, Apalache and TLAPS check into the same module,
+between `BEGIN TRANSLATION` and `END TRANSLATION`. One module therefore holds
+both the algorithm people read and the specification the tools check,
+instead of an action written by hand for every step. Each label (`Loop`,
+`Acquire`, `Read`, `Write`) is one indivisible step, which is why `Read` and
+`Write` are separate labels: the execution that loses an increment needs
+another process to run between them.
+
+## Why Apalache has its own entry module
+
+Apalache needs a type annotation on every constant and variable. The PlusCal
+translator erases any annotation written inside the algorithm and rewrites
+the `VARIABLES` line between the markers at every translation, so no type
+written in `Counter.tla` survives. `ApaCounterMin.tla` therefore declares the
+constants and variables with their types and instantiates `Counter`
+unchanged; `Counter.tla` stays exactly as the translator writes it. A
+variable added to the algorithm and not declared in the entry module makes
+that module fail to parse, so the two cannot drift apart unnoticed.
+
+Apalache's `test` command reads no configuration file, so the entry module
+also states the instance its checks use: `CInit` is the instance of
+`Counter.cfg` and `CInitNoLock` that of `Counter_nolock.cfg`. When you change
+the constants of a configuration, change the matching operator too. The
+operators `TestBefore`, `TestAction` and `TestAssertion` are the Apalache
+test: the state it starts from, the step it takes and what must hold after
+it.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `Counter.tla` | the algorithm in PlusCal, its translation, `TypeOK` and `MutualExclusion` |
+| `manifest.txtpb` | the manifest: the model, its modules and every check with the outcome it must report |
+| `Counter.tla` | the algorithm in PlusCal, its translation, `TypeOK`, `MutualExclusion` and `NeverAllDone` |
+| `ApaCounterMin.tla` | the Apalache entry module: types, the instances as constant operators, and the test |
+| `Counter_proof.tla` | the TLAPS proof that, with the lock, `MutualExclusion` holds in every reachable state |
 | `Counter.cfg` | two processes, two increments each, with the lock: `MutualExclusion` holds |
 | `Counter_nolock.cfg` | the same instance with the lock removed (`UseLock = FALSE`): `MutualExclusion` fails |
-| `Counter_proof.tla` | the TLAPS proof that, with the lock, `MutualExclusion` holds in every reachable state |
+| `Counter_done.cfg` | the instance of `Counter.cfg` checking `NeverAllDone`, which fails: every process can finish |
+| `Counter_sim.cfg` | three processes, three increments each, with the lock, for simulation |
 | `.gitignore` | keeps the tools' scratch out of version control |
 
 The constant `UseLock` says whether a process waits for the lock before it
 enters. `Counter_nolock.cfg` changes only that constant, so the algorithm
-with the lock removed is checked without editing it.
+with the lock removed is checked without editing it. `NeverAllDone` says that
+some process is always unfinished; it is false, and its violation is the
+witness that every process can finish.
+
+## The checks
+
+Every check declares the one outcome it must report. A check that expects a
+violation passes only when the tool reports that violation of that property;
+a contrast is a rejected rival that must keep failing, and a witness shows
+that a case is reachable, so a check that holds is not vacuous.
+
+| Check | Tool and mode | Expected outcome |
+|---|---|---|
+| `counter.parse` | SANY parse of `Counter.tla` | parses |
+| `counter.translation` | PlusCal translation of `Counter.tla` | current |
+| `counter.mutex` | TLC exhaustive, `Counter.cfg` | holds |
+| `counter.mutex.no-lock` | TLC exhaustive, `Counter_nolock.cfg` | `MutualExclusion` violated (contrast) |
+| `counter.done.reachable` | TLC exhaustive, `Counter_done.cfg` | `NeverAllDone` violated (witness) |
+| `counter.mutex.simulate` | TLC simulate, `Counter_sim.cfg`, 1000 behaviours of depth 50, seed 20261117 | holds |
+| `counter.apalache.typecheck` | Apalache typecheck of `ApaCounterMin.tla` | typechecks |
+| `counter.apalache.mutex` | Apalache check, `CInit`, `MutualExclusion`, length 18 | holds |
+| `counter.apalache.mutex.no-lock` | Apalache check, `CInitNoLock`, `MutualExclusion`, length 10 | `MutualExclusion` violated (contrast) |
+| `counter.apalache.write` | Apalache test, `CInit`, `TestBefore`, `TestAction`, `TestAssertion` | holds |
+| `counter.proof` | TLAPS proof of `Counter_proof.tla` | proved |
+
+Length 18 is one less than the depth of TLC's search of the same instance,
+so the bounded Apalache check reaches every reachable state. The template
+has no TLC coverage check, because coverage admits no expected outcome yet,
+and no Apalache simulation, because the pinned Apalache cannot repeat a
+simulation from a seed.
 
 ## Running the tools
 
-This form of the template has no manifest: run each tool by name through the
-image, from this directory.
+Run from this directory:
 
 ```sh
-docker run --rm --platform linux/amd64 --network none -v "$PWD":/work -w /work daidalos:dev <tool> <arguments>
+docker run --rm --platform linux/amd64 --network none -v "$PWD":/work -w /work daidalos:dev <command> <arguments>
 ```
 
-| Check | `<tool> <arguments>` | Expected outcome |
+`validate` checks the directory against the manifest and prints nothing when
+it finds nothing; `list` prints the checks.
+
+Each tool can also be run by name, which is how each check's outcome can be
+seen directly:
+
+| Check | `<command> <arguments>` | What the tool reports |
 |---|---|---|
-| every module parses | `sany Counter.tla`, then `sany Counter_proof.tla` | exit 0 for each |
-| the translation is current | `pcal Counter.tla` | `Counter.tla` is rewritten with the same bytes; under git, `git diff --exit-code -- Counter.tla` shows nothing |
-| `MutualExclusion` holds | `tlc -config Counter.cfg Counter.tla` | `Model checking completed. No error has been found.`, 136 distinct states, exit 0 |
-| `MutualExclusion` fails without the lock | `tlc -config Counter_nolock.cfg Counter.tla` | `Error: Invariant MutualExclusion is violated.` with a five-state trace, exit 12 |
-| the proof is complete | `tlapm Counter_proof.tla` | `All 35 obligations proved.`, exit 0 |
+| `counter.parse` | `sany Counter.tla` | exit 0 |
+| `counter.translation` | `pcal Counter.tla` | `Counter.tla` is rewritten with the same bytes; under git, `git diff --exit-code -- Counter.tla` shows nothing |
+| `counter.mutex` | `tlc -config Counter.cfg Counter.tla` | `Model checking completed. No error has been found.`, 136 distinct states, exit 0 |
+| `counter.mutex.no-lock` | `tlc -config Counter_nolock.cfg Counter.tla` | `Error: Invariant MutualExclusion is violated.` with a five-state trace, exit 12 |
+| `counter.done.reachable` | `tlc -config Counter_done.cfg Counter.tla` | `Error: Invariant NeverAllDone is violated.` with a nineteen-state trace, exit 12 |
+| `counter.mutex.simulate` | `tlc -simulate num=1000 -depth 50 -seed 20261117 -workers 1 -config Counter_sim.cfg Counter.tla` | 1000 traces generated, no error, exit 0 |
+| `counter.apalache.typecheck` | `apalache typecheck ApaCounterMin.tla` | `Type checker [OK]`, exit 0 |
+| `counter.apalache.mutex` | `apalache check --cinit=CInit --inv=MutualExclusion --length=18 ApaCounterMin.tla` | `The outcome is: NoError`, exit 0 |
+| `counter.apalache.mutex.no-lock` | `apalache check --cinit=CInitNoLock --inv=MutualExclusion --length=10 ApaCounterMin.tla` | `State 4: state invariant 0 violated.`, `EXITCODE: ERROR (12)` |
+| `counter.apalache.write` | `apalache test --cinit=CInit ApaCounterMin.tla TestBefore TestAction TestAssertion` | `The outcome is: NoError`, exit 0 |
+| `counter.proof` | `tlapm Counter_proof.tla` | `All 35 obligations proved.`, exit 0 |
 
 The trace of the contrast: the first process takes the lock and enters the
 critical section; the second, which no longer waits for the lock, enters it
@@ -88,12 +160,18 @@ too.
   the text between the translation markers by hand: the next translation
   replaces it.
 - Definitions that read the translation's variables, such as `pc`, go after
-  `END TRANSLATION`, as `TypeOK` and `MutualExclusion` do.
-- Constants are set in the `.cfg` files, never in the module.
+  `END TRANSLATION`, as `TypeOK`, `MutualExclusion` and `NeverAllDone` do.
+- Constants are set in the `.cfg` files for TLC and in `CInit` and
+  `CInitNoLock` of `ApaCounterMin.tla` for Apalache, never in `Counter.tla`.
+- A variable added to the algorithm is declared, with its type, in
+  `ApaCounterMin.tla` too.
+- Every `.tla` and `.cfg` file of the directory is named by the manifest;
+  add a check, or a module entry, for every file you add.
 
 ## Scratch the tools write
 
-- `.build/`: TLC's `states/` and every tool's temporary files.
+- `.build/`: TLC's `states/`, Apalache's output and every tool's temporary
+  files.
 - `.tlacache/`: tlapm's fingerprints and Isabelle theories, beside the proof
   module.
 

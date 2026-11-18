@@ -29,17 +29,24 @@ assistant: claude-fable-5-1
   `ApaCounterMin.tla`, that declares the constants and variables with
   their `@type` annotations and `INSTANCE`s `Counter`; `Counter.tla` stays
   as the translator writes it (rules R15 and R16 of
-  [[product-specification-model-rules]]). The entry module takes its
-  constants from the same configuration files as the TLC checks through
-  `--config`, so the instance is not stated twice; a variable added to the
-  algorithm makes SANY refuse the entry module, so drift is caught.
+  [[product-specification-model-rules]]). The entry module carries the
+  operators `CInit` and `CInitNoLock`, stating the instances of
+  `Counter.cfg` and `Counter_nolock.cfg`, which the checks name through
+  `cinit`: the manifest admits no `config` on an Apalache check
+  ([[D-056-the-manifest-schema-reserves-no-names-prefixes-enum-values-and-places-resource-limits-on-the-check]])
+  and `apalache test` has no `--config` option, so one mechanism serves
+  every Apalache check at the cost of stating each instance twice; the
+  README tells authors to keep the operators and the configurations in
+  step. A variable added to the algorithm makes SANY refuse the entry
+  module, so drift is caught.
 - The template's Apalache checks in
   [[WS-00012-the-template-with-its-manifest]]: `typecheck` of the entry
-  module expecting typechecks; `check` with `Counter.cfg`,
-  `--inv=MutualExclusion` and length 18 expecting holds (18 is TLC's depth
+  module expecting typechecks; `check` with `cinit: CInit`,
+  `inv: MutualExclusion` and length 18 expecting holds (18 is TLC's depth
   of the instance minus one, so the bounded check covers every reachable
-  state); the contrast with `Counter_nolock.cfg` and length 10 expecting
-  `MutualExclusion` violated.
+  state); the contrast with `cinit: CInitNoLock` and length 10 expecting
+  `MutualExclusion` violated; a `test` of one increment with `cinit: CInit`
+  expecting holds.
 - The spike [[WS-00014-spike-a-seed-for-apalache-simulate]] is recorded:
   [[SC-00029-two-apalache-simulations-with-one-seed-explore-the-same-runs]]
   fails. The pinned Apalache `simulate` has no seed option; the only
@@ -65,8 +72,8 @@ without touching the translator's output, which the staleness check
 compares byte for byte. Rivals considered: annotating variables inside the
 algorithm (erased by the translator, run 2 of the spike); annotating the
 generated `VARIABLES` line by hand (rewritten at the next translation, run
-4); an entry module with `CInit` operators instead of `--config` (states
-the instance twice). For simulate: a `seed` field would promise a
+4); taking the constants through `--config` (not expressible in the
+manifest, and unavailable to `apalache test`). For simulate: a `seed` field would promise a
 reproducibility the pinned tool cannot give. What would overturn it: a
 translator that keeps annotations, or an Apalache release with a seeded
 transition choice, either of which a pin change would bring.

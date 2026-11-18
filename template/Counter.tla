@@ -108,4 +108,8 @@ MutualExclusion ==
     \A p, q \in Procs :
         pc[p] \in CriticalSection /\ pc[q] \in CriticalSection => p = q
 
+\* Some process is always unfinished. Counter_done.cfg checks it so that TLC
+\* reports it violated: the trace is the witness that every process can finish.
+NeverAllDone == \E p \in Procs : pc[p] /= "Done"
+
 =============================================================================

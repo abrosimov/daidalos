@@ -19,16 +19,17 @@ import (
 
 const activeStatusLine = "Counter is an active model: the results of its checks are evidence."
 
-// templateModel is a copy of the template's files with the manifest of
-// testdata/template-manifest beside them, its status replaced by status.
+// templateModel is a copy of the template's files, the status of its manifest
+// replaced by status.
 func templateModel(t *testing.T, status modelv0.ModelStatus) string {
 	t.Helper()
 	model := t.TempDir()
 	copyDir(t, templateDir(t), model)
-	data, err := os.ReadFile(filepath.Join("testdata", "template-manifest", "manifest.txtpb"))
+	path := filepath.Join(model, "manifest.txtpb")
+	data, err := os.ReadFile(path)
 	require.NoError(t, err)
 	manifest := strings.Replace(string(data), "status: MODEL_STATUS_ACTIVE\n", "status: "+status.String()+"\n", 1)
-	require.NoError(t, os.WriteFile(filepath.Join(model, "manifest.txtpb"), []byte(manifest), 0o644))
+	require.NoError(t, os.WriteFile(path, []byte(manifest), 0o644))
 	return model
 }
 
@@ -67,9 +68,11 @@ func TestAPatternListsOnlyTheChecksItMatches(t *testing.T) {
 	require.Equal(t, activeStatusLine, status)
 	require.Equal(t, []listedCheck{
 		{id: "counter.mutex", tool: "TLC", mode: "EXHAUSTIVE", expected: "HOLDS", violates: "-", kind: "-",
-			claim: "With the lock, at most one process is in the critical section."},
+			claim: "With the lock, at most one process is in the critical section in every reachable state of two processes making two increments each."},
 		{id: "counter.mutex.no-lock", tool: "TLC", mode: "EXHAUSTIVE", expected: "INVARIANT_VIOLATED", violates: "MutualExclusion", kind: "CONTRAST",
 			claim: "Without the lock, both processes enter the critical section."},
+		{id: "counter.mutex.simulate", tool: "TLC", mode: "SIMULATE", expected: "HOLDS", violates: "-", kind: "-",
+			claim: "With the lock, a thousand random behaviours of three processes making three increments each show no violation of mutual exclusion; a simulation, not an exhaustive result."},
 	}, checks)
 }
 
@@ -84,7 +87,10 @@ func TestAListingNamesTheModelStatus(t *testing.T) {
 	for _, c := range checks {
 		ids = append(ids, c.id)
 	}
-	require.Equal(t, []string{"counter.parse", "counter.translation", "counter.mutex", "counter.mutex.no-lock", "counter.proof"}, ids)
+	require.Equal(t, []string{
+		"counter.parse", "counter.translation", "counter.mutex", "counter.mutex.no-lock", "counter.done.reachable", "counter.mutex.simulate",
+		"counter.apalache.typecheck", "counter.apalache.mutex", "counter.apalache.mutex.no-lock", "counter.apalache.write", "counter.proof",
+	}, ids)
 }
 
 func TestTheListingOfAHeldModelReadsAsHeld(t *testing.T) {
