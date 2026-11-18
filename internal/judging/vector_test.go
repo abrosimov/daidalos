@@ -79,7 +79,7 @@ func TestAVectorIsWrittenOnlyForAPassedWitnessThatDeclaresProjectAndNoStaleOneSu
 		judgeDir(t, dir, templateManifest(t), templateCaptures, false, witness)
 		require.FileExists(t, vectorFile(dir, witness))
 
-		r := judgeDir(t, dir, templateManifest(t), capturesWith(map[string]replay{witness: {capture: "mutation-violation-removed-tlc/captured/tool"}}), false, witness)
+		r := judgeDir(t, dir, templateManifest(t), capturesWith(map[string]replay{witness: {capture: "tlc-holds/captured/tool"}}), false, witness)
 
 		require.Equal(t, evidencev0.Verdict_VERDICT_FAIL, resultOf(t, r, witness).GetVerdict())
 		require.NoFileExists(t, vectorFile(dir, witness))

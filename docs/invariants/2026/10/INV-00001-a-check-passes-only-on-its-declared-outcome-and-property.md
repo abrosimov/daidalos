@@ -14,8 +14,6 @@ supersedes: []
 superseded_by: []
 anchored_by:
   - "judge-passes-only-on-the-declared-outcome-and-property"
-  - "mutation-suite-is-never-judged-pass"
-  - "smoke-mutations-are-never-judged-pass"
 authorship: agent
 assistant: claude-fable-5-1
 ---

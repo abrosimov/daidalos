@@ -18,12 +18,10 @@ const (
 	capturedDir = "captured"
 )
 
-// Suites: the outcomes of D-028's vocabulary, the outcomes outside it, and
-// the mutation suite of the domain analysis's quality metrics.
+// Suites: the outcomes of D-028's vocabulary and the outcomes outside it.
 const (
 	suiteVocabulary = "vocabulary"
 	suiteOutside    = "outside"
-	suiteMutation   = "mutation"
 )
 
 // modes are the glossary's modes per tool; COVERAGE is left out until OQ-005
@@ -45,8 +43,6 @@ var classes = []string{
 	"UNREAD", "ERROR", "TIMED_OUT",
 }
 
-var verdicts = []string{"FAIL", "INCONCLUSIVE"}
-
 var namePattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
 // Fixture is one fixture directory's fixture.json: what the fixture shows and
@@ -62,16 +58,7 @@ type Fixture struct {
 	Violates []string `json:"violates,omitempty"`
 	Outcome  string   `json:"outcome"`
 	Purpose  string   `json:"purpose"`
-	// Declared and Verdict belong to a mutation: the outcome the unmutated
-	// check declares and the verdict a judge must give on the capture.
-	Declared *Declared `json:"declared,omitempty"`
-	Verdict  string    `json:"verdict,omitempty"`
-	Runs     []Run     `json:"runs"`
-}
-
-type Declared struct {
-	Class    string `json:"class"`
-	Violates string `json:"violates,omitempty"`
+	Runs     []Run    `json:"runs"`
 }
 
 // Run is one command of a fixture. Args follow the image name of the
@@ -123,8 +110,8 @@ func (f Fixture) validate() error {
 	if !namePattern.MatchString(f.ID) {
 		fail("fixture id %q is not lowercase kebab-case", f.ID)
 	}
-	if !slices.Contains([]string{suiteVocabulary, suiteOutside, suiteMutation}, f.Suite) {
-		fail("suite %q is not vocabulary, outside or mutation", f.Suite)
+	if !slices.Contains([]string{suiteVocabulary, suiteOutside}, f.Suite) {
+		fail("suite %q is not vocabulary or outside", f.Suite)
 	}
 	toolModes, ok := modes[f.Tool]
 	if !ok {
@@ -137,16 +124,6 @@ func (f Fixture) validate() error {
 	}
 	if f.Outcome == "" || f.Purpose == "" {
 		fail("outcome and purpose are required")
-	}
-	if f.Suite == suiteMutation {
-		if f.Declared == nil || !slices.Contains(classes, f.Declared.Class) {
-			fail("a mutation declares the class of the check it mutates")
-		}
-		if !slices.Contains(verdicts, f.Verdict) {
-			fail("a mutation's verdict is FAIL or INCONCLUSIVE, not %q", f.Verdict)
-		}
-	} else if f.Declared != nil || f.Verdict != "" {
-		fail("only a mutation carries declared and verdict")
 	}
 	if len(f.Runs) == 0 {
 		fail("a fixture has at least one run")

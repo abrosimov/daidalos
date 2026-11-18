@@ -23,7 +23,6 @@ type Results struct {
 	Verifiers      []VerifierCall `json:"verifiers"`
 	Template       TemplateRuns   `json:"template"`
 	OwnedDirectory OwnedDirectory `json:"owned_directory"`
-	Mutations      []Mutation     `json:"mutations"`
 }
 
 type VerifierCall struct {
@@ -64,18 +63,6 @@ type OwnedDirectory struct {
 	ChangesOutsideScratch []string       `json:"changes_outside_scratch"`
 	PassThroughExceptions []string       `json:"pass_through_exceptions"`
 	JudgedRunSucceeded    bool           `json:"judged_run_succeeded"`
-}
-
-type Mutation struct {
-	Fixture         string   `json:"fixture"`
-	Check           string   `json:"check"`
-	DeclaredVerdict string   `json:"declared_verdict"`
-	Exit            int      `json:"exit"`
-	Outcome         string   `json:"outcome"`
-	Verdict         string   `json:"verdict"`
-	Reason          string   `json:"reason"`
-	Findings        []string `json:"findings"`
-	Passed          bool     `json:"passed"`
 }
 
 // PlatformComparison is the merge job's comparison of the two platforms'

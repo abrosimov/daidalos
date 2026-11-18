@@ -1,0 +1,17 @@
+{
+  "suite": "vocabulary",
+  "tool": "APALACHE",
+  "mode": "CHECK",
+  "class": "INVARIANT_VIOLATED",
+  "violates": ["LockNeverTaken"],
+  "outcome": "a second property is violated",
+  "purpose": "The template's Apalache contrast with a second invariant, LockNeverTaken, passed before MutualExclusion in --inv. Apalache reports the violated invariant by its position in --inv, not by name; validation refuses such a check (INV-00005, SC-00019), and this capture shows why.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["apalache", "check", "--cinit=CInitNoLock", "--inv=LockNeverTaken,MutualExclusion", "--length=10", "ApaCounterMin.tla"],
+      "exit": 12,
+      "key_lines": ["state invariant 0 violated.", "EXITCODE: ERROR (12)"]
+    }
+  ]
+}

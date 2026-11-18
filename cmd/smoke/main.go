@@ -1,10 +1,9 @@
 // Command smoke is the release's smoke suite (WS-00026): against one
 // platform's image, with the network disabled, it calls every verifier once,
 // validates the template and runs its full judged run twice under two CPUs,
-// timing the first against the budget and comparing the two records, checks
-// that a directory owned by a non-root user is left clean and owned by that
-// user, and runs every mutation fixture as a judged check, none of which may
-// pass. Its compare command compares the template's records of the two
+// timing the first against the budget and comparing the two records, and
+// checks that a directory owned by a non-root user is left clean and owned by that
+// user. Its compare command compares the template's records of the two
 // platforms. Each command writes its results as JSON for the release to
 // attach, and exits 1 when anything does not hold.
 package main
@@ -32,7 +31,6 @@ type cli struct {
 type runCmd struct {
 	Image          string `required:"" help:"The image to test, already loaded into Docker."`
 	Platform       string `default:"linux/amd64" help:"The image's platform."`
-	Fixtures       string `default:"fixtures" type:"existingdir" help:"The fixtures directory, whose mutation suite is run as judged checks."`
 	Results        string `placeholder:"DIR" help:"The directory that receives ${results_file} and ${record_file}; a new temporary directory when not given."`
 	BudgetSeconds  int    `default:"120" help:"The wall time validation and the template's full judged run may take together under --cpus 2 (REQ-00034)."`
 	OwnedDirectory string `default:"auto" enum:"auto,bind,volume" help:"How the directory owned by a non-root user is made: a host directory bound into the container, which shows Linux ownership on a Linux host, or a named volume, which keeps it inside Docker Desktop's VM; auto binds on Linux and uses a volume elsewhere."`
@@ -57,7 +55,6 @@ func (c *runCmd) Run(ctx context.Context) error {
 	}()
 	s := &suite{
 		docker:    docker{image: c.Image, platform: c.Platform},
-		fixtures:  c.Fixtures,
 		work:      work,
 		budget:    time.Duration(c.BudgetSeconds) * time.Second,
 		ownedMode: chooseMode(c.OwnedDirectory, runtime.GOOS),

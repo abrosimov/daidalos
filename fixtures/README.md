@@ -5,8 +5,7 @@ in the image printed, exited with and wrote when they ran it. They are the
 inputs the outcome readers of the judge are tested against, and they are
 rerun on every pin change, because a tool release that changes a message the
 readers parse would otherwise flip judged outcomes silently (risk R2 of the
-domain analysis). [index.md](index.md) lists every fixture and run, the
-mutation suite, and the comparison of every message the verifier-behaviour
+domain analysis). [index.md](index.md) lists every fixture and run, and the comparison of every message the verifier-behaviour
 note quotes from source with what the pinned build printed.
 
 ## Layout
@@ -15,8 +14,6 @@ note quotes from source with what the pinned build printed.
 |---|---|
 | `<fixture>/fixture.json` | what the fixture shows (suite, tool, mode, observed class, violated properties, purpose) and its runs: arguments, deadline, expected exit status, key report lines |
 | `<fixture>/*.tla`, `*.cfg` | the model; every top-level file except `fixture.json` is copied into each run's working directory |
-| `<mutation>/judged/manifest.txtpb` | a mutation's manifest, which declares the check it mutates: the release's smoke suite (`cmd/smoke`) copies the model with it into a model directory and runs that check as a judged check, which must never pass; the capture program does not read it |
-| `<mutation>/judged/findings.txt` | for a mutation that validation refuses before any check runs, the findings it must report, one per line |
 | `<fixture>/captured/<run>/stdout.txt`, `stderr.txt` | the tool's two streams, byte for byte |
 | `<fixture>/captured/<run>/run.json` | the full `docker` command, image id, start time, wall time, exit status, whether the deadline stopped it, inputs the tool changed or removed, and every file the run left in its working directory with size and sha256 |
 | `<fixture>/captured/<run>/files/` | the files the run created or changed: TLC's `-dumpTrace json` output and `*_TTrace_*` files, Apalache's out-dir (`detailed.log`, `run.txt`, `violation*.tla`, `*.itf.json`, `*.json`, `MCviolation*.out`, `log0.smt`), a rewritten module |
@@ -39,11 +36,8 @@ the next. The captured outputs are never edited.
   vocabulary that one of the tool's modes can report.
 - `outside`: the outcomes outside it, per tool: parse, semantic and
   configuration errors, evaluation failures, postconditions, `_POSSIBLE`,
-  proofs that fail or are incomplete, timeouts.
-- `mutation`: the mutation suite of the domain analysis's quality metrics: a
-  contrast whose violation is removed, a renamed property, a second property
-  violated, a timeout. `declared` is the outcome the unmutated check
-  declares; `verdict` is what a judge must give on the capture.
+  proofs that fail or are incomplete, timeouts, a report its exit status
+  contradicts.
 
 `class` is the observed class a reader must produce from the capture: a
 value of the vocabulary, `UNREAD` where the exit status and the report
@@ -105,8 +99,8 @@ The index lists each such problem.
 ## Adding a fixture
 
 Create `fixtures/<id>/` with the model files and a `fixture.json` (the
-capture program refuses unknown keys, a mode the tool does not have, and a
-mutation without `declared` and `verdict`), then run
+capture program refuses unknown keys and a mode the tool does not have),
+then run
 `go run ./fixtures/capture run <id>`. Take each key line from the capture,
 never from the documentation.
 

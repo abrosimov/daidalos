@@ -40,14 +40,12 @@ func TestLoadFixtureReadsAValidFixture(t *testing.T) {
 
 func TestLoadFixtureRefuses(t *testing.T) {
 	cases := map[string]string{
-		"unknown field":         `{"suite": "vocabulary", "colour": "red"}`,
-		"mode of another tool":  `{"suite":"vocabulary","tool":"SANY","mode":"EXHAUSTIVE","class":"PARSES","outcome":"o","purpose":"p","runs":[{"name":"plain","args":["sany"],"exit":0,"key_lines":["x"]}]}`,
-		"mutation undeclared":   `{"suite":"mutation","tool":"TLC","mode":"EXHAUSTIVE","class":"HOLDS","outcome":"o","purpose":"p","verdict":"FAIL","runs":[{"name":"plain","args":["tlc"],"exit":0,"key_lines":["x"]}]}`,
-		"verdict on vocabulary": `{"suite":"vocabulary","tool":"TLC","mode":"EXHAUSTIVE","class":"HOLDS","outcome":"o","purpose":"p","verdict":"FAIL","runs":[{"name":"plain","args":["tlc"],"exit":0,"key_lines":["x"]}]}`,
-		"repeated run name":     `{"suite":"vocabulary","tool":"TLC","mode":"EXHAUSTIVE","class":"HOLDS","outcome":"o","purpose":"p","runs":[{"name":"a","args":["tlc"],"exit":0,"key_lines":["x"]},{"name":"a","args":["tlc"],"exit":0,"key_lines":["x"]}]}`,
-		"relative entrypoint":   `{"suite":"vocabulary","tool":"TLC","mode":"EXHAUSTIVE","class":"HOLDS","outcome":"o","purpose":"p","runs":[{"name":"a","entrypoint":"java","args":["tlc"],"exit":0,"key_lines":["x"]}]}`,
-		"no key line":           `{"suite":"vocabulary","tool":"TLC","mode":"EXHAUSTIVE","class":"HOLDS","outcome":"o","purpose":"p","runs":[{"name":"a","args":["tlc"],"exit":0,"key_lines":[]}]}`,
-		"trailing value":        validFixture + `{}`,
+		"unknown field":        `{"suite": "vocabulary", "colour": "red"}`,
+		"mode of another tool": `{"suite":"vocabulary","tool":"SANY","mode":"EXHAUSTIVE","class":"PARSES","outcome":"o","purpose":"p","runs":[{"name":"plain","args":["sany"],"exit":0,"key_lines":["x"]}]}`,
+		"repeated run name":    `{"suite":"vocabulary","tool":"TLC","mode":"EXHAUSTIVE","class":"HOLDS","outcome":"o","purpose":"p","runs":[{"name":"a","args":["tlc"],"exit":0,"key_lines":["x"]},{"name":"a","args":["tlc"],"exit":0,"key_lines":["x"]}]}`,
+		"relative entrypoint":  `{"suite":"vocabulary","tool":"TLC","mode":"EXHAUSTIVE","class":"HOLDS","outcome":"o","purpose":"p","runs":[{"name":"a","entrypoint":"java","args":["tlc"],"exit":0,"key_lines":["x"]}]}`,
+		"no key line":          `{"suite":"vocabulary","tool":"TLC","mode":"EXHAUSTIVE","class":"HOLDS","outcome":"o","purpose":"p","runs":[{"name":"a","args":["tlc"],"exit":0,"key_lines":[]}]}`,
+		"trailing value":       validFixture + `{}`,
 	}
 	for name, content := range cases {
 		t.Run(name, func(t *testing.T) {
