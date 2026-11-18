@@ -12,7 +12,8 @@ severity: high
 status: formal
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "version-tag-is-never-moved"
 authorship: agent
 assistant: claude-fable-5-1
 ---

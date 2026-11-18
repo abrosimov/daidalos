@@ -20,6 +20,8 @@ import (
 	"time"
 
 	"github.com/alecthomas/kong"
+
+	"github.com/abrosimov/daidalos/internal/smokeresults"
 )
 
 type cli struct {
@@ -65,17 +67,17 @@ func (c *runCmd) Run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := writeJSON(results, ResultsFile, r); err != nil {
+	if err := writeJSON(results, smokeresults.ResultsFile, r); err != nil {
 		return err
 	}
 	if s.firstRecord != nil {
-		if err := writeFile(results, RecordFile, s.firstRecord); err != nil {
+		if err := writeFile(results, smokeresults.RecordFile, s.firstRecord); err != nil {
 			return err
 		}
 	}
 	fmt.Fprintf(os.Stderr, "smoke: the results are in %s\n", results)
 	if !r.Succeeded {
-		return fmt.Errorf("the smoke suite found %d problems; they are listed above and in %s", len(r.Problems), ResultsFile)
+		return fmt.Errorf("the smoke suite found %d problems; they are listed above and in %s", len(r.Problems), smokeresults.ResultsFile)
 	}
 	return nil
 }
@@ -111,7 +113,7 @@ func (c *compareCmd) Run() error {
 		return err
 	}
 	if c.Results != "" {
-		if err := writeJSON(c.Results, ComparisonFile, comparison); err != nil {
+		if err := writeJSON(c.Results, smokeresults.ComparisonFile, comparison); err != nil {
 			return err
 		}
 	}
@@ -134,9 +136,9 @@ func main() {
 		kong.Description("The release's smoke suite: run it against each platform's image, then compare the two platforms' records."),
 		kong.UsageOnError(),
 		kong.Vars{
-			"results_file":    ResultsFile,
-			"record_file":     RecordFile,
-			"comparison_file": ComparisonFile,
+			"results_file":    smokeresults.ResultsFile,
+			"record_file":     smokeresults.RecordFile,
+			"comparison_file": smokeresults.ComparisonFile,
 		},
 		kong.BindTo(ctx, (*context.Context)(nil)))
 	k.FatalIfErrorf(k.Run())

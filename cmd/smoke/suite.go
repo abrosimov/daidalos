@@ -16,6 +16,7 @@ import (
 
 	"github.com/abrosimov/daidalos/internal/judging"
 	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
+	"github.com/abrosimov/daidalos/internal/smokeresults"
 )
 
 // templateCPUs is the limit REQ-00034 measures the template under.
@@ -58,12 +59,12 @@ func (s *suite) progress(format string, a ...any) {
 	_, _ = fmt.Fprintf(s.log, "smoke: "+format+"\n", a...)
 }
 
-func (s *suite) run(ctx context.Context) (Results, error) {
+func (s *suite) run(ctx context.Context) (smokeresults.Results, error) {
 	id, err := s.docker.imageID(ctx)
 	if err != nil {
-		return Results{}, err
+		return smokeresults.Results{}, err
 	}
-	r := Results{Image: s.docker.image, ImageID: id, Platform: s.docker.platform}
+	r := smokeresults.Results{Image: s.docker.image, ImageID: id, Platform: s.docker.platform}
 	r.Template = s.template(ctx)
 	r.Verifiers, r.OwnedDirectory = s.ownedDirectory(ctx)
 	r.Mutations = s.mutations(ctx)
@@ -116,8 +117,8 @@ func cpuLimit() []string {
 // template validates a copy of the template and runs its full judged run,
 // timing both together against the budget, then runs the judged run again
 // in a second copy and compares the two records byte for byte.
-func (s *suite) template(ctx context.Context) TemplateRuns {
-	t := TemplateRuns{CPUs: templateCPUs, BudgetSeconds: int(s.budget / time.Second)}
+func (s *suite) template(ctx context.Context) smokeresults.TemplateRuns {
+	t := smokeresults.TemplateRuns{CPUs: templateCPUs, BudgetSeconds: int(s.budget / time.Second)}
 	first, err := s.templateCopy(ctx)
 	if err != nil {
 		s.problem("template: %v", err)
@@ -184,9 +185,9 @@ func (s *suite) template(ctx context.Context) TemplateRuns {
 // there, then requires that nothing changed outside .build/ but the
 // documented pass-through exception and that every entry belongs to the
 // directory's owner.
-func (s *suite) ownedDirectory(ctx context.Context) ([]VerifierCall, OwnedDirectory) {
-	calls := []VerifierCall{}
-	o := OwnedDirectory{Mode: s.ownedMode, EntriesByOwner: map[string]int{}, NotOwnedByOwner: []string{}, ChangesOutsideScratch: []string{}, PassThroughExceptions: []string{}}
+func (s *suite) ownedDirectory(ctx context.Context) ([]smokeresults.VerifierCall, smokeresults.OwnedDirectory) {
+	calls := []smokeresults.VerifierCall{}
+	o := smokeresults.OwnedDirectory{Mode: s.ownedMode, EntriesByOwner: map[string]int{}, NotOwnedByOwner: []string{}, ChangesOutsideScratch: []string{}, PassThroughExceptions: []string{}}
 	dir, err := newOwnedDirectory(ctx, s.docker, s.ownedMode, s.work)
 	if err != nil {
 		s.problem("owned directory: %v", err)
@@ -231,8 +232,8 @@ func (s *suite) ownedDirectory(ctx context.Context) ([]VerifierCall, OwnedDirect
 	return calls, assessed
 }
 
-func (s *suite) verifier(ctx context.Context, m mount, v verifierCall) VerifierCall {
-	call := VerifierCall{Verifier: v.verifier, Arguments: v.args, KeyLine: v.keyLine.String()}
+func (s *suite) verifier(ctx context.Context, m mount, v verifierCall) smokeresults.VerifierCall {
+	call := smokeresults.VerifierCall{Verifier: v.verifier, Arguments: v.args, KeyLine: v.keyLine.String()}
 	r, err := s.docker.entrypoint(ctx, m, nil, append([]string{v.verifier}, v.args...)...)
 	if err != nil {
 		s.problem("verifier %s: %v", v.verifier, err)

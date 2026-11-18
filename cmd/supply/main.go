@@ -3,11 +3,14 @@
 // first build must establish about tlapm, and assembles the licence directory
 // from the pins. Its mirror command prepares the upload of the pinned
 // artefacts to the mirror release; its build-args command gives the image
-// build the base image, version and labels the pins determine.
+// build the base image, version and labels the pins determine; its
+// release-notes command writes the notes of a published version from the pins.
 package main
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
@@ -20,6 +23,7 @@ import (
 
 	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/registry"
+	"github.com/abrosimov/daidalos/internal/smokeresults"
 	"github.com/abrosimov/daidalos/internal/supply"
 )
 
@@ -31,6 +35,62 @@ type cli struct {
 	Mirror          mirrorCmd          `cmd:"" help:"Gather every artefact of every platform the pins file names, verified against its sha256, into one directory with a manifest, and print the gh command that uploads them to the mirror release."`
 	Licences        licencesCmd        `cmd:"" help:"Copy every pin's and every component's licence texts into the licence directory of the installed pins."`
 	BuildArgs       buildArgsCmd       `cmd:"" name:"build-args" help:"Print, shell-quoted, the arguments docker buildx build takes from the pins for one platform: the base image by digest, the image version and the labels."`
+	ReleaseNotes    releaseNotesCmd    `cmd:"" name:"release-notes" help:"Print the Markdown release notes of a version: the pull command, the multi-platform digest and each platform's, the base image, every pin of every platform with its mirror URL, and each platform's smoke results. Refused when a platform's smoke suite did not succeed, when the two platforms' records differ in more than the platform, or when a pin has no artefact for a platform of the index."`
+}
+
+type releaseNotesCmd struct {
+	Pins       string   `required:"" type:"existingfile" help:"The pins file the image was built from."`
+	Version    string   `required:"" help:"The version being released, the tag without its v."`
+	Revision   string   `required:"" help:"The full commit the image was built from."`
+	Index      string   `required:"" type:"existingfile" help:"The multi-platform index exactly as the registry serves it, whose sha256 is the image's digest."`
+	Smoke      []string `required:"" type:"existingfile" help:"A platform's smoke results (smoke.json); one per platform of the index."`
+	Comparison string   `type:"existingfile" help:"The comparison of the two platforms' run records (platform-comparison.json); required when the index names two platforms."`
+}
+
+func (c *releaseNotesCmd) Run() error {
+	set, err := pins.Load(c.Pins)
+	if err != nil {
+		return err
+	}
+	index, err := os.ReadFile(c.Index)
+	if err != nil {
+		return fmt.Errorf("reading the multi-platform index: %w", err)
+	}
+	release := supply.Release{Version: c.Version, Revision: c.Revision, Index: index}
+	for _, path := range c.Smoke {
+		var results smokeresults.Results
+		if err := readStrictJSON(path, &results); err != nil {
+			return err
+		}
+		release.Smoke = append(release.Smoke, results)
+	}
+	if c.Comparison != "" {
+		release.Comparison = &smokeresults.PlatformComparison{}
+		if err := readStrictJSON(c.Comparison, release.Comparison); err != nil {
+			return err
+		}
+	}
+	notes, err := supply.ReleaseNotes(set, release)
+	if err != nil {
+		return err
+	}
+	if _, err := fmt.Print(notes); err != nil {
+		return fmt.Errorf("printing the release notes: %w", err)
+	}
+	return nil
+}
+
+func readStrictJSON(path string, v any) error {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return fmt.Errorf("reading %s: %w", path, err)
+	}
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(v); err != nil {
+		return fmt.Errorf("reading %s: %w", path, err)
+	}
+	return nil
 }
 
 type licencesCmd struct {

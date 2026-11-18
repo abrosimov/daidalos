@@ -14,7 +14,9 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "release-notes-record-the-index-digest"
+  - "release-tag-names-the-recorded-digest"
 authorship: agent
 assistant: claude-fable-5-1
 ---

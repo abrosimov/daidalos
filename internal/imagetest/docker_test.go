@@ -3,6 +3,7 @@
 package imagetest
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"os"
@@ -14,7 +15,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const platform = "linux/amd64"
+// The release's anonymous pull sets it to test the published image on each platform's runner.
+var platform = cmp.Or(os.Getenv("DAIDALOS_IMAGE_PLATFORM"), "linux/amd64")
 
 func image() string {
 	if name := os.Getenv("DAIDALOS_IMAGE"); name != "" {

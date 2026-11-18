@@ -13,7 +13,8 @@ exercises: []
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "anonymous-pull-on-both-platforms-with-licences"
 authorship: agent
 assistant: claude-fable-5-1
 ---
