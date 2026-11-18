@@ -1,6 +1,6 @@
 // Command daidalos is the image's entrypoint: its first argument names a
 // verifier, which runs on the working directory with the caller's arguments
-// and the documented defaults.
+// and the documented defaults, or asks for the tools report.
 package main
 
 import (
@@ -16,7 +16,13 @@ import (
 
 	"github.com/abrosimov/daidalos/internal/execution"
 	"github.com/abrosimov/daidalos/internal/layout"
+	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
+	"github.com/abrosimov/daidalos/internal/pins"
+	"github.com/abrosimov/daidalos/internal/toolsreport"
 )
+
+// imageVersion is set by the image build with -ldflags -X.
+var imageVersion string
 
 type cli struct {
 	Sany     verifierCmd `cmd:"" passthrough:"" help:"Parse a module with SANY."`
@@ -24,6 +30,24 @@ type cli struct {
 	Pcal     verifierCmd `cmd:"" passthrough:"" help:"Translate a module's PlusCal algorithm in place."`
 	Apalache verifierCmd `cmd:"" passthrough:"" help:"Run Apalache: typecheck, check, simulate or test."`
 	Tlapm    verifierCmd `cmd:"" passthrough:"" help:"Check a module's proofs with TLAPS."`
+	Tools    toolsCmd    `cmd:"" help:"Report every pinned tool and library, the image's version and platform, and the defaults each verifier adds."`
+}
+
+type toolsCmd struct {
+	JSON bool `name:"json" help:"Write the report as protobuf JSON, the message daidalos.tools.v0.ToolsReport."`
+}
+
+type reportTools func() (*toolsv0.ToolsReport, error)
+
+func (c *toolsCmd) Run(kctx *kong.Context, report reportTools) error {
+	r, err := report()
+	if err != nil {
+		return err
+	}
+	if c.JSON {
+		return toolsreport.WriteJSON(kctx.Stdout, r)
+	}
+	return toolsreport.WriteText(kctx.Stdout, r)
 }
 
 type verifierCmd struct {
@@ -82,7 +106,19 @@ func main() {
 	signal.Notify(signals, execution.ForwardedSignals...)
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, func(v execution.Verifier, args []string) (int, error) {
 		return runInWorkingDirectory(v, args, signals)
-	}))
+	}, reportImageTools))
+}
+
+func reportImageTools() (*toolsv0.ToolsReport, error) {
+	platform, err := pins.ParsePlatform(imagePlatform())
+	if err != nil {
+		return nil, err
+	}
+	return toolsreport.Load(layout.Root, platform, imageVersion)
+}
+
+func imagePlatform() string {
+	return runtime.GOOS + "/" + runtime.GOARCH
 }
 
 func runInWorkingDirectory(v execution.Verifier, args []string, signals <-chan os.Signal) (int, error) {
@@ -95,7 +131,7 @@ func runInWorkingDirectory(v execution.Verifier, args []string, signals <-chan o
 	}
 	runner := &execution.Runner{
 		Root:     layout.Root,
-		Platform: runtime.GOOS + "/" + runtime.GOARCH,
+		Platform: imagePlatform(),
 		WorkDir:  wd,
 		Environ:  os.Environ(),
 		Stdin:    os.Stdin,
@@ -108,7 +144,7 @@ func runInWorkingDirectory(v execution.Verifier, args []string, signals <-chan o
 
 // run returns the exit status: the tool's, or one of the entrypoint's own.
 // It prints the usage only for a usage error, and nothing when a tool ran.
-func run(args []string, stdout, stderr io.Writer, start runVerifier) int {
+func run(args []string, stdout, stderr io.Writer, start runVerifier, report reportTools) int {
 	var c cli
 	helpExit := -1
 	parser, err := kong.New(&c,
@@ -116,7 +152,7 @@ func run(args []string, stdout, stderr io.Writer, start runVerifier) int {
 		kong.Description(description()),
 		kong.Writers(stdout, stderr),
 		kong.Exit(func(code int) { helpExit = code }),
-		kong.Bind(start))
+		kong.Bind(start, report))
 	if err != nil {
 		printError(stderr, err)
 		return int(execution.ExitRunFailed)

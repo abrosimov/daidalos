@@ -50,8 +50,11 @@ FROM go AS entrypoint
 COPY cmd cmd
 COPY internal internal
 ARG TARGETOS TARGETARCH
+# The version the tools report names: a development version until a published
+# tag, the first of which is 0.1.0 (D-045); `task image:build VERSION=<v>` sets it.
+ARG IMAGE_VERSION=0.1.0-dev
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
-    GOOS=$TARGETOS GOARCH=$TARGETARCH go build -o /out/daidalos ./cmd/daidalos
+    GOOS=$TARGETOS GOARCH=$TARGETARCH go build -ldflags "-X main.imageVersion=${IMAGE_VERSION}" -o /out/daidalos ./cmd/daidalos
 
 FROM ${BASE_IMAGE} AS image
 COPY --from=install /opt/daidalos /opt/daidalos

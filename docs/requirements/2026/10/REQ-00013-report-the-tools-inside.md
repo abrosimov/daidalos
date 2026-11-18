@@ -15,6 +15,7 @@ supersedes: []
 superseded_by: []
 anchored_by:
   - "tools-report-schema"
+  - "tools-report"
 authorship: agent
 assistant: claude-fable-5-1
 ---
