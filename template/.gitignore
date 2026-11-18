@@ -1,0 +1,6 @@
+# Scratch the tools write (rule R5): never committed.
+.build/
+.tlacache/
+states/
+*_TTrace_*
+_apalache-out/
