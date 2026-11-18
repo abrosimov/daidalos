@@ -15,7 +15,8 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "rebuild-reads-the-mirror"
 authorship: agent
 assistant: claude-fable-5-1
 ---

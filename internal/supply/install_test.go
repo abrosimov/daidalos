@@ -11,6 +11,8 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
+	"sync"
 	"sync/atomic"
 	"testing"
 
@@ -54,8 +56,16 @@ func sum(b []byte) string {
 }
 
 type upstream struct {
-	srv  *httptest.Server
-	hits atomic.Int32
+	srv   *httptest.Server
+	hits  atomic.Int32
+	mu    sync.Mutex
+	paths []string
+}
+
+func (u *upstream) requested() []string {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	return slices.Clone(u.paths)
 }
 
 func serve(t *testing.T, files map[string][]byte) *upstream {
@@ -63,6 +73,9 @@ func serve(t *testing.T, files map[string][]byte) *upstream {
 	u := &upstream{}
 	u.srv = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		u.hits.Add(1)
+		u.mu.Lock()
+		u.paths = append(u.paths, r.URL.Path)
+		u.mu.Unlock()
 		body, ok := files[r.URL.Path]
 		if !ok {
 			http.NotFound(w, r)
@@ -116,7 +129,7 @@ func TestInstallPlacesAVerifiedJarAndUnpacksAVerifiedArchiveBehindAHomeLink(t *t
 	data, err := os.Stat(filepath.Join(in.Dest, "tool", "tool-1.0", "lib", "data.txt"))
 	require.NoError(t, err)
 	require.Equal(t, os.FileMode(0o644), data.Mode().Perm())
-	require.Contains(t, log.String(), "ArtefactVerified tool 1.0 linux/amd64 sha256 "+sum(archive)+" build b-tool commit c-tool from "+up.srv.URL+"/releases/tool-1.0.tar.gz")
+	require.Contains(t, log.String(), "ArtefactVerified tool 1.0 linux/amd64 sha256 "+sum(archive)+" build b-tool commit c-tool from upstream "+up.srv.URL+"/releases/tool-1.0.tar.gz\n")
 	entries, err := os.ReadDir(in.Dest)
 	require.NoError(t, err)
 	require.Len(t, entries, 2, "nothing but the pin directories is left in the destination")

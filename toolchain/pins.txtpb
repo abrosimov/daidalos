@@ -6,7 +6,12 @@
 # ariadne-kadmou[first-pins|implements|kadmos://oikos/requirements/2026/10/REQ-00025-every-artefact-is-verified-by-sha256.md]
 #
 # Only linux/amd64 is pinned; the linux/arm64 entries arrive with Stage 04.
-# The mirror does not exist yet, so every mirror_url is empty (WS-00024).
+# The mirror is the release mirror-2026-11-20 of abrosimov/daidalos: every
+# artefact under its upstream file name, as `supply mirror` prepares it; the
+# owner creates the release and uploads the files. An immutable release is read
+# from upstream first and from the mirror when upstream does not serve the
+# pinned bytes; a rolling build is read from the mirror, and from upstream only
+# while the mirror answers 404 (D-023, D-030).
 # Each banner is the first line the tool printed when asked for its version in
 # the linux/amd64 image on 2026-11-17; the comment beside it says how it was
 # asked. A pin change records the new tool's banner with it.
@@ -32,7 +37,7 @@ pin {
   artefact {
     platform: PLATFORM_LINUX_AMD64
     url: "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar"
-    mirror_url: ""
+    mirror_url: "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/tla2tools.jar"
     sha256: "7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f"
     origin: ORIGIN_RELEASE
   }
@@ -56,7 +61,7 @@ pin {
   artefact {
     platform: PLATFORM_LINUX_AMD64
     url: "https://github.com/apalache-mc/apalache/releases/download/v0.62.4/apalache-0.62.4.tgz"
-    mirror_url: ""
+    mirror_url: "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/apalache-0.62.4.tgz"
     sha256: "b781b53bba32fac14ac2e02b0332e1dc2edc64cb7b850c0608d8142cc7aa2ef4"
     origin: ORIGIN_RELEASE
   }
@@ -84,7 +89,7 @@ pin {
   artefact {
     platform: PLATFORM_LINUX_AMD64
     url: "https://github.com/tlaplus/tlapm/releases/download/1.6.0-pre/tlapm-1.6.0-pre-x86_64-linux-gnu.tar.gz"
-    mirror_url: ""
+    mirror_url: "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/tlapm-1.6.0-pre-x86_64-linux-gnu.tar.gz"
     sha256: "1fcb037a300929d4bed8539511f65073fc19762abd9cea5260fe91d0f2d617df"
     origin: ORIGIN_RELEASE
   }
@@ -160,7 +165,7 @@ pin {
   artefact {
     platform: PLATFORM_LINUX_AMD64
     url: "https://github.com/tlaplus/CommunityModules/releases/download/202610262215/CommunityModules-deps.jar"
-    mirror_url: ""
+    mirror_url: "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/CommunityModules-deps.jar"
     sha256: "1c77d512e73ae9fde27103bee9115898fc9d62bea3a99313aeb5eb14c6284af6"
     origin: ORIGIN_RELEASE
   }
@@ -188,7 +193,7 @@ pin {
   artefact {
     platform: PLATFORM_LINUX_AMD64
     url: "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5%2B8/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5_8.tar.gz"
-    mirror_url: ""
+    mirror_url: "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5_8.tar.gz"
     sha256: "68982529869257d0ee6b824ec5aa270ff8b118bb438670da0b97ebdab178d7fb"
     origin: ORIGIN_RELEASE
   }

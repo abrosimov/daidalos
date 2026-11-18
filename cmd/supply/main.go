@@ -1,6 +1,7 @@
 // Command supply is the Go step of the image build: it installs the pinned
 // artefacts after verifying each against its sha256, and records the facts the
-// first build must establish about tlapm.
+// first build must establish about tlapm. Its mirror command prepares the
+// upload of the pinned artefacts to the mirror release.
 package main
 
 import (
@@ -25,6 +26,44 @@ type cli struct {
 	CheckTlapm      checkTlapmCmd      `cmd:"" name:"check-tlapm" help:"Refuse a tlapm that does not accept --strict."`
 	ObserveIsabelle observeIsabelleCmd `cmd:"" name:"observe-isabelle" help:"Print what the installed tlapm's Isabelle-install contains."`
 	LibraryPath     libraryPathCmd     `cmd:"" name:"library-path" help:"Write, for each tool whose module lookup takes a library path, a directory of exactly the registry modules that tool resolves."`
+	Mirror          mirrorCmd          `cmd:"" help:"Gather every artefact of every platform the pins file names, verified against its sha256, into one directory with a manifest, and print the gh command that uploads them to the mirror release."`
+}
+
+type mirrorCmd struct {
+	Pins    string        `required:"" type:"existingfile" help:"The pins file."`
+	Dest    string        `required:"" help:"The directory that receives the verified files, under their upstream file names, and the manifest."`
+	From    string        `type:"existingdir" help:"Read the artefacts from this directory, where an earlier run left them under their file names, instead of downloading them from upstream."`
+	Timeout time.Duration `default:"30m" help:"Time limit for the download of one artefact."`
+}
+
+func (c *mirrorCmd) Run(ctx context.Context) error {
+	set, err := pins.Load(c.Pins)
+	if err != nil {
+		return err
+	}
+	dest, err := filepath.Abs(c.Dest)
+	if err != nil {
+		return fmt.Errorf("resolving %s: %w", c.Dest, err)
+	}
+	p := supply.MirrorPreparer{
+		Client: &http.Client{Timeout: c.Timeout},
+		Dest:   dest,
+		From:   c.From,
+		Log:    os.Stderr,
+	}
+	releases, err := p.Prepare(ctx, set)
+	if err != nil {
+		return err
+	}
+	if _, err := fmt.Fprintf(os.Stderr, "MirrorPrepared manifest %s; upload with:\n", filepath.Join(dest, supply.MirrorManifest)); err != nil {
+		return fmt.Errorf("writing the log: %w", err)
+	}
+	for _, r := range releases {
+		if _, err := fmt.Println(r.UploadCommand(dest)); err != nil {
+			return fmt.Errorf("printing the upload command: %w", err)
+		}
+	}
+	return nil
 }
 
 type libraryPathCmd struct {
