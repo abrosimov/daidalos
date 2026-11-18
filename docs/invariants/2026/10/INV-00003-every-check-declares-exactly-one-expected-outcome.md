@@ -12,7 +12,8 @@ severity: critical
 status: formal
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "check-declares-one-expected-outcome"
 authorship: agent
 assistant: claude-fable-5-1
 ---

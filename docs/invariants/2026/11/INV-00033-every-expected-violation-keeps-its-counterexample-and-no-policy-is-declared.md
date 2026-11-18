@@ -13,7 +13,8 @@ status: formal
 supersedes:
   - "[[INV-00014-a-model-with-an-expected-violation-declares-its-counterexample-policy]]"
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "manifest-declares-no-counterexample-policy"
 authorship: agent
 assistant: claude-fable-5-1
 ---

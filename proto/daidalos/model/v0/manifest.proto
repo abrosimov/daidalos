@@ -1,0 +1,418 @@
+// The manifest of one model directory, manifest.txtpb: the declared facts of
+// one TLA+ model — its name, status and qualification, its modules, and every
+// check with the one outcome it must report — written by people in the text
+// format of protobuf. Validation reads it strictly against this package, the
+// judge runs the checks it declares, and the later CLI reads it unchanged.
+// ariadne-kadmou[manifest-schema|implements|kadmos://oikos/requirements/2026/10/REQ-00029-the-manifest-schema-is-versioned-and-strict.md]
+//
+// Strictness. A reader refuses any key this package does not declare. No
+// field or enum value is ever marked `reserved` here: Go's text-format reader
+// skips a reserved field name silently instead of refusing it, so a reserved
+// `counterexamples`, a reserved module `role` or a reserved kind `PROPERTY`
+// would be accepted without a word, against REQ-00029 and SC-00015. The names
+// the decisions removed from the draft manifest are simply absent.
+//
+// Option tables. D-038 fixes, per tool and mode, which option fields a check
+// may carry and which it must carry; validation refuses any other. The schema
+// cannot express the tables, so they live in the comments of Tool and Mode,
+// and the fields name the tables they appear in. "—" means "not allowed".
+//
+//   Tool      Mode                 config simulate dump_dot apalache deadlock_reason project workers heap timeout
+//   SANY      PARSE                —      —        —        —        —               —       —       yes  yes
+//   PLUSCAL   TRANSLATION_CURRENT  —      —        —        —        —               —       —       yes  yes
+//   TLC       EXHAUSTIVE           must   —        yes      —        cfg             witness yes     yes  yes
+//   TLC       SIMULATE             must   must     —        —        cfg             witness =1      yes  yes
+//   TLC       COVERAGE             every COVERAGE check is refused: no outcome is admissible (D-048, OQ-005)
+//   APALACHE  TYPECHECK            —      —        —        —        —               —       —       yes  yes
+//   APALACHE  CHECK                —      —        —        check    apalache        witness —       yes  yes
+//   APALACHE  SIMULATE             —      —        —        simulate apalache        witness —       yes  yes
+//   APALACHE  TEST                 —      —        —        test     —               —       —       yes  yes
+//   TLAPS     PROVE                —      —        —        —        —               —       —       —    yes
+//
+//   cfg       required exactly when the configuration sets CHECK_DEADLOCK FALSE (D-033)
+//   apalache  required exactly when `apalache.deadlock` is false (D-033)
+//   witness   allowed only when the expected outcome is a violation of kind
+//             WITNESS whose class is not ASSUMPTION_VIOLATED (D-047; see Projection)
+//   =1        if present, exactly 1; every check expecting a violation, in any
+//             TLC mode, likewise runs with exactly one worker (D-038)
+//   check     `apalache` fields init, next, cinit, inv, temporal, length, deadlock
+//   simulate  the `check` fields and max_run
+//   test      `apalache` fields before, action, assertion (all three required) and cinit
+syntax = "proto3";
+
+package daidalos.model.v0;
+
+option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0;modelv0";
+
+// One manifest, at the top of one model directory. Its identity is the
+// directory's path within the mount.
+//
+// There is no counterexample policy: every check expecting a violation keeps
+// its counterexample under `counterexamples/<check id>.json`, and no field
+// switches that off (D-046). The draft manifest's `counterexamples` field is
+// therefore not declared, and a manifest carrying it is refused as carrying an
+// unknown key (SC-00015).
+// ariadne-kadmou[manifest-declares-no-counterexample-policy|implements|kadmos://oikos/invariants/2026/11/INV-00033-every-expected-violation-keeps-its-counterexample-and-no-policy-is-declared.md#Statement]
+message Manifest {
+  // The model's name, spelt as its main module is named (`Counter` for
+  // `Counter.tla`). Required. From nomos's `model`.
+  string model = 1;
+  // Whether the model's results are evidence or a candidate's. Required: no
+  // default, so MODEL_STATUS_UNSPECIFIED is refused. From nomos's `status`
+  // (D-019).
+  ModelStatus status = 2;
+  // One paragraph: what the model is a candidate for and what it does not
+  // claim. Required, for an active model as for a held one. From nomos's
+  // `qualification`.
+  string qualification = 3;
+  // Every load-bearing assumption of the model, one per entry, in prose for
+  // readers; no rule reads them. From nomos's `assumptions`.
+  repeated string assumptions = 4;
+  // References to documentation for context, claiming nothing: a `kadmos://`
+  // address where the repository has a kadmos vault, otherwise a
+  // repository-relative path or a URL; the form is read from the syntax.
+  // Generalises nomos's `spec_doc` and `references` and the `sources` of
+  // tlaplus/Examples (D-032). An `evidences` link is a code anchor in a comment
+  // above a check, never an entry here.
+  repeated string notes = 5;
+  // Registry names of the libraries the model uses beyond the standard
+  // modules (`community-modules`), as the library registry names them
+  // (D-034). The standard modules are never listed.
+  repeated string libraries = 6;
+  // Modules of other models this one extends or instantiates: paths relative
+  // to this manifest, inside the mount. From nomos's `source_dependencies`.
+  repeated string source_dependencies = 7;
+  // Named claims some holding check must establish. Names are unique within
+  // the manifest. From apme's `construct`.
+  repeated Construct constructs = 8;
+  // Every module of the model, one entry each; at least one. Paths are unique.
+  // From the `modules` of tlaplus/Examples.
+  repeated ModuleDeclaration module = 9;
+  // Every check of the model, one entry each, in the order listing and
+  // judging report them; at least one. From apme's `check`, the `models` of
+  // tlaplus/Examples and nomos's `variants`.
+  repeated Check check = 10;
+}
+
+// Whether a model's results are evidence (D-019).
+enum ModelStatus {
+  MODEL_STATUS_UNSPECIFIED = 0;
+  // The model is a contract: its results are evidence, and its checks may
+  // carry `evidences` anchors.
+  MODEL_STATUS_ACTIVE = 1;
+  // The model is a candidate: its checks run and are judged exactly as an
+  // active model's, it carries no `evidences` anchor, and every result is
+  // reported as held.
+  MODEL_STATUS_HELD = 2;
+}
+
+// A named claim of the concept the model is about. From apme's `construct`.
+message Construct {
+  // The handle checks use in their `constructs`. Unique within the manifest.
+  string name = 1;
+  // What the construct claims, in one sentence.
+  string claim = 2;
+}
+
+// One module of the model. A path and the PlusCal flag only: the draft's
+// `role` is not declared, because no rule reads it (D-037).
+message ModuleDeclaration {
+  // The module file, relative to the manifest (`Counter.tla`,
+  // `spec/Counter.tla`). Outside `counterexamples/` and `.build/`.
+  string path = 1;
+  // True exactly when the module contains a PlusCal algorithm; such a module
+  // is the module of at least one PLUSCAL TRANSLATION_CURRENT check
+  // (INV-00028). From the `features` of tlaplus/Examples.
+  bool pluscal = 2;
+}
+
+// One declared run of one tool with one expected outcome. Fields from apme's
+// `check`, as the draft manifest and the decisions after it read them; the
+// option tables of the file header say which tool and mode allow which
+// option field.
+message Check {
+  // Unique, dotted and stable within the manifest (`counter.mutex.no-lock`):
+  // the handle code anchors, the run record and the kept counterexample's
+  // file name use. Required. From apme's `id`.
+  string id = 1;
+  // The tool the check runs. Required. From apme's `tool`, extended to the
+  // five tools of the image.
+  Tool tool = 2;
+  // What the tool is asked to do; one of its tool's modes (INV-00026).
+  // Required. From the `mode` of tlaplus/Examples, extended.
+  Mode mode = 3;
+  // The path of the module the tool is pointed at, as one `module` entry of
+  // the manifest lists it. Required. From apme's `module`.
+  string module = 4;
+  // The TLC configuration file, relative to the manifest: the single source
+  // of the run's constants, invariants, properties and deadlock setting
+  // (D-017, D-033). Required for every TLC check and allowed for no other.
+  // From nomos's `variants.config` and the `models[].path` of tlaplus/Examples.
+  string config = 5;
+  // The one outcome the check must report. Required, with no default and no
+  // "unknown" (INV-00003): an absent or empty `expect` is refused.
+  // ariadne-kadmou[check-declares-one-expected-outcome|implements|kadmos://oikos/invariants/2026/10/INV-00003-every-check-declares-exactly-one-expected-outcome.md#Statement]
+  ExpectedOutcome expect = 6;
+  // What the check shows, in one sentence; a simulation that holds says so
+  // (rule R13). Required. From apme's `claim` and nomos's `notes`.
+  string claim = 7;
+  // Names of the manifest's `constructs` this check establishes; each name
+  // is declared there. Meaningful on a holding check. From apme's
+  // `constructs`.
+  repeated string constructs = 8;
+  // References for context, in the form of the manifest's `notes`, claiming
+  // nothing (D-032). A check of kind FINDING names here the problem card or
+  // discovery note that records its gap (D-046).
+  repeated string notes = 9;
+  // Why deadlock checking is off for this check. TLC and Apalache only:
+  // required exactly when the TLC configuration sets `CHECK_DEADLOCK FALSE`,
+  // or when `apalache.deadlock` is false (D-033, INV-00025). The switch itself
+  // is never a field of a TLC check.
+  string deadlock_reason = 10;
+  // The simulation settings. TLC SIMULATE only, and required there (D-038).
+  SimulateOptions simulate = 11;
+  // The Apalache checker settings. Apalache CHECK, SIMULATE and TEST only;
+  // a TYPECHECK carries none (D-038).
+  ApalacheOptions apalache = 12;
+  // Whether TLC writes the run's state graph, as a `dot` file, under
+  // `.build/`. TLC EXHAUSTIVE only. New in the draft manifest (TLC's
+  // `-dump dot`).
+  bool dump_dot = 13;
+  // How a vector is projected from this check's trace (D-047). Only on a
+  // witness check, in the tools and modes the header's tables mark
+  // "witness".
+  Projection project = 14;
+  // TLC's worker count. TLC only; absent means 1. Exactly 1 when the check
+  // expects a violation or is a simulation, so that the trace and the state
+  // counts are reproducible (D-038). From apme's and tlaplus/Examples's
+  // `workers`.
+  optional uint32 workers = 15;
+  // The wall-clock limit of the run, in seconds; absent means 900. A run that
+  // reaches it is inconclusive. Every tool. From apme's `timeout`.
+  optional uint32 timeout = 16;
+  // The JVM's maximum heap for the run, in the form of `-Xmx` without the
+  // flag (`4g`, `512m`). The JVM tools only — SANY, the PlusCal translator,
+  // TLC and Apalache; never TLAPS. Outranks the image's JVM options variable
+  // (REQ-00016). From apme's `heap`.
+  string heap = 17;
+}
+
+// A tool the image runs for a check.
+//
+// Modes and the expected outcomes each admits (the glossary of the domain
+// model; D-028):
+//
+//   SANY      PARSE                PARSES
+//   PLUSCAL   TRANSLATION_CURRENT  CURRENT
+//   TLC       EXHAUSTIVE           HOLDS, and every violation class
+//   TLC       SIMULATE             HOLDS, and every violation class
+//   TLC       COVERAGE             none until OQ-005 is answered (D-048)
+//   APALACHE  TYPECHECK            TYPECHECKS
+//   APALACHE  CHECK                HOLDS, INVARIANT_VIOLATED, PROPERTY_VIOLATED, DEADLOCK
+//   APALACHE  SIMULATE             HOLDS, INVARIANT_VIOLATED, PROPERTY_VIOLATED, DEADLOCK
+//   APALACHE  TEST                 HOLDS, ASSERTION_VIOLATED
+//   TLAPS     PROVE                PROVED
+enum Tool {
+  TOOL_UNSPECIFIED = 0;
+  // The TLA+ parser and semantic analyser, run with `-error-codes`.
+  TOOL_SANY = 1;
+  // The PlusCal translator, run on a copy to compare its translation.
+  TOOL_PLUSCAL = 2;
+  // The explicit-state model checker.
+  TOOL_TLC = 3;
+  // The symbolic model checker.
+  TOOL_APALACHE = 4;
+  // The TLA+ proof system, run as tlapm with `--strict`.
+  TOOL_TLAPS = 5;
+}
+
+// What a tool is asked to do. Which tool offers which mode, and which
+// outcomes each mode admits, is the table in the comment of Tool.
+enum Mode {
+  MODE_UNSPECIFIED = 0;
+  // SANY: the module and every module it uses parse and pass semantic
+  // analysis.
+  MODE_PARSE = 1;
+  // PlusCal: translating the committed module reproduces its committed
+  // translation (REQ-00037).
+  MODE_TRANSLATION_CURRENT = 2;
+  // TLC: breadth-first exploration of every reachable state.
+  MODE_EXHAUSTIVE = 3;
+  // TLC or Apalache: random behaviours, seeded for TLC.
+  MODE_SIMULATE = 4;
+  // TLC: action coverage. Declared so that the mode has its name, but it
+  // admits no expected outcome, so validation refuses every check in it until
+  // OQ-005 is answered (D-048); no exception list or flag ever goes with it.
+  MODE_COVERAGE = 5;
+  // Apalache: the type checker.
+  MODE_TYPECHECK = 6;
+  // Apalache: bounded symbolic model checking.
+  MODE_CHECK = 7;
+  // Apalache: the `test` command, one action from a prepared state.
+  MODE_TEST = 8;
+  // TLAPS: every proof obligation of the module.
+  MODE_PROVE = 9;
+}
+
+// The outcome a check must report: a holding outcome or a violation, and
+// nothing else (D-036). The classes are D-028's, each read from the pair of
+// the tool's exit status and its report.
+message ExpectedOutcome {
+  oneof outcome {
+    // A holding outcome. It carries neither a kind nor a violated property.
+    HoldingClass holding = 1;
+    // A violation, with its kind and, where D-028 requires it, the violated
+    // property.
+    Violation violation = 2;
+  }
+}
+
+// The classes of a holding outcome (D-028, D-036).
+enum HoldingClass {
+  HOLDING_CLASS_UNSPECIFIED = 0;
+  // TLC or Apalache: the run finished and reported no violation.
+  HOLDING_CLASS_HOLDS = 1;
+  // TLAPS: tlapm under `--strict` exits 0.
+  HOLDING_CLASS_PROVED = 2;
+  // SANY: run with `-error-codes`, exits 0.
+  HOLDING_CLASS_PARSES = 3;
+  // Apalache: `typecheck` exits 0.
+  HOLDING_CLASS_TYPECHECKS = 4;
+  // PlusCal: the committed translation is current.
+  HOLDING_CLASS_CURRENT = 5;
+}
+
+// An expected violation. A violation always has a kind; the schema has no
+// kind for a holding outcome, so the draft's `kind: PROPERTY` does not exist
+// (D-036).
+message Violation {
+  // The violation's class. Required.
+  ViolationClass class = 1;
+  // The one property that must be violated: an INVARIANT or PROPERTY of the
+  // TLC configuration, a named ASSUME of the module, an `apalache.inv` or
+  // `apalache.temporal` entry, or the Apalache test's `assertion` (INV-00004).
+  // Required for INVARIANT_VIOLATED, PROPERTY_VIOLATED and
+  // ASSUMPTION_VIOLATED and for an Apalache test's ASSERTION_VIOLATED;
+  // forbidden for DEADLOCK and for a TLC ASSERTION_VIOLATED, whose printed
+  // message the record keeps instead (D-028). From apme's `violates` and
+  // nomos's `expected_violation`.
+  string violates = 2;
+  // Why the violation is expected. Required. From apme's `kind`; nomos's
+  // `TRACE_WITNESS` maps to WITNESS.
+  Kind kind = 3;
+}
+
+// The classes of a violation (D-028, D-036).
+enum ViolationClass {
+  VIOLATION_CLASS_UNSPECIFIED = 0;
+  // TLC exit 12 naming the invariant; Apalache exit 12 with a state-invariant
+  // violation.
+  VIOLATION_CLASS_INVARIANT_VIOLATED = 1;
+  // TLC exit 13 naming a temporal, action or initial-state property;
+  // Apalache exit 12 with a temporal, action or trace-invariant violation.
+  VIOLATION_CLASS_PROPERTY_VIOLATED = 2;
+  // TLC exit 11; Apalache exit 12 with a deadlock report.
+  VIOLATION_CLASS_DEADLOCK = 3;
+  // TLC exit 10 with `Assumption X is false`. TLC only.
+  VIOLATION_CLASS_ASSUMPTION_VIOLATED = 4;
+  // TLC exit 14 (a PlusCal or TLA+ `Assert`); Apalache `test` exit 12 with
+  // its assertion reported violated.
+  VIOLATION_CLASS_ASSERTION_VIOLATED = 5;
+}
+
+// Why a violation is expected. Every kind keeps its counterexample (D-046).
+enum Kind {
+  KIND_UNSPECIFIED = 0;
+  // A rejected rival that must keep failing.
+  KIND_CONTRAST = 1;
+  // A gap in the accepted texts that an open question, a problem card or a
+  // discovery note names; the check's `notes` reference it.
+  KIND_FINDING = 2;
+  // A case is reachable, so a holding check is not vacuous. Only a witness
+  // may carry `project`.
+  KIND_WITNESS = 3;
+  // A cross-check of an open question.
+  KIND_PROBE = 4;
+}
+
+// TLC simulation settings (TLC SIMULATE only). From the `simulate.traceCount`
+// of tlaplus/Examples, extended.
+message SimulateOptions {
+  // The number of behaviours to generate (`-simulate num=`). Absent means
+  // TLC's default, which generates behaviours until the timeout ends the run.
+  optional uint64 traces = 1;
+  // The maximum length of each behaviour (`-depth`). Absent means TLC's
+  // default of 100.
+  optional uint32 depth = 2;
+  // The random seed (`-seed`). Required, with no default: two models never
+  // share a seed unknowingly, and the reader sees it here (D-038). Presence,
+  // not value, makes it given: 0 is a seed.
+  optional int64 seed = 3;
+}
+
+// Apalache checker settings, named as Apalache's options name them. The
+// header's tables say which fields CHECK, SIMULATE and TEST allow; every
+// absent field means Apalache's own default. From apme's `apalache`, extended
+// with the `simulate` and `test` commands (D-038). A seed for SIMULATE is not
+// declared until the pinned Apalache is shown to honour one (risk R8,
+// WS-00014); adding it later does not break this version.
+message ApalacheOptions {
+  // The initial-state predicate (`--init`). CHECK and SIMULATE.
+  string init = 1;
+  // The next-state relation (`--next`). CHECK and SIMULATE.
+  string next = 2;
+  // The operator that initialises CONSTANTS (`--cinit`). CHECK, SIMULATE and
+  // TEST.
+  string cinit = 3;
+  // The state invariants checked (`--inv`). CHECK and SIMULATE. A check
+  // expecting a violation lists exactly the one it names, since Apalache's
+  // report does not say which invariant failed (INV-00005).
+  repeated string inv = 4;
+  // The temporal properties checked (`--temporal`), so that a check
+  // expecting PROPERTY_VIOLATED names a property its run checks (D-038,
+  // INV-00004). CHECK and SIMULATE.
+  repeated string temporal = 5;
+  // The maximal number of steps (`--length`). CHECK and SIMULATE.
+  optional uint32 length = 6;
+  // The number of random runs (`--max-run`). SIMULATE only.
+  optional uint32 max_run = 7;
+  // Whether deadlock is checked; absent means checked. False passes
+  // `--no-deadlock` and requires the check's `deadlock_reason` (D-033).
+  // CHECK and SIMULATE.
+  optional bool deadlock = 8;
+  // The operator that prepares the test, like Init. TEST only, required.
+  string before = 9;
+  // The action the test executes, like Next. TEST only, required.
+  string action = 10;
+  // The operator that must hold after the action. TEST only, required; the
+  // violated property of a test expecting ASSERTION_VIOLATED.
+  string assertion = 11;
+}
+
+// How a witness check's trace becomes a Vector of daidalos.vector.v0
+// (D-047): each state of the trace gives one step, whose event and
+// observation are the values of two named variables.
+//
+// Which checks may carry it, settled with this schema as D-047 asks:
+//
+//   - the expected outcome is a violation of kind WITNESS;
+//   - the tool and mode are TLC EXHAUSTIVE, TLC SIMULATE, Apalache CHECK or
+//     Apalache SIMULATE, the modes whose violations come with a trace of
+//     states that a converter reads (TLC's trace, Apalache's ITF);
+//   - the class is not ASSUMPTION_VIOLATED, which TLC reports before any
+//     state exists.
+//
+// Not allowed elsewhere: SANY, PlusCal, TLAPS and Apalache TYPECHECK report
+// no trace; TLC COVERAGE admits no outcome; an Apalache TEST's trace is one
+// transition from a prepared state, not a behaviour a vector describes.
+// Widening the list later is not a breaking change.
+message Projection {
+  // The specification variable whose value is each step's event. Required.
+  string event_var = 1;
+  // The specification variable whose value is each step's observation.
+  // Required; differs from `event_var`.
+  string observation_var = 2;
+  // Variables left out of the vector's situation and steps. Neither
+  // `event_var` nor `observation_var` is listed.
+  repeated string hide = 3;
+}
