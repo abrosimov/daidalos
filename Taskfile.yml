@@ -60,3 +60,17 @@ tasks:
     cmds:
       - task: image:build
       - go test -count=1 -tags image -timeout 60m -v ./internal/imagetest/...
+
+  smoke:
+    desc: "Run the release's smoke suite against IMAGE, already built for PLATFORM (linux/amd64 unless given), with the network disabled: every verifier once on the template, the template validated and judged twice under two CPUs within BUDGET seconds (120 unless given) with byte-identical records, a clean tree and no root-owned file in a directory a non-root user owns, and no mutation fixture judged pass. RESULTS=<dir> receives smoke.json and the template's run-record.json, a new temporary directory when not given"
+    deps: [proto]
+    cmds:
+      - go run ./cmd/smoke run --image {{.IMAGE}} --platform {{.PLATFORM}} --budget-seconds {{.BUDGET | default 120}} {{if .RESULTS}}--results {{.RESULTS}}{{end}}
+
+  smoke:compare:
+    desc: "Compare the template's run records of the two platforms, AMD64=<record> and ARM64=<record>, which may differ only in the platform field (SC-00045); RESULTS=<dir> receives platform-comparison.json"
+    requires:
+      vars: [AMD64, ARM64]
+    deps: [proto]
+    cmds:
+      - go run ./cmd/smoke compare --amd64 {{.AMD64}} --arm64 {{.ARM64}} {{if .RESULTS}}--results {{.RESULTS}}{{end}}

@@ -1,0 +1,38 @@
+# proto-file: proto/daidalos/model/v0/manifest.proto
+# proto-message: daidalos.model.v0.Manifest
+
+model: "Counter"
+status: MODEL_STATUS_ACTIVE
+qualification: "The mutation: MutualExclusion renamed to Mutex in the module and the configuration of the template's TLC contrast. The smoke suite runs counter.mutex.no-lock as a judged check, which must fail because TLC names Mutex, not the declared property (INV-00001)."
+
+module {
+  path: "Counter.tla"
+  pluscal: true
+}
+
+check {
+  id: "counter.translation"
+  tool: TOOL_PLUSCAL
+  mode: MODE_TRANSLATION_CURRENT
+  module: "Counter.tla"
+  expect {
+    holding: HOLDING_CLASS_CURRENT
+  }
+  claim: "The committed translation is the translation of the committed algorithm."
+}
+
+check {
+  id: "counter.mutex.no-lock"
+  tool: TOOL_TLC
+  mode: MODE_EXHAUSTIVE
+  module: "Counter.tla"
+  config: "Counter_nolock.cfg"
+  expect {
+    violation {
+      class: VIOLATION_CLASS_INVARIANT_VIOLATED
+      violates: "MutualExclusion"
+      kind: KIND_CONTRAST
+    }
+  }
+  claim: "Without the lock, both processes enter the critical section."
+}

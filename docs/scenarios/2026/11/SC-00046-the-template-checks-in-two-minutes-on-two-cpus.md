@@ -13,7 +13,8 @@ exercises: []
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "smoke-template-checks-within-the-budget"
 authorship: agent
 assistant: claude-fable-5-1
 ---
