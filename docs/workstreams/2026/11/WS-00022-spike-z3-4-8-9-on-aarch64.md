@@ -15,7 +15,7 @@ verifies:
   - "[[INV-00010-both-platforms-carry-the-same-tool-and-back-end-versions]]"
 depends_on: []
 agent: "software-engineer-go"
-status: planned
+status: in-progress
 supersedes: []
 superseded_by: []
 authorship: agent
