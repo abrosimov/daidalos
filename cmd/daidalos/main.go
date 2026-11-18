@@ -17,6 +17,7 @@ import (
 
 	"github.com/abrosimov/daidalos/internal/execution"
 	"github.com/abrosimov/daidalos/internal/layout"
+	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/toolsreport"
@@ -34,6 +35,8 @@ type cli struct {
 	Tlapm    verifierCmd `cmd:"" passthrough:"" help:"Check a module's proofs with TLAPS."`
 	Tools    toolsCmd    `cmd:"" help:"Report every pinned tool and library, the image's version and platform, and the defaults each verifier adds."`
 	Validate validateCmd `cmd:"" help:"Validate the model in the working directory: manifest.txtpb, the configurations and modules it names, the directory against it, its module references and its links, reporting every finding. Every module is parsed with SANY under .build/; nothing else is written."`
+	List     listCmd     `cmd:"" help:"List the checks manifest.txtpb declares, in manifest order, each with its id, tool, mode, expected outcome, violated property, kind and claim, under a line naming the model's status. The model is validated first, as validate does, and an invalid one exits 67 with its findings. Several patterns list every check any of them matches; a pattern that matches no check exits 64."`
+	Template templateCmd `cmd:"" help:"Copy the image's template model directory into the working directory, or into the directory given, and print the files written. The files belong to the working directory's owner. A target that already holds a file the template would write is refused with 68 and left unchanged; a directory outside the mount is refused with 64."`
 }
 
 type toolsCmd struct {
@@ -55,16 +58,22 @@ func (c *toolsCmd) Run(kctx *kong.Context, report reportTools) error {
 
 type validateCmd struct{}
 
-type validateDirectory func() ([]validation.Finding, error)
+// validateDirectory validates the working directory and returns its manifest
+// when there is no finding.
+type validateDirectory func() (*modelv0.Manifest, []validation.Finding, error)
 
 func (c *validateCmd) Run(kctx *kong.Context, validate validateDirectory) error {
-	findings, err := validate()
+	_, findings, err := validate()
 	if err != nil {
 		return err
 	}
 	if len(findings) == 0 {
 		return nil
 	}
+	return refuseInvalid(kctx, findings)
+}
+
+func refuseInvalid(kctx *kong.Context, findings []validation.Finding) error {
 	if err := validation.WriteReport(kctx.Stdout, findings); err != nil {
 		return fmt.Errorf("writing the validation report: %w", err)
 	}
@@ -132,9 +141,9 @@ func main() {
 	signal.Notify(signals, execution.ForwardedSignals...)
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, func(v execution.Verifier, args []string) (int, error) {
 		return runInWorkingDirectory(v, args, signals)
-	}, reportImageTools, func() ([]validation.Finding, error) {
+	}, reportImageTools, func() (*modelv0.Manifest, []validation.Finding, error) {
 		return validateWorkingDirectory(signals)
-	}))
+	}, copyTemplateInto))
 }
 
 func reportImageTools() (*toolsv0.ToolsReport, error) {
@@ -172,7 +181,7 @@ func runInWorkingDirectory(v execution.Verifier, args []string, signals <-chan o
 
 // run returns the exit status: the tool's, or one of the entrypoint's own.
 // It prints the usage only for a usage error, and nothing when a tool ran.
-func run(args []string, stdout, stderr io.Writer, start runVerifier, report reportTools, validate validateDirectory) int {
+func run(args []string, stdout, stderr io.Writer, start runVerifier, report reportTools, validate validateDirectory, copyTo copyTemplate) int {
 	var c cli
 	helpExit := -1
 	parser, err := kong.New(&c,
@@ -180,7 +189,7 @@ func run(args []string, stdout, stderr io.Writer, start runVerifier, report repo
 		kong.Description(description()),
 		kong.Writers(stdout, stderr),
 		kong.Exit(func(code int) { helpExit = code }),
-		kong.Bind(start, report, validate))
+		kong.Bind(start, report, validate, copyTo))
 	if err != nil {
 		printError(stderr, err)
 		return int(execution.ExitRunFailed)

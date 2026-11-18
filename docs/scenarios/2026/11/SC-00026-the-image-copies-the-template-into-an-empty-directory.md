@@ -14,7 +14,8 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "image-copies-the-template-into-an-empty-directory"
 authorship: agent
 assistant: claude-fable-5-1
 ---

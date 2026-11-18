@@ -14,6 +14,7 @@ supersedes: []
 superseded_by: []
 anchored_by:
   - "validation-refuses-evidences-in-a-held-model"
+  - "held-listing-reads-as-held"
 authorship: agent
 assistant: claude-fable-5-1
 ---

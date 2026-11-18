@@ -14,7 +14,9 @@ serves:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "copy-the-template"
+  - "template-refuses-an-occupied-target"
 authorship: agent
 assistant: claude-fable-5-1
 ---

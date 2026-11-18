@@ -14,6 +14,7 @@ supersedes: []
 superseded_by: []
 anchored_by:
   - "files-belong-to-the-owner"
+  - "template-files-belong-to-the-owner"
 authorship: agent
 assistant: claude-fable-5-1
 ---

@@ -6,6 +6,10 @@ came from; the comment at the top of the file holds the option tables per
 tool and mode, and the comment of `Projection` the list of checks that may
 carry `project`.
 
+`listing.proto` declares `CheckListing`, what the image's `list --json`
+writes: the model's status and the checks a set of id patterns selects, in
+manifest order.
+
 ## Samples
 
 | File | Reads into `Manifest` | Scenario |

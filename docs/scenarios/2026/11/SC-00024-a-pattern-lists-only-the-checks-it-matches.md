@@ -13,7 +13,8 @@ exercises: []
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "pattern-lists-only-the-checks-it-matches"
 authorship: agent
 assistant: claude-fable-5-1
 ---

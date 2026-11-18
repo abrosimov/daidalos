@@ -11,36 +11,37 @@ import (
 
 	"github.com/abrosimov/daidalos/internal/execution"
 	"github.com/abrosimov/daidalos/internal/layout"
+	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 	"github.com/abrosimov/daidalos/internal/registry"
 	"github.com/abrosimov/daidalos/internal/validation"
 )
 
-func validateWorkingDirectory(signals <-chan os.Signal) ([]validation.Finding, error) {
+func validateWorkingDirectory(signals <-chan os.Signal) (*modelv0.Manifest, []validation.Finding, error) {
 	wd, err := os.Getwd()
 	if err != nil {
-		return nil, fmt.Errorf("reading the working directory: %w", err)
+		return nil, nil, fmt.Errorf("reading the working directory: %w", err)
 	}
 	if err := execution.BecomeOwnerOf(wd); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	reg, err := registry.Load(filepath.Join(layout.Root, layout.RegistryFile))
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	mount, err := mountOf(wd, deviceOf)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	modelDir, err := filepath.Rel(mount, wd)
 	if err != nil {
-		return nil, fmt.Errorf("placing the working directory %s inside its mount %s: %w", wd, mount, err)
+		return nil, nil, fmt.Errorf("placing the working directory %s inside its mount %s: %w", wd, mount, err)
 	}
 	root, err := os.OpenRoot(mount)
 	if err != nil {
-		return nil, fmt.Errorf("opening the mount %s: %w", mount, err)
+		return nil, nil, fmt.Errorf("opening the mount %s: %w", mount, err)
 	}
 	defer func() { _ = root.Close() }()
-	return validation.Validate(validation.Input{
+	return validation.ValidManifest(validation.Input{
 		Mount:    root.FS(),
 		Dir:      filepath.ToSlash(modelDir),
 		Registry: reg,

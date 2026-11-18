@@ -1,6 +1,7 @@
 # The linux/amd64 image: the pinned tools, each verified against its sha256 by
 # cmd/supply before it enters the image, nothing fetched at run time, and the
-# entrypoint cmd/daidalos with the pins and registry files it reads.
+# entrypoint cmd/daidalos with the pins and registry files it reads and the
+# template model directory its template command copies.
 # `task image:build` builds it; `--build-context pins=<dir>` builds it from the
 # pins.txtpb in <dir> instead of toolchain/pins.txtpb.
 # ariadne-kadmou[image-recipe|implements|kadmos://oikos/requirements/2026/10/REQ-00027-runs-without-network.md]
@@ -62,5 +63,6 @@ ENV JAVA_HOME=/opt/daidalos/jdk/home
 ENV PATH=/opt/daidalos/jdk/home/bin:/opt/daidalos/apalache/home/bin:/opt/daidalos/tlapm/home/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 RUN --mount=type=bind,from=supply,source=/out/target/supply,target=/usr/local/bin/supply \
     supply check-tlapm
+COPY template /opt/daidalos/template
 COPY --from=entrypoint /out/daidalos /usr/local/bin/daidalos
 ENTRYPOINT ["/usr/local/bin/daidalos"]
