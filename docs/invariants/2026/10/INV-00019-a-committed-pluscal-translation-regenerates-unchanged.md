@@ -9,10 +9,11 @@ aliases:
   - "INV-00019"
 predicate: '∀ r ∈ R, e ∈ Exec(r): e.check.tool = PLUSCAL ∧ ¬e.timedOut ⇒ (e.observed.class = CURRENT ⇔ Normalise(Translate(text(e.check.module))) = Normalise(text(e.check.module)))'
 severity: high
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "pluscal-reader-compares-byte-for-byte"
 authorship: agent
 assistant: claude-fable-5-1
 ---

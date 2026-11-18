@@ -7,15 +7,14 @@ package listing
 
 import (
 	"bytes"
-	"encoding/json"
 	"fmt"
 	"io"
 	"strings"
 	"text/tabwriter"
 
-	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/abrosimov/daidalos/internal/jsonform"
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 	"github.com/abrosimov/daidalos/internal/selection"
 )
@@ -94,16 +93,7 @@ func oneLine(s string) string {
 // WriteJSON writes the listing in the stable layout every file a program
 // writes has (D-057).
 func WriteJSON(w io.Writer, l *modelv0.CheckListing) error {
-	data, err := protojson.Marshal(l)
-	if err != nil {
-		return fmt.Errorf("encoding the listing: %w", err)
-	}
-	var out bytes.Buffer
-	if err := json.Indent(&out, data, "", "  "); err != nil {
-		return fmt.Errorf("laying out the listing: %w", err)
-	}
-	out.WriteByte('\n')
-	if _, err := w.Write(out.Bytes()); err != nil {
+	if err := jsonform.Write(w, l); err != nil {
 		return fmt.Errorf("writing the listing: %w", err)
 	}
 	return nil
