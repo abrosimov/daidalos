@@ -44,7 +44,7 @@ const absent = "-"
 // naming the model's status, then one line per check.
 func WriteText(w io.Writer, l *modelv0.CheckListing) error {
 	var out bytes.Buffer
-	out.WriteString(statusLine(l) + "\n\n")
+	out.WriteString(StatusLine(l.GetModel(), l.GetStatus()) + "\n\n")
 	table := tabwriter.NewWriter(&out, 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(table, "ID\tTOOL\tMODE\tEXPECTED\tVIOLATES\tKIND\tCLAIM")
 	for _, c := range l.GetCheck() {
@@ -63,14 +63,16 @@ func WriteText(w io.Writer, l *modelv0.CheckListing) error {
 	return nil
 }
 
-func statusLine(l *modelv0.CheckListing) string {
-	switch l.GetStatus() {
+// StatusLine is the sentence naming the model active or held that opens the
+// listing and the summary of a judged run.
+func StatusLine(model string, status modelv0.ModelStatus) string {
+	switch status {
 	case modelv0.ModelStatus_MODEL_STATUS_HELD:
-		return l.GetModel() + " is a held model: a candidate, so every result of its checks is held and none is evidence."
+		return model + " is a held model: a candidate, so every result of its checks is held and none is evidence."
 	case modelv0.ModelStatus_MODEL_STATUS_ACTIVE:
-		return l.GetModel() + " is an active model: the results of its checks are evidence."
+		return model + " is an active model: the results of its checks are evidence."
 	}
-	return l.GetModel() + " has the status " + l.GetStatus().String() + "."
+	return model + " has the status " + status.String() + "."
 }
 
 func expectation(e *modelv0.ExpectedOutcome) (expected, violates, kind string) {

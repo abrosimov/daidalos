@@ -16,6 +16,7 @@ supersedes: []
 superseded_by: []
 anchored_by:
   - "vector-schema"
+  - "judge-declared-checks"
 authorship: agent
 assistant: claude-fable-5-1
 ---

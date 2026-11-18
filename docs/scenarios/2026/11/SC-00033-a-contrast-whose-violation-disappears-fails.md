@@ -15,7 +15,8 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "contrast-whose-violation-disappears-fails"
 authorship: agent
 assistant: claude-fable-5-1
 ---

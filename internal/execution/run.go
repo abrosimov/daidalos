@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/abrosimov/daidalos/internal/layout"
 	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
@@ -35,32 +36,70 @@ type Runner struct {
 	// received before it starts reach it as soon as it has started.
 	Signals <-chan os.Signal
 	// ModulePath lists directories SANY and TLC search before the registry's
-	// library path; validation sets it, a pass-through run never does.
+	// library path; validation and a judged run set it, a pass-through run
+	// never does.
 	ModulePath []string
+	// ToolDir is the directory the tool runs in; empty means WorkDir. The
+	// scratch directory lies under WorkDir either way.
+	ToolDir string
+	// Heap is the JVM's maximum heap in the form of -Xmx without the flag;
+	// it outranks a heap the caller's JVM options set.
+	Heap string
+	// Deadline, when positive, is how long the tool may run before its whole
+	// process group is killed.
+	Deadline time.Duration
+}
+
+// Ended is how a tool's run ended.
+type Ended struct {
+	// Code is the exit code when the tool exited by itself.
+	Code int
+	// Signal is the signal that ended the tool, or 0 when it exited.
+	Signal syscall.Signal
+	// DeadlineReached is true when the runner's deadline killed the tool.
+	DeadlineReached bool
+}
+
+// Status is the exit status a container reports for the run: the exit code,
+// or 128 plus the signal number.
+func (e Ended) Status() int {
+	if e.Signal != 0 {
+		return 128 + int(e.Signal)
+	}
+	return e.Code
 }
 
 // Run starts the verifier with the caller's arguments and the defaults, and
 // returns the tool's exit status, or 128 plus the signal number when a signal
 // ended it.
 func (r *Runner) Run(v Verifier, args []string) (int, error) {
-	set, err := pins.Load(filepath.Join(r.Root, layout.PinsFile))
+	ended, err := r.Execute(v, args)
 	if err != nil {
 		return 0, err
+	}
+	return ended.Status(), nil
+}
+
+// Execute is Run, returning how the tool ended.
+func (r *Runner) Execute(v Verifier, args []string) (Ended, error) {
+	set, err := pins.Load(filepath.Join(r.Root, layout.PinsFile))
+	if err != nil {
+		return Ended{}, err
 	}
 	reg, err := registry.Load(filepath.Join(r.Root, layout.RegistryFile))
 	if err != nil {
-		return 0, err
+		return Ended{}, err
 	}
 	platform, err := pins.ParsePlatform(r.Platform)
 	if err != nil {
-		return 0, err
+		return Ended{}, err
 	}
 	if err := CheckPins(r.Root, set, platform, v); err != nil {
-		return 0, &RefusedError{Code: ExitPinMismatch, Err: err}
+		return Ended{}, &RefusedError{Code: ExitPinMismatch, Err: err}
 	}
 	image, err := imageOf(r.Root, set, reg, platform)
 	if err != nil {
-		return 0, err
+		return Ended{}, err
 	}
 	if len(r.ModulePath) > 0 {
 		dirs := slices.DeleteFunc(slices.Concat(r.ModulePath, []string{image.LibraryPath[v]}), func(d string) bool { return d == "" })
@@ -68,15 +107,22 @@ func (r *Runner) Run(v Verifier, args []string) (int, error) {
 	}
 	scratch, cleanup, err := prepareScratch(r.WorkDir, v)
 	if err != nil {
-		return 0, err
+		return Ended{}, err
 	}
 	defer cleanup()
 
-	inv, err := Build(Request{Verifier: v, Args: args, Getenv: r.getenv, Image: image, Scratch: scratch})
-	if err != nil {
-		return 0, err
+	environ := r.Environ
+	if r.Heap != "" {
+		// The JVM takes the last -Xmx it is given.
+		jvmArgs := strings.Join(append(strings.Fields(r.getenv(JVMArgsVariable)), "-Xmx"+r.Heap), " ")
+		environ = withEnv(environ, []string{JVMArgsVariable + "=" + jvmArgs})
 	}
-	env := withEnv(r.Environ, slices.Concat(inv.Env, []string{
+	getenv := func(name string) string { return lastValue(environ, name) }
+	inv, err := Build(Request{Verifier: v, Args: args, Getenv: getenv, Image: image, Scratch: scratch})
+	if err != nil {
+		return Ended{}, err
+	}
+	env := withEnv(environ, slices.Concat(inv.Env, []string{
 		"HOME=" + scratch.Home,
 		"ISABELLE_HOME_USER=" + scratch.IsabelleHomeUser,
 	}))
@@ -98,9 +144,13 @@ func withEnv(environ, set []string) []string {
 	return append(kept, set...)
 }
 
-// getenv reads the last entry of a name, the one the started tool sees.
 func (r *Runner) getenv(name string) string {
-	for _, kv := range slices.Backward(r.Environ) {
+	return lastValue(r.Environ, name)
+}
+
+// lastValue reads the last entry of a name, the one the started tool sees.
+func lastValue(environ []string, name string) string {
+	for _, kv := range slices.Backward(environ) {
 		if k, v, ok := strings.Cut(kv, "="); ok && k == name {
 			return v
 		}

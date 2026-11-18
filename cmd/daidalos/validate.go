@@ -17,33 +17,52 @@ import (
 )
 
 func validateWorkingDirectory(signals <-chan os.Signal) (*modelv0.Manifest, []validation.Finding, error) {
+	m, err := validateWorkingModel(signals)
+	return m.manifest, m.findings, err
+}
+
+// workingModel is the model in the working directory, validated.
+type workingModel struct {
+	workDir string
+	// mount is the directory mounted into the container; dir the working
+	// directory inside it, slash-separated.
+	mount    string
+	dir      string
+	manifest *modelv0.Manifest
+	findings []validation.Finding
+}
+
+// validateWorkingModel validates the working directory, as the owner of the
+// directory, and returns its manifest when there is no finding.
+func validateWorkingModel(signals <-chan os.Signal) (workingModel, error) {
 	wd, err := os.Getwd()
 	if err != nil {
-		return nil, nil, fmt.Errorf("reading the working directory: %w", err)
+		return workingModel{}, fmt.Errorf("reading the working directory: %w", err)
 	}
 	if err := execution.BecomeOwnerOf(wd); err != nil {
-		return nil, nil, err
+		return workingModel{}, err
 	}
 	reg, err := registry.Load(filepath.Join(layout.Root, layout.RegistryFile))
 	if err != nil {
-		return nil, nil, err
+		return workingModel{}, err
 	}
 	mount, err := mountOf(wd, deviceOf)
 	if err != nil {
-		return nil, nil, err
+		return workingModel{}, err
 	}
 	modelDir, err := filepath.Rel(mount, wd)
 	if err != nil {
-		return nil, nil, fmt.Errorf("placing the working directory %s inside its mount %s: %w", wd, mount, err)
+		return workingModel{}, fmt.Errorf("placing the working directory %s inside its mount %s: %w", wd, mount, err)
 	}
 	root, err := os.OpenRoot(mount)
 	if err != nil {
-		return nil, nil, fmt.Errorf("opening the mount %s: %w", mount, err)
+		return workingModel{}, fmt.Errorf("opening the mount %s: %w", mount, err)
 	}
 	defer func() { _ = root.Close() }()
-	return validation.ValidManifest(validation.Input{
+	m := workingModel{workDir: wd, mount: mount, dir: filepath.ToSlash(modelDir)}
+	m.manifest, m.findings, err = validation.ValidManifest(validation.Input{
 		Mount:    root.FS(),
-		Dir:      filepath.ToSlash(modelDir),
+		Dir:      m.dir,
 		Registry: reg,
 		Parser: &sanyParser{mount: mount, runner: execution.Runner{
 			Root:     layout.Root,
@@ -53,6 +72,7 @@ func validateWorkingDirectory(signals <-chan os.Signal) (*modelv0.Manifest, []va
 			Signals:  signals,
 		}},
 	})
+	return m, err
 }
 
 // mountOf is the highest directory above dir on dir's own file system: the

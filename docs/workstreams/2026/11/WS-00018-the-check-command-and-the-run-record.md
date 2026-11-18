@@ -38,7 +38,7 @@ depends_on:
   - "[[WS-00017-outcome-readers-and-trace-converters]]"
   - "[[WS-00021-spike-state-counts-under-several-tlc-workers]]"
 agent: "software-engineer-go"
-status: planned
+status: done
 supersedes: []
 superseded_by: []
 authorship: agent

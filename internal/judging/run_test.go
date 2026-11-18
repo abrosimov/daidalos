@@ -1,0 +1,465 @@
+package judging
+
+import (
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
+
+	"github.com/abrosimov/daidalos/internal/execution"
+	"github.com/abrosimov/daidalos/internal/jsonform"
+	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
+	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
+	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
+	"github.com/abrosimov/daidalos/internal/pins"
+	"github.com/abrosimov/daidalos/internal/selection"
+)
+
+// replay is a captured run a fake tool plays back: its output, its exit and,
+// for an Apalache counterexample, its ITF trace; replace edits the output.
+type replay struct {
+	capture string
+	itf     string
+	replace []string
+}
+
+// templateCaptures are captures of the template's checks from the pinned
+// builds; counter.done.reachable has none of its own, so it plays the
+// contrast's with the invariant renamed.
+var templateCaptures = map[string]replay{
+	"counter.parse":                  {capture: "sany-parses/captured/plain"},
+	"counter.translation":            {capture: "pcal-current/captured/plain"},
+	"counter.mutex":                  {capture: "tlc-holds/captured/tool"},
+	"counter.mutex.no-lock":          {capture: "tlc-invariant-violated/captured/tool"},
+	"counter.done.reachable":         {capture: "tlc-invariant-violated/captured/tool", replace: []string{"MutualExclusion", "NeverAllDone"}},
+	"counter.mutex.simulate":         {capture: "tlc-simulate-holds/captured/tool"},
+	"counter.apalache.typecheck":     {capture: "apalache-typechecks/captured/plain"},
+	"counter.apalache.mutex":         {capture: "apalache-holds/captured/plain"},
+	"counter.apalache.mutex.no-lock": {capture: "apalache-invariant-violated/captured/plain", itf: "files/apalache-out/violation.itf.json"},
+	"counter.apalache.write":         {capture: "apalache-test-holds/captured/plain"},
+	"counter.proof":                  {capture: "tlapm-proved/captured/plain"},
+}
+
+type fakeTools struct {
+	t        *testing.T
+	captures map[string]replay
+	started  []Invocation
+	// before runs as a tool starts, in place of what the tool would do.
+	before func(Invocation)
+}
+
+func (f *fakeTools) start(inv Invocation, out Output) (execution.Ended, error) {
+	f.started = append(f.started, inv)
+	if f.before != nil {
+		f.before(inv)
+	}
+	r, ok := f.captures[inv.CheckID]
+	if !ok {
+		return execution.Ended{}, errors.New("no capture plays " + inv.CheckID)
+	}
+	dir := filepath.Join(repositoryRoot, "fixtures", filepath.FromSlash(r.capture))
+	for name, to := range map[string]*os.File{stdoutFile: out.Stdout, stderrFile: out.Stderr} {
+		data, err := os.ReadFile(filepath.Join(dir, name))
+		require.NoError(f.t, err)
+		if len(r.replace) == 2 {
+			data = []byte(strings.ReplaceAll(string(data), r.replace[0], r.replace[1]))
+		}
+		_, err = to.Write(data)
+		require.NoError(f.t, err)
+	}
+	if r.itf != "" {
+		data, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(r.itf)))
+		require.NoError(f.t, err)
+		var outDir string
+		for _, a := range inv.Args {
+			if v, ok := strings.CutPrefix(a, "--out-dir="); ok {
+				outDir = v
+			}
+		}
+		run := filepath.Join(outDir, "ApaCounterMin.tla", "2026-11-17T06-03-33_2527236634544248973")
+		require.NoError(f.t, os.MkdirAll(run, 0o755))
+		require.NoError(f.t, os.WriteFile(filepath.Join(run, itfFile), data, 0o644))
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "run.json"))
+	require.NoError(f.t, err)
+	var captured struct {
+		Exit     int  `json:"exit"`
+		TimedOut bool `json:"timed_out"`
+	}
+	require.NoError(f.t, json.Unmarshal(data, &captured))
+	if captured.TimedOut {
+		return execution.Ended{Signal: syscall.SIGKILL, DeadlineReached: true}, nil
+	}
+	return execution.Ended{Code: captured.Exit}, nil
+}
+
+func templateCopy(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	entries, err := os.ReadDir(filepath.Join(repositoryRoot, "template"))
+	require.NoError(t, err)
+	for _, e := range entries {
+		if e.IsDir() {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(repositoryRoot, "template", e.Name()))
+		require.NoError(t, err)
+		require.NoError(t, os.WriteFile(filepath.Join(dir, e.Name()), data, 0o644))
+	}
+	return dir
+}
+
+func testImage(t *testing.T) Image {
+	t.Helper()
+	set, err := pins.Load(filepath.Join(repositoryRoot, "toolchain", "pins.txtpb"))
+	require.NoError(t, err)
+	return Image{Version: "0.0.0-dev.test", Platform: pinsv0.Platform_PLATFORM_LINUX_AMD64, Pins: set}
+}
+
+func patterns(t *testing.T, texts ...string) []selection.Pattern {
+	t.Helper()
+	var out []selection.Pattern
+	for _, text := range texts {
+		p, err := selection.Parse(text)
+		require.NoError(t, err)
+		out = append(out, p)
+	}
+	return out
+}
+
+type judgedTemplate struct {
+	dir     string
+	tools   *fakeTools
+	record  *evidencev0.RunRecord
+	err     error
+	request Request
+}
+
+func judgeTemplate(t *testing.T, status modelv0.ModelStatus, captures map[string]replay, texts ...string) judgedTemplate {
+	t.Helper()
+	dir := templateCopy(t)
+	m := templateManifest(t)
+	m.Status = status
+	tools := &fakeTools{t: t, captures: captures}
+	r := Request{Model: Model{Manifest: m, Mount: dir, Dir: "."}, Patterns: patterns(t, texts...), Image: testImage(t), Start: tools.start}
+	record, err := Run(r)
+	return judgedTemplate{dir: dir, tools: tools, record: record, err: err, request: r}
+}
+
+func verdicts(r *evidencev0.RunRecord) map[string]string {
+	out := map[string]string{}
+	for _, c := range r.GetCheck() {
+		out[c.GetId()] = strings.TrimPrefix(c.GetVerdict().String(), "VERDICT_")
+	}
+	return out
+}
+
+func resultOf(t *testing.T, r *evidencev0.RunRecord, id string) *evidencev0.CheckResult {
+	t.Helper()
+	for _, c := range r.GetCheck() {
+		if c.GetId() == id {
+			return c
+		}
+	}
+	require.Failf(t, "no result", "%s", id)
+	return nil
+}
+
+func TestEveryCheckOfTheTemplateJudgedOnItsCapturePassesAndTheRecordListsThemByID(t *testing.T) {
+	j := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, templateCaptures, "*")
+
+	require.NoError(t, j.err)
+	r := j.record
+	require.Equal(t, "daidalos.evidence.v0", r.GetSchemaVersion())
+	require.Equal(t, "0.0.0-dev.test", r.GetImageVersion())
+	require.Equal(t, pinsv0.Platform_PLATFORM_LINUX_AMD64, r.GetPlatform())
+	var tools []string
+	for _, tool := range r.GetTool() {
+		tools = append(tools, tool.GetName())
+		require.NotEmpty(t, tool.GetVersion())
+		require.Len(t, tool.GetSha256(), 64)
+	}
+	require.Equal(t, []string{"apalache", "tla2tools", "tlapm"}, tools)
+	require.Equal(t, "Counter", r.GetModel())
+	require.Equal(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, r.GetModelStatus())
+	require.True(t, proto.Equal(&evidencev0.Selection{Pattern: []string{"*"}, All: true}, r.GetSelection()))
+	var ids []string
+	for _, c := range r.GetCheck() {
+		ids = append(ids, c.GetId())
+		require.Equal(t, evidencev0.Verdict_VERDICT_PASS, c.GetVerdict(), "%s: %s", c.GetId(), c.GetReason())
+		require.Equal(t, "outcome matches", c.GetReason())
+	}
+	require.Equal(t, []string{
+		"counter.apalache.mutex", "counter.apalache.mutex.no-lock", "counter.apalache.typecheck", "counter.apalache.write",
+		"counter.done.reachable", "counter.mutex", "counter.mutex.no-lock", "counter.mutex.simulate",
+		"counter.parse", "counter.proof", "counter.translation",
+	}, ids)
+	require.Empty(t, r.GetUnestablishedConstruct())
+	require.True(t, r.GetSucceeded())
+
+	var order []string
+	for _, inv := range j.tools.started {
+		order = append(order, inv.CheckID)
+	}
+	var manifestOrder []string
+	for _, c := range j.request.Model.Manifest.GetCheck() {
+		manifestOrder = append(manifestOrder, c.GetId())
+	}
+	require.Equal(t, manifestOrder, order, "checks run in manifest order")
+}
+
+func TestTheRecordKeepsCountsTheProducedTraceAndNoKeptComparisonOfItsOwn(t *testing.T) {
+	r := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, templateCaptures, "*").record
+
+	mutex := resultOf(t, r, "counter.mutex")
+	require.True(t, proto.Equal(&evidencev0.ObservedOutcome{
+		Exit:         &evidencev0.ExitStatus{Status: &evidencev0.ExitStatus_Code{Code: 0}},
+		OutcomeClass: evidencev0.OutcomeClass_OUTCOME_CLASS_HOLDS,
+		Counts:       &evidencev0.StateCounts{StatesGenerated: proto.Uint64(211), DistinctStates: proto.Uint64(136), Depth: proto.Uint32(19)},
+	}, mutex.GetObserved()), "%v", mutex.GetObserved())
+	require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_NOT_APPLICABLE, mutex.GetKept().GetOutcome())
+	require.Empty(t, mutex.GetKept().GetProducedTraceSha256())
+
+	for id, digestLength := range map[string]int{"counter.mutex.no-lock": 64, "counter.apalache.mutex.no-lock": 0} {
+		contrast := resultOf(t, r, id)
+		require.Equal(t, []string{"MutualExclusion"}, contrast.GetObserved().GetNamed(), id)
+		require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_UNSPECIFIED, contrast.GetKept().GetOutcome(), "%s: the comparison is WS-00019's", id)
+		require.Len(t, contrast.GetKept().GetProducedTraceSha256(), digestLength, "%s: only a TLC trace is reproducible", id)
+		require.Empty(t, contrast.GetKept().GetKeptTraceSha256(), id)
+	}
+	require.Nil(t, resultOf(t, r, "counter.apalache.mutex.no-lock").GetKept(), "nothing to say about the kept counterexample yet")
+	require.Nil(t, resultOf(t, r, "counter.mutex.simulate").GetObserved().GetCounts().Depth, "a simulation has no state graph depth")
+}
+
+func TestTheChecksRunOnTheSnapshotAndAChangeToTheWorkingTreeDuringTheRunReachesNone(t *testing.T) {
+	var j judgedTemplate
+	dir := templateCopy(t)
+	m := templateManifest(t)
+	tools := &fakeTools{t: t, captures: templateCaptures}
+	tools.before = func(inv Invocation) {
+		if inv.CheckID == "counter.parse" {
+			require.NoError(t, os.WriteFile(filepath.Join(dir, "Counter.tla"), []byte("edited while the run runs\n"), 0o644))
+		}
+	}
+	record, err := Run(Request{Model: Model{Manifest: m, Mount: dir, Dir: "."}, Patterns: patterns(t, "counter.parse", "counter.translation"),
+		Image: testImage(t), Start: tools.start})
+	j.record = record
+
+	require.NoError(t, err)
+	require.Equal(t, map[string]string{"counter.parse": "PASS", "counter.translation": "PASS"}, verdicts(j.record))
+	snapshot := filepath.Join(dir, execution.ScratchDir, snapshotDir)
+	require.Equal(t, snapshot, tools.started[0].Dir)
+	require.Equal(t, []string{snapshot}, tools.started[0].ModulePath)
+	require.Equal(t, filepath.Join(dir, execution.ScratchDir, checksDir, "counter.translation", translationDir), tools.started[1].Dir)
+	for _, name := range []string{"Counter.tla", "ApaCounterMin.tla", "Counter_proof.tla", "Counter.cfg", "Counter_nolock.cfg", "Counter_done.cfg", "Counter_sim.cfg"} {
+		require.FileExists(t, filepath.Join(snapshot, name))
+	}
+	require.NoFileExists(t, filepath.Join(snapshot, "manifest.txtpb"), "the snapshot holds the model's sources only")
+}
+
+func TestASourceDependencyIsCopiedBesideTheModelAsTheMountLaysItOut(t *testing.T) {
+	mount := t.TempDir()
+	model := filepath.Join(mount, "process_hosting")
+	require.NoError(t, os.MkdirAll(filepath.Join(model, "spec"), 0o755))
+	require.NoError(t, os.MkdirAll(filepath.Join(mount, "hosting_lifecycle"), 0o755))
+	require.NoError(t, os.WriteFile(filepath.Join(model, "spec", "Hosting.tla"), []byte("---- MODULE Hosting ----\n====\n"), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(mount, "hosting_lifecycle", "HostingLifecycle.tla"), []byte("---- MODULE HostingLifecycle ----\n====\n"), 0o644))
+	m := &modelv0.Manifest{
+		SourceDependencies: []string{"../hosting_lifecycle/HostingLifecycle.tla"},
+		Module:             []*modelv0.ModuleDeclaration{{Path: "spec/Hosting.tla"}},
+	}
+
+	s, err := takeSnapshot(Model{Manifest: m, Mount: mount, Dir: "process_hosting"}, filepath.Join(model, ".build", "snapshot"))
+
+	require.NoError(t, err)
+	root := filepath.Join(model, ".build", "snapshot")
+	require.Equal(t, filepath.Join(root, "process_hosting"), s.Dir)
+	require.FileExists(t, filepath.Join(root, "process_hosting", "spec", "Hosting.tla"))
+	require.FileExists(t, filepath.Join(root, "hosting_lifecycle", "HostingLifecycle.tla"))
+	require.Equal(t, []string{filepath.Join(root, "process_hosting", "spec"), filepath.Join(root, "hosting_lifecycle")}, s.SearchPath)
+	require.Len(t, s.Modules, 2)
+}
+
+func TestASourceOutsideTheMountIsNeverRead(t *testing.T) {
+	mount := t.TempDir()
+	m := &modelv0.Manifest{SourceDependencies: []string{"../outside/Secret.tla"}}
+
+	_, err := takeSnapshot(Model{Manifest: m, Mount: mount, Dir: "."}, filepath.Join(mount, ".build", "snapshot"))
+
+	require.ErrorContains(t, err, "../outside/Secret.tla")
+}
+
+// ariadne-kadmou[judged-run-writes-only-under-the-scratch-directory|tests|kadmos://oikos/invariants/2026/10/INV-00011-a-judged-run-writes-only-under-the-scratch-directory.md#Statement]
+func TestAJudgedRunWritesNothingOutsideTheScratchDirectory(t *testing.T) {
+	dir := templateCopy(t)
+	before, err := os.ReadDir(dir)
+	require.NoError(t, err)
+	m := templateManifest(t)
+	tools := &fakeTools{t: t, captures: templateCaptures}
+
+	_, err = Run(Request{Model: Model{Manifest: m, Mount: dir, Dir: "."}, Patterns: patterns(t, "*"), Image: testImage(t), Start: tools.start})
+
+	require.NoError(t, err)
+	after, err := os.ReadDir(dir)
+	require.NoError(t, err)
+	var added []string
+	for _, e := range after {
+		if !containsEntry(before, e.Name()) {
+			added = append(added, e.Name())
+		}
+	}
+	require.Equal(t, []string{execution.ScratchDir}, added)
+	for _, e := range before {
+		want, err := os.ReadFile(filepath.Join(repositoryRoot, "template", e.Name()))
+		require.NoError(t, err)
+		got, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		require.NoError(t, err)
+		require.Equal(t, string(want), string(got), e.Name())
+	}
+}
+
+func containsEntry(entries []os.DirEntry, name string) bool {
+	for _, e := range entries {
+		if e.Name() == name {
+			return true
+		}
+	}
+	return false
+}
+
+// ariadne-kadmou[judged-run-passes-only-when-every-check-passes|tests|kadmos://oikos/invariants/2026/10/INV-00002-a-judged-run-passes-only-when-every-selected-check-passes.md#Statement]
+func TestAJudgedRunSucceedsOnlyWhenEverySelectedCheckPassesAndSomeCheckIsSelected(t *testing.T) {
+	failing := map[string]replay{}
+	for id, r := range templateCaptures {
+		failing[id] = r
+	}
+	failing["counter.mutex.no-lock"] = replay{capture: "mutation-violation-removed-tlc/captured/tool"}
+	timedOut := map[string]replay{"counter.mutex": {capture: "mutation-timeout/captured/plain"}}
+
+	t.Run("one check fails", func(t *testing.T) {
+		r := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, failing, "*").record
+
+		require.False(t, r.GetSucceeded())
+		require.Equal(t, "expected a violation of MutualExclusion; none occurred", resultOf(t, r, "counter.mutex.no-lock").GetReason())
+		require.Len(t, r.GetCheck(), 11)
+	})
+	t.Run("one check is inconclusive", func(t *testing.T) {
+		r := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, timedOut, "counter.mutex").record
+
+		require.False(t, r.GetSucceeded())
+		c := resultOf(t, r, "counter.mutex")
+		require.Equal(t, evidencev0.Verdict_VERDICT_INCONCLUSIVE, c.GetVerdict())
+		require.True(t, proto.Equal(&evidencev0.ObservedOutcome{TimedOut: true}, c.GetObserved()), "%v", c.GetObserved())
+	})
+	t.Run("a pattern selects no check", func(t *testing.T) {
+		j := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, templateCaptures, "counter.mutex", "counter.mutx*")
+
+		var unmatched *selection.UnmatchedError
+		require.ErrorAs(t, j.err, &unmatched)
+		require.Equal(t, []string{"counter.mutx*"}, unmatched.Patterns)
+		require.Nil(t, j.record)
+		require.Empty(t, j.tools.started)
+		require.NoDirExists(t, filepath.Join(j.dir, execution.ScratchDir))
+	})
+	t.Run("a record with no check", func(t *testing.T) {
+		require.False(t, Succeeded(&evidencev0.RunRecord{}))
+	})
+	t.Run("every check passes", func(t *testing.T) {
+		require.True(t, judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, templateCaptures, "counter.mutex*").record.GetSucceeded())
+	})
+}
+
+func TestAConstructNoPassingHoldingCheckEstablishesFailsARunOfEveryCheck(t *testing.T) {
+	captures := map[string]replay{}
+	for id, r := range templateCaptures {
+		captures[id] = r
+	}
+	for _, id := range []string{"counter.mutex", "counter.apalache.mutex", "counter.proof"} {
+		captures[id] = replay{capture: "tlapm-obligation-failed/captured/plain"}
+	}
+
+	r := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, captures, "*").record
+
+	require.Equal(t, []string{"mutual-exclusion"}, r.GetUnestablishedConstruct())
+	require.False(t, r.GetSucceeded())
+
+	partial := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, captures, "counter.proof").record
+
+	require.Empty(t, partial.GetUnestablishedConstruct(), "computed only when every check is selected")
+}
+
+// ariadne-kadmou[held-checks-judged-as-active-ones|tests|kadmos://oikos/invariants/2026/10/INV-00016-held-checks-run-and-are-judged-as-active-ones.md#Statement]
+func TestAHeldModelsChecksRunAndAreJudgedExactlyAsAnActiveModels(t *testing.T) {
+	for _, captures := range []map[string]replay{templateCaptures, {"counter.mutex": {capture: "mutation-timeout/captured/plain"}}} {
+		for _, texts := range [][]string{{"*"}, {"counter.mutex"}} {
+			if _, ok := captures["counter.parse"]; !ok && texts[0] == "*" {
+				continue
+			}
+			active := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, captures, texts...)
+			held := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_HELD, captures, texts...)
+
+			require.NoError(t, held.err)
+			require.Equal(t, modelv0.ModelStatus_MODEL_STATUS_HELD, held.record.GetModelStatus())
+			require.Equal(t, len(active.tools.started), len(held.tools.started))
+			for i := range active.tools.started {
+				a, h := active.tools.started[i], held.tools.started[i]
+				require.Equal(t, a.CheckID, h.CheckID)
+				require.Equal(t, a.Verifier, h.Verifier)
+				require.Equal(t, strings.ReplaceAll(strings.Join(a.Args, " "), active.dir, ""), strings.ReplaceAll(strings.Join(h.Args, " "), held.dir, ""))
+			}
+			relabelled := proto.CloneOf(held.record)
+			relabelled.ModelStatus = modelv0.ModelStatus_MODEL_STATUS_ACTIVE
+			require.True(t, proto.Equal(active.record, relabelled), "the status labels the record and changes nothing else")
+		}
+	}
+}
+
+// ariadne-kadmou[judged-run-records-are-byte-identical|tests|kadmos://oikos/invariants/2026/10/INV-00018-two-judged-runs-give-byte-identical-records.md#Statement]
+func TestTwoJudgedRunsOfOneModelOnTheSameOutputsGiveByteIdenticalRecords(t *testing.T) {
+	first := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, templateCaptures, "*")
+	second := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, templateCaptures, "*")
+	require.NotEqual(t, first.dir, second.dir)
+
+	a, err := jsonform.Stable(first.record)
+	require.NoError(t, err)
+	b, err := jsonform.Stable(second.record)
+	require.NoError(t, err)
+
+	require.Equal(t, string(a), string(b))
+	require.NotContains(t, string(a), first.dir, "the record carries no path of the run")
+}
+
+func TestACheckWhoseToolCannotBeStartedFailsAndTheRunGoesOn(t *testing.T) {
+	captures := map[string]replay{"counter.mutex.no-lock": templateCaptures["counter.mutex.no-lock"]}
+
+	r := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, captures, "counter.mutex", "counter.mutex.no-lock").record
+
+	c := resultOf(t, r, "counter.mutex")
+	require.Equal(t, evidencev0.Verdict_VERDICT_FAIL, c.GetVerdict())
+	require.Equal(t, "the tool could not be run: no capture plays counter.mutex", c.GetReason())
+	require.Nil(t, c.GetObserved())
+	require.Equal(t, evidencev0.Verdict_VERDICT_PASS, resultOf(t, r, "counter.mutex.no-lock").GetVerdict())
+}
+
+func TestAnInterruptedRunJudgesNothingMoreAndReturnsNoRecord(t *testing.T) {
+	dir := templateCopy(t)
+	tools := &fakeTools{t: t, captures: templateCaptures}
+	interrupted := false
+	tools.before = func(Invocation) { interrupted = true }
+
+	record, err := Run(Request{Model: Model{Manifest: templateManifest(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
+		Image: testImage(t), Start: tools.start,
+		Interrupted: func() (syscall.Signal, bool) { return syscall.SIGTERM, interrupted }})
+
+	var stopped *InterruptedError
+	require.ErrorAs(t, err, &stopped)
+	require.Equal(t, syscall.SIGTERM, stopped.Signal)
+	require.Nil(t, record)
+	require.Len(t, tools.started, 1)
+}

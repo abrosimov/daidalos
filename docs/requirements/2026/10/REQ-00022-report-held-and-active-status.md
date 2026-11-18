@@ -16,6 +16,7 @@ supersedes: []
 superseded_by: []
 anchored_by:
   - "listing-carries-the-model-status"
+  - "record-carries-the-model-status"
 authorship: agent
 assistant: claude-fable-5-1
 ---
