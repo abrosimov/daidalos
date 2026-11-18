@@ -1,0 +1,62 @@
+{
+  "fixture": "apalache-evaluation-failure",
+  "run": "infinite-set",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-apalache-evaluation-failure-infinite-set-fdd71c27",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "apalache",
+    "check",
+    "--inv=ChosenAboveTwo",
+    "--length=1",
+    "ApaUnsupported.tla"
+  ],
+  "started": "2026-11-17T06:02:53Z",
+  "wall_seconds": 5.6,
+  "exit": 255,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": ".build/apalache-out/ApaUnsupported.tla/2026-11-17T06-02-55_11935697061581165640/BugReport.md",
+      "copy": "apalache-out/BugReport.md",
+      "size": 14084,
+      "sha256": "a67868be4e6481ea143e71a0da59f8858fbb35832e4398e2cd1ec9a10c439048"
+    },
+    {
+      "path": ".build/apalache-out/ApaUnsupported.tla/2026-11-17T06-02-55_11935697061581165640/detailed.log",
+      "copy": "apalache-out/detailed.log",
+      "size": 12702,
+      "sha256": "e19080913fa5a28fcb42e8bcd1e611cdfd9c80b63714ce5c4406e4b862f41954"
+    },
+    {
+      "path": ".build/apalache-out/ApaUnsupported.tla/2026-11-17T06-02-55_11935697061581165640/log0.smt",
+      "copy": "apalache-out/log0.smt",
+      "size": 76,
+      "sha256": "c0a6e962b48d940e2c94211ebf831179df3ab27bac218e2147423717c09ea517"
+    },
+    {
+      "path": ".build/apalache-out/ApaUnsupported.tla/2026-11-17T06-02-55_11935697061581165640/run.txt",
+      "copy": "apalache-out/run.txt",
+      "size": 149,
+      "sha256": "a059d7fe72c1f66bd8c0124b09cec1870164e37c95919a9491ffd01cbfccd6e0"
+    }
+  ],
+  "not_copied": []
+}

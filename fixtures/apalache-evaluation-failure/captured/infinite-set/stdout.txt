@@ -1,0 +1,123 @@
+# Usage statistics is OFF. We care about your privacy.
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+
+Output directory: /work/.build/apalache-out/ApaUnsupported.tla/2026-11-17T06-02-55_11935697061581165640
+# APALACHE version: 0.62.4 | build: 7954daf                       I@06:02:55.783
+Tuning:                                                           I@06:02:55.802
+PASS #0: SanyParser                                               I@06:02:56.292
+PASS #1: TypeCheckerSnowcat                                       I@06:02:56.883
+ > Running Snowcat .::.                                           I@06:02:56.883
+ > Your types are purrfect!                                       I@06:02:57.155
+ > All expressions are typed                                      I@06:02:57.156
+PASS #2: ConfigurationPass                                        I@06:02:57.159
+  > Set the initialization predicate to Init                      I@06:02:57.169
+  > Set the transition predicate to Next                          I@06:02:57.171
+  > Set an invariant to ChosenAboveTwo                            I@06:02:57.173
+PASS #3: DesugarerPass                                            I@06:02:57.183
+  > Desugaring...                                                 I@06:02:57.183
+PASS #4: InlinePass                                               I@06:02:57.190
+Leaving only relevant operators: CInitPrimed, ChosenAboveTwo, Init, InitPrimed, Next I@06:02:57.193
+PASS #5: TemporalPass                                             I@06:02:57.272
+  > Rewriting temporal operators...                               I@06:02:57.272
+  > No temporal property specified, nothing to encode             I@06:02:57.272
+PASS #6: InlinePass                                               I@06:02:57.273
+Leaving only relevant operators: CInitPrimed, ChosenAboveTwo, Init, InitPrimed, Next I@06:02:57.274
+PASS #7: PrimingPass                                              I@06:02:57.281
+  > Introducing InitPrimed for Init'                              I@06:02:57.284
+PASS #8: VCGen                                                    I@06:02:57.577
+  > Producing verification conditions from the invariant ChosenAboveTwo I@06:02:57.579
+  > VCGen produced 1 verification condition(s)                    I@06:02:57.592
+PASS #9: PreprocessingPass                                        I@06:02:57.611
+  > Before preprocessing: unique renaming                         I@06:02:57.612
+ > Applying standard transformations:                             I@06:02:57.619
+  > PrimePropagation                                              I@06:02:57.620
+  > Desugarer                                                     I@06:02:57.624
+  > UniqueRenamer                                                 I@06:02:57.628
+  > Normalizer                                                    I@06:02:57.640
+  > SetMembershipSimplifier                                       I@06:02:57.644
+  > Keramelizer                                                   I@06:02:57.647
+  > After preprocessing: UniqueRenamer                            I@06:02:57.651
+PASS #10: TransitionFinderPass                                    I@06:02:57.659
+  > Found 1 initializing transitions                              I@06:02:57.691
+  > Found 1 transitions                                           I@06:02:57.695
+  > No constant initializer                                       I@06:02:57.696
+  > Applying unique renaming                                      I@06:02:57.698
+PASS #11: OptimizationPass                                        I@06:02:57.708
+ > Applying optimizations:                                        I@06:02:57.713
+  > ConstSimplifier                                               I@06:02:57.718
+  > ExprOptimizer                                                 I@06:02:57.725
+  > SetMembershipSimplifier                                       I@06:02:57.726
+  > ConstSimplifier                                               I@06:02:57.728
+PASS #12: AnalysisPass                                            I@06:02:57.729
+ > Marking skolemizable existentials and sets to be expanded...   I@06:02:57.732
+  > Skolemization                                                 I@06:02:57.733
+  > Expansion                                                     I@06:02:57.734
+  > Remove unused let-in defs                                     I@06:02:57.737
+ > Running analyzers...                                           I@06:02:57.739
+  > Introduced expression grades                                  I@06:02:57.746
+PASS #13: BoundedChecker                                          I@06:02:57.746
+State 0: Checking 1 state invariants                              I@06:02:58.752
+Unhandled exception                                               E@06:02:58.773
+scala.NotImplementedError: A set filter over InfSet[CellTFrom(Int)] is not implemented
+	at at.forsyte.apalache.tla.bmcmt.rules.SetFilterRule.apply(SetFilterRule.scala:32)
+	at at.forsyte.apalache.tla.bmcmt.SymbStateRewriterImpl.rewriteOnce(SymbStateRewriterImpl.scala:357)
+	at at.forsyte.apalache.tla.bmcmt.SymbStateRewriterImpl.doRecursive$1(SymbStateRewriterImpl.scala:390)
+	at at.forsyte.apalache.tla.bmcmt.SymbStateRewriterImpl.rewriteUntilDone(SymbStateRewriterImpl.scala:424)
+	at at.forsyte.apalache.tla.bmcmt.rules.ChooseOrGuessRule.apply(ChooseOrGuessRule.scala:43)
+	at at.forsyte.apalache.tla.bmcmt.SymbStateRewriterImpl.rewriteOnce(SymbStateRewriterImpl.scala:357)
+	at at.forsyte.apalache.tla.bmcmt.SymbStateRewriterImpl.doRecursive$1(SymbStateRewriterImpl.scala:390)
+	at at.forsyte.apalache.tla.bmcmt.SymbStateRewriterImpl.rewriteUntilDone(SymbStateRewriterImpl.scala:424)
+	at at.forsyte.apalache.tla.bmcmt.rules.IntArithPacker.packArithExpr(IntArithPacker.scala:54)
+	at at.forsyte.apalache.tla.bmcmt.rules.IntArithPacker.packArithExpr$(IntArithPacker.scala:29)
+	at at.forsyte.apalache.tla.bmcmt.rules.EqRule.packArithExpr(EqRule.scala:16)
+	at at.forsyte.apalache.tla.bmcmt.rules.EqRule.apply(EqRule.scala:34)
+	at at.forsyte.apalache.tla.bmcmt.SymbStateRewriterImpl.rewriteOnce(SymbStateRewriterImpl.scala:357)
+	at at.forsyte.apalache.tla.bmcmt.SymbStateRewriterImpl.doRecursive$1(SymbStateRewriterImpl.scala:390)
+	at at.forsyte.apalache.tla.bmcmt.SymbStateRewriterImpl.rewriteUntilDone(SymbStateRewriterImpl.scala:424)
+	at at.forsyte.apalache.tla.bmcmt.trex.TransitionExecutorImpl.assertState(TransitionExecutorImpl.scala:216)
+	at at.forsyte.apalache.tla.bmcmt.trex.FilteredTransitionExecutor.assertState(FilteredTransitionExecutor.scala:137)
+	at at.forsyte.apalache.tla.bmcmt.trex.ConstrainedTransitionExecutor.assertState(ConstrainedTransitionExecutor.scala:111)
+	at at.forsyte.apalache.tla.bmcmt.SeqModelChecker.$anonfun$checkInvariants$2(SeqModelChecker.scala:369)
+	at at.forsyte.apalache.tla.bmcmt.SeqModelChecker.$anonfun$checkInvariants$2$adapted(SeqModelChecker.scala:355)
+	at scala.collection.IterableOnceOps.foreach(IterableOnce.scala:630)
+	at scala.collection.IterableOnceOps.foreach$(IterableOnce.scala:628)
+	at scala.collection.AbstractIterable.foreach(Iterable.scala:936)
+	at scala.collection.IterableOps$WithFilter.foreach(Iterable.scala:906)
+	at at.forsyte.apalache.tla.bmcmt.SeqModelChecker.checkInvariants(SeqModelChecker.scala:355)
+	at at.forsyte.apalache.tla.bmcmt.SeqModelChecker.$anonfun$prepareTransitionsAndCheckInvariants$5(SeqModelChecker.scala:251)
+	at scala.runtime.java8.JFunction1$mcVI$sp.apply(JFunction1$mcVI$sp.scala:18)
+	at scala.collection.immutable.Range.foreach(Range.scala:256)
+	at at.forsyte.apalache.tla.bmcmt.SeqModelChecker.prepareTransitionsAndCheckInvariants(SeqModelChecker.scala:213)
+	at at.forsyte.apalache.tla.bmcmt.SeqModelChecker.makeStep(SeqModelChecker.scala:125)
+	at at.forsyte.apalache.tla.bmcmt.SeqModelChecker.run(SeqModelChecker.scala:63)
+	at at.forsyte.apalache.tla.bmcmt.passes.BoundedCheckerPassImpl.runIncrementalChecker(BoundedCheckerPassImpl.scala:177)
+	at at.forsyte.apalache.tla.bmcmt.passes.BoundedCheckerPassImpl.execute(BoundedCheckerPassImpl.scala:129)
+	at at.forsyte.apalache.infra.passes.PassChainExecutor.exec(PassChainExecutor.scala:70)
+	at at.forsyte.apalache.infra.passes.PassChainExecutor.$anonfun$runPassOnModule$3(PassChainExecutor.scala:59)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at at.forsyte.apalache.infra.passes.PassChainExecutor.$anonfun$runPassOnModule$1(PassChainExecutor.scala:57)
+	at scala.collection.LinearSeqOps.foldLeft(LinearSeq.scala:183)
+	at scala.collection.LinearSeqOps.foldLeft$(LinearSeq.scala:179)
+	at scala.collection.immutable.List.foldLeft(List.scala:79)
+	at at.forsyte.apalache.infra.passes.PassChainExecutor.runOnPasses(PassChainExecutor.scala:50)
+	at at.forsyte.apalache.infra.passes.PassChainExecutor.run(PassChainExecutor.scala:41)
+	at at.forsyte.apalache.tla.tooling.opt.CheckCmd.$anonfun$run$1(CheckCmd.scala:195)
+	at at.forsyte.apalache.tla.tooling.opt.ApalacheCommand.runWithOptions(ApalacheCommand.scala:190)
+	at at.forsyte.apalache.tla.tooling.opt.CheckCmd.run(CheckCmd.scala:191)
+	at at.forsyte.apalache.tla.Tool$.runCommand(Tool.scala:169)
+	at at.forsyte.apalache.tla.Tool$.runInScope(Tool.scala:148)
+	at at.forsyte.apalache.tla.Tool$.$anonfun$run$1(Tool.scala:102)
+	at scala.runtime.java8.JFunction0$mcI$sp.apply(JFunction0$mcI$sp.scala:17)
+	at at.forsyte.apalache.io.OutputManager$.$anonfun$withState$1(OutputManager.scala:280)
+	at java.base/jdk.internal.vm.ScopedValueContainer.runWithoutScope(ScopedValueContainer.java:112)
+	at java.base/jdk.internal.vm.ScopedValueContainer.run(ScopedValueContainer.java:98)
+	at java.base/java.lang.ScopedValue$Carrier.run(ScopedValue.java:466)
+	at at.forsyte.apalache.io.OutputManager$.at$forsyte$apalache$io$OutputManager$$withState(OutputManager.scala:280)
+	at at.forsyte.apalache.io.OutputManager$Scope.run(OutputManager.scala:253)
+	at at.forsyte.apalache.io.OutputManager$.withScope(OutputManager.scala:259)
+	at at.forsyte.apalache.tla.Tool$.run(Tool.scala:102)
+	at at.forsyte.apalache.tla.Tool$.main(Tool.scala:38)
+	at at.forsyte.apalache.tla.Tool.main(Tool.scala)
+It took me 0 days  0 hours  0 min  3 sec                          I@06:02:58.808
+Total time: 3.17 sec                                              I@06:02:58.808
+EXITCODE: ERROR (255)

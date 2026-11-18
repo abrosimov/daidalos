@@ -1,0 +1,68 @@
+{
+  "fixture": "tlc-deadlock",
+  "run": "tool",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-tlc-deadlock-tool-d8c2ccb4",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "tlc",
+    "-tool",
+    "-dumpTrace",
+    "json",
+    "trace.json",
+    "-config",
+    "Deadlock.cfg",
+    "Deadlock.tla"
+  ],
+  "started": "2026-11-17T06:08:14Z",
+  "wall_seconds": 2.5,
+  "exit": 11,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": "trace.json",
+      "copy": "trace.json",
+      "size": 354,
+      "sha256": "52e50b82da500fda7abaececccee613836bc6e65b8b796e6dd998d0aff494072"
+    }
+  ],
+  "not_copied": [
+    {
+      "path": ".build/states/tlc-3182645079/26-11-17-06-08-15.062/Deadlock-0.st",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".build/states/tlc-3182645079/26-11-17-06-08-15.062/Deadlock.st",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".build/states/tlc-3182645079/26-11-17-06-08-15.062/Deadlock_0.fp",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".build/states/tlc-3182645079/26-11-17-06-08-15.062/Deadlock_1.fp",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

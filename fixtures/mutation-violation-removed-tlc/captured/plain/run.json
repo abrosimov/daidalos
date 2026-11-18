@@ -1,0 +1,36 @@
+{
+  "fixture": "mutation-violation-removed-tlc",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-mutation-violation-removed-tlc-plain-f10dc9df",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "tlc",
+    "-config",
+    "Counter_nolock.cfg",
+    "Counter.tla"
+  ],
+  "started": "2026-11-17T06:06:51Z",
+  "wall_seconds": 2.3,
+  "exit": 0,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [],
+  "not_copied": []
+}

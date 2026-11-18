@@ -1,0 +1,23 @@
+{
+  "suite": "vocabulary",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "PROPERTY_VIOLATED",
+  "violates": ["CounterNeverDecreases"],
+  "outcome": "action property violated",
+  "purpose": "An action property over the template's algorithm without the lock: the lost update lowers the counter.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "MCCounter.cfg", "MCCounter.tla"],
+      "exit": 13,
+      "key_lines": ["Error: Action property CounterNeverDecreases is violated."]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-dumpTrace", "json", "trace.json", "-config", "MCCounter.cfg", "MCCounter.tla"],
+      "exit": 13,
+      "key_lines": ["Action property CounterNeverDecreases is violated."]
+    }
+  ]
+}

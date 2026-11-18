@@ -1,0 +1,15 @@
+TLC2 Version 2026.11.15.002146 (rev: bc1b506)
+Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 111 and seed -4735390296372596169 with 1 worker on 10 cores with 2736MB heap and 64MB offheap memory [pid: 13] (Linux 7.0.14-linuxkit amd64, Eclipse Adoptium 25.0.5 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /work/Initial.tla
+Parsing file /work/.build/tmp/tlc-3106358935/tlc-11163637219890037739/Naturals.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module Initial
+Linting of module Initial
+Starting... (2026-11-17 06:08:49)
+Computing initial states...
+Error: Invariant Positive is violated by the initial state:
+x = 0
+
+Finished in 01s at (2026-11-17 06:08:50)

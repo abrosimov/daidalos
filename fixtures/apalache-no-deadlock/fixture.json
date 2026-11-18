@@ -1,0 +1,16 @@
+{
+  "suite": "vocabulary",
+  "tool": "APALACHE",
+  "mode": "CHECK",
+  "class": "HOLDS",
+  "outcome": "no violation with deadlock checking off; every execution shorter than the length",
+  "purpose": "The deadlock fixture's counter checked with --no-deadlock under the default --discard-disabled: the note quotes Apalache's manual as saying deadlocks are then found in any case; the pinned build reports no deadlock, the outcome ExecutionsTooShort (no execution reaches length 5) and exit 0.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["apalache", "check", "--no-deadlock", "--length=5", "ApaDeadlock.tla"],
+      "exit": 0,
+      "key_lines": ["The outcome is: ExecutionsTooShort", "EXITCODE: OK"]
+    }
+  ]
+}

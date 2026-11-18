@@ -1,0 +1,143 @@
+2026-11-17T06:05:50,617 [main] INFO  a.f.a.t.Tool$ - # APALACHE version: 0.62.4 | build: 7954daf
+2026-11-17T06:05:50,631 [main] INFO  a.f.a.t.t.o.CheckCmd - Tuning: 
+2026-11-17T06:05:51,120 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
+2026-11-17T06:05:52,049 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [OK]
+2026-11-17T06:05:52,051 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat
+2026-11-17T06:05:52,052 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Running Snowcat .::.
+2026-11-17T06:05:52,990 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Your types are purrfect!
+2026-11-17T06:05:52,992 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > All expressions are typed
+2026-11-17T06:05:52,995 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat [OK]
+2026-11-17T06:05:52,996 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass
+2026-11-17T06:05:53,003 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the initialization predicate to Init
+2026-11-17T06:05:53,005 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the transition predicate to Next
+2026-11-17T06:05:53,006 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the constant initialization predicate to CInitNoLock
+2026-11-17T06:05:53,007 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set an invariant to LockNeverTaken
+2026-11-17T06:05:53,007 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set an invariant to MutualExclusion
+2026-11-17T06:05:53,027 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass [OK]
+2026-11-17T06:05:53,027 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass
+2026-11-17T06:05:53,028 [main] INFO  a.f.a.t.p.p.DesugarerPassImpl -   > Desugaring...
+2026-11-17T06:05:53,275 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass [OK]
+2026-11-17T06:05:53,277 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass
+2026-11-17T06:05:53,282 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInitNoLock, CInitNoLockPrimed, Init, InitPrimed, LockNeverTaken, MutualExclusion, Next
+2026-11-17T06:05:53,450 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass [OK]
+2026-11-17T06:05:53,450 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass
+2026-11-17T06:05:53,450 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > Rewriting temporal operators...
+2026-11-17T06:05:53,451 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > No temporal property specified, nothing to encode
+2026-11-17T06:05:53,451 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass [OK]
+2026-11-17T06:05:53,453 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass
+2026-11-17T06:05:53,454 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInitNoLock, CInitNoLockPrimed, Init, InitPrimed, LockNeverTaken, MutualExclusion, Next
+2026-11-17T06:05:53,472 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass [OK]
+2026-11-17T06:05:53,473 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass
+2026-11-17T06:05:53,478 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing CInitNoLockPrimed for CInitNoLock'
+2026-11-17T06:05:53,501 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing InitPrimed for Init'
+2026-11-17T06:05:53,504 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass [OK]
+2026-11-17T06:05:53,504 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #8: VCGen
+2026-11-17T06:05:53,505 [main] INFO  a.f.a.t.b.p.VCGenPassImpl -   > Producing verification conditions from the invariant LockNeverTaken
+2026-11-17T06:05:53,512 [main] INFO  a.f.a.t.b.VCGenerator -   > VCGen produced 1 verification condition(s)
+2026-11-17T06:05:53,522 [main] INFO  a.f.a.t.b.p.VCGenPassImpl -   > Producing verification conditions from the invariant MutualExclusion
+2026-11-17T06:05:53,524 [main] INFO  a.f.a.t.b.VCGenerator -   > VCGen produced 1 verification condition(s)
+2026-11-17T06:05:53,527 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #8: VCGen [OK]
+2026-11-17T06:05:53,528 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass
+2026-11-17T06:05:53,528 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Before preprocessing: unique renaming
+2026-11-17T06:05:53,535 [main] INFO  a.f.a.t.p.p.PreproPassImpl -  > Applying standard transformations:
+2026-11-17T06:05:53,536 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > PrimePropagation
+2026-11-17T06:05:53,540 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Desugarer
+2026-11-17T06:05:53,566 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > UniqueRenamer
+2026-11-17T06:05:53,583 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Normalizer
+2026-11-17T06:05:53,590 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > SetMembershipSimplifier
+2026-11-17T06:05:53,599 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Keramelizer
+2026-11-17T06:05:53,609 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > After preprocessing: UniqueRenamer
+2026-11-17T06:05:53,621 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass [OK]
+2026-11-17T06:05:53,622 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #10: TransitionFinderPass
+2026-11-17T06:05:53,667 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found 1 initializing transitions
+2026-11-17T06:05:53,709 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found 6 transitions
+2026-11-17T06:05:53,711 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found constant initializer CInitNoLock
+2026-11-17T06:05:53,715 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Applying unique renaming
+2026-11-17T06:05:53,727 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #10: TransitionFinderPass [OK]
+2026-11-17T06:05:53,727 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #11: OptimizationPass
+2026-11-17T06:05:53,732 [main] INFO  a.f.a.t.p.p.OptPassImpl -  > Applying optimizations:
+2026-11-17T06:05:53,732 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ConstSimplifier
+2026-11-17T06:05:53,737 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ExprOptimizer
+2026-11-17T06:05:53,741 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > SetMembershipSimplifier
+2026-11-17T06:05:53,745 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ConstSimplifier
+2026-11-17T06:05:53,749 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #11: OptimizationPass [OK]
+2026-11-17T06:05:53,751 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #12: AnalysisPass
+2026-11-17T06:05:53,753 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -  > Marking skolemizable existentials and sets to be expanded...
+2026-11-17T06:05:53,754 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Skolemization
+2026-11-17T06:05:53,756 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Expansion
+2026-11-17T06:05:53,769 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Remove unused let-in defs
+2026-11-17T06:05:53,772 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -  > Running analyzers...
+2026-11-17T06:05:53,775 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Introduced expression grades
+2026-11-17T06:05:53,775 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #12: AnalysisPass [OK]
+2026-11-17T06:05:53,776 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #13: BoundedChecker
+2026-11-17T06:05:53,853 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 0
+2026-11-17T06:05:54,607 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Initializing CONSTANTS
+2026-11-17T06:05:54,719 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #0, transition #0
+2026-11-17T06:05:54,722 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:05:54,778 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0. Is it enabled?
+2026-11-17T06:05:54,790 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0 is enabled
+2026-11-17T06:05:54,791 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 2 state invariants
+2026-11-17T06:05:54,794 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking state invariant 0
+2026-11-17T06:05:54,798 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: state invariant 0 holds.
+2026-11-17T06:05:54,808 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking state invariant 1
+2026-11-17T06:05:54,901 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: state invariant 1 holds.
+2026-11-17T06:05:54,904 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 0: picking a transition out of 1 transition(s)
+2026-11-17T06:05:54,908 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #0
+2026-11-17T06:05:54,908 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:05:54,927 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #0. Is it enabled?
+2026-11-17T06:05:54,928 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #0 is disabled
+2026-11-17T06:05:54,929 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #1
+2026-11-17T06:05:54,929 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:05:55,033 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #1. Is it enabled?
+2026-11-17T06:05:55,035 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #1 is enabled
+2026-11-17T06:05:55,036 [main] INFO  a.f.a.t.b.SeqModelChecker - State 1: Checking 1 state invariants
+2026-11-17T06:05:55,037 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 1: Checking state invariant 1
+2026-11-17T06:05:55,088 [main] INFO  a.f.a.t.b.SeqModelChecker - State 1: state invariant 1 holds.
+2026-11-17T06:05:55,089 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #2
+2026-11-17T06:05:55,090 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:05:55,121 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #2. Is it enabled?
+2026-11-17T06:05:55,122 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #2 is disabled
+2026-11-17T06:05:55,124 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #3
+2026-11-17T06:05:55,124 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:05:55,146 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #3. Is it enabled?
+2026-11-17T06:05:55,147 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #3 is disabled
+2026-11-17T06:05:55,148 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #4
+2026-11-17T06:05:55,149 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:05:55,218 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #4. Is it enabled?
+2026-11-17T06:05:55,218 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #4 is disabled
+2026-11-17T06:05:55,221 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #5
+2026-11-17T06:05:55,221 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:05:55,263 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #5. Is it enabled?
+2026-11-17T06:05:55,264 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #5 is disabled
+2026-11-17T06:05:55,265 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 1: picking a transition out of 1 transition(s)
+2026-11-17T06:05:55,267 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #2, transition #0
+2026-11-17T06:05:55,267 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:05:55,286 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #0. Is it enabled?
+2026-11-17T06:05:55,287 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 2: Transition #0 is disabled
+2026-11-17T06:05:55,288 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #2, transition #1
+2026-11-17T06:05:55,288 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:05:55,317 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #1. Is it enabled?
+2026-11-17T06:05:55,319 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #1 is enabled
+2026-11-17T06:05:55,319 [main] INFO  a.f.a.t.b.SeqModelChecker - State 2: Checking 1 state invariants
+2026-11-17T06:05:55,320 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 2: Checking state invariant 1
+2026-11-17T06:05:55,345 [main] INFO  a.f.a.t.b.SeqModelChecker - State 2: state invariant 1 holds.
+2026-11-17T06:05:55,346 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #2, transition #2
+2026-11-17T06:05:55,347 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:05:55,379 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #2. Is it enabled?
+2026-11-17T06:05:55,380 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 2: Transition #2 is disabled
+2026-11-17T06:05:55,385 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #2, transition #3
+2026-11-17T06:05:55,386 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:05:55,403 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #3. Is it enabled?
+2026-11-17T06:05:55,406 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #3 is enabled
+2026-11-17T06:05:55,407 [main] INFO  a.f.a.t.b.SeqModelChecker - State 2: Checking 2 state invariants
+2026-11-17T06:05:55,407 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 2: Checking state invariant 0
+2026-11-17T06:05:55,838 [main] INFO  a.f.a.t.b.DumpFilesModelCheckerListener$ - Check the trace in: /work/.build/apalache-out/ApaCounterMin.tla/2026-11-17T06-05-50_13788737082877670924/violation1.tla, /work/.build/apalache-out/ApaCounterMin.tla/2026-11-17T06-05-50_13788737082877670924/MCviolation1.out, /work/.build/apalache-out/ApaCounterMin.tla/2026-11-17T06-05-50_13788737082877670924/violation1.json, /work/.build/apalache-out/ApaCounterMin.tla/2026-11-17T06-05-50_13788737082877670924/violation1.itf.json
+2026-11-17T06:05:55,840 [main] INFO  a.f.a.t.b.SeqModelChecker - State 2: state invariant 0 violated.
+2026-11-17T06:05:55,845 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 2: Checking state invariant 1
+2026-11-17T06:05:55,845 [main] INFO  a.f.a.t.b.SeqModelChecker - Found 1 error(s)
+2026-11-17T06:05:55,847 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 0
+2026-11-17T06:05:55,861 [main] INFO  a.f.a.t.b.p.BoundedCheckerPassImpl - The outcome is: Error
+2026-11-17T06:05:55,892 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #13: BoundedChecker [FAIL]
+2026-11-17T06:05:55,892 [main] INFO  a.f.a.t.Tool$ - Checker has found an error
+2026-11-17T06:05:55,894 [main] INFO  a.f.a.t.Tool$ - It took me 0 days  0 hours  0 min  5 sec
+2026-11-17T06:05:55,894 [main] INFO  a.f.a.t.Tool$ - Total time: 5.270 sec

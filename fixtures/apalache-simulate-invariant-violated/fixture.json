@@ -1,0 +1,17 @@
+{
+  "suite": "vocabulary",
+  "tool": "APALACHE",
+  "mode": "SIMULATE",
+  "class": "INVARIANT_VIOLATED",
+  "violates": ["MutualExclusion"],
+  "outcome": "state invariant violated in a sampled run",
+  "purpose": "The template's contrast instance under Apalache's simulate, up to twenty runs of length ten. The pinned simulate takes no seed (D-058), so the trace differs between captures.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["apalache", "simulate", "--cinit=CInitNoLock", "--inv=MutualExclusion", "--length=10", "--max-run=20", "ApaCounterMin.tla"],
+      "exit": 12,
+      "key_lines": ["state invariant 0 violated.", "EXITCODE: ERROR (12)"]
+    }
+  ]
+}

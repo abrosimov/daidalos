@@ -1,0 +1,16 @@
+{
+  "suite": "outside",
+  "tool": "TLAPS",
+  "mode": "PROVE",
+  "class": "ERROR",
+  "outcome": "parse error",
+  "purpose": "A theorem with a syntax error, given to tlapm.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlapm", "BrokenProof.tla"],
+      "exit": 3,
+      "key_lines": ["Error: Could not parse \"./BrokenProof.tla\" successfully.", "tlapm ending abnormally with Failure(\"Module.Parser.parse_file\")"]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+@!@!@STARTMSG 2262:0 @!@!@
+Created by Apalache on Tue Nov 17 06:04:46 GMT 2026
+@!@!@ENDMSG 2262 @!@!@
+@!@!@STARTMSG 2110:1 @!@!@
+Invariant is violated.
+@!@!@ENDMSG 2110 @!@!@
+@!@!@STARTMSG 2121:1 @!@!@
+The behavior up to this point is:
+@!@!@ENDMSG 2121 @!@!@
+@!@!@STARTMSG 2217:4 @!@!@
+1: <Initial predicate>
+/\ Increments = 2
+/\ Procs = { "p1", "p2" }
+/\ UseLock = TRUE
+/\ counter = 0
+/\ done = SetAsFun({ <<"p1", 0>>, <<"p2", 0>> })
+/\ lock = TRUE
+/\ pc = SetAsFun({ <<"p1", "Acquire">>, <<"p2", "Write">> })
+/\ tmp = SetAsFun({ <<"p1", 0>>, <<"p2", 0>> })
+
+@!@!@ENDMSG 2217 @!@!@
+@!@!@STARTMSG 2217:4 @!@!@
+2: <Next>
+/\ Increments = 2
+/\ Procs = { "p1", "p2" }
+/\ UseLock = TRUE
+/\ counter = 1
+/\ done = SetAsFun({ <<"p1", 0>>, <<"p2", 1>> })
+/\ lock = FALSE
+/\ pc = SetAsFun({ <<"p1", "Acquire">>, <<"p2", "Loop">> })
+/\ tmp = SetAsFun({ <<"p1", 0>>, <<"p2", 0>> })
+
+@!@!@ENDMSG 2217 @!@!@

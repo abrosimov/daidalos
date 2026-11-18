@@ -1,0 +1,43 @@
+{
+  "fixture": "pcal-stale",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-pcal-stale-plain-250d9696",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "pcal",
+    "Counter.tla"
+  ],
+  "started": "2026-11-17T06:06:58Z",
+  "wall_seconds": 1.2,
+  "exit": 0,
+  "timed_out": false,
+  "changed_inputs": [
+    "Counter.tla"
+  ],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": "Counter.tla",
+      "copy": "Counter.tla",
+      "size": 3667,
+      "sha256": "47817809d9e6368c0d296d924710d6db44ea83a4d63791be3b1147a81c577c47"
+    }
+  ],
+  "not_copied": []
+}

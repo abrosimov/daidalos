@@ -1,0 +1,1 @@
+ check --config-file=/opt/daidalos/apalache-empty-config.json --out-dir=/work/.build/apalache-out --inv=ShortHistory --length=5 ApaSteps.tla

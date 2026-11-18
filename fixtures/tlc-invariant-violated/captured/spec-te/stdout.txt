@@ -1,0 +1,67 @@
+TLC2 Version 2026.11.15.002146 (rev: bc1b506)
+Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 80 and seed 8164426607954741169 with 1 worker on 10 cores with 2736MB heap and 64MB offheap memory [pid: 13] (Linux 7.0.14-linuxkit amd64, Eclipse Adoptium 25.0.5 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /work/Counter.tla
+Parsing file /work/.build/tmp/tlc-1506700878/tlc-4877132343632228073/Naturals.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /work/.build/tmp/tlc-1506700878/tlc-4877132343632228073/_TLCTrace.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /work/.build/tmp/tlc-1506700878/tlc-4877132343632228073/TLC.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /work/.build/tmp/tlc-1506700878/tlc-4877132343632228073/TLCExt.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /work/.build/tmp/tlc-1506700878/tlc-4877132343632228073/Sequences.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /work/.build/tmp/tlc-1506700878/tlc-4877132343632228073/FiniteSets.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /work/.build/tmp/tlc-1506700878/tlc-4877132343632228073/Integers.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Integers
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module Counter
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module Counter
+Starting... (2026-11-17 06:08:45)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-11-17 06:08:45.
+Error: Invariant MutualExclusion is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = FALSE
+/\ pc = (p1 :> "Loop" @@ p2 :> "Loop")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+State 2: <Loop(p1) line 58, col 15 to line 62, col 57 of module Counter>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = FALSE
+/\ pc = (p1 :> "Acquire" @@ p2 :> "Loop")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+State 3: <Acquire(p1) line 64, col 18 to line 68, col 54 of module Counter>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = TRUE
+/\ pc = (p1 :> "Read" @@ p2 :> "Loop")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+State 4: <Loop(p2) line 58, col 15 to line 62, col 57 of module Counter>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = TRUE
+/\ pc = (p1 :> "Read" @@ p2 :> "Acquire")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+State 5: <Acquire(p2) line 64, col 18 to line 68, col 54 of module Counter>
+/\ counter = 0
+/\ done = (p1 :> 0 @@ p2 :> 0)
+/\ lock = TRUE
+/\ pc = (p1 :> "Read" @@ p2 :> "Read")
+/\ tmp = (p1 :> 0 @@ p2 :> 0)
+
+17 states generated, 13 distinct states found, 4 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 01s at (2026-11-17 06:08:45)
+Trace exploration spec path: ./Counter_TTrace_1794895724.tla

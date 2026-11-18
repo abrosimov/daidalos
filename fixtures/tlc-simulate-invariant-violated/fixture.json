@@ -1,0 +1,23 @@
+{
+  "suite": "vocabulary",
+  "tool": "TLC",
+  "mode": "SIMULATE",
+  "class": "INVARIANT_VIOLATED",
+  "violates": ["MutualExclusion"],
+  "outcome": "state invariant violated in a sampled behaviour",
+  "purpose": "The template's contrast instance under simulation with a fixed seed and one worker.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-simulate", "num=1000", "-depth", "50", "-seed", "20261117", "-workers", "1", "-config", "Counter_nolock.cfg", "Counter.tla"],
+      "exit": 12,
+      "key_lines": ["Error: Invariant MutualExclusion is violated."]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-dumpTrace", "json", "trace.json", "-simulate", "num=1000", "-depth", "50", "-seed", "20261117", "-workers", "1", "-config", "Counter_nolock.cfg", "Counter.tla"],
+      "exit": 12,
+      "key_lines": ["Invariant MutualExclusion is violated."]
+    }
+  ]
+}

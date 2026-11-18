@@ -1,0 +1,984 @@
+2026-11-17T06:04:23,296 [main] INFO  a.f.a.t.Tool$ - # APALACHE version: 0.62.4 | build: 7954daf
+2026-11-17T06:04:23,314 [main] INFO  a.f.a.t.t.o.SimulateCmd - Tuning: search.simulation=true:search.simulation.maxRun=5
+2026-11-17T06:04:23,811 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
+2026-11-17T06:04:24,710 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [OK]
+2026-11-17T06:04:24,713 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat
+2026-11-17T06:04:24,714 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Running Snowcat .::.
+2026-11-17T06:04:25,653 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Your types are purrfect!
+2026-11-17T06:04:25,655 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > All expressions are typed
+2026-11-17T06:04:25,659 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat [OK]
+2026-11-17T06:04:25,660 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass
+2026-11-17T06:04:25,668 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the initialization predicate to Init
+2026-11-17T06:04:25,669 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the transition predicate to Next
+2026-11-17T06:04:25,670 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the constant initialization predicate to CInit
+2026-11-17T06:04:25,671 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set an invariant to MutualExclusion
+2026-11-17T06:04:25,696 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass [OK]
+2026-11-17T06:04:25,697 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass
+2026-11-17T06:04:25,697 [main] INFO  a.f.a.t.p.p.DesugarerPassImpl -   > Desugaring...
+2026-11-17T06:04:25,961 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass [OK]
+2026-11-17T06:04:25,962 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass
+2026-11-17T06:04:25,965 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, MutualExclusion, Next
+2026-11-17T06:04:26,128 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass [OK]
+2026-11-17T06:04:26,129 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass
+2026-11-17T06:04:26,130 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > Rewriting temporal operators...
+2026-11-17T06:04:26,130 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > No temporal property specified, nothing to encode
+2026-11-17T06:04:26,131 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass [OK]
+2026-11-17T06:04:26,131 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass
+2026-11-17T06:04:26,131 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, MutualExclusion, Next
+2026-11-17T06:04:26,151 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass [OK]
+2026-11-17T06:04:26,152 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass
+2026-11-17T06:04:26,155 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing CInitPrimed for CInit'
+2026-11-17T06:04:26,173 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing InitPrimed for Init'
+2026-11-17T06:04:26,174 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass [OK]
+2026-11-17T06:04:26,175 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #8: VCGen
+2026-11-17T06:04:26,176 [main] INFO  a.f.a.t.b.p.VCGenPassImpl -   > Producing verification conditions from the invariant MutualExclusion
+2026-11-17T06:04:26,184 [main] INFO  a.f.a.t.b.VCGenerator -   > VCGen produced 1 verification condition(s)
+2026-11-17T06:04:26,196 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #8: VCGen [OK]
+2026-11-17T06:04:26,198 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass
+2026-11-17T06:04:26,199 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Before preprocessing: unique renaming
+2026-11-17T06:04:26,207 [main] INFO  a.f.a.t.p.p.PreproPassImpl -  > Applying standard transformations:
+2026-11-17T06:04:26,208 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > PrimePropagation
+2026-11-17T06:04:26,212 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Desugarer
+2026-11-17T06:04:26,236 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > UniqueRenamer
+2026-11-17T06:04:26,246 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Normalizer
+2026-11-17T06:04:26,252 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > SetMembershipSimplifier
+2026-11-17T06:04:26,259 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Keramelizer
+2026-11-17T06:04:26,270 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > After preprocessing: UniqueRenamer
+2026-11-17T06:04:26,284 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass [OK]
+2026-11-17T06:04:26,285 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #10: TransitionFinderPass
+2026-11-17T06:04:26,330 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found 1 initializing transitions
+2026-11-17T06:04:26,365 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found 6 transitions
+2026-11-17T06:04:26,367 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found constant initializer CInit
+2026-11-17T06:04:26,371 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Applying unique renaming
+2026-11-17T06:04:26,382 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #10: TransitionFinderPass [OK]
+2026-11-17T06:04:26,383 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #11: OptimizationPass
+2026-11-17T06:04:26,388 [main] INFO  a.f.a.t.p.p.OptPassImpl -  > Applying optimizations:
+2026-11-17T06:04:26,389 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ConstSimplifier
+2026-11-17T06:04:26,396 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ExprOptimizer
+2026-11-17T06:04:26,399 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > SetMembershipSimplifier
+2026-11-17T06:04:26,403 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ConstSimplifier
+2026-11-17T06:04:26,408 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #11: OptimizationPass [OK]
+2026-11-17T06:04:26,410 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #12: AnalysisPass
+2026-11-17T06:04:26,412 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -  > Marking skolemizable existentials and sets to be expanded...
+2026-11-17T06:04:26,413 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Skolemization
+2026-11-17T06:04:26,414 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Expansion
+2026-11-17T06:04:26,426 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Remove unused let-in defs
+2026-11-17T06:04:26,429 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -  > Running analyzers...
+2026-11-17T06:04:26,433 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Introduced expression grades
+2026-11-17T06:04:26,434 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #12: AnalysisPass [OK]
+2026-11-17T06:04:26,435 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #13: BoundedChecker
+2026-11-17T06:04:26,515 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 0
+2026-11-17T06:04:27,238 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Initializing CONSTANTS
+2026-11-17T06:04:27,342 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #0, transition #0
+2026-11-17T06:04:27,343 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:27,402 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0. Is it enabled?
+2026-11-17T06:04:27,417 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0 is enabled
+2026-11-17T06:04:27,418 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 1 state invariants
+2026-11-17T06:04:27,420 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking state invariant 0
+2026-11-17T06:04:27,506 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: state invariant 0 holds.
+2026-11-17T06:04:27,519 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 0: randomly picked transition #0
+2026-11-17T06:04:27,520 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 0: picking a transition out of 1 transition(s)
+2026-11-17T06:04:27,525 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #0
+2026-11-17T06:04:27,525 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:27,546 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #0. Is it enabled?
+2026-11-17T06:04:27,547 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #0 is disabled
+2026-11-17T06:04:27,548 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #2
+2026-11-17T06:04:27,548 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:27,657 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #2. Is it enabled?
+2026-11-17T06:04:27,659 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #2 is disabled
+2026-11-17T06:04:27,660 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #4
+2026-11-17T06:04:27,660 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:27,702 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #4. Is it enabled?
+2026-11-17T06:04:27,703 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #4 is disabled
+2026-11-17T06:04:27,705 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #5
+2026-11-17T06:04:27,705 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:27,748 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #5. Is it enabled?
+2026-11-17T06:04:27,749 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #5 is disabled
+2026-11-17T06:04:27,750 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #1
+2026-11-17T06:04:27,750 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:27,815 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #1. Is it enabled?
+2026-11-17T06:04:27,816 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #1 is enabled
+2026-11-17T06:04:27,817 [main] INFO  a.f.a.t.b.SeqModelChecker - State 1: Checking 1 state invariants
+2026-11-17T06:04:27,818 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 1: Checking state invariant 0
+2026-11-17T06:04:27,849 [main] INFO  a.f.a.t.b.SeqModelChecker - State 1: state invariant 0 holds.
+2026-11-17T06:04:27,852 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: randomly picked transition #1
+2026-11-17T06:04:27,852 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 1: picking a transition out of 1 transition(s)
+2026-11-17T06:04:27,854 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #2, transition #5
+2026-11-17T06:04:27,855 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:27,899 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #5. Is it enabled?
+2026-11-17T06:04:27,901 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 2: Transition #5 is disabled
+2026-11-17T06:04:27,903 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #2, transition #1
+2026-11-17T06:04:27,903 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:27,928 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #1. Is it enabled?
+2026-11-17T06:04:27,929 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #1 is enabled
+2026-11-17T06:04:27,930 [main] INFO  a.f.a.t.b.SeqModelChecker - State 2: Checking 1 state invariants
+2026-11-17T06:04:27,930 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 2: Checking state invariant 0
+2026-11-17T06:04:27,956 [main] INFO  a.f.a.t.b.SeqModelChecker - State 2: state invariant 0 holds.
+2026-11-17T06:04:27,957 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 2: randomly picked transition #1
+2026-11-17T06:04:27,958 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 2: picking a transition out of 1 transition(s)
+2026-11-17T06:04:27,960 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #2
+2026-11-17T06:04:27,961 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:27,993 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #2. Is it enabled?
+2026-11-17T06:04:27,996 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: Transition #2 is disabled
+2026-11-17T06:04:28,002 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #4
+2026-11-17T06:04:28,002 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,041 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #4. Is it enabled?
+2026-11-17T06:04:28,043 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: Transition #4 is disabled
+2026-11-17T06:04:28,045 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #5
+2026-11-17T06:04:28,045 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,086 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #5. Is it enabled?
+2026-11-17T06:04:28,087 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: Transition #5 is disabled
+2026-11-17T06:04:28,088 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #3
+2026-11-17T06:04:28,088 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,112 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #3. Is it enabled?
+2026-11-17T06:04:28,113 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #3 is enabled
+2026-11-17T06:04:28,114 [main] INFO  a.f.a.t.b.SeqModelChecker - State 3: Checking 1 state invariants
+2026-11-17T06:04:28,114 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 3: Checking state invariant 0
+2026-11-17T06:04:28,132 [main] INFO  a.f.a.t.b.SeqModelChecker - State 3: state invariant 0 holds.
+2026-11-17T06:04:28,133 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: randomly picked transition #3
+2026-11-17T06:04:28,135 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 3: picking a transition out of 1 transition(s)
+2026-11-17T06:04:28,139 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #4, transition #4
+2026-11-17T06:04:28,139 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,169 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #4. Is it enabled?
+2026-11-17T06:04:28,170 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #4 is enabled
+2026-11-17T06:04:28,171 [main] INFO  a.f.a.t.b.SeqModelChecker - State 4: Checking 1 state invariants
+2026-11-17T06:04:28,171 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 4: Checking state invariant 0
+2026-11-17T06:04:28,188 [main] INFO  a.f.a.t.b.SeqModelChecker - State 4: state invariant 0 holds.
+2026-11-17T06:04:28,192 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 4: randomly picked transition #4
+2026-11-17T06:04:28,192 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 4: picking a transition out of 1 transition(s)
+2026-11-17T06:04:28,194 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #4
+2026-11-17T06:04:28,194 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,211 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #4. Is it enabled?
+2026-11-17T06:04:28,212 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: Transition #4 is disabled
+2026-11-17T06:04:28,214 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #0
+2026-11-17T06:04:28,214 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,223 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #0. Is it enabled?
+2026-11-17T06:04:28,225 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: Transition #0 is disabled
+2026-11-17T06:04:28,226 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #2
+2026-11-17T06:04:28,226 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,250 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #2. Is it enabled?
+2026-11-17T06:04:28,251 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: Transition #2 is disabled
+2026-11-17T06:04:28,252 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #1
+2026-11-17T06:04:28,252 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,274 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #1. Is it enabled?
+2026-11-17T06:04:28,276 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: Transition #1 is disabled
+2026-11-17T06:04:28,277 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #3
+2026-11-17T06:04:28,278 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,293 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #3. Is it enabled?
+2026-11-17T06:04:28,296 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: Transition #3 is disabled
+2026-11-17T06:04:28,299 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #5
+2026-11-17T06:04:28,300 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,323 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #5. Is it enabled?
+2026-11-17T06:04:28,325 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #5 is enabled
+2026-11-17T06:04:28,325 [main] INFO  a.f.a.t.b.SeqModelChecker - State 5: Checking 1 state invariants
+2026-11-17T06:04:28,325 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 5: Checking state invariant 0
+2026-11-17T06:04:28,344 [main] INFO  a.f.a.t.b.SeqModelChecker - State 5: state invariant 0 holds.
+2026-11-17T06:04:28,345 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: randomly picked transition #5
+2026-11-17T06:04:28,346 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 5: picking a transition out of 1 transition(s)
+2026-11-17T06:04:28,347 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #6, transition #1
+2026-11-17T06:04:28,348 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,368 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 6: Transition #1. Is it enabled?
+2026-11-17T06:04:28,373 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 6: Transition #1 is enabled
+2026-11-17T06:04:28,374 [main] INFO  a.f.a.t.b.SeqModelChecker - State 6: Checking 1 state invariants
+2026-11-17T06:04:28,374 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 6: Checking state invariant 0
+2026-11-17T06:04:28,394 [main] INFO  a.f.a.t.b.SeqModelChecker - State 6: state invariant 0 holds.
+2026-11-17T06:04:28,395 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 6: randomly picked transition #1
+2026-11-17T06:04:28,396 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 6: picking a transition out of 1 transition(s)
+2026-11-17T06:04:28,399 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #7, transition #0
+2026-11-17T06:04:28,400 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,479 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #0. Is it enabled?
+2026-11-17T06:04:28,483 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 7: Transition #0 is disabled
+2026-11-17T06:04:28,487 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #7, transition #3
+2026-11-17T06:04:28,487 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,502 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #3. Is it enabled?
+2026-11-17T06:04:28,504 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #3 is enabled
+2026-11-17T06:04:28,505 [main] INFO  a.f.a.t.b.SeqModelChecker - State 7: Checking 1 state invariants
+2026-11-17T06:04:28,505 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 7: Checking state invariant 0
+2026-11-17T06:04:28,521 [main] INFO  a.f.a.t.b.SeqModelChecker - State 7: state invariant 0 holds.
+2026-11-17T06:04:28,522 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 7: randomly picked transition #3
+2026-11-17T06:04:28,522 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 7: picking a transition out of 1 transition(s)
+2026-11-17T06:04:28,523 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #3
+2026-11-17T06:04:28,523 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,532 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #3. Is it enabled?
+2026-11-17T06:04:28,533 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: Transition #3 is disabled
+2026-11-17T06:04:28,534 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #4
+2026-11-17T06:04:28,534 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,545 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #4. Is it enabled?
+2026-11-17T06:04:28,547 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #4 is enabled
+2026-11-17T06:04:28,549 [main] INFO  a.f.a.t.b.SeqModelChecker - State 8: Checking 1 state invariants
+2026-11-17T06:04:28,549 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 8: Checking state invariant 0
+2026-11-17T06:04:28,567 [main] INFO  a.f.a.t.b.SeqModelChecker - State 8: state invariant 0 holds.
+2026-11-17T06:04:28,568 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: randomly picked transition #4
+2026-11-17T06:04:28,569 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 8: picking a transition out of 1 transition(s)
+2026-11-17T06:04:28,570 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #1
+2026-11-17T06:04:28,570 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,585 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #1. Is it enabled?
+2026-11-17T06:04:28,588 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #1 is disabled
+2026-11-17T06:04:28,589 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #3
+2026-11-17T06:04:28,590 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,606 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #3. Is it enabled?
+2026-11-17T06:04:28,607 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #3 is disabled
+2026-11-17T06:04:28,608 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #5
+2026-11-17T06:04:28,608 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,622 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #5. Is it enabled?
+2026-11-17T06:04:28,631 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #5 is enabled
+2026-11-17T06:04:28,631 [main] INFO  a.f.a.t.b.SeqModelChecker - State 9: Checking 1 state invariants
+2026-11-17T06:04:28,631 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 9: Checking state invariant 0
+2026-11-17T06:04:28,641 [main] INFO  a.f.a.t.b.SeqModelChecker - State 9: state invariant 0 holds.
+2026-11-17T06:04:28,642 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: randomly picked transition #5
+2026-11-17T06:04:28,643 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 9: picking a transition out of 1 transition(s)
+2026-11-17T06:04:28,644 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #10, transition #1
+2026-11-17T06:04:28,644 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,663 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 10: Transition #1. Is it enabled?
+2026-11-17T06:04:28,670 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 10: Transition #1 is enabled
+2026-11-17T06:04:28,670 [main] INFO  a.f.a.t.b.SeqModelChecker - State 10: Checking 1 state invariants
+2026-11-17T06:04:28,671 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 10: Checking state invariant 0
+2026-11-17T06:04:28,727 [main] INFO  a.f.a.t.b.SeqModelChecker - State 10: state invariant 0 holds.
+2026-11-17T06:04:28,728 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 10: randomly picked transition #1
+2026-11-17T06:04:28,728 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 10: picking a transition out of 1 transition(s)
+2026-11-17T06:04:28,731 [main] INFO  a.f.a.t.b.SeqModelChecker - ----------------------------
+2026-11-17T06:04:28,732 [main] INFO  a.f.a.t.b.SeqModelChecker - Symbolic runs left: 4
+2026-11-17T06:04:28,732 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #0, transition #0
+2026-11-17T06:04:28,733 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,742 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0. Is it enabled?
+2026-11-17T06:04:28,743 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0 is enabled
+2026-11-17T06:04:28,743 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 1 state invariants
+2026-11-17T06:04:28,744 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking state invariant 0
+2026-11-17T06:04:28,760 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: state invariant 0 holds.
+2026-11-17T06:04:28,760 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 0: randomly picked transition #0
+2026-11-17T06:04:28,761 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 0: picking a transition out of 1 transition(s)
+2026-11-17T06:04:28,762 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #5
+2026-11-17T06:04:28,762 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,776 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #5. Is it enabled?
+2026-11-17T06:04:28,777 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #5 is disabled
+2026-11-17T06:04:28,779 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #2
+2026-11-17T06:04:28,779 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,790 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #2. Is it enabled?
+2026-11-17T06:04:28,792 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #2 is disabled
+2026-11-17T06:04:28,794 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #0
+2026-11-17T06:04:28,795 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,808 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #0. Is it enabled?
+2026-11-17T06:04:28,809 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #0 is disabled
+2026-11-17T06:04:28,811 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #3
+2026-11-17T06:04:28,811 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,825 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #3. Is it enabled?
+2026-11-17T06:04:28,826 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #3 is disabled
+2026-11-17T06:04:28,829 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #4
+2026-11-17T06:04:28,829 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,842 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #4. Is it enabled?
+2026-11-17T06:04:28,842 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #4 is disabled
+2026-11-17T06:04:28,843 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #1
+2026-11-17T06:04:28,844 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,856 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #1. Is it enabled?
+2026-11-17T06:04:28,857 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #1 is enabled
+2026-11-17T06:04:28,857 [main] INFO  a.f.a.t.b.SeqModelChecker - State 1: Checking 1 state invariants
+2026-11-17T06:04:28,858 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 1: Checking state invariant 0
+2026-11-17T06:04:28,864 [main] INFO  a.f.a.t.b.SeqModelChecker - State 1: state invariant 0 holds.
+2026-11-17T06:04:28,864 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: randomly picked transition #1
+2026-11-17T06:04:28,864 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 1: picking a transition out of 1 transition(s)
+2026-11-17T06:04:28,865 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #2, transition #0
+2026-11-17T06:04:28,866 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,870 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #0. Is it enabled?
+2026-11-17T06:04:28,871 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 2: Transition #0 is disabled
+2026-11-17T06:04:28,872 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #2, transition #5
+2026-11-17T06:04:28,872 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,886 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #5. Is it enabled?
+2026-11-17T06:04:28,888 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 2: Transition #5 is disabled
+2026-11-17T06:04:28,889 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #2, transition #4
+2026-11-17T06:04:28,889 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,899 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #4. Is it enabled?
+2026-11-17T06:04:28,900 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 2: Transition #4 is disabled
+2026-11-17T06:04:28,901 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #2, transition #1
+2026-11-17T06:04:28,901 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,913 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #1. Is it enabled?
+2026-11-17T06:04:28,914 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #1 is enabled
+2026-11-17T06:04:28,915 [main] INFO  a.f.a.t.b.SeqModelChecker - State 2: Checking 1 state invariants
+2026-11-17T06:04:28,915 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 2: Checking state invariant 0
+2026-11-17T06:04:28,926 [main] INFO  a.f.a.t.b.SeqModelChecker - State 2: state invariant 0 holds.
+2026-11-17T06:04:28,928 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 2: randomly picked transition #1
+2026-11-17T06:04:28,928 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 2: picking a transition out of 1 transition(s)
+2026-11-17T06:04:28,929 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #3
+2026-11-17T06:04:28,929 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,940 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #3. Is it enabled?
+2026-11-17T06:04:28,941 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #3 is enabled
+2026-11-17T06:04:28,942 [main] INFO  a.f.a.t.b.SeqModelChecker - State 3: Checking 1 state invariants
+2026-11-17T06:04:28,942 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 3: Checking state invariant 0
+2026-11-17T06:04:28,951 [main] INFO  a.f.a.t.b.SeqModelChecker - State 3: state invariant 0 holds.
+2026-11-17T06:04:28,952 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: randomly picked transition #3
+2026-11-17T06:04:28,952 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 3: picking a transition out of 1 transition(s)
+2026-11-17T06:04:28,953 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #4, transition #5
+2026-11-17T06:04:28,955 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,970 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #5. Is it enabled?
+2026-11-17T06:04:28,974 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 4: Transition #5 is disabled
+2026-11-17T06:04:28,977 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #4, transition #4
+2026-11-17T06:04:28,977 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:28,985 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #4. Is it enabled?
+2026-11-17T06:04:28,986 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #4 is enabled
+2026-11-17T06:04:28,986 [main] INFO  a.f.a.t.b.SeqModelChecker - State 4: Checking 1 state invariants
+2026-11-17T06:04:28,987 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 4: Checking state invariant 0
+2026-11-17T06:04:28,995 [main] INFO  a.f.a.t.b.SeqModelChecker - State 4: state invariant 0 holds.
+2026-11-17T06:04:28,996 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 4: randomly picked transition #4
+2026-11-17T06:04:28,996 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 4: picking a transition out of 1 transition(s)
+2026-11-17T06:04:28,997 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #2
+2026-11-17T06:04:28,997 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,012 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #2. Is it enabled?
+2026-11-17T06:04:29,012 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: Transition #2 is disabled
+2026-11-17T06:04:29,013 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #5
+2026-11-17T06:04:29,013 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,024 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #5. Is it enabled?
+2026-11-17T06:04:29,025 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #5 is enabled
+2026-11-17T06:04:29,026 [main] INFO  a.f.a.t.b.SeqModelChecker - State 5: Checking 1 state invariants
+2026-11-17T06:04:29,026 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 5: Checking state invariant 0
+2026-11-17T06:04:29,067 [main] INFO  a.f.a.t.b.SeqModelChecker - State 5: state invariant 0 holds.
+2026-11-17T06:04:29,067 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: randomly picked transition #5
+2026-11-17T06:04:29,067 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 5: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,069 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #6, transition #1
+2026-11-17T06:04:29,069 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,078 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 6: Transition #1. Is it enabled?
+2026-11-17T06:04:29,079 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 6: Transition #1 is enabled
+2026-11-17T06:04:29,080 [main] INFO  a.f.a.t.b.SeqModelChecker - State 6: Checking 1 state invariants
+2026-11-17T06:04:29,080 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 6: Checking state invariant 0
+2026-11-17T06:04:29,087 [main] INFO  a.f.a.t.b.SeqModelChecker - State 6: state invariant 0 holds.
+2026-11-17T06:04:29,088 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 6: randomly picked transition #1
+2026-11-17T06:04:29,088 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 6: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,089 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #7, transition #5
+2026-11-17T06:04:29,089 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,100 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #5. Is it enabled?
+2026-11-17T06:04:29,102 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 7: Transition #5 is disabled
+2026-11-17T06:04:29,104 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #7, transition #0
+2026-11-17T06:04:29,104 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,110 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #0. Is it enabled?
+2026-11-17T06:04:29,112 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 7: Transition #0 is disabled
+2026-11-17T06:04:29,113 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #7, transition #4
+2026-11-17T06:04:29,113 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,123 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #4. Is it enabled?
+2026-11-17T06:04:29,127 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 7: Transition #4 is disabled
+2026-11-17T06:04:29,128 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #7, transition #1
+2026-11-17T06:04:29,128 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,203 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #1. Is it enabled?
+2026-11-17T06:04:29,206 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 7: Transition #1 is disabled
+2026-11-17T06:04:29,208 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #7, transition #2
+2026-11-17T06:04:29,208 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,221 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #2. Is it enabled?
+2026-11-17T06:04:29,223 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 7: Transition #2 is disabled
+2026-11-17T06:04:29,225 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #7, transition #3
+2026-11-17T06:04:29,225 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,232 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #3. Is it enabled?
+2026-11-17T06:04:29,233 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #3 is enabled
+2026-11-17T06:04:29,234 [main] INFO  a.f.a.t.b.SeqModelChecker - State 7: Checking 1 state invariants
+2026-11-17T06:04:29,234 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 7: Checking state invariant 0
+2026-11-17T06:04:29,242 [main] INFO  a.f.a.t.b.SeqModelChecker - State 7: state invariant 0 holds.
+2026-11-17T06:04:29,242 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 7: randomly picked transition #3
+2026-11-17T06:04:29,243 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 7: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,244 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #4
+2026-11-17T06:04:29,244 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,263 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #4. Is it enabled?
+2026-11-17T06:04:29,265 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #4 is enabled
+2026-11-17T06:04:29,266 [main] INFO  a.f.a.t.b.SeqModelChecker - State 8: Checking 1 state invariants
+2026-11-17T06:04:29,266 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 8: Checking state invariant 0
+2026-11-17T06:04:29,276 [main] INFO  a.f.a.t.b.SeqModelChecker - State 8: state invariant 0 holds.
+2026-11-17T06:04:29,278 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: randomly picked transition #4
+2026-11-17T06:04:29,278 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 8: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,279 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #3
+2026-11-17T06:04:29,279 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,286 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #3. Is it enabled?
+2026-11-17T06:04:29,287 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #3 is disabled
+2026-11-17T06:04:29,287 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #4
+2026-11-17T06:04:29,288 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,298 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #4. Is it enabled?
+2026-11-17T06:04:29,301 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #4 is disabled
+2026-11-17T06:04:29,303 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #1
+2026-11-17T06:04:29,303 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,309 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #1. Is it enabled?
+2026-11-17T06:04:29,312 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #1 is disabled
+2026-11-17T06:04:29,313 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #0
+2026-11-17T06:04:29,313 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,316 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #0. Is it enabled?
+2026-11-17T06:04:29,319 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #0 is disabled
+2026-11-17T06:04:29,319 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #5
+2026-11-17T06:04:29,319 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,333 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #5. Is it enabled?
+2026-11-17T06:04:29,335 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #5 is enabled
+2026-11-17T06:04:29,335 [main] INFO  a.f.a.t.b.SeqModelChecker - State 9: Checking 1 state invariants
+2026-11-17T06:04:29,335 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 9: Checking state invariant 0
+2026-11-17T06:04:29,342 [main] INFO  a.f.a.t.b.SeqModelChecker - State 9: state invariant 0 holds.
+2026-11-17T06:04:29,342 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: randomly picked transition #5
+2026-11-17T06:04:29,343 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 9: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,346 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #10, transition #0
+2026-11-17T06:04:29,346 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,350 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 10: Transition #0. Is it enabled?
+2026-11-17T06:04:29,352 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 10: Transition #0 is disabled
+2026-11-17T06:04:29,352 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #10, transition #3
+2026-11-17T06:04:29,353 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,360 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 10: Transition #3. Is it enabled?
+2026-11-17T06:04:29,361 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 10: Transition #3 is enabled
+2026-11-17T06:04:29,361 [main] INFO  a.f.a.t.b.SeqModelChecker - State 10: Checking 1 state invariants
+2026-11-17T06:04:29,362 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 10: Checking state invariant 0
+2026-11-17T06:04:29,369 [main] INFO  a.f.a.t.b.SeqModelChecker - State 10: state invariant 0 holds.
+2026-11-17T06:04:29,370 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 10: randomly picked transition #3
+2026-11-17T06:04:29,370 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 10: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,371 [main] INFO  a.f.a.t.b.SeqModelChecker - ----------------------------
+2026-11-17T06:04:29,371 [main] INFO  a.f.a.t.b.SeqModelChecker - Symbolic runs left: 3
+2026-11-17T06:04:29,371 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #0, transition #0
+2026-11-17T06:04:29,371 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,378 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0. Is it enabled?
+2026-11-17T06:04:29,379 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0 is enabled
+2026-11-17T06:04:29,379 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 1 state invariants
+2026-11-17T06:04:29,380 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking state invariant 0
+2026-11-17T06:04:29,387 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: state invariant 0 holds.
+2026-11-17T06:04:29,388 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 0: randomly picked transition #0
+2026-11-17T06:04:29,389 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 0: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,390 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #2
+2026-11-17T06:04:29,390 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,407 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #2. Is it enabled?
+2026-11-17T06:04:29,408 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #2 is disabled
+2026-11-17T06:04:29,408 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #3
+2026-11-17T06:04:29,408 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,413 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #3. Is it enabled?
+2026-11-17T06:04:29,413 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #3 is disabled
+2026-11-17T06:04:29,414 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #5
+2026-11-17T06:04:29,414 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,423 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #5. Is it enabled?
+2026-11-17T06:04:29,425 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #5 is disabled
+2026-11-17T06:04:29,426 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #4
+2026-11-17T06:04:29,426 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,434 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #4. Is it enabled?
+2026-11-17T06:04:29,434 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #4 is disabled
+2026-11-17T06:04:29,436 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #1
+2026-11-17T06:04:29,437 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,446 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #1. Is it enabled?
+2026-11-17T06:04:29,448 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #1 is enabled
+2026-11-17T06:04:29,448 [main] INFO  a.f.a.t.b.SeqModelChecker - State 1: Checking 1 state invariants
+2026-11-17T06:04:29,448 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 1: Checking state invariant 0
+2026-11-17T06:04:29,456 [main] INFO  a.f.a.t.b.SeqModelChecker - State 1: state invariant 0 holds.
+2026-11-17T06:04:29,456 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: randomly picked transition #1
+2026-11-17T06:04:29,456 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 1: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,457 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #2, transition #1
+2026-11-17T06:04:29,457 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,464 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #1. Is it enabled?
+2026-11-17T06:04:29,465 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #1 is enabled
+2026-11-17T06:04:29,465 [main] INFO  a.f.a.t.b.SeqModelChecker - State 2: Checking 1 state invariants
+2026-11-17T06:04:29,465 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 2: Checking state invariant 0
+2026-11-17T06:04:29,475 [main] INFO  a.f.a.t.b.SeqModelChecker - State 2: state invariant 0 holds.
+2026-11-17T06:04:29,476 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 2: randomly picked transition #1
+2026-11-17T06:04:29,477 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 2: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,478 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #1
+2026-11-17T06:04:29,478 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,485 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #1. Is it enabled?
+2026-11-17T06:04:29,486 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: Transition #1 is disabled
+2026-11-17T06:04:29,487 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #2
+2026-11-17T06:04:29,487 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,498 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #2. Is it enabled?
+2026-11-17T06:04:29,499 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: Transition #2 is disabled
+2026-11-17T06:04:29,500 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #0
+2026-11-17T06:04:29,500 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,505 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #0. Is it enabled?
+2026-11-17T06:04:29,506 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: Transition #0 is disabled
+2026-11-17T06:04:29,507 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #4
+2026-11-17T06:04:29,507 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,515 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #4. Is it enabled?
+2026-11-17T06:04:29,516 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: Transition #4 is disabled
+2026-11-17T06:04:29,516 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #5
+2026-11-17T06:04:29,516 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,527 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #5. Is it enabled?
+2026-11-17T06:04:29,528 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: Transition #5 is disabled
+2026-11-17T06:04:29,528 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #3
+2026-11-17T06:04:29,528 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,533 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #3. Is it enabled?
+2026-11-17T06:04:29,534 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #3 is enabled
+2026-11-17T06:04:29,534 [main] INFO  a.f.a.t.b.SeqModelChecker - State 3: Checking 1 state invariants
+2026-11-17T06:04:29,535 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 3: Checking state invariant 0
+2026-11-17T06:04:29,540 [main] INFO  a.f.a.t.b.SeqModelChecker - State 3: state invariant 0 holds.
+2026-11-17T06:04:29,541 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: randomly picked transition #3
+2026-11-17T06:04:29,541 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 3: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,542 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #4, transition #0
+2026-11-17T06:04:29,542 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,548 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #0. Is it enabled?
+2026-11-17T06:04:29,549 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 4: Transition #0 is disabled
+2026-11-17T06:04:29,551 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #4, transition #4
+2026-11-17T06:04:29,551 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,558 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #4. Is it enabled?
+2026-11-17T06:04:29,559 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #4 is enabled
+2026-11-17T06:04:29,560 [main] INFO  a.f.a.t.b.SeqModelChecker - State 4: Checking 1 state invariants
+2026-11-17T06:04:29,560 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 4: Checking state invariant 0
+2026-11-17T06:04:29,568 [main] INFO  a.f.a.t.b.SeqModelChecker - State 4: state invariant 0 holds.
+2026-11-17T06:04:29,568 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 4: randomly picked transition #4
+2026-11-17T06:04:29,568 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 4: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,569 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #4
+2026-11-17T06:04:29,569 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,576 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #4. Is it enabled?
+2026-11-17T06:04:29,577 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: Transition #4 is disabled
+2026-11-17T06:04:29,578 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #5
+2026-11-17T06:04:29,578 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,588 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #5. Is it enabled?
+2026-11-17T06:04:29,591 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #5 is enabled
+2026-11-17T06:04:29,592 [main] INFO  a.f.a.t.b.SeqModelChecker - State 5: Checking 1 state invariants
+2026-11-17T06:04:29,592 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 5: Checking state invariant 0
+2026-11-17T06:04:29,598 [main] INFO  a.f.a.t.b.SeqModelChecker - State 5: state invariant 0 holds.
+2026-11-17T06:04:29,599 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: randomly picked transition #5
+2026-11-17T06:04:29,599 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 5: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,600 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #6, transition #2
+2026-11-17T06:04:29,600 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,608 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 6: Transition #2. Is it enabled?
+2026-11-17T06:04:29,610 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 6: Transition #2 is disabled
+2026-11-17T06:04:29,611 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #6, transition #0
+2026-11-17T06:04:29,611 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,622 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 6: Transition #0. Is it enabled?
+2026-11-17T06:04:29,623 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 6: Transition #0 is disabled
+2026-11-17T06:04:29,624 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #6, transition #1
+2026-11-17T06:04:29,624 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,642 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 6: Transition #1. Is it enabled?
+2026-11-17T06:04:29,643 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 6: Transition #1 is enabled
+2026-11-17T06:04:29,644 [main] INFO  a.f.a.t.b.SeqModelChecker - State 6: Checking 1 state invariants
+2026-11-17T06:04:29,644 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 6: Checking state invariant 0
+2026-11-17T06:04:29,651 [main] INFO  a.f.a.t.b.SeqModelChecker - State 6: state invariant 0 holds.
+2026-11-17T06:04:29,651 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 6: randomly picked transition #1
+2026-11-17T06:04:29,652 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 6: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,653 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #7, transition #2
+2026-11-17T06:04:29,653 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,658 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #2. Is it enabled?
+2026-11-17T06:04:29,660 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 7: Transition #2 is disabled
+2026-11-17T06:04:29,660 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #7, transition #0
+2026-11-17T06:04:29,660 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,664 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #0. Is it enabled?
+2026-11-17T06:04:29,665 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 7: Transition #0 is disabled
+2026-11-17T06:04:29,666 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #7, transition #3
+2026-11-17T06:04:29,666 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,670 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #3. Is it enabled?
+2026-11-17T06:04:29,670 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #3 is enabled
+2026-11-17T06:04:29,670 [main] INFO  a.f.a.t.b.SeqModelChecker - State 7: Checking 1 state invariants
+2026-11-17T06:04:29,671 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 7: Checking state invariant 0
+2026-11-17T06:04:29,676 [main] INFO  a.f.a.t.b.SeqModelChecker - State 7: state invariant 0 holds.
+2026-11-17T06:04:29,677 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 7: randomly picked transition #3
+2026-11-17T06:04:29,677 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 7: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,677 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #1
+2026-11-17T06:04:29,677 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,683 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #1. Is it enabled?
+2026-11-17T06:04:29,685 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: Transition #1 is disabled
+2026-11-17T06:04:29,686 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #5
+2026-11-17T06:04:29,686 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,699 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #5. Is it enabled?
+2026-11-17T06:04:29,702 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: Transition #5 is disabled
+2026-11-17T06:04:29,702 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #0
+2026-11-17T06:04:29,703 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,707 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #0. Is it enabled?
+2026-11-17T06:04:29,709 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: Transition #0 is disabled
+2026-11-17T06:04:29,709 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #2
+2026-11-17T06:04:29,709 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,770 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #2. Is it enabled?
+2026-11-17T06:04:29,774 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: Transition #2 is disabled
+2026-11-17T06:04:29,775 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #3
+2026-11-17T06:04:29,775 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,781 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #3. Is it enabled?
+2026-11-17T06:04:29,783 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: Transition #3 is disabled
+2026-11-17T06:04:29,783 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #4
+2026-11-17T06:04:29,783 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,790 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #4. Is it enabled?
+2026-11-17T06:04:29,791 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #4 is enabled
+2026-11-17T06:04:29,792 [main] INFO  a.f.a.t.b.SeqModelChecker - State 8: Checking 1 state invariants
+2026-11-17T06:04:29,792 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 8: Checking state invariant 0
+2026-11-17T06:04:29,800 [main] INFO  a.f.a.t.b.SeqModelChecker - State 8: state invariant 0 holds.
+2026-11-17T06:04:29,800 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: randomly picked transition #4
+2026-11-17T06:04:29,801 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 8: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,803 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #1
+2026-11-17T06:04:29,804 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,812 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #1. Is it enabled?
+2026-11-17T06:04:29,815 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #1 is disabled
+2026-11-17T06:04:29,815 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #4
+2026-11-17T06:04:29,816 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,823 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #4. Is it enabled?
+2026-11-17T06:04:29,826 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #4 is disabled
+2026-11-17T06:04:29,826 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #2
+2026-11-17T06:04:29,826 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,832 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #2. Is it enabled?
+2026-11-17T06:04:29,835 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #2 is disabled
+2026-11-17T06:04:29,835 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #0
+2026-11-17T06:04:29,836 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,839 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #0. Is it enabled?
+2026-11-17T06:04:29,841 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #0 is disabled
+2026-11-17T06:04:29,841 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #5
+2026-11-17T06:04:29,841 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,853 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #5. Is it enabled?
+2026-11-17T06:04:29,856 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #5 is enabled
+2026-11-17T06:04:29,856 [main] INFO  a.f.a.t.b.SeqModelChecker - State 9: Checking 1 state invariants
+2026-11-17T06:04:29,857 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 9: Checking state invariant 0
+2026-11-17T06:04:29,867 [main] INFO  a.f.a.t.b.SeqModelChecker - State 9: state invariant 0 holds.
+2026-11-17T06:04:29,868 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: randomly picked transition #5
+2026-11-17T06:04:29,868 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 9: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,869 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #10, transition #2
+2026-11-17T06:04:29,869 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,875 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 10: Transition #2. Is it enabled?
+2026-11-17T06:04:29,876 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 10: Transition #2 is enabled
+2026-11-17T06:04:29,876 [main] INFO  a.f.a.t.b.SeqModelChecker - State 10: Checking 1 state invariants
+2026-11-17T06:04:29,876 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 10: Checking state invariant 0
+2026-11-17T06:04:29,883 [main] INFO  a.f.a.t.b.SeqModelChecker - State 10: state invariant 0 holds.
+2026-11-17T06:04:29,885 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 10: randomly picked transition #2
+2026-11-17T06:04:29,885 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 10: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,886 [main] INFO  a.f.a.t.b.SeqModelChecker - ----------------------------
+2026-11-17T06:04:29,887 [main] INFO  a.f.a.t.b.SeqModelChecker - Symbolic runs left: 2
+2026-11-17T06:04:29,887 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #0, transition #0
+2026-11-17T06:04:29,887 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,891 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0. Is it enabled?
+2026-11-17T06:04:29,892 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0 is enabled
+2026-11-17T06:04:29,892 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 1 state invariants
+2026-11-17T06:04:29,893 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking state invariant 0
+2026-11-17T06:04:29,900 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: state invariant 0 holds.
+2026-11-17T06:04:29,900 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 0: randomly picked transition #0
+2026-11-17T06:04:29,901 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 0: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,902 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #5
+2026-11-17T06:04:29,902 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,908 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #5. Is it enabled?
+2026-11-17T06:04:29,909 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #5 is disabled
+2026-11-17T06:04:29,909 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #2
+2026-11-17T06:04:29,909 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,914 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #2. Is it enabled?
+2026-11-17T06:04:29,915 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #2 is disabled
+2026-11-17T06:04:29,915 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #3
+2026-11-17T06:04:29,915 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,920 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #3. Is it enabled?
+2026-11-17T06:04:29,920 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #3 is disabled
+2026-11-17T06:04:29,921 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #4
+2026-11-17T06:04:29,921 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,926 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #4. Is it enabled?
+2026-11-17T06:04:29,927 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #4 is disabled
+2026-11-17T06:04:29,928 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #0
+2026-11-17T06:04:29,928 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,931 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #0. Is it enabled?
+2026-11-17T06:04:29,931 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #0 is disabled
+2026-11-17T06:04:29,932 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #1
+2026-11-17T06:04:29,932 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,937 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #1. Is it enabled?
+2026-11-17T06:04:29,938 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #1 is enabled
+2026-11-17T06:04:29,938 [main] INFO  a.f.a.t.b.SeqModelChecker - State 1: Checking 1 state invariants
+2026-11-17T06:04:29,938 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 1: Checking state invariant 0
+2026-11-17T06:04:29,943 [main] INFO  a.f.a.t.b.SeqModelChecker - State 1: state invariant 0 holds.
+2026-11-17T06:04:29,943 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: randomly picked transition #1
+2026-11-17T06:04:29,943 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 1: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,944 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #2, transition #1
+2026-11-17T06:04:29,944 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,948 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #1. Is it enabled?
+2026-11-17T06:04:29,949 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #1 is enabled
+2026-11-17T06:04:29,949 [main] INFO  a.f.a.t.b.SeqModelChecker - State 2: Checking 1 state invariants
+2026-11-17T06:04:29,949 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 2: Checking state invariant 0
+2026-11-17T06:04:29,967 [main] INFO  a.f.a.t.b.SeqModelChecker - State 2: state invariant 0 holds.
+2026-11-17T06:04:29,967 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 2: randomly picked transition #1
+2026-11-17T06:04:29,968 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 2: picking a transition out of 1 transition(s)
+2026-11-17T06:04:29,969 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #5
+2026-11-17T06:04:29,969 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,981 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #5. Is it enabled?
+2026-11-17T06:04:29,982 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: Transition #5 is disabled
+2026-11-17T06:04:29,985 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #1
+2026-11-17T06:04:29,985 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:29,990 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #1. Is it enabled?
+2026-11-17T06:04:29,992 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: Transition #1 is disabled
+2026-11-17T06:04:29,992 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #2
+2026-11-17T06:04:29,992 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,000 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #2. Is it enabled?
+2026-11-17T06:04:30,001 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: Transition #2 is disabled
+2026-11-17T06:04:30,002 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #3
+2026-11-17T06:04:30,002 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,008 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #3. Is it enabled?
+2026-11-17T06:04:30,009 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #3 is enabled
+2026-11-17T06:04:30,009 [main] INFO  a.f.a.t.b.SeqModelChecker - State 3: Checking 1 state invariants
+2026-11-17T06:04:30,009 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 3: Checking state invariant 0
+2026-11-17T06:04:30,014 [main] INFO  a.f.a.t.b.SeqModelChecker - State 3: state invariant 0 holds.
+2026-11-17T06:04:30,015 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: randomly picked transition #3
+2026-11-17T06:04:30,015 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 3: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,016 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #4, transition #1
+2026-11-17T06:04:30,016 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,020 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #1. Is it enabled?
+2026-11-17T06:04:30,021 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 4: Transition #1 is disabled
+2026-11-17T06:04:30,021 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #4, transition #0
+2026-11-17T06:04:30,021 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,024 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #0. Is it enabled?
+2026-11-17T06:04:30,025 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 4: Transition #0 is disabled
+2026-11-17T06:04:30,026 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #4, transition #2
+2026-11-17T06:04:30,026 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,031 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #2. Is it enabled?
+2026-11-17T06:04:30,031 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 4: Transition #2 is disabled
+2026-11-17T06:04:30,032 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #4, transition #3
+2026-11-17T06:04:30,032 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,036 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #3. Is it enabled?
+2026-11-17T06:04:30,037 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 4: Transition #3 is disabled
+2026-11-17T06:04:30,038 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #4, transition #4
+2026-11-17T06:04:30,038 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,045 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #4. Is it enabled?
+2026-11-17T06:04:30,046 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #4 is enabled
+2026-11-17T06:04:30,047 [main] INFO  a.f.a.t.b.SeqModelChecker - State 4: Checking 1 state invariants
+2026-11-17T06:04:30,047 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 4: Checking state invariant 0
+2026-11-17T06:04:30,052 [main] INFO  a.f.a.t.b.SeqModelChecker - State 4: state invariant 0 holds.
+2026-11-17T06:04:30,052 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 4: randomly picked transition #4
+2026-11-17T06:04:30,052 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 4: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,053 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #1
+2026-11-17T06:04:30,053 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,065 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #1. Is it enabled?
+2026-11-17T06:04:30,066 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: Transition #1 is disabled
+2026-11-17T06:04:30,067 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #5
+2026-11-17T06:04:30,067 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,076 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #5. Is it enabled?
+2026-11-17T06:04:30,077 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #5 is enabled
+2026-11-17T06:04:30,077 [main] INFO  a.f.a.t.b.SeqModelChecker - State 5: Checking 1 state invariants
+2026-11-17T06:04:30,077 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 5: Checking state invariant 0
+2026-11-17T06:04:30,082 [main] INFO  a.f.a.t.b.SeqModelChecker - State 5: state invariant 0 holds.
+2026-11-17T06:04:30,082 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: randomly picked transition #5
+2026-11-17T06:04:30,082 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 5: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,083 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #6, transition #3
+2026-11-17T06:04:30,083 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,088 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 6: Transition #3. Is it enabled?
+2026-11-17T06:04:30,088 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 6: Transition #3 is enabled
+2026-11-17T06:04:30,088 [main] INFO  a.f.a.t.b.SeqModelChecker - State 6: Checking 1 state invariants
+2026-11-17T06:04:30,089 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 6: Checking state invariant 0
+2026-11-17T06:04:30,095 [main] INFO  a.f.a.t.b.SeqModelChecker - State 6: state invariant 0 holds.
+2026-11-17T06:04:30,095 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 6: randomly picked transition #3
+2026-11-17T06:04:30,096 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 6: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,096 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #7, transition #1
+2026-11-17T06:04:30,096 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,102 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #1. Is it enabled?
+2026-11-17T06:04:30,103 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #1 is enabled
+2026-11-17T06:04:30,103 [main] INFO  a.f.a.t.b.SeqModelChecker - State 7: Checking 1 state invariants
+2026-11-17T06:04:30,103 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 7: Checking state invariant 0
+2026-11-17T06:04:30,108 [main] INFO  a.f.a.t.b.SeqModelChecker - State 7: state invariant 0 holds.
+2026-11-17T06:04:30,108 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 7: randomly picked transition #1
+2026-11-17T06:04:30,109 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 7: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,109 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #2
+2026-11-17T06:04:30,109 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,115 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #2. Is it enabled?
+2026-11-17T06:04:30,116 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: Transition #2 is disabled
+2026-11-17T06:04:30,117 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #1
+2026-11-17T06:04:30,117 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,124 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #1. Is it enabled?
+2026-11-17T06:04:30,126 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: Transition #1 is disabled
+2026-11-17T06:04:30,126 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #3
+2026-11-17T06:04:30,126 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,130 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #3. Is it enabled?
+2026-11-17T06:04:30,131 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: Transition #3 is disabled
+2026-11-17T06:04:30,131 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #4
+2026-11-17T06:04:30,131 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,142 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #4. Is it enabled?
+2026-11-17T06:04:30,144 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #4 is enabled
+2026-11-17T06:04:30,144 [main] INFO  a.f.a.t.b.SeqModelChecker - State 8: Checking 1 state invariants
+2026-11-17T06:04:30,144 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 8: Checking state invariant 0
+2026-11-17T06:04:30,154 [main] INFO  a.f.a.t.b.SeqModelChecker - State 8: state invariant 0 holds.
+2026-11-17T06:04:30,154 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: randomly picked transition #4
+2026-11-17T06:04:30,155 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 8: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,155 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #0
+2026-11-17T06:04:30,155 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,158 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #0. Is it enabled?
+2026-11-17T06:04:30,160 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #0 is disabled
+2026-11-17T06:04:30,160 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #2
+2026-11-17T06:04:30,160 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,165 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #2. Is it enabled?
+2026-11-17T06:04:30,167 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #2 is disabled
+2026-11-17T06:04:30,167 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #3
+2026-11-17T06:04:30,167 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,172 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #3. Is it enabled?
+2026-11-17T06:04:30,173 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #3 is disabled
+2026-11-17T06:04:30,173 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #5
+2026-11-17T06:04:30,173 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,232 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #5. Is it enabled?
+2026-11-17T06:04:30,235 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #5 is enabled
+2026-11-17T06:04:30,235 [main] INFO  a.f.a.t.b.SeqModelChecker - State 9: Checking 1 state invariants
+2026-11-17T06:04:30,236 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 9: Checking state invariant 0
+2026-11-17T06:04:30,244 [main] INFO  a.f.a.t.b.SeqModelChecker - State 9: state invariant 0 holds.
+2026-11-17T06:04:30,245 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: randomly picked transition #5
+2026-11-17T06:04:30,245 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 9: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,247 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #10, transition #3
+2026-11-17T06:04:30,247 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,251 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 10: Transition #3. Is it enabled?
+2026-11-17T06:04:30,253 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 10: Transition #3 is enabled
+2026-11-17T06:04:30,253 [main] INFO  a.f.a.t.b.SeqModelChecker - State 10: Checking 1 state invariants
+2026-11-17T06:04:30,254 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 10: Checking state invariant 0
+2026-11-17T06:04:30,260 [main] INFO  a.f.a.t.b.SeqModelChecker - State 10: state invariant 0 holds.
+2026-11-17T06:04:30,261 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 10: randomly picked transition #3
+2026-11-17T06:04:30,261 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 10: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,262 [main] INFO  a.f.a.t.b.SeqModelChecker - ----------------------------
+2026-11-17T06:04:30,262 [main] INFO  a.f.a.t.b.SeqModelChecker - Symbolic runs left: 1
+2026-11-17T06:04:30,262 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #0, transition #0
+2026-11-17T06:04:30,262 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,268 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0. Is it enabled?
+2026-11-17T06:04:30,270 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0 is enabled
+2026-11-17T06:04:30,270 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 1 state invariants
+2026-11-17T06:04:30,270 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking state invariant 0
+2026-11-17T06:04:30,276 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: state invariant 0 holds.
+2026-11-17T06:04:30,277 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 0: randomly picked transition #0
+2026-11-17T06:04:30,277 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 0: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,278 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #4
+2026-11-17T06:04:30,278 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,288 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #4. Is it enabled?
+2026-11-17T06:04:30,289 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #4 is disabled
+2026-11-17T06:04:30,289 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #0
+2026-11-17T06:04:30,289 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,291 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #0. Is it enabled?
+2026-11-17T06:04:30,292 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #0 is disabled
+2026-11-17T06:04:30,292 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #5
+2026-11-17T06:04:30,292 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,299 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #5. Is it enabled?
+2026-11-17T06:04:30,300 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #5 is disabled
+2026-11-17T06:04:30,300 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #3
+2026-11-17T06:04:30,300 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,305 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #3. Is it enabled?
+2026-11-17T06:04:30,306 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: Transition #3 is disabled
+2026-11-17T06:04:30,306 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #1
+2026-11-17T06:04:30,306 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,311 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #1. Is it enabled?
+2026-11-17T06:04:30,312 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 1: Transition #1 is enabled
+2026-11-17T06:04:30,312 [main] INFO  a.f.a.t.b.SeqModelChecker - State 1: Checking 1 state invariants
+2026-11-17T06:04:30,312 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 1: Checking state invariant 0
+2026-11-17T06:04:30,318 [main] INFO  a.f.a.t.b.SeqModelChecker - State 1: state invariant 0 holds.
+2026-11-17T06:04:30,319 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: randomly picked transition #1
+2026-11-17T06:04:30,319 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 1: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,320 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #2, transition #4
+2026-11-17T06:04:30,320 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,328 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #4. Is it enabled?
+2026-11-17T06:04:30,328 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 2: Transition #4 is disabled
+2026-11-17T06:04:30,329 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #2, transition #5
+2026-11-17T06:04:30,329 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,336 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #5. Is it enabled?
+2026-11-17T06:04:30,337 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 2: Transition #5 is disabled
+2026-11-17T06:04:30,337 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #2, transition #1
+2026-11-17T06:04:30,337 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,341 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #1. Is it enabled?
+2026-11-17T06:04:30,342 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 2: Transition #1 is enabled
+2026-11-17T06:04:30,342 [main] INFO  a.f.a.t.b.SeqModelChecker - State 2: Checking 1 state invariants
+2026-11-17T06:04:30,342 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 2: Checking state invariant 0
+2026-11-17T06:04:30,346 [main] INFO  a.f.a.t.b.SeqModelChecker - State 2: state invariant 0 holds.
+2026-11-17T06:04:30,347 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 2: randomly picked transition #1
+2026-11-17T06:04:30,347 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 2: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,347 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #1
+2026-11-17T06:04:30,347 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,353 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #1. Is it enabled?
+2026-11-17T06:04:30,354 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: Transition #1 is disabled
+2026-11-17T06:04:30,354 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #5
+2026-11-17T06:04:30,354 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,363 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #5. Is it enabled?
+2026-11-17T06:04:30,364 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: Transition #5 is disabled
+2026-11-17T06:04:30,364 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #3, transition #3
+2026-11-17T06:04:30,365 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,369 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #3. Is it enabled?
+2026-11-17T06:04:30,370 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 3: Transition #3 is enabled
+2026-11-17T06:04:30,370 [main] INFO  a.f.a.t.b.SeqModelChecker - State 3: Checking 1 state invariants
+2026-11-17T06:04:30,370 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 3: Checking state invariant 0
+2026-11-17T06:04:30,376 [main] INFO  a.f.a.t.b.SeqModelChecker - State 3: state invariant 0 holds.
+2026-11-17T06:04:30,376 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 3: randomly picked transition #3
+2026-11-17T06:04:30,376 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 3: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,377 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #4, transition #5
+2026-11-17T06:04:30,377 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,391 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #5. Is it enabled?
+2026-11-17T06:04:30,392 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 4: Transition #5 is disabled
+2026-11-17T06:04:30,393 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #4, transition #3
+2026-11-17T06:04:30,393 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,398 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #3. Is it enabled?
+2026-11-17T06:04:30,399 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 4: Transition #3 is disabled
+2026-11-17T06:04:30,399 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #4, transition #0
+2026-11-17T06:04:30,399 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,402 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #0. Is it enabled?
+2026-11-17T06:04:30,402 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 4: Transition #0 is disabled
+2026-11-17T06:04:30,403 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #4, transition #4
+2026-11-17T06:04:30,403 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,409 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #4. Is it enabled?
+2026-11-17T06:04:30,409 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 4: Transition #4 is enabled
+2026-11-17T06:04:30,410 [main] INFO  a.f.a.t.b.SeqModelChecker - State 4: Checking 1 state invariants
+2026-11-17T06:04:30,410 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 4: Checking state invariant 0
+2026-11-17T06:04:30,415 [main] INFO  a.f.a.t.b.SeqModelChecker - State 4: state invariant 0 holds.
+2026-11-17T06:04:30,415 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 4: randomly picked transition #4
+2026-11-17T06:04:30,416 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 4: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,416 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #2
+2026-11-17T06:04:30,416 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,421 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #2. Is it enabled?
+2026-11-17T06:04:30,421 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: Transition #2 is disabled
+2026-11-17T06:04:30,422 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #0
+2026-11-17T06:04:30,422 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,425 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #0. Is it enabled?
+2026-11-17T06:04:30,426 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: Transition #0 is disabled
+2026-11-17T06:04:30,426 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #3
+2026-11-17T06:04:30,427 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,430 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #3. Is it enabled?
+2026-11-17T06:04:30,431 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: Transition #3 is disabled
+2026-11-17T06:04:30,431 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #4
+2026-11-17T06:04:30,432 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,437 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #4. Is it enabled?
+2026-11-17T06:04:30,439 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: Transition #4 is disabled
+2026-11-17T06:04:30,440 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #1
+2026-11-17T06:04:30,441 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,446 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #1. Is it enabled?
+2026-11-17T06:04:30,447 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: Transition #1 is disabled
+2026-11-17T06:04:30,448 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #5, transition #5
+2026-11-17T06:04:30,448 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,454 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #5. Is it enabled?
+2026-11-17T06:04:30,455 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 5: Transition #5 is enabled
+2026-11-17T06:04:30,455 [main] INFO  a.f.a.t.b.SeqModelChecker - State 5: Checking 1 state invariants
+2026-11-17T06:04:30,455 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 5: Checking state invariant 0
+2026-11-17T06:04:30,460 [main] INFO  a.f.a.t.b.SeqModelChecker - State 5: state invariant 0 holds.
+2026-11-17T06:04:30,460 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 5: randomly picked transition #5
+2026-11-17T06:04:30,461 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 5: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,461 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #6, transition #1
+2026-11-17T06:04:30,461 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,466 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 6: Transition #1. Is it enabled?
+2026-11-17T06:04:30,467 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 6: Transition #1 is enabled
+2026-11-17T06:04:30,467 [main] INFO  a.f.a.t.b.SeqModelChecker - State 6: Checking 1 state invariants
+2026-11-17T06:04:30,467 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 6: Checking state invariant 0
+2026-11-17T06:04:30,472 [main] INFO  a.f.a.t.b.SeqModelChecker - State 6: state invariant 0 holds.
+2026-11-17T06:04:30,472 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 6: randomly picked transition #1
+2026-11-17T06:04:30,473 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 6: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,473 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #7, transition #3
+2026-11-17T06:04:30,473 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,477 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #3. Is it enabled?
+2026-11-17T06:04:30,478 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 7: Transition #3 is enabled
+2026-11-17T06:04:30,478 [main] INFO  a.f.a.t.b.SeqModelChecker - State 7: Checking 1 state invariants
+2026-11-17T06:04:30,478 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 7: Checking state invariant 0
+2026-11-17T06:04:30,487 [main] INFO  a.f.a.t.b.SeqModelChecker - State 7: state invariant 0 holds.
+2026-11-17T06:04:30,487 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 7: randomly picked transition #3
+2026-11-17T06:04:30,487 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 7: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,488 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #5
+2026-11-17T06:04:30,489 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,502 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #5. Is it enabled?
+2026-11-17T06:04:30,505 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: Transition #5 is disabled
+2026-11-17T06:04:30,505 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #2
+2026-11-17T06:04:30,505 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,513 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #2. Is it enabled?
+2026-11-17T06:04:30,515 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: Transition #2 is disabled
+2026-11-17T06:04:30,516 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #8, transition #4
+2026-11-17T06:04:30,516 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,520 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #4. Is it enabled?
+2026-11-17T06:04:30,521 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 8: Transition #4 is enabled
+2026-11-17T06:04:30,521 [main] INFO  a.f.a.t.b.SeqModelChecker - State 8: Checking 1 state invariants
+2026-11-17T06:04:30,521 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 8: Checking state invariant 0
+2026-11-17T06:04:30,530 [main] INFO  a.f.a.t.b.SeqModelChecker - State 8: state invariant 0 holds.
+2026-11-17T06:04:30,531 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 8: randomly picked transition #4
+2026-11-17T06:04:30,531 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 8: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,533 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #3
+2026-11-17T06:04:30,533 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,537 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #3. Is it enabled?
+2026-11-17T06:04:30,538 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #3 is disabled
+2026-11-17T06:04:30,538 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #2
+2026-11-17T06:04:30,538 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,543 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #2. Is it enabled?
+2026-11-17T06:04:30,546 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #2 is disabled
+2026-11-17T06:04:30,546 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #1
+2026-11-17T06:04:30,547 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,552 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #1. Is it enabled?
+2026-11-17T06:04:30,555 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: Transition #1 is disabled
+2026-11-17T06:04:30,556 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #9, transition #5
+2026-11-17T06:04:30,556 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,563 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #5. Is it enabled?
+2026-11-17T06:04:30,564 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 9: Transition #5 is enabled
+2026-11-17T06:04:30,564 [main] INFO  a.f.a.t.b.SeqModelChecker - State 9: Checking 1 state invariants
+2026-11-17T06:04:30,564 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 9: Checking state invariant 0
+2026-11-17T06:04:30,576 [main] INFO  a.f.a.t.b.SeqModelChecker - State 9: state invariant 0 holds.
+2026-11-17T06:04:30,577 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 9: randomly picked transition #5
+2026-11-17T06:04:30,577 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 9: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,577 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #10, transition #3
+2026-11-17T06:04:30,578 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-11-17T06:04:30,582 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 10: Transition #3. Is it enabled?
+2026-11-17T06:04:30,583 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 10: Transition #3 is enabled
+2026-11-17T06:04:30,584 [main] INFO  a.f.a.t.b.SeqModelChecker - State 10: Checking 1 state invariants
+2026-11-17T06:04:30,584 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 10: Checking state invariant 0
+2026-11-17T06:04:30,595 [main] INFO  a.f.a.t.b.SeqModelChecker - State 10: state invariant 0 holds.
+2026-11-17T06:04:30,595 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 10: randomly picked transition #3
+2026-11-17T06:04:30,595 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 10: picking a transition out of 1 transition(s)
+2026-11-17T06:04:30,596 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 0
+2026-11-17T06:04:30,615 [main] INFO  a.f.a.t.b.p.BoundedCheckerPassImpl - The outcome is: NoError
+2026-11-17T06:04:30,616 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #13: BoundedChecker [OK]
+2026-11-17T06:04:30,617 [main] INFO  a.f.a.t.Tool$ - Checker reports no error up to computation length 10
+2026-11-17T06:04:30,620 [main] INFO  a.f.a.t.Tool$ - It took me 0 days  0 hours  0 min  7 sec
+2026-11-17T06:04:30,620 [main] INFO  a.f.a.t.Tool$ - Total time: 7.317 sec

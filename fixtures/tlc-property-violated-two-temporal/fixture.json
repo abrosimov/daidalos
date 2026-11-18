@@ -1,0 +1,23 @@
+{
+  "suite": "vocabulary",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "PROPERTY_VIOLATED",
+  "violates": ["Termination"],
+  "outcome": "two temporal properties violated, one named",
+  "purpose": "Two temporal properties that a stuttering behaviour violates, Termination listed first: TLC names only the one whose counterexample it finds first, so the second violation is invisible in the report.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "MCCounter.cfg", "MCCounter.tla"],
+      "exit": 13,
+      "key_lines": ["Error: Temporal property Termination was violated."]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-config", "MCCounter.cfg", "MCCounter.tla"],
+      "exit": 13,
+      "key_lines": ["Temporal property Termination was violated."]
+    }
+  ]
+}

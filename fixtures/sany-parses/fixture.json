@@ -1,0 +1,16 @@
+{
+  "suite": "vocabulary",
+  "tool": "SANY",
+  "mode": "PARSE",
+  "class": "PARSES",
+  "outcome": "the module parses",
+  "purpose": "The template's Counter.tla parsed by SANY with the injected -error-codes: exit 0 means it parses.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["sany", "Counter.tla"],
+      "exit": 0,
+      "key_lines": ["Semantic processing of module Counter"]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "suite": "mutation",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "UNREAD",
+  "violates": ["LockNeverTaken"],
+  "declared": {"class": "INVARIANT_VIOLATED", "violates": "MutualExclusion"},
+  "verdict": "FAIL",
+  "outcome": "a second property is violated, under -continue",
+  "purpose": "The second-property mutation run with -continue: TLC reports LockNeverTaken violated in 127 states, never names MutualExclusion (it stops at the first invariant a state violates), then prints that no error has been found and exits 0. Exit status and report disagree.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-continue", "-config", "MCCounter.cfg", "MCCounter.tla"],
+      "exit": 0,
+      "key_lines": ["Error: Invariant LockNeverTaken is violated.", "Model checking completed. No error has been found."]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-continue", "-config", "MCCounter.cfg", "MCCounter.tla"],
+      "exit": 0,
+      "key_lines": ["Invariant LockNeverTaken is violated.", "Model checking completed. No error has been found."]
+    }
+  ]
+}

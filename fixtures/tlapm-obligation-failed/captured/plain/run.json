@@ -1,0 +1,50 @@
+{
+  "fixture": "tlapm-obligation-failed",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-tlapm-obligation-failed-plain-45417256",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "tlapm",
+    "Fails.tla"
+  ],
+  "started": "2026-11-17T06:07:09Z",
+  "wall_seconds": 6.5,
+  "exit": 10,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [],
+  "not_copied": [
+    {
+      "path": ".tlacache/Fails.tlaps/Fails.thy",
+      "size": 404,
+      "sha256": "5dc5f1725ad0802e0e2e8f308c409248284c8874e88b90d2982048e2b3c23af9"
+    },
+    {
+      "path": ".tlacache/Fails.tlaps/fingerprints",
+      "size": 913,
+      "sha256": "65b142cffa14b8d3e74dc129c050d5e7b1138da7cc22968983b9583b31d07a7a"
+    },
+    {
+      "path": ".tlacache/Fails.tlaps/fingerprints.history/2026-11-17_06_07_10/Fails.tla",
+      "size": 204,
+      "sha256": "bc8808b0bee2ac973ce79ef046bbbbc32578f2a5efee62e3eada20e5df7b7934"
+    }
+  ]
+}

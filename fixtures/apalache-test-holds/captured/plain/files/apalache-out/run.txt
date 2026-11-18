@@ -1,0 +1,1 @@
+ test --config-file=/opt/daidalos/apalache-empty-config.json --out-dir=/work/.build/apalache-out --cinit=CInit ApaCounterMin.tla TestBefore TestAction TestAssertion

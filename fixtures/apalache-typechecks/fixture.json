@@ -1,0 +1,16 @@
+{
+  "suite": "vocabulary",
+  "tool": "APALACHE",
+  "mode": "TYPECHECK",
+  "class": "TYPECHECKS",
+  "outcome": "the module typechecks",
+  "purpose": "The template's check counter.apalache.typecheck: the entry module ApaCounterMin.tla with the translation it instantiates.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["apalache", "typecheck", "ApaCounterMin.tla"],
+      "exit": 0,
+      "key_lines": ["Type checker [OK]", "EXITCODE: OK"]
+    }
+  ]
+}

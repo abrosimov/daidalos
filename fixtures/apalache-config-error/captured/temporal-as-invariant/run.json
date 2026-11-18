@@ -1,0 +1,51 @@
+{
+  "fixture": "apalache-config-error",
+  "run": "temporal-as-invariant",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-apalache-config-error-temporal-as-invariant-1a8f4b37",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "apalache",
+    "check",
+    "--cinit=CInit",
+    "--inv=Termination",
+    "--length=1",
+    "ApaCounterMin.tla"
+  ],
+  "started": "2026-11-17T06:02:37Z",
+  "wall_seconds": 5.6,
+  "exit": 255,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-02-39_6235677874685352361/detailed.log",
+      "copy": "apalache-out/detailed.log",
+      "size": 6592,
+      "sha256": "fe4d3366eaf5113982f834fc1148942a9bd2a61876fc8ea5897f9d8397bce297"
+    },
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-02-39_6235677874685352361/run.txt",
+      "copy": "apalache-out/run.txt",
+      "size": 159,
+      "sha256": "7642a56634b4926fb887966054eef0c1fe7d97b135520d1a772ccf49b31062e6"
+    }
+  ],
+  "not_copied": []
+}

@@ -1,0 +1,16 @@
+{
+  "suite": "outside",
+  "tool": "PLUSCAL",
+  "mode": "TRANSLATION_CURRENT",
+  "class": "ERROR",
+  "outcome": "stale translation",
+  "purpose": "The template's Counter.tla with the algorithm's Read step edited (tmp := counter + 0) and the old translation kept: the translator exits 0 and rewrites the module, so the record lists Counter.tla as changed and files/Counter.tla holds the new translation.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["pcal", "Counter.tla"],
+      "exit": 0,
+      "key_lines": ["Translation completed."]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "suite": "outside",
+  "tool": "APALACHE",
+  "mode": "CHECK",
+  "class": "ERROR",
+  "outcome": "evaluation failure",
+  "purpose": "An invariant using ENABLED, which Apalache refuses as unsupported, and one choosing from an infinite set, which fails inside the rewriter.",
+  "runs": [
+    {
+      "name": "unsupported",
+      "args": ["apalache", "check", "--inv=CanStep", "--length=1", "ApaUnsupported.tla"],
+      "exit": 75,
+      "key_lines": ["unsupported expression: ENABLED", "EXITCODE: ERROR (75)"]
+    },
+    {
+      "name": "infinite-set",
+      "args": ["apalache", "check", "--inv=ChosenAboveTwo", "--length=1", "ApaUnsupported.tla"],
+      "exit": 255,
+      "key_lines": ["scala.NotImplementedError: A set filter over InfSet[CellTFrom(Int)] is not implemented", "EXITCODE: ERROR (255)"]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "suite": "vocabulary",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "HOLDS",
+  "outcome": "no violation",
+  "purpose": "The template's check counter.mutex: two processes, two increments each, with the lock; TypeOK and MutualExclusion hold in every reachable state.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "Counter.cfg", "Counter.tla"],
+      "exit": 0,
+      "key_lines": ["Model checking completed. No error has been found."]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-config", "Counter.cfg", "Counter.tla"],
+      "exit": 0,
+      "key_lines": ["Model checking completed. No error has been found."]
+    }
+  ]
+}

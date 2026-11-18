@@ -1,0 +1,105 @@
+{
+  "fixture": "apalache-invariant-violated",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-apalache-invariant-violated-plain-5afc7a47",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "apalache",
+    "check",
+    "--cinit=CInitNoLock",
+    "--inv=MutualExclusion",
+    "--length=10",
+    "ApaCounterMin.tla"
+  ],
+  "started": "2026-11-17T06:03:30Z",
+  "wall_seconds": 8.7,
+  "exit": 12,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-03-33_2527236634544248973/MCviolation.out",
+      "copy": "apalache-out/MCviolation.out",
+      "size": 1827,
+      "sha256": "b6265f64418e2bbe7f2c334ddc5b69f17574d12aa6e2d0960e0a6d85678cafec"
+    },
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-03-33_2527236634544248973/MCviolation1.out",
+      "copy": "apalache-out/MCviolation1.out",
+      "size": 1827,
+      "sha256": "b6265f64418e2bbe7f2c334ddc5b69f17574d12aa6e2d0960e0a6d85678cafec"
+    },
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-03-33_2527236634544248973/detailed.log",
+      "copy": "apalache-out/detailed.log",
+      "size": 20389,
+      "sha256": "6575c263b54dacc966cd4f829ff5b425855252450aa4679a973f4ea7d97dfdcb"
+    },
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-03-33_2527236634544248973/log0.smt",
+      "copy": "apalache-out/log0.smt",
+      "size": 76,
+      "sha256": "c0a6e962b48d940e2c94211ebf831179df3ab27bac218e2147423717c09ea517"
+    },
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-03-33_2527236634544248973/run.txt",
+      "copy": "apalache-out/run.txt",
+      "size": 170,
+      "sha256": "70e496307e65eaffbf9affbf4680b174c19f42de3a4a11d028cf237801ca5734"
+    },
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-03-33_2527236634544248973/violation.itf.json",
+      "copy": "apalache-out/violation.itf.json",
+      "size": 5364,
+      "sha256": "c05719bc51ca59e393be92bd7f57dd30df868bf26964fc20897cef245d0e30a3"
+    },
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-03-33_2527236634544248973/violation.json",
+      "copy": "apalache-out/violation.json",
+      "size": 69594,
+      "sha256": "d7ab4dd7a8f6a5f51a2c227f01edacecfc63bc756abd2167cb2e6439c73d359c"
+    },
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-03-33_2527236634544248973/violation.tla",
+      "copy": "apalache-out/violation.tla",
+      "size": 2264,
+      "sha256": "82387e099f4a58e451b0cb8bcce37189cbc3d743485faddde72c028ba144ab5b"
+    },
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-03-33_2527236634544248973/violation1.itf.json",
+      "copy": "apalache-out/violation1.itf.json",
+      "size": 5364,
+      "sha256": "c05719bc51ca59e393be92bd7f57dd30df868bf26964fc20897cef245d0e30a3"
+    },
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-03-33_2527236634544248973/violation1.json",
+      "copy": "apalache-out/violation1.json",
+      "size": 69594,
+      "sha256": "d7ab4dd7a8f6a5f51a2c227f01edacecfc63bc756abd2167cb2e6439c73d359c"
+    },
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-03-33_2527236634544248973/violation1.tla",
+      "copy": "apalache-out/violation1.tla",
+      "size": 2264,
+      "sha256": "82387e099f4a58e451b0cb8bcce37189cbc3d743485faddde72c028ba144ab5b"
+    }
+  ],
+  "not_copied": []
+}

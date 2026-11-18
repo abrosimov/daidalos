@@ -1,0 +1,22 @@
+{
+  "suite": "outside",
+  "tool": "APALACHE",
+  "mode": "CHECK",
+  "class": "ERROR",
+  "outcome": "configuration error",
+  "purpose": "The template's entry module checked with an invariant it does not define, and with the translation's temporal Termination given as an invariant.",
+  "runs": [
+    {
+      "name": "undefined-invariant",
+      "args": ["apalache", "check", "--cinit=CInit", "--inv=NoSuchInvariant", "--length=1", "ApaCounterMin.tla"],
+      "exit": 255,
+      "key_lines": ["Configuration error (see the manual): Operator NoSuchInvariant not found (used as an invariant)", "EXITCODE: ERROR (255)"]
+    },
+    {
+      "name": "temporal-as-invariant",
+      "args": ["apalache", "check", "--cinit=CInit", "--inv=Termination", "--length=1", "ApaCounterMin.tla"],
+      "exit": 255,
+      "key_lines": ["found a temporal property (did you mean to use --temporal?)", "EXITCODE: ERROR (255)"]
+    }
+  ]
+}

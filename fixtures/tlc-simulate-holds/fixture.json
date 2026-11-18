@@ -1,0 +1,22 @@
+{
+  "suite": "vocabulary",
+  "tool": "TLC",
+  "mode": "SIMULATE",
+  "class": "HOLDS",
+  "outcome": "no violation in the behaviours sampled",
+  "purpose": "The template's check counter.mutex.simulate: a thousand behaviours of depth 50 of three processes making three increments each, seed 20261117, one worker.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-simulate", "num=1000", "-depth", "50", "-seed", "20261117", "-workers", "1", "-config", "Counter_sim.cfg", "Counter.tla"],
+      "exit": 0,
+      "key_lines": ["1000 traces generated", "Simulation using seed 20261117"]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-simulate", "num=1000", "-depth", "50", "-seed", "20261117", "-workers", "1", "-config", "Counter_sim.cfg", "Counter.tla"],
+      "exit": 0,
+      "key_lines": ["Progress(1000) at", "Simulation using seed 20261117"]
+    }
+  ]
+}

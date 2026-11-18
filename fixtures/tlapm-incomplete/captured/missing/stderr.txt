@@ -1,0 +1,5 @@
+Missing proof at File "./Missing.tla", line 5, character 41
+File "./Missing.tla", line 1, character 1 to line 7, character 4:
+[ERROR]: Proof incomplete in module "Missing": 1 missing, 0 omitted proof step(s).
+File "./Missing.tla", line 1, character 1 to line 7, character 4:
+[INFO]: All 0 obligation proved.

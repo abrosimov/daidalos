@@ -1,0 +1,29 @@
+{
+  "suite": "vocabulary",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "PROPERTY_VIOLATED",
+  "violates": ["Termination"],
+  "outcome": "temporal property violated",
+  "purpose": "The translation's Termination property on the template's instance; with no fairness a stuttering behaviour violates it, and TLC prints a lasso.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "Counter_termination.cfg", "Counter.tla"],
+      "exit": 13,
+      "key_lines": ["Error: Temporal property Termination was violated."]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-dumpTrace", "json", "trace.json", "-config", "Counter_termination.cfg", "Counter.tla"],
+      "exit": 13,
+      "key_lines": ["Temporal property Termination was violated."]
+    },
+    {
+      "name": "spec-te",
+      "args": ["tlc", "-generateSpecTE", "-config", "Counter_termination.cfg", "Counter.tla"],
+      "exit": 13,
+      "key_lines": ["Error: Temporal property Termination was violated."]
+    }
+  ]
+}

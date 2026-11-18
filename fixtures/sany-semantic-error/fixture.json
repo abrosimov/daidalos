@@ -1,0 +1,23 @@
+{
+  "suite": "outside",
+  "tool": "SANY",
+  "mode": "PARSE",
+  "class": "ERROR",
+  "outcome": "semantic error",
+  "purpose": "A module that parses but uses an undefined identifier, so semantic analysis fails; with the injected -error-codes and, raw, without it.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["sany", "Undefined.tla"],
+      "exit": 4,
+      "key_lines": ["Semantic errors:", "Unknown operator: `y'."]
+    },
+    {
+      "name": "raw-no-error-codes",
+      "entrypoint": "/opt/daidalos/jdk/home/bin/java",
+      "args": ["-cp", "/opt/daidalos/tla2tools/tla2tools.jar", "tla2sany.SANY", "Undefined.tla"],
+      "exit": 0,
+      "key_lines": ["Semantic errors:", "Unknown operator: `y'."]
+    }
+  ]
+}

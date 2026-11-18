@@ -1,0 +1,23 @@
+{
+  "suite": "vocabulary",
+  "tool": "PLUSCAL",
+  "mode": "TRANSLATION_CURRENT",
+  "class": "CURRENT",
+  "outcome": "the committed translation is current",
+  "purpose": "The template's Counter.tla translated in place: the translator rewrites it with the same bytes, so the record lists no changed input. The raw run is the translator without the injected -nocfg and -noold.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["pcal", "Counter.tla"],
+      "exit": 0,
+      "key_lines": ["Translation completed."]
+    },
+    {
+      "name": "raw-no-defaults",
+      "entrypoint": "/opt/daidalos/jdk/home/bin/java",
+      "args": ["-cp", "/opt/daidalos/tla2tools/tla2tools.jar", "pcal.trans", "Counter.tla"],
+      "exit": 0,
+      "key_lines": ["Translation completed."]
+    }
+  ]
+}

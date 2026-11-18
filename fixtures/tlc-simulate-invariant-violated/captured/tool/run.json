@@ -1,0 +1,55 @@
+{
+  "fixture": "tlc-simulate-invariant-violated",
+  "run": "tool",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-tlc-simulate-invariant-violated-tool-8c51eae2",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "tlc",
+    "-tool",
+    "-dumpTrace",
+    "json",
+    "trace.json",
+    "-simulate",
+    "num=1000",
+    "-depth",
+    "50",
+    "-seed",
+    "20261117",
+    "-workers",
+    "1",
+    "-config",
+    "Counter_nolock.cfg",
+    "Counter.tla"
+  ],
+  "started": "2026-11-17T06:09:35Z",
+  "wall_seconds": 2.3,
+  "exit": 12,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": "trace.json",
+      "copy": "trace.json",
+      "size": 4055,
+      "sha256": "a922974886ea2eb1f32cd8f1bc9c6ab70537103f8258f9f340b8f896922fdbe5"
+    }
+  ],
+  "not_copied": []
+}

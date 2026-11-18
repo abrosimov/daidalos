@@ -1,0 +1,16 @@
+{
+  "suite": "outside",
+  "tool": "PLUSCAL",
+  "mode": "TRANSLATION_CURRENT",
+  "class": "ERROR",
+  "outcome": "translation error",
+  "purpose": "An algorithm with an assignment that has no right-hand side: the translator refuses it.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["pcal", "BrokenAlgorithm.tla"],
+      "exit": 255,
+      "key_lines": ["Unrecoverable error:"]
+    }
+  ]
+}

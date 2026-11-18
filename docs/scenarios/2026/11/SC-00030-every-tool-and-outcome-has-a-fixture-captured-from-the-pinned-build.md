@@ -16,7 +16,8 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "fixture-captures-checked-against-the-pinned-build"
 authorship: agent
 assistant: claude-fable-5-1
 ---

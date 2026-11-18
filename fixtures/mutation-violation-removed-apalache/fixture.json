@@ -1,0 +1,18 @@
+{
+  "suite": "mutation",
+  "tool": "APALACHE",
+  "mode": "CHECK",
+  "class": "HOLDS",
+  "declared": {"class": "INVARIANT_VIOLATED", "violates": "MutualExclusion"},
+  "verdict": "FAIL",
+  "outcome": "the contrast's violation is removed",
+  "purpose": "The template's contrast counter.apalache.mutex.no-lock with UseLock = TRUE in CInitNoLock: no violation up to length 10, and the contrast must fail.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["apalache", "check", "--cinit=CInitNoLock", "--inv=MutualExclusion", "--length=10", "ApaCounterMin.tla"],
+      "exit": 0,
+      "key_lines": ["The outcome is: NoError", "EXITCODE: OK"]
+    }
+  ]
+}

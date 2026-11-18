@@ -1,0 +1,16 @@
+{
+  "suite": "vocabulary",
+  "tool": "APALACHE",
+  "mode": "CHECK",
+  "class": "HOLDS",
+  "outcome": "no violation up to the length",
+  "purpose": "The template's check counter.apalache.mutex: CInit, MutualExclusion, length 18.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["apalache", "check", "--cinit=CInit", "--inv=MutualExclusion", "--length=18", "ApaCounterMin.tla"],
+      "exit": 0,
+      "key_lines": ["The outcome is: NoError", "EXITCODE: OK"]
+    }
+  ]
+}

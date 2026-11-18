@@ -1,0 +1,13 @@
+# Usage statistics is OFF. We care about your privacy.
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+
+Output directory: /work/.build/apalache-out/Counter.tla/2026-11-17T06-05-32_959298141509901277
+# APALACHE version: 0.62.4 | build: 7954daf                       I@06:05:32.174
+Type checking Counter.tla                                         I@06:05:32.185
+PASS #0: SanyParser                                               I@06:05:32.602
+PASS #1: TypeCheckerSnowcat                                       I@06:05:33.357
+ > Running Snowcat .::.                                           I@06:05:33.358
+Typing input error: Expected a type annotation for VARIABLE tmp   E@06:05:33.442
+It took me 0 days  0 hours  0 min  1 sec                          I@06:05:33.444
+Total time: 1.261 sec                                             I@06:05:33.444
+EXITCODE: ERROR (255)

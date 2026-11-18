@@ -1,0 +1,22 @@
+{
+  "suite": "vocabulary",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "ASSUMPTION_VIOLATED",
+  "outcome": "assumption false, named by its location",
+  "purpose": "The template's module with Increments substituted by -1, so its named ASSUME CounterAssumption is false. TLC names the assumption by its location in Counter.tla, not by its name, so the report names no property: a reader that needs CounterAssumption must map the location to the name.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "Counter_assume.cfg", "MCCounter.tla"],
+      "exit": 10,
+      "key_lines": ["Error: Assumption line 15, col 29 to line 15, col 69 of module Counter is false."]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-config", "Counter_assume.cfg", "MCCounter.tla"],
+      "exit": 10,
+      "key_lines": ["Assumption line 15, col 29 to line 15, col 69 of module Counter is false."]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "fixture": "tlc-invariant-violated",
+  "run": "raw-no-defaults",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-tlc-invariant-violated-raw-no-defaults-da703f56",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "--entrypoint",
+    "/opt/daidalos/jdk/home/bin/java",
+    "daidalos:dev",
+    "-cp",
+    "/opt/daidalos/tla2tools/tla2tools.jar",
+    "tlc2.TLC",
+    "-config",
+    "Counter_nolock.cfg",
+    "Counter.tla"
+  ],
+  "started": "2026-11-17T06:08:46Z",
+  "wall_seconds": 2.4,
+  "exit": 12,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": "Counter_TTrace_1794895726.bin",
+      "copy": "Counter_TTrace_1794895726.bin",
+      "size": 499,
+      "sha256": "fdd1ad460ca1a3fb7ef890a08836d89a6fec0c6953953e247cc11c4d9e44895f"
+    },
+    {
+      "path": "Counter_TTrace_1794895726.tla",
+      "copy": "Counter_TTrace_1794895726.tla",
+      "size": 5261,
+      "sha256": "f9efb664ae3a67f167df0cd8798cfb534745d25cbbb229d7f5812fe352e98533"
+    }
+  ],
+  "not_copied": [
+    {
+      "path": "states/26-11-17-06-08-46.867/Counter-0.st",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "states/26-11-17-06-08-46.867/Counter.st",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "states/26-11-17-06-08-46.867/Counter_0.fp",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "states/26-11-17-06-08-46.867/Counter_1.fp",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

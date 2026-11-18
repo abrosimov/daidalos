@@ -1,0 +1,68 @@
+{
+  "fixture": "tlc-property-violated-action",
+  "run": "tool",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-tlc-property-violated-action-tool-7d86b4d1",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "tlc",
+    "-tool",
+    "-dumpTrace",
+    "json",
+    "trace.json",
+    "-config",
+    "MCCounter.cfg",
+    "MCCounter.tla"
+  ],
+  "started": "2026-11-17T06:09:07Z",
+  "wall_seconds": 2.8,
+  "exit": 13,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": "trace.json",
+      "copy": "trace.json",
+      "size": 5978,
+      "sha256": "355e61d2cfd7102c6d6feb986ce66161b117c456db88a1acd95e6c624115b2e7"
+    }
+  ],
+  "not_copied": [
+    {
+      "path": ".build/states/tlc-1209637419/26-11-17-06-09-08.701/MCCounter-0.st",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".build/states/tlc-1209637419/26-11-17-06-09-08.701/MCCounter.st",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".build/states/tlc-1209637419/26-11-17-06-09-08.701/MCCounter_0.fp",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".build/states/tlc-1209637419/26-11-17-06-09-08.701/MCCounter_1.fp",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

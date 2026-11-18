@@ -1,0 +1,16 @@
+{
+  "suite": "vocabulary",
+  "tool": "APALACHE",
+  "mode": "SIMULATE",
+  "class": "HOLDS",
+  "outcome": "no violation in the runs sampled",
+  "purpose": "The template's instance with the lock under Apalache's simulate, five runs of length ten. The pinned simulate takes no seed (D-058), so the runs sampled differ between captures.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["apalache", "simulate", "--cinit=CInit", "--inv=MutualExclusion", "--length=10", "--max-run=5", "ApaCounterMin.tla"],
+      "exit": 0,
+      "key_lines": ["The outcome is: NoError", "EXITCODE: OK"]
+    }
+  ]
+}

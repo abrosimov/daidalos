@@ -1,0 +1,58 @@
+{
+  "fixture": "apalache-simulate-holds",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-apalache-simulate-holds-plain-9a618529",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "apalache",
+    "simulate",
+    "--cinit=CInit",
+    "--inv=MutualExclusion",
+    "--length=10",
+    "--max-run=5",
+    "ApaCounterMin.tla"
+  ],
+  "started": "2026-11-17T06:04:20Z",
+  "wall_seconds": 10,
+  "exit": 0,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-04-23_14993450122598261531/detailed.log",
+      "copy": "apalache-out/detailed.log",
+      "size": 98668,
+      "sha256": "2c948c9b41a037f5231dc2917487d6d608a5ae2f4d047db4079fd6b1648a6364"
+    },
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-04-23_14993450122598261531/log0.smt",
+      "copy": "apalache-out/log0.smt",
+      "size": 76,
+      "sha256": "c0a6e962b48d940e2c94211ebf831179df3ab27bac218e2147423717c09ea517"
+    },
+    {
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-04-23_14993450122598261531/run.txt",
+      "copy": "apalache-out/run.txt",
+      "size": 179,
+      "sha256": "c13b57ff0c6f6ade50de6cd210f43f77f7bad5f01b6179681f7fad3ae96fd224"
+    }
+  ],
+  "not_copied": []
+}

@@ -1,0 +1,20 @@
+# Usage statistics is OFF. We care about your privacy.
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+
+Output directory: /work/.build/apalache-out/ApaCounterMin.tla/2026-11-17T06-02-34_15867594701846409162
+# APALACHE version: 0.62.4 | build: 7954daf                       I@06:02:34.535
+Tuning:                                                           I@06:02:34.553
+PASS #0: SanyParser                                               I@06:02:35.099
+PASS #1: TypeCheckerSnowcat                                       I@06:02:36.092
+ > Running Snowcat .::.                                           I@06:02:36.093
+ > Your types are purrfect!                                       I@06:02:37.057
+ > All expressions are typed                                      I@06:02:37.059
+PASS #2: ConfigurationPass                                        I@06:02:37.064
+  > Set the initialization predicate to Init                      I@06:02:37.074
+  > Set the transition predicate to Next                          I@06:02:37.075
+  > Set the constant initialization predicate to CInit            I@06:02:37.076
+  > Set an invariant to NoSuchInvariant                           I@06:02:37.077
+Configuration error (see the manual): Operator NoSuchInvariant not found (used as an invariant) E@06:02:37.083
+It took me 0 days  0 hours  0 min  2 sec                          I@06:02:37.085
+Total time: 2.544 sec                                             I@06:02:37.086
+EXITCODE: ERROR (255)

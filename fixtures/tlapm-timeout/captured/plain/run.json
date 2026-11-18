@@ -1,0 +1,63 @@
+{
+  "fixture": "tlapm-timeout",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-tlapm-timeout-plain-ac6d5139",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "tlapm",
+    "--stretch",
+    "100",
+    "Slow.tla"
+  ],
+  "started": "2026-11-17T06:07:25Z",
+  "wall_seconds": 30.2,
+  "exit": 3,
+  "timed_out": true,
+  "stopped_after_seconds": 30,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [],
+  "not_copied": [
+    {
+      "path": ".tlacache/Slow.tlaps/Slow.thy",
+      "size": 399,
+      "sha256": "f6c208759254e597cabc70e9f22344c0f793ee10408c84f1f7204696740a5fe3"
+    },
+    {
+      "path": ".tlacache/Slow.tlaps/fingerprints",
+      "size": 625,
+      "sha256": "625adc7a46ac6fb8f1eb0c19b4f3fa0663dd635c50f186eac9d6cc1c533fecbc"
+    },
+    {
+      "path": ".tlacache/Slow.tlaps/fingerprints.history/2026-11-17_06_07_26/Slow.tla",
+      "size": 309,
+      "sha256": "01de973cfdb35d3053c63e5eb67cc4341f3b0cbce00b196ec4bd7faf56af1abe"
+    },
+    {
+      "path": ".tlacache/Slow.tlaps/tlapm_c7f52a.smt",
+      "size": 6102,
+      "sha256": "db84ff942b96bfecd3ec2bd9343c4019dd7d734826479e648193292aa7178140"
+    },
+    {
+      "path": ".tlacache/Slow.tlaps/tlapm_c7f52a.smt.out",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

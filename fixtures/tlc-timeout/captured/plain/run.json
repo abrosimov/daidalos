@@ -1,0 +1,58 @@
+{
+  "fixture": "tlc-timeout",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-tlc-timeout-plain-8a3d14a8",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "tlc",
+    "-config",
+    "Endless.cfg",
+    "Endless.tla"
+  ],
+  "started": "2026-11-17T06:09:37Z",
+  "wall_seconds": 30.1,
+  "exit": 143,
+  "timed_out": true,
+  "stopped_after_seconds": 30,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [],
+  "not_copied": [
+    {
+      "path": ".build/states/tlc-645853294/26-11-17-06-09-38.294/Endless-0.st",
+      "size": 436641792,
+      "sha256": "14d1ba0ceeb186649fd65f72b81b8c661b45ca06c334dfd1f6aceae5b94585b4"
+    },
+    {
+      "path": ".build/states/tlc-645853294/26-11-17-06-09-38.294/Endless.st",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".build/states/tlc-645853294/26-11-17-06-09-38.294/Endless_0.fp",
+      "size": 134217728,
+      "sha256": "ac54be1dccb1966f0096673c0220c6f92f7d5cf25966046d49a9165761e24758"
+    },
+    {
+      "path": ".build/states/tlc-645853294/26-11-17-06-09-38.294/Endless_1.fp",
+      "size": 134217728,
+      "sha256": "b9ec4d82fc8df4f7162fbeda02862e9c98febc3b6259e6602735512724a94db2"
+    }
+  ]
+}

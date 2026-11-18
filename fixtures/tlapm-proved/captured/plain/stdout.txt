@@ -1,0 +1,2 @@
+(* created new ".tlacache/Counter_proof.tlaps/Counter_proof.thy" *)
+(* fingerprints written in ".tlacache/Counter_proof.tlaps/fingerprints" *)

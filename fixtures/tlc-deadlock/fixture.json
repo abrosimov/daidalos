@@ -1,0 +1,22 @@
+{
+  "suite": "vocabulary",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "DEADLOCK",
+  "outcome": "deadlock",
+  "purpose": "A counter that stops at two with deadlock checking on, TLC's default.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "Deadlock.cfg", "Deadlock.tla"],
+      "exit": 11,
+      "key_lines": ["Error: Deadlock reached."]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-dumpTrace", "json", "trace.json", "-config", "Deadlock.cfg", "Deadlock.tla"],
+      "exit": 11,
+      "key_lines": ["Deadlock reached."]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+ check --config-file=/opt/daidalos/apalache-empty-config.json --out-dir=/work/.build/apalache-out --cinit=CInitNoLock --inv=MutualExclusion --length=10 ApaCounterMin.tla

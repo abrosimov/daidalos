@@ -1,0 +1,51 @@
+{
+  "fixture": "pcal-current",
+  "run": "raw-no-defaults",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-pcal-current-raw-no-defaults-f298b3b6",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "--entrypoint",
+    "/opt/daidalos/jdk/home/bin/java",
+    "daidalos:dev",
+    "-cp",
+    "/opt/daidalos/tla2tools/tla2tools.jar",
+    "pcal.trans",
+    "Counter.tla"
+  ],
+  "started": "2026-11-17T06:06:57Z",
+  "wall_seconds": 1.1,
+  "exit": 0,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": "Counter.cfg",
+      "copy": "Counter.cfg",
+      "size": 54,
+      "sha256": "27a283f21b8eb068857a71564e661704690c0c5fd147ef19ce375667a73ea11d"
+    },
+    {
+      "path": "Counter.old",
+      "copy": "Counter.old",
+      "size": 3659,
+      "sha256": "8dcaeba89ab5c6df6558279962f9bc938a2b9a0945b990948895d527ea49698d"
+    }
+  ],
+  "not_copied": []
+}

@@ -1,0 +1,22 @@
+{
+  "suite": "outside",
+  "tool": "TLAPS",
+  "mode": "PROVE",
+  "class": "ERROR",
+  "outcome": "incomplete proof (--strict 11)",
+  "purpose": "A theorem whose proof is OMITTED and one with no proof, one module each.",
+  "runs": [
+    {
+      "name": "omitted",
+      "args": ["tlapm", "Omitted.tla"],
+      "exit": 11,
+      "key_lines": ["Omitted proof at File \"./Omitted.tla\", line 6, characters 3-9", "[ERROR]: Proof incomplete in module \"Omitted\": 0 missing, 1 omitted proof step(s)."]
+    },
+    {
+      "name": "missing",
+      "args": ["tlapm", "Missing.tla"],
+      "exit": 11,
+      "key_lines": ["Missing proof at File \"./Missing.tla\", line 5, character 41", "[ERROR]: Proof incomplete in module \"Missing\": 1 missing, 0 omitted proof step(s)."]
+    }
+  ]
+}

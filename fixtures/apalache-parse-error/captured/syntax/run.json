@@ -1,0 +1,49 @@
+{
+  "fixture": "apalache-parse-error",
+  "run": "syntax",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-apalache-parse-error-syntax-447ccf7e",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "apalache",
+    "check",
+    "--length=1",
+    "ApaBroken.tla"
+  ],
+  "started": "2026-11-17T06:03:53Z",
+  "wall_seconds": 3.6,
+  "exit": 255,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": ".build/apalache-out/ApaBroken.tla/2026-11-17T06-03-55_10620076779039775118/detailed.log",
+      "copy": "apalache-out/detailed.log",
+      "size": 796,
+      "sha256": "629393d13673d0f65d0c4eade5ceb0fe8bbe744e84fdba0718afd5858dab47c6"
+    },
+    {
+      "path": ".build/apalache-out/ApaBroken.tla/2026-11-17T06-03-55_10620076779039775118/run.txt",
+      "copy": "apalache-out/run.txt",
+      "size": 123,
+      "sha256": "7d8cbd665bcde7ff4f10a0db0dd2a1df3fae2fdc98f1a4705a45caa8c16df25d"
+    }
+  ],
+  "not_copied": []
+}

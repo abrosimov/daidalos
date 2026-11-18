@@ -1,0 +1,154 @@
+{
+  "#meta": {
+    "format": "ITF",
+    "format-description": "https://apalache-mc.org/docs/adr/015adr-trace.html",
+    "description": "Created by Apalache on Tue Nov 17 06:04:47 GMT 2026",
+    "varTypes": {
+      "counter": "Int",
+      "done": "(Str -> Int)",
+      "lock": "Bool",
+      "pc": "(Str -> Str)",
+      "tmp": "(Str -> Int)"
+    }
+  },
+  "params": [
+    "Procs",
+    "UseLock",
+    "Increments"
+  ],
+  "vars": [
+    "counter",
+    "done",
+    "lock",
+    "pc",
+    "tmp"
+  ],
+  "states": [
+    {
+      "#meta": {
+        "index": 0
+      },
+      "Increments": {
+        "#bigint": "2"
+      },
+      "Procs": {
+        "#set": [
+          "p1",
+          "p2"
+        ]
+      },
+      "UseLock": true,
+      "counter": {
+        "#bigint": "0"
+      },
+      "done": {
+        "#map": [
+          [
+            "p1",
+            {
+              "#bigint": "0"
+            }
+          ],
+          [
+            "p2",
+            {
+              "#bigint": "0"
+            }
+          ]
+        ]
+      },
+      "lock": true,
+      "pc": {
+        "#map": [
+          [
+            "p1",
+            "Acquire"
+          ],
+          [
+            "p2",
+            "Write"
+          ]
+        ]
+      },
+      "tmp": {
+        "#map": [
+          [
+            "p1",
+            {
+              "#bigint": "0"
+            }
+          ],
+          [
+            "p2",
+            {
+              "#bigint": "0"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "#meta": {
+        "index": 1
+      },
+      "Increments": {
+        "#bigint": "2"
+      },
+      "Procs": {
+        "#set": [
+          "p1",
+          "p2"
+        ]
+      },
+      "UseLock": true,
+      "counter": {
+        "#bigint": "1"
+      },
+      "done": {
+        "#map": [
+          [
+            "p1",
+            {
+              "#bigint": "0"
+            }
+          ],
+          [
+            "p2",
+            {
+              "#bigint": "1"
+            }
+          ]
+        ]
+      },
+      "lock": false,
+      "pc": {
+        "#map": [
+          [
+            "p1",
+            "Acquire"
+          ],
+          [
+            "p2",
+            "Loop"
+          ]
+        ]
+      },
+      "tmp": {
+        "#map": [
+          [
+            "p1",
+            {
+              "#bigint": "0"
+            }
+          ],
+          [
+            "p2",
+            {
+              "#bigint": "0"
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

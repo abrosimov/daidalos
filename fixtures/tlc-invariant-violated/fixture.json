@@ -1,0 +1,36 @@
+{
+  "suite": "vocabulary",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "INVARIANT_VIOLATED",
+  "violates": ["MutualExclusion"],
+  "outcome": "state invariant violated",
+  "purpose": "The template's contrast counter.mutex.no-lock: without the lock both processes enter the critical section. Captured plain, with -tool and the JSON trace dump, with the trace-explorer spec, and raw without the injected defaults.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["tlc", "-config", "Counter_nolock.cfg", "Counter.tla"],
+      "exit": 12,
+      "key_lines": ["Error: Invariant MutualExclusion is violated."]
+    },
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-dumpTrace", "json", "trace.json", "-config", "Counter_nolock.cfg", "Counter.tla"],
+      "exit": 12,
+      "key_lines": ["Invariant MutualExclusion is violated."]
+    },
+    {
+      "name": "spec-te",
+      "args": ["tlc", "-generateSpecTE", "-config", "Counter_nolock.cfg", "Counter.tla"],
+      "exit": 12,
+      "key_lines": ["Error: Invariant MutualExclusion is violated."]
+    },
+    {
+      "name": "raw-no-defaults",
+      "entrypoint": "/opt/daidalos/jdk/home/bin/java",
+      "args": ["-cp", "/opt/daidalos/tla2tools/tla2tools.jar", "tlc2.TLC", "-config", "Counter_nolock.cfg", "Counter.tla"],
+      "exit": 12,
+      "key_lines": ["Error: Invariant MutualExclusion is violated."]
+    }
+  ]
+}

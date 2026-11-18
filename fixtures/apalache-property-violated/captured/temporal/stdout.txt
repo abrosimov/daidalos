@@ -1,0 +1,96 @@
+# Usage statistics is OFF. We care about your privacy.
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+
+Output directory: /work/.build/apalache-out/ApaSteps.tla/2026-11-17T06-04-15_13867579419325533965
+# APALACHE version: 0.62.4 | build: 7954daf                       I@06:04:15.853
+Tuning:                                                           I@06:04:15.871
+PASS #0: SanyParser                                               I@06:04:16.363
+PASS #1: TypeCheckerSnowcat                                       I@06:04:17.031
+ > Running Snowcat .::.                                           I@06:04:17.032
+ > Your types are purrfect!                                       I@06:04:17.702
+ > All expressions are typed                                      I@06:04:17.703
+PASS #2: ConfigurationPass                                        I@06:04:17.709
+  > Set the initialization predicate to Init                      I@06:04:17.714
+  > Set the transition predicate to Next                          I@06:04:17.716
+  > Set a temporal property to NeverThree                         I@06:04:17.717
+PASS #3: DesugarerPass                                            I@06:04:17.723
+  > Desugaring...                                                 I@06:04:17.724
+PASS #4: InlinePass                                               I@06:04:17.730
+Leaving only relevant operators: CInitPrimed, Init, InitPrimed, NeverThree, Next I@06:04:17.733
+PASS #5: TemporalPass                                             I@06:04:17.813
+  > Rewriting temporal operators...                               I@06:04:17.814
+  > Found 1 temporal properties                                   I@06:04:17.834
+  > Adding logic for loop finding                                 I@06:04:17.834
+PASS #6: InlinePass                                               I@06:04:18.199
+Leaving only relevant operators: CInitPrimed, Init, InitPrimed, NeverThree, Next I@06:04:18.202
+PASS #7: PrimingPass                                              I@06:04:18.224
+  > Introducing InitPrimed for Init'                              I@06:04:18.228
+PASS #8: VCGen                                                    I@06:04:18.247
+  > Producing verification conditions from the invariant NeverThree I@06:04:18.248
+  > VCGen produced 1 verification condition(s)                    I@06:04:18.252
+PASS #9: PreprocessingPass                                        I@06:04:18.273
+  > Before preprocessing: unique renaming                         I@06:04:18.273
+ > Applying standard transformations:                             I@06:04:18.283
+  > PrimePropagation                                              I@06:04:18.284
+  > Desugarer                                                     I@06:04:18.287
+  > UniqueRenamer                                                 I@06:04:18.294
+  > Normalizer                                                    I@06:04:18.308
+  > SetMembershipSimplifier                                       I@06:04:18.313
+  > Keramelizer                                                   I@06:04:18.319
+  > After preprocessing: UniqueRenamer                            I@06:04:18.334
+PASS #10: TransitionFinderPass                                    I@06:04:18.348
+  > Found 1 initializing transitions                              I@06:04:18.374
+  > Found 4 transitions                                           I@06:04:18.395
+  > No constant initializer                                       I@06:04:18.396
+  > Applying unique renaming                                      I@06:04:18.401
+PASS #11: OptimizationPass                                        I@06:04:18.426
+ > Applying optimizations:                                        I@06:04:18.431
+  > ConstSimplifier                                               I@06:04:18.432
+  > ExprOptimizer                                                 I@06:04:18.443
+  > SetMembershipSimplifier                                       I@06:04:18.447
+  > ConstSimplifier                                               I@06:04:18.448
+PASS #12: AnalysisPass                                            I@06:04:18.453
+ > Marking skolemizable existentials and sets to be expanded...   I@06:04:18.456
+  > Skolemization                                                 I@06:04:18.457
+  > Expansion                                                     I@06:04:18.461
+  > Remove unused let-in defs                                     I@06:04:18.465
+ > Running analyzers...                                           I@06:04:18.468
+  > Introduced expression grades                                  I@06:04:18.473
+PASS #13: BoundedChecker                                          I@06:04:18.474
+State 0: Checking 1 state invariants                              I@06:04:19.491
+State 0: state invariant 0 holds.                                 I@06:04:19.509
+Step 0: picking a transition out of 1 transition(s)               I@06:04:19.519
+State 1: Checking 1 state invariants                              I@06:04:19.587
+State 1: state invariant 0 holds.                                 I@06:04:19.590
+Step 1: Transition #1 is disabled                                 I@06:04:19.610
+State 1: Checking 1 state invariants                              I@06:04:19.627
+State 1: state invariant 0 holds.                                 I@06:04:19.631
+Step 1: Transition #3 is disabled                                 I@06:04:19.741
+Step 1: picking a transition out of 2 transition(s)               I@06:04:19.742
+State 2: Checking 1 state invariants                              I@06:04:19.804
+State 2: state invariant 0 holds.                                 I@06:04:19.813
+Step 2: Transition #1 is disabled                                 I@06:04:19.850
+State 2: Checking 1 state invariants                              I@06:04:19.893
+State 2: state invariant 0 holds.                                 I@06:04:19.902
+Step 2: Transition #3 is disabled                                 I@06:04:19.948
+Step 2: picking a transition out of 2 transition(s)               I@06:04:19.950
+State 3: Checking 1 state invariants                              I@06:04:19.985
+State 3: state invariant 0 holds.                                 I@06:04:19.991
+Step 3: Transition #1 is disabled                                 I@06:04:20.022
+State 3: Checking 1 state invariants                              I@06:04:20.050
+State 3: state invariant 0 holds.                                 I@06:04:20.054
+Step 3: Transition #3 is disabled                                 I@06:04:20.086
+Step 3: picking a transition out of 2 transition(s)               I@06:04:20.087
+Step 4: Transition #0 is disabled                                 I@06:04:20.115
+State 4: Checking 1 state invariants                              I@06:04:20.136
+State 4: state invariant 0 holds.                                 I@06:04:20.139
+Step 4: Transition #2 is disabled                                 I@06:04:20.174
+State 4: Checking 1 state invariants                              I@06:04:20.187
+Check the trace in: /work/.build/apalache-out/ApaSteps.tla/2026-11-17T06-04-15_13867579419325533965/violation1.tla, /work/.build/apalache-out/ApaSteps.tla/2026-11-17T06-04-15_13867579419325533965/MCviolation1.out, /work/.build/apalache-out/ApaSteps.tla/2026-11-17T06-04-15_13867579419325533965/violation1.json, /work/.build/apalache-out/ApaSteps.tla/2026-11-17T06-04-15_13867579419325533965/violation1.itf.json I@06:04:20.606
+State 4: state invariant 0 violated.                              I@06:04:20.608
+Found 1 error(s)                                                  I@06:04:20.613
+The outcome is: Error                                             I@06:04:20.630
+Checker has found an error                                        I@06:04:20.657
+It took me 0 days  0 hours  0 min  4 sec                          I@06:04:20.659
+Total time: 4.800 sec                                             I@06:04:20.659
+EXITCODE: ERROR (12)

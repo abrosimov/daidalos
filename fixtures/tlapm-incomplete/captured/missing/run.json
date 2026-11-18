@@ -1,0 +1,50 @@
+{
+  "fixture": "tlapm-incomplete",
+  "run": "missing",
+  "image": {
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-tlapm-incomplete-missing-d9b317c8",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:dev",
+    "tlapm",
+    "Missing.tla"
+  ],
+  "started": "2026-11-17T06:07:07Z",
+  "wall_seconds": 0.9,
+  "exit": 11,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [],
+  "not_copied": [
+    {
+      "path": ".tlacache/Missing.tlaps/Missing.thy",
+      "size": 406,
+      "sha256": "1dc72b8c7d339133b7c5a29f2e7194dd4558f11b741f0b6ad0f726854b590a1d"
+    },
+    {
+      "path": ".tlacache/Missing.tlaps/fingerprints",
+      "size": 569,
+      "sha256": "8f5010dc899d61a497c739dea3b6b2c0caaf9afc85e0087f931e4d9c75fffd78"
+    },
+    {
+      "path": ".tlacache/Missing.tlaps/fingerprints.history/2026-11-17_06_07_08/Missing.tla",
+      "size": 132,
+      "sha256": "0509f3180185cc542087b5cbbf48a94e7d19aeeb5d4c23a140d7e317734bec55"
+    }
+  ]
+}

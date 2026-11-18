@@ -1,0 +1,22 @@
+{
+  "suite": "outside",
+  "tool": "APALACHE",
+  "mode": "TYPECHECK",
+  "class": "ERROR",
+  "outcome": "typecheck error",
+  "purpose": "A type error in an annotated module, and the template's Counter.tla, whose translated variables carry no annotation (D-058).",
+  "runs": [
+    {
+      "name": "type-mismatch",
+      "args": ["apalache", "typecheck", "ApaMistyped.tla"],
+      "exit": 120,
+      "key_lines": ["Error when computing the type of Mistyped", "EXITCODE: ERROR (120)"]
+    },
+    {
+      "name": "missing-annotation",
+      "args": ["apalache", "typecheck", "Counter.tla"],
+      "exit": 255,
+      "key_lines": ["Typing input error: Expected a type annotation for VARIABLE tmp", "EXITCODE: ERROR (255)"]
+    }
+  ]
+}
