@@ -141,6 +141,17 @@ directory until you either change the check to expect the violation, as a
 `KIND_FINDING` whose `notes` name where the finding is recorded, or repair the
 model and delete the file.
 
+The witness `counter.done.reachable` also declares `project`, which turns its
+trace into a vector: a scenario an implementation can be driven through and
+compared with. `event_var: "pc"` gives each step's event, where every process
+is after the step, so the one whose label changed is the one that acted;
+`observation_var: "counter"` gives what is observable after it, the counter's
+value; `hide` names `lock`, `tmp` and `done`, which no vector carries. Each
+passing judged run of the witness writes the vector to
+`.build/vectors/counter.done.reachable.json` as `daidalos.vector.v0.Vector`:
+the counter in the initial state, then one step for every later state of the
+trace. Vectors are scratch like the rest of `.build/` and are not committed.
+
 ## Running the tools
 
 Run from this directory:

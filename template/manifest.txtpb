@@ -89,6 +89,13 @@ check {
     }
   }
   claim: "With the lock, a behaviour in which every process finishes its increments exists, so the lock does not hold mutual exclusion by stopping the processes."
+  project {
+    event_var: "pc"
+    observation_var: "counter"
+    hide: "lock"
+    hide: "tmp"
+    hide: "done"
+  }
 }
 
 check {

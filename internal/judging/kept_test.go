@@ -219,10 +219,13 @@ func TestTheUpdateRequestMakesADifferingOrMissingKeptCounterexamplePass(t *testi
 
 	require.True(t, r.GetSelection().GetUpdateKept())
 	require.True(t, r.GetSucceeded())
-	for _, id := range []string{contrast, witness} {
+	for id, reason := range map[string]string{
+		contrast: "outcome matches; the kept counterexample was rewritten from this run",
+		witness:  "outcome matches; the kept counterexample was rewritten from this run; its vector was written to .build/vectors/counter.done.reachable.json",
+	} {
 		c := resultOf(t, r, id)
 		require.Equal(t, evidencev0.Verdict_VERDICT_PASS, c.GetVerdict(), id)
-		require.Equal(t, "outcome matches; the kept counterexample was rewritten from this run", c.GetReason(), id)
+		require.Equal(t, reason, c.GetReason(), id)
 		require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_REWRITTEN, c.GetKept().GetOutcome(), id)
 	}
 

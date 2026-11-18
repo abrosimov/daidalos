@@ -143,11 +143,15 @@ func patternTexts(patterns []selection.Pattern) []string {
 }
 
 // judge runs one check in a fresh directory of its own, judges it and applies
-// the rule of kept counterexamples. An error is a failure to lay out the
-// check's files or to write its kept counterexample, which no verdict answers.
+// the rule of kept counterexamples, then writes the vector of a passed witness
+// that declares `project`. An error is a failure to lay out the check's files
+// or to write its kept counterexample or vector, which no verdict answers.
 func (r Request) judge(c *modelv0.Check, s *Snapshot, dir string, files keptFiles) (*evidencev0.CheckResult, error) {
 	if err := os.RemoveAll(dir); err != nil {
 		return nil, fmt.Errorf("check %s: removing its previous files %s: %w", c.GetId(), dir, err)
+	}
+	if err := r.Model.removeVector(c.GetId()); err != nil {
+		return nil, err
 	}
 	inv, err := invocation(c, s, dir)
 	if err != nil {
@@ -192,6 +196,11 @@ func (r Request) judge(c *modelv0.Check, s *Snapshot, dir string, files keptFile
 	result.Verdict, result.Reason = Judge(c, observed)
 	if result.Kept, err = r.keep(files, c, s, result, p); err != nil {
 		return nil, err
+	}
+	if c.GetProject() != nil && result.GetVerdict() == evidencev0.Verdict_VERDICT_PASS {
+		if err := r.writeVector(c, s, result, p); err != nil {
+			return nil, err
+		}
 	}
 	return result, nil
 }
