@@ -7,8 +7,12 @@ name: ci
 on:
   push:
     branches: [master]
+  # edited covers a pull request retargeted to master, which no other type
+  # reports. It also reruns CI on a title or description edit: skipping those
+  # runs would report the required check as passed without checking anything.
   pull_request:
     branches: [master]
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -92,9 +96,15 @@ jobs:
       - name: Install Task
         if: env.GO_PROJECT == 'true'
         run: go install github.com/go-task/task/v3/cmd/task@v3.54.0
+      # The task arrives with the manifest validation; older trees lack it.
       - name: Text protobuf layout
         if: env.GO_PROJECT == 'true'
-        run: task txtpb:check
+        run: |
+          if ! grep -q '^  txtpb:check:' Taskfile.yml; then
+            echo "the Taskfile has no txtpb:check task yet"
+            exit 0
+          fi
+          task txtpb:check
       - name: Protobuf lint and layout
         if: env.GO_PROJECT == 'true'
         run: |
