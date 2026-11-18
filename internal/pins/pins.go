@@ -1,10 +1,13 @@
 package pins
 
 import (
+	"errors"
 	"fmt"
 	"net/url"
 	"os"
+	"path/filepath"
 	"regexp"
+	"strings"
 
 	"google.golang.org/protobuf/encoding/prototext"
 
@@ -12,8 +15,9 @@ import (
 )
 
 var (
-	pinNamePattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
-	sha256Pattern  = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	pinNamePattern     = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+	sha256Pattern      = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	imageDigestPattern = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
 )
 
 var platformNames = map[pinsv0.Platform]string{
@@ -49,6 +53,66 @@ func Validate(set *pinsv0.PinSet) error {
 		seen[name] = true
 		if err := validateArtefacts(pin); err != nil {
 			return fmt.Errorf("pin %q: %w", name, err)
+		}
+		if err := validateLicenceTexts(pin.GetLicenceText()); err != nil {
+			return fmt.Errorf("pin %q: %w", name, err)
+		}
+		for _, c := range pin.GetComponent() {
+			if err := validateLicenceTexts(c.GetLicenceText()); err != nil {
+				return fmt.Errorf("pin %q component %q: %w", name, c.GetName(), err)
+			}
+		}
+	}
+	if set.GetBaseImage() != nil {
+		if err := validateBaseImage(set.GetBaseImage()); err != nil {
+			return fmt.Errorf("base_image: %w", err)
+		}
+	}
+	return nil
+}
+
+func validateLicenceTexts(texts []*pinsv0.LicenceText) error {
+	for _, lt := range texts {
+		switch src := lt.GetSource().(type) {
+		case *pinsv0.LicenceText_Path:
+			jar, member, inJar := strings.Cut(src.Path, "!/")
+			if !isLocalPath(jar) || inJar && !isLocalPath(member) {
+				return fmt.Errorf("licence_text path %q is not a relative path inside the pin's directory", src.Path)
+			}
+		case *pinsv0.LicenceText_RepositoryFile:
+			if !isLocalPath(src.RepositoryFile) {
+				return fmt.Errorf("licence_text repository_file %q is not a relative path inside toolchain/licences", src.RepositoryFile)
+			}
+		default:
+			return errors.New("licence_text names neither a path nor a repository_file")
+		}
+	}
+	return nil
+}
+
+func isLocalPath(p string) bool {
+	return p != "" && !strings.Contains(p, `\`) && filepath.IsLocal(filepath.FromSlash(p))
+}
+
+func validateBaseImage(base *pinsv0.BaseImage) error {
+	if base.GetName() == "" {
+		return errors.New("name is empty")
+	}
+	if d := base.GetIndexDigest(); d != "" && !imageDigestPattern.MatchString(d) {
+		return fmt.Errorf("index_digest %q is not sha256:<64 lowercase hex digits>", d)
+	}
+	platforms := map[pinsv0.Platform]bool{}
+	for _, m := range base.GetManifest() {
+		platform := m.GetPlatform()
+		if _, known := platformNames[platform]; !known {
+			return fmt.Errorf("manifest with platform %v", platform)
+		}
+		if platforms[platform] {
+			return fmt.Errorf("two manifests for %s", platformNames[platform])
+		}
+		platforms[platform] = true
+		if !imageDigestPattern.MatchString(m.GetDigest()) {
+			return fmt.Errorf("manifest for %s: digest %q is not sha256:<64 lowercase hex digits>", platformNames[platform], m.GetDigest())
 		}
 	}
 	return nil
@@ -106,6 +170,21 @@ func ArtefactFor(pin *pinsv0.Pin, platform pinsv0.Platform) (*pinsv0.Artefact, e
 		}
 	}
 	return nil, fmt.Errorf("pin %q has no artefact for %s", pin.GetName(), PlatformName(platform))
+}
+
+// BaseImageFor is the reference Docker pulls the base image by on the
+// platform: the name with the digest of that platform's manifest.
+func BaseImageFor(set *pinsv0.PinSet, platform pinsv0.Platform) (string, error) {
+	base := set.GetBaseImage()
+	if base == nil {
+		return "", errors.New("the pins file names no base image")
+	}
+	for _, m := range base.GetManifest() {
+		if m.GetPlatform() == platform {
+			return base.GetName() + "@" + m.GetDigest(), nil
+		}
+	}
+	return "", fmt.Errorf("the base image %s has no manifest for %s", base.GetName(), PlatformName(platform))
 }
 
 func Find(set *pinsv0.PinSet, name string) (*pinsv0.Pin, error) {

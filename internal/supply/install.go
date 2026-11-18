@@ -30,6 +30,17 @@ func (e *ArtefactRejectedError) Error() string {
 		e.Pin, e.Version, e.Platform, e.URL, e.Got, e.Want)
 }
 
+type ArtefactMissingError struct {
+	Pin      string
+	Version  string
+	Platform string
+}
+
+func (e *ArtefactMissingError) Error() string {
+	return fmt.Sprintf("ArtefactMissing %s %s %s: the pins file names no artefact of this pin for the platform, so the image cannot be built for it; nothing was downloaded",
+		e.Pin, e.Version, e.Platform)
+}
+
 type Installer struct {
 	Client *http.Client
 	// Dest receives one directory per pin, named after the pin.
@@ -48,16 +59,21 @@ type selected struct {
 // artefact that no source serves as pinned.
 func (in Installer) Install(ctx context.Context, set *pinsv0.PinSet, platform pinsv0.Platform) error {
 	var all []selected
+	var missing []error
 	for _, pin := range set.GetPin() {
 		a, err := pins.ArtefactFor(pin, platform)
 		if err != nil {
-			return err
+			missing = append(missing, &ArtefactMissingError{Pin: pin.GetName(), Version: pin.GetVersion(), Platform: pins.PlatformName(platform)})
+			continue
 		}
 		name, err := layout.ArtefactFileName(a.GetUrl())
 		if err != nil {
 			return fmt.Errorf("pin %q: %w", pin.GetName(), err)
 		}
 		all = append(all, selected{pin: pin, artefact: a, fileName: name})
+	}
+	if len(missing) > 0 {
+		return errors.Join(missing...)
 	}
 	if err := os.MkdirAll(in.Dest, 0o755); err != nil {
 		return fmt.Errorf("creating %s: %w", in.Dest, err)

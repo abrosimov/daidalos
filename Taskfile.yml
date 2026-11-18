@@ -42,16 +42,21 @@ tasks:
       - go test -count=1 ./...
 
   image:build:
-    desc: Build the linux/amd64 image; every pinned artefact is verified by sha256 before it enters it. VERSION=<v> sets the image's version, which is the Dockerfile's development version when not given
+    desc: Build the image for PLATFORM (linux/amd64 unless given) on the base image, with the version and the labels the pins file determines; every pinned artefact is verified by sha256 before it enters it. VERSION=<v> sets the image's version, 0.1.0-dev when not given
+    deps: [proto]
     cmds:
-      - docker build --platform {{.PLATFORM}} --progress plain {{if .VERSION}}--build-arg IMAGE_VERSION={{.VERSION}} {{end}}--tag {{.IMAGE}} .
+      # supply build-args prints shell-quoted words, which eval splits as written.
+      - |
+        args="$(go run ./cmd/supply build-args --pins toolchain/pins.txtpb --platform {{.PLATFORM}} {{if .VERSION}}--version {{.VERSION}} {{end}}--revision "$(git rev-parse HEAD)")"
+        eval "docker buildx build --platform {{.PLATFORM}} --progress plain --load $args --tag {{.IMAGE}} ."
 
   image:test:
-    desc: "Build the image, then run its scenarios: a wrong digest stops the build (SC-00002), every verifier runs with the network disabled (SC-00003), registry libraries parse with no flags (SC-00004), a parse error exits non-zero (SC-00005), the PlusCal translator leaves the configuration and no .old file (SC-00006), an unknown verifier exits with the usage code (SC-00007), docker stop ends the tool with 143 (SC-00008), files a run creates belong to the directory's owner (SC-00009), the tools report lists every pinned tool with its digest (SC-00010) and, as protobuf JSON, the injected defaults (SC-00011), TLC finds the template contrast violation (SC-00012) and its specification holds (SC-00013), a read-only mount keeps scratch outside it"
+    desc: "Build the image, then run its scenarios: a wrong digest stops the build (SC-00002), every verifier runs with the network disabled (SC-00003), registry libraries parse with no flags (SC-00004), a parse error exits non-zero (SC-00005), the PlusCal translator leaves the configuration and no .old file (SC-00006), an unknown verifier exits with the usage code (SC-00007), docker stop ends the tool with 143 (SC-00008), files a run creates belong to the directory's owner (SC-00009), the tools report lists every pinned tool with its digest (SC-00010) and, as protobuf JSON, the injected defaults (SC-00011), TLC finds the template contrast violation (SC-00012) and its specification holds (SC-00013), a read-only mount keeps scratch outside it, the licence directory holds a text for every pin and component, the labels carry every pin's version, the commit and the base image's digest; with IMAGE_ARM64=<tag>, the two platforms' images report the same versions (SC-00044)"
     deps: [proto]
     env:
       DAIDALOS_IMAGE: "{{.IMAGE}}"
       DAIDALOS_IMAGE_VERSION: "{{.VERSION}}"
+      DAIDALOS_IMAGE_ARM64: "{{.IMAGE_ARM64}}"
     cmds:
       - task: image:build
       - go test -count=1 -tags image -timeout 60m -v ./internal/imagetest/...

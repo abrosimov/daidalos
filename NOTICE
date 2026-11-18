@@ -1,0 +1,9 @@
+daidalos
+Copyright 2026 Kirill Abrosimov
+
+This product is licensed under the Apache License, Version 2.0; the text is
+in the file LICENSE. Its source is https://github.com/abrosimov/daidalos.
+
+The Docker image built from this repository bundles third-party tools, each
+under its own licence. Their licence texts are in the image under
+/opt/daidalos/licenses/, one directory per tool.

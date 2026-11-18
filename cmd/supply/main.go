@@ -1,7 +1,9 @@
 // Command supply is the Go step of the image build: it installs the pinned
 // artefacts after verifying each against its sha256, and records the facts the
-// first build must establish about tlapm. Its mirror command prepares the
-// upload of the pinned artefacts to the mirror release.
+// first build must establish about tlapm, and assembles the licence directory
+// from the pins. Its mirror command prepares the upload of the pinned
+// artefacts to the mirror release; its build-args command gives the image
+// build the base image, version and labels the pins determine.
 package main
 
 import (
@@ -27,6 +29,48 @@ type cli struct {
 	ObserveIsabelle observeIsabelleCmd `cmd:"" name:"observe-isabelle" help:"Print what the installed tlapm's Isabelle-install contains."`
 	LibraryPath     libraryPathCmd     `cmd:"" name:"library-path" help:"Write, for each tool whose module lookup takes a library path, a directory of exactly the registry modules that tool resolves."`
 	Mirror          mirrorCmd          `cmd:"" help:"Gather every artefact of every platform the pins file names, verified against its sha256, into one directory with a manifest, and print the gh command that uploads them to the mirror release."`
+	Licences        licencesCmd        `cmd:"" help:"Copy every pin's and every component's licence texts into the licence directory of the installed pins."`
+	BuildArgs       buildArgsCmd       `cmd:"" name:"build-args" help:"Print, shell-quoted, the arguments docker buildx build takes from the pins for one platform: the base image by digest, the image version and the labels."`
+}
+
+type licencesCmd struct {
+	Pins       string `required:"" type:"existingfile" help:"The pins file."`
+	Dest       string `required:"" type:"existingdir" help:"The directory the pins were installed into; the licence directory is created inside it."`
+	Repository string `required:"" type:"existingdir" help:"The licence texts this repository keeps for parts that ship none (toolchain/licences)."`
+}
+
+func (c *licencesCmd) Run() error {
+	set, err := pins.Load(c.Pins)
+	if err != nil {
+		return err
+	}
+	return supply.LicenceAssembler{Dest: c.Dest, Repository: c.Repository, Log: os.Stderr}.Assemble(set)
+}
+
+type buildArgsCmd struct {
+	Pins     string `required:"" type:"existingfile" help:"The pins file."`
+	Platform string `required:"" help:"The platform to build, as linux/amd64."`
+	Version  string `default:"0.1.0-dev" help:"The image's version; a development version until a published tag, the first of which is 0.1.0 (D-045)."`
+	Revision string `required:"" help:"The full commit the image is built from."`
+}
+
+func (c *buildArgsCmd) Run() error {
+	set, err := pins.Load(c.Pins)
+	if err != nil {
+		return err
+	}
+	platform, err := pins.ParsePlatform(c.Platform)
+	if err != nil {
+		return err
+	}
+	args, err := supply.BuildArgs(set, platform, c.Version, c.Revision)
+	if err != nil {
+		return err
+	}
+	if _, err := fmt.Println(supply.ShellWords(args)); err != nil {
+		return fmt.Errorf("printing the build arguments: %w", err)
+	}
+	return nil
 }
 
 type mirrorCmd struct {

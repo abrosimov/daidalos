@@ -8,6 +8,8 @@
 !internal/
 !toolchain/
 !template/
+!LICENSE
+!NOTICE
 internal/pb/
 internal/imagetest/
 **/*_test.go

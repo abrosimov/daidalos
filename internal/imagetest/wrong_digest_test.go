@@ -47,8 +47,11 @@ func TestAWrongDigestStopsTheImageBuild(t *testing.T) {
 	require.NoError(t, err)
 	tag := "daidalos:sc-00002-" + hex.EncodeToString(suffix)
 
+	base, err := pins.BaseImageFor(set, pinsv0.Platform_PLATFORM_LINUX_AMD64)
+	require.NoError(t, err)
+
 	out, err := docker(context.Background(), "build", "--platform", platform, "--progress", "plain",
-		"--build-context", "pins="+pinsDir, "--tag", tag, root)
+		"--build-arg", "BASE_IMAGE="+base, "--build-context", "pins="+pinsDir, "--tag", tag, root)
 
 	require.Error(t, err, out)
 	// tla2tools is a moving-tag build: the mirror refuses it once it holds the file, upstream until then.

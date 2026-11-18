@@ -18,7 +18,7 @@ depends_on:
   - "[[WS-00023-tlaps-for-linux-arm64-from-the-fork]]"
   - "[[WS-00024-the-mirror-of-pinned-artefacts]]"
 agent: "software-engineer-go"
-status: planned
+status: in-progress
 supersedes: []
 superseded_by: []
 authorship: agent

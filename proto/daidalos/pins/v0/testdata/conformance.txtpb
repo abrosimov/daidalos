@@ -41,13 +41,26 @@ pin {
     path: "tool/lib/backends/bin/back-end"
     sha256: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
     commit: "2222222222222222222222222222222222222222"
+    licence: "MIT"
+    # The back end's binary ships no text; this one was taken from
+    # https://example.invalid/upstream/back-end/raw/v1.2.3/LICENSE.
+    licence_text {
+      repository_file: "example-rolling-tool/example-back-end/LICENSE"
+    }
   }
   component {
     name: "example-directory-part"
     version: "Example2026"
     path: "tool/lib/backends/part-install"
+    licence: "BSD-3-Clause"
+    licence_text {
+      path: "tool/lib/backends/part-install/COPYRIGHT"
+    }
   }
   licence: "BSD-2-Clause"
+  licence_text {
+    path: "home/doc/LICENSE"
+  }
 }
 
 # An immutable release, platform-independent: the same URL and digest are
@@ -77,4 +90,23 @@ pin {
     origin: ORIGIN_RELEASE
   }
   licence: "MIT"
+  # A member of the jar.
+  licence_text {
+    path: "fixed.jar!/META-INF/LICENSE"
+  }
+}
+
+# The base image, pulled by the digest of each platform's manifest.
+base_image {
+  name: "example:1.0"
+  index_digest: "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  manifest {
+    platform: PLATFORM_LINUX_AMD64
+    digest: "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  }
+  manifest {
+    platform: PLATFORM_LINUX_ARM64
+    digest: "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+  }
+  pinned_on: "2026-01-02"
 }

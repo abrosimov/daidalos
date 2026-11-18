@@ -63,7 +63,7 @@ func TestAPinWithNoArtefactForThePlatformIsRefusedRatherThanReportedWithoutASha2
 
 	_, err := build(layout.Root, set, reg, pinsv0.Platform_PLATFORM_LINUX_ARM64, "0.1.0-dev")
 
-	require.ErrorContains(t, err, `pin "tla2tools" has no artefact for linux/arm64`)
+	require.ErrorContains(t, err, `pin "tlapm" has no artefact for linux/arm64`)
 }
 
 func TestEveryToolCarriesItsPinsVersionBuildBannerAndComponents(t *testing.T) {

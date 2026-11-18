@@ -12,7 +12,9 @@ severity: high
 status: formal
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "platforms-carry-the-same-versions"
+  - "platform-reports-agree"
 authorship: agent
 assistant: claude-fable-5-1
 ---

@@ -1,0 +1,157 @@
+# The two-platform build (WS-00025): each platform's image is built natively
+# from the pins, the linux/amd64 image runs the unit and image tests, and the
+# two are merged into one multi-platform image in a registry local to the
+# merge job. Nothing is pushed anywhere: publication is WS-00027. The platform
+# images and the merged image stay behind as build artefacts.
+#
+# Until tlapm has a linux/arm64 artefact in toolchain/pins.txtpb (WS-00023, from
+# the fork's release), the linux/arm64 build is expected to fail at
+# `supply install` with "ArtefactMissing tlapm 1.6.0-pre linux/arm64", and the
+# merge job, which needs both images, does not run.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The image version; a development version unless the run is for a tag
+        required: false
+        default: 0.1.0-dev
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          version="${INPUT_VERSION:-0.1.0-dev}"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version="${GITHUB_REF_NAME#v}"
+          fi
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "the image version $version is not a semantic version" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: build ${{ matrix.platform }}
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            arch: amd64
+            runner: ubuntu-latest
+          - platform: linux/arm64
+            arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      ARCH: ${{ matrix.arch }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Install Task
+        run: go install github.com/go-task/task/v3/cmd/task@v3.54.0
+      - name: Unit tests
+        if: matrix.arch == 'amd64'
+        run: task test
+      # The linux/arm64 build stops here until WS-00023 pins tlapm for it.
+      - name: Build the image
+        run: task image:build PLATFORM="$PLATFORM" IMAGE="daidalos:$ARCH" VERSION="$VERSION"
+      - name: Image tests
+        if: matrix.arch == 'amd64'
+        run: task image:test IMAGE="daidalos:$ARCH" VERSION="$VERSION"
+      - name: Export the image
+        run: docker save "daidalos:$ARCH" --output "daidalos-$ARCH.tar"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-${{ matrix.arch }}
+          path: daidalos-${{ matrix.arch }}.tar
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
+  merge:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    services:
+      registry:
+        image: registry:3@sha256:82f6ff4a7f982960c8aa51617fea3aabc485df6e55cce80d22deb1de36f1bc3c
+        ports:
+          - 5000:5000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Install Task
+        run: go install github.com/go-task/task/v3/cmd/task@v3.54.0
+      # Runs the linux/arm64 image's tools command on this runner for SC-00044.
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      # imagetools reads the registry settings of the builder: the local
+      # registry speaks plain HTTP.
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          driver-opts: network=host
+          buildkitd-config-inline: |
+            [registry."localhost:5000"]
+              http = true
+              insecure = true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: image-*
+          merge-multiple: true
+      - name: Load both images into the local registry
+        run: |
+          for arch in amd64 arm64; do
+            docker load --input "daidalos-$arch.tar"
+            docker tag "daidalos:$arch" "localhost:5000/daidalos:$VERSION-$arch"
+            docker push "localhost:5000/daidalos:$VERSION-$arch"
+          done
+      - name: Both platforms report the same tool versions (SC-00044)
+        env:
+          DAIDALOS_IMAGE: daidalos:amd64
+          DAIDALOS_IMAGE_ARM64: daidalos:arm64
+        run: |
+          task proto
+          go test -count=1 -tags image -run '^TestBothPlatformImagesReportTheSameToolVersions$' -v ./internal/imagetest/
+      - name: Merge the two platforms into one multi-platform image
+        run: |
+          docker buildx imagetools create --tag "localhost:5000/daidalos:$VERSION" \
+            "localhost:5000/daidalos:$VERSION-amd64" "localhost:5000/daidalos:$VERSION-arm64"
+          docker buildx imagetools inspect "localhost:5000/daidalos:$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Export the multi-platform image
+        run: skopeo copy --all --src-tls-verify=false "docker://localhost:5000/daidalos:$VERSION" "oci-archive:daidalos-$VERSION.oci.tar"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-multi-platform
+          path: daidalos-*.oci.tar
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error

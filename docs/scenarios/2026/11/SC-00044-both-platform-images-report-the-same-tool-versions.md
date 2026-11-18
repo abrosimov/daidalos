@@ -15,7 +15,8 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "both-platforms-report-the-same-versions"
 authorship: agent
 assistant: claude-fable-5-1
 ---

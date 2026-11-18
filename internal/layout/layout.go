@@ -22,6 +22,10 @@ const (
 	libraryPathDirectory = "library-path"
 	// TemplateDir holds the template model directory the template command copies.
 	TemplateDir = "template"
+	// LicencesDir holds this repository's licence and notice under OwnLicences
+	// and every pin's licence texts under the pin's name (REQ-00028).
+	LicencesDir = "licenses"
+	OwnLicences = "daidalos"
 )
 
 // LibraryPathTools are the tools whose module lookup takes a library path;

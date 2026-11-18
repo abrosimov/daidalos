@@ -9,11 +9,12 @@ aliases:
   - "INV-00008"
 predicate: '∀ img ∈ I, p ∈ img.platforms, f ∈ External(img, p): ∃ pin ∈ Pins(img): f ∈ pin.files ∧ sha256(f) = pin.digest[p]'
 severity: critical
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
 anchored_by:
   - "tools-report-entries-carry-a-sha256"
+  - "image-takes-external-bytes-from-the-pins"
 authorship: agent
 assistant: claude-fable-5-1
 ---
