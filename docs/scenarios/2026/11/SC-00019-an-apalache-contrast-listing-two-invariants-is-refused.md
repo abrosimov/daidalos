@@ -14,7 +14,8 @@ exercises:
 status: proposed
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "apalache-contrast-two-invariants-refused"
 authorship: agent
 assistant: claude-fable-5-1
 ---

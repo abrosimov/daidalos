@@ -9,10 +9,11 @@ aliases:
   - "INV-00025"
 predicate: '∀ m ∈ M, c ∈ Checks(m): (c.tool = TLC ⇒ (cfg(c).checkDeadlock = FALSE ⇔ c.deadlockReason ≠ ⊥)) ∧ (c.tool = APALACHE ⇒ (c.apalache.deadlock = IGNORE ⇔ c.deadlockReason ≠ ⊥)) ∧ (c.tool ∉ {TLC, APALACHE} ⇒ c.deadlockReason = ⊥) ∧ (c.expect.class = DEADLOCK ⇒ c.deadlockReason = ⊥)'
 severity: high
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "validation-requires-a-reason-for-deadlock-off"
 authorship: agent
 assistant: claude-fable-5-1
 ---

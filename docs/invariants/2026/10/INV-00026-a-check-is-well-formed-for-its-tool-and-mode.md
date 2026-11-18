@@ -9,10 +9,11 @@ aliases:
   - "INV-00026"
 predicate: '∀ m ∈ M, c ∈ Checks(m): c.mode ∈ Modes(c.tool) ∧ c.expect.class ∈ Outcomes(c.tool, c.mode) ∧ (c.expect.class ∈ Violation ⇔ c.expect.kind ∈ {CONTRAST, FINDING, WITNESS, PROBE}) ∧ (c.expect.class ∈ Holding ⇒ c.expect.kind = ⊥) ∧ (Named(c) ⇔ c.expect.violates ≠ ⊥) ∧ Required(c.tool, c.mode) ⊆ Options(c) ∧ Options(c) ⊆ Allowed(c.tool, c.mode) ∧ c.module ∈ {mod.path : mod ∈ Modules(m)} ∧ c.constructs ⊆ ConstructNames(m) ∧ ((c.expect.class ∈ Violation ∨ (c.tool = TLC ∧ c.mode = SIMULATE)) ⇒ c.workers = 1)'
 severity: critical
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "validation-refuses-ill-formed-checks"
 authorship: agent
 assistant: claude-fable-5-1
 ---

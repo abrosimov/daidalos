@@ -4,6 +4,7 @@ go 1.27.0
 
 require (
 	github.com/alecthomas/kong v1.16.1
+	github.com/protocolbuffers/txtpbfmt v0.0.0-20261116065023-f6f26894e769
 	github.com/stretchr/testify v1.12.1
 	google.golang.org/protobuf v1.36.12
 )
@@ -46,6 +47,7 @@ require (
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/gofrs/flock v0.13.1 // indirect
+	github.com/golang/glog v1.2.4 // indirect
 	github.com/google/go-containerregistry v0.22.1 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
@@ -54,6 +56,7 @@ require (
 	github.com/klauspost/pgzip v1.2.7 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
+	github.com/mitchellh/go-wordwrap v1.0.1 // indirect
 	github.com/moby/docker-image-spec v1.3.1 // indirect
 	github.com/moby/moby/api v1.56.1 // indirect
 	github.com/moby/moby/client v0.6.2 // indirect
@@ -101,5 +104,6 @@ require (
 
 tool (
 	github.com/bufbuild/buf/cmd/buf
+	github.com/protocolbuffers/txtpbfmt/cmd/txtpbfmt
 	google.golang.org/protobuf/cmd/protoc-gen-go
 )

@@ -9,10 +9,11 @@ aliases:
   - "INV-00024"
 predicate: '∀ m ∈ M, c1, c2 ∈ Checks(m): c1.id = c2.id ⇒ c1 = c2'
 severity: medium
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "validation-refuses-duplicate-check-ids"
 authorship: agent
 assistant: claude-fable-5-1
 ---

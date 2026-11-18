@@ -9,12 +9,13 @@ aliases:
   - "INV-00033"
 predicate: '∀ m ∈ M: m.policy = ⊥ ∧ ∀ c ∈ Checks(m): KeepsTrace(m, c) ⇔ c.expect.class ∈ Violation'
 severity: high
-status: formal
+status: checked
 supersedes:
   - "[[INV-00014-a-model-with-an-expected-violation-declares-its-counterexample-policy]]"
 superseded_by: []
 anchored_by:
   - "manifest-declares-no-counterexample-policy"
+  - "validation-refuses-a-counterexample-policy"
 authorship: agent
 assistant: claude-fable-5-1
 ---

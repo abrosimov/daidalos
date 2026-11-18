@@ -9,10 +9,11 @@ aliases:
   - "INV-00023"
 predicate: '(∀ m ∈ M, k ∈ Unestablished(m): ∃ f ∈ Findings(m): f.subject = k.name) ∧ (∀ r ∈ R: Selected(r) = Checks(r.model) ∧ Unestablished(r.model) ≠ {} ⇒ ¬r.succeeded)'
 severity: medium
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "validation-reports-unestablished-constructs"
 authorship: agent
 assistant: claude-fable-5-1
 ---

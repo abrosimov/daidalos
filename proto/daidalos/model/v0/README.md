@@ -26,12 +26,19 @@ owner declares (D-045). The check is `buf breaking` under the `FILE` rules
 that `buf.yaml` already selects, with the default branch as the baseline:
 
 ```
-go tool buf breaking --against '.git#branch=master' --path proto/daidalos/model/v0
+task proto:breaking
+```
+
+which runs
+
+```
+go tool buf breaking --against '.git#branch=master' --against-config buf.yaml --path proto/daidalos/model/v0
 ```
 
 - The baseline is the package as it stands on `master`. Until this package
-  first lands there, the command compares against nothing and passes; from
-  the landing commit on, every change to the directory is compared with it.
+  first lands there, buf has nothing to compare against and refuses to run,
+  so the task says so and passes; from the landing commit on, every change to
+  the directory is compared with it.
 - A field is retired by leaving it in place with a comment that it is
   unused, never by `reserved`: Go's text reader skips a reserved name
   silently, which would turn a refusal into an acceptance.
