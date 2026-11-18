@@ -9,10 +9,11 @@ aliases:
   - "INV-00015"
 predicate: '∀ m ∈ M: m.status = HELD ⇒ ({a ∈ Anchors(m) : a.relation = EVIDENCES} = {} ∧ ∀ o ∈ Outputs(m): o.status = HELD)'
 severity: high
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "validation-refuses-evidences-in-a-held-model"
 authorship: agent
 assistant: claude-fable-5-1
 ---

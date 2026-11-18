@@ -9,10 +9,11 @@ aliases:
   - "INV-00011"
 predicate: '∀ x ∈ R ∪ ManifestRuns, f ∈ Written(x): (f ∈ Under(.build/) ∨ f ∈ Under(counterexamples/)) ∧ f ∉ ListedPaths(x.model) ∪ {manifest.txtpb}'
 severity: high
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "validation-writes-only-under-the-scratch-directory"
 authorship: agent
 assistant: claude-fable-5-1
 ---

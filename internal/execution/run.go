@@ -34,6 +34,9 @@ type Runner struct {
 	// Signals are forwarded to the tool's process group while it runs; those
 	// received before it starts reach it as soon as it has started.
 	Signals <-chan os.Signal
+	// ModulePath lists directories SANY and TLC search before the registry's
+	// library path; validation sets it, a pass-through run never does.
+	ModulePath []string
 }
 
 // Run starts the verifier with the caller's arguments and the defaults, and
@@ -58,6 +61,10 @@ func (r *Runner) Run(v Verifier, args []string) (int, error) {
 	image, err := imageOf(r.Root, set, reg, platform)
 	if err != nil {
 		return 0, err
+	}
+	if len(r.ModulePath) > 0 {
+		dirs := slices.DeleteFunc(slices.Concat(r.ModulePath, []string{image.LibraryPath[v]}), func(d string) bool { return d == "" })
+		image.LibraryPath[v] = strings.Join(dirs, string(filepath.ListSeparator))
 	}
 	scratch, cleanup, err := prepareScratch(r.WorkDir, v)
 	if err != nil {

@@ -1,6 +1,7 @@
 package validation
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
@@ -12,6 +13,8 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
+	registryv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/registry/v0"
+	"github.com/abrosimov/daidalos/internal/registry"
 )
 
 func schemaSample(t *testing.T, name string) string {
@@ -94,11 +97,53 @@ type place struct {
 	Field string
 }
 
-func validateFS(t *testing.T, fsys fstest.MapFS) []Finding {
+// fakeParser stands in for SANY: every module parses except those given a
+// report, and every call is recorded.
+type fakeParser struct {
+	reports    map[string]string
+	parsed     []string
+	searchPath []string
+}
+
+func (p *fakeParser) ParseModule(module string, searchPath []string) (string, error) {
+	p.parsed = append(p.parsed, module)
+	p.searchPath = searchPath
+	return p.reports[module], nil
+}
+
+func imageRegistry(t *testing.T) *registryv0.LibraryRegistry {
 	t.Helper()
-	findings, err := Validate(fsys)
+	reg, err := registry.Load(filepath.Join("..", "..", "toolchain", "registry.txtpb"))
+	require.NoError(t, err)
+	return reg
+}
+
+const (
+	mountedModelDir = "models/counter"
+	// The source dependency of the conformance sample, ../shared/Locks.tla.
+	sharedLocks = "models/shared/Locks.tla"
+)
+
+// mounted places the model directory fsys at mountedModelDir of a mount that
+// also holds the sibling model the conformance sample depends on.
+func mounted(fsys fstest.MapFS) fstest.MapFS {
+	mount := fstest.MapFS{sharedLocks: &fstest.MapFile{Data: []byte("---- MODULE Locks ----\n====\n")}}
+	for name, f := range fsys {
+		mount[mountedModelDir+"/"+name] = f
+	}
+	return mount
+}
+
+func validateWith(t *testing.T, mount fs.FS, dir string, parser ModuleParser) []Finding {
+	t.Helper()
+	findings, err := Validate(Input{Mount: mount, Dir: dir, Registry: imageRegistry(t), Parser: parser})
 	require.NoError(t, err)
 	return findings
+}
+
+func validateFS(t *testing.T, fsys fstest.MapFS) []Finding {
+	t.Helper()
+	return validateWith(t, mounted(fsys), mountedModelDir, &fakeParser{})
 }
 
 func placesOf(findings []Finding) []place {
@@ -117,6 +162,8 @@ type ruleCase struct {
 	name   string
 	change func(*modelv0.Manifest)
 	files  map[string]string
+	// remove names files of the sample that the change leaves unnamed.
+	remove []string
 	want   []place
 	// message, when set, is a part of the first finding's message.
 	message string
@@ -126,7 +173,12 @@ func runRuleCases(t *testing.T, cases []ruleCase) {
 	t.Helper()
 	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {
-			findings := validateFS(t, conformanceWith(t, tt.change, tt.files))
+			fsys := conformanceWith(t, tt.change, tt.files)
+			for _, name := range tt.remove {
+				delete(fsys, name)
+			}
+
+			findings := validateFS(t, fsys)
 
 			require.Equal(t, tt.want, placesOf(findings), "%v", findings)
 			if tt.message != "" {

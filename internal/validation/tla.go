@@ -1,0 +1,171 @@
+package validation
+
+import (
+	"bytes"
+	"regexp"
+	"strings"
+)
+
+// tlaModule is what the rules read from a module's text without parsing it:
+// the module names it extends and instantiates, its named assumptions, and
+// the names of the modules nested inside it.
+type tlaModule struct {
+	references  []moduleReference
+	assumptions []string
+	inner       map[string]bool
+}
+
+type moduleReference struct {
+	keyword string
+	name    string
+	line    int
+}
+
+var (
+	moduleHeader  = regexp.MustCompile(`-{4,}\s*MODULE\s+([A-Za-z0-9_]+)\s*-{4,}`)
+	extendsClause = regexp.MustCompile(`\bEXTENDS\s+([A-Za-z0-9_]+(?:\s*,\s*[A-Za-z0-9_]+)*)`)
+	instanceOf    = regexp.MustCompile(`\bINSTANCE\s+([A-Za-z0-9_]+)`)
+	namedAssume   = regexp.MustCompile(`\b(?:ASSUME|ASSUMPTION)\s+([A-Za-z0-9_]+)\s*==(?:[^=]|$)`)
+	identifier    = regexp.MustCompile(`[A-Za-z0-9_]+`)
+)
+
+// scanModule reads the text from the first module header on, with comments
+// and strings blanked out, so that a PlusCal algorithm or a word in a comment
+// is not read as a reference.
+func scanModule(text []byte) *tlaModule {
+	code := blankCommentsAndStrings(text)
+	m := &tlaModule{inner: map[string]bool{}}
+	headers := moduleHeader.FindAllSubmatchIndex(code, -1)
+	if len(headers) == 0 {
+		return m
+	}
+	start := headers[0][0]
+	for _, h := range headers[1:] {
+		m.inner[string(code[h[2]:h[3]])] = true
+	}
+	body := code[start:]
+	for _, match := range extendsClause.FindAllSubmatchIndex(body, -1) {
+		names := body[match[2]:match[3]]
+		for _, n := range identifier.FindAllIndex(names, -1) {
+			m.references = append(m.references, moduleReference{keyword: "EXTENDS", name: string(names[n[0]:n[1]]), line: lineAt(code, start+match[2]+n[0])})
+		}
+	}
+	for _, match := range instanceOf.FindAllSubmatchIndex(body, -1) {
+		m.references = append(m.references, moduleReference{keyword: "INSTANCE", name: string(body[match[2]:match[3]]), line: lineAt(code, start+match[2])})
+	}
+	for _, match := range namedAssume.FindAllSubmatch(body, -1) {
+		m.assumptions = append(m.assumptions, string(match[1]))
+	}
+	return m
+}
+
+func lineAt(text []byte, offset int) int {
+	return bytes.Count(text[:offset], []byte("\n")) + 1
+}
+
+// blankCommentsAndStrings replaces every character of a comment (`\*` to the
+// end of the line, nested `(* *)`) and of a string literal by a space,
+// keeping line breaks, so that offsets and line numbers stay those of the
+// text.
+func blankCommentsAndStrings(text []byte) []byte {
+	out := bytes.Clone(text)
+	blank := func(from, to int) {
+		for i := from; i < to && i < len(out); i++ {
+			if out[i] != '\n' {
+				out[i] = ' '
+			}
+		}
+	}
+	next := func(i int) byte {
+		if i+1 < len(out) {
+			return out[i+1]
+		}
+		return 0
+	}
+	depth := 0
+	for i := 0; i < len(out); i++ {
+		c := out[i]
+		switch {
+		case depth > 0:
+			switch {
+			case c == '(' && next(i) == '*':
+				depth++
+				blank(i, i+2)
+				i++
+			case c == '*' && next(i) == ')':
+				depth--
+				blank(i, i+2)
+				i++
+			default:
+				blank(i, i+1)
+			}
+		case c == '(' && next(i) == '*':
+			depth = 1
+			blank(i, i+2)
+			i++
+		case c == '\\' && next(i) == '*':
+			end := bytes.IndexByte(out[i:], '\n')
+			if end < 0 {
+				end = len(out) - i
+			}
+			blank(i, i+end)
+			i += end - 1
+		case c == '"':
+			end := closingQuote(out, i+1)
+			blank(i, end+1)
+			i = end
+		}
+	}
+	return out
+}
+
+// closingQuote is the index of the quote that ends the string opened before
+// from, or the end of its line when it is not closed.
+func closingQuote(text []byte, from int) int {
+	for i := from; i < len(text); i++ {
+		switch text[i] {
+		case '\\':
+			i++
+		case '"':
+			return i
+		case '\n':
+			return i - 1
+		}
+	}
+	return len(text) - 1
+}
+
+// sanyMessage is SANY's report on one line: the errors and where they are,
+// without the banner, the progress lines, the parser's stack and the repeats.
+func sanyMessage(report string) string {
+	var kept []string
+	seen := map[string]bool{}
+	for _, line := range strings.Split(report, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || seen[line] || sanyNoise(line) {
+			continue
+		}
+		seen[line] = true
+		kept = append(kept, line)
+	}
+	if len(kept) == 0 {
+		return "SANY reported no error and exited with a failure"
+	}
+	return strings.Join(kept, "; ")
+}
+
+var sanyNoisePrefixes = []string{
+	"****** SANY2", "Parsing file ", "Semantic processing of module ", "Linting of module ",
+	"Residual stack trace follows:", "Fatal errors while parsing TLA+ spec", "*** Errors:", "Semantic errors:",
+}
+
+var parserStackLine = regexp.MustCompile(`starting at line \d+, column \d+\.$`)
+
+func sanyNoise(line string) bool {
+	for _, p := range sanyNoisePrefixes {
+		if strings.HasPrefix(line, p) {
+			return true
+		}
+	}
+	return parserStackLine.MatchString(line)
+}

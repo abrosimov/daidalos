@@ -14,9 +14,7 @@ import (
 
 func fixture(t *testing.T, name string) []Finding {
 	t.Helper()
-	findings, err := Validate(os.DirFS(filepath.Join("testdata", name)))
-	require.NoError(t, err)
-	return findings
+	return validateWith(t, os.DirFS(filepath.Join("testdata", name)), ".", &fakeParser{})
 }
 
 func sampleAsManifest(t *testing.T, sample string) fstest.MapFS {
@@ -154,10 +152,10 @@ func TestEveryFileTheManifestNamesLiesInTheDirectoryAndExists(t *testing.T) {
 	runRuleCases(t, []ruleCase{
 		{name: "a configuration that does not exist, named by one check", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.stuck").Config = "Counter_missing.cfg"
-		}, want: []place{inManifest("R3", "check[counter.stuck].config")}, message: "names the configuration Counter_missing.cfg, which does not exist"},
+		}, remove: []string{"Counter_stuck.cfg"}, want: []place{inManifest("R3", "check[counter.stuck].config")}, message: "names the configuration Counter_missing.cfg, which does not exist"},
 		{name: "a configuration outside the directory", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.stuck").Config = "../Counter_stuck.cfg"
-		}, want: []place{inManifest("R3", "check[counter.stuck].config")}},
+		}, remove: []string{"Counter_stuck.cfg"}, want: []place{inManifest("R3", "check[counter.stuck].config")}},
 		{name: "a module under a reserved directory", change: func(m *modelv0.Manifest) {
 			m.Module = append(m.Module, &modelv0.ModuleDeclaration{Path: ".build/Extra.tla"})
 		}, want: []place{inManifest("R3", "module[.build/Extra.tla].path")}, message: "lies under .build/"},
@@ -168,9 +166,12 @@ func TestEveryFileTheManifestNamesLiesInTheDirectoryAndExists(t *testing.T) {
 }
 
 func TestAConfigurationThatIsNotOneIsReportedOnceAtItsLine(t *testing.T) {
-	findings := validateFS(t, conformanceWith(t, func(m *modelv0.Manifest) {
+	fsys := conformanceWith(t, func(m *modelv0.Manifest) {
 		checkOf(t, m, "counter.mutex.no-lock").Config = "Counter.cfg"
-	}, map[string]string{"Counter.cfg": "SPECIFICATION Spec\nCHECK_DEADLOCK maybe\n"}))
+	}, map[string]string{"Counter.cfg": "SPECIFICATION Spec\nCHECK_DEADLOCK maybe\n"})
+	delete(fsys, "Counter_nolock.cfg")
+
+	findings := validateFS(t, fsys)
 
 	require.Equal(t, []Finding{{Rule: "R3", File: "Counter.cfg", Line: 2,
 		Message: `not a TLC configuration: CHECK_DEADLOCK takes TRUE or FALSE, not "maybe"`}}, findings)
@@ -276,7 +277,8 @@ func TestAnExpectedViolationIsOneTheToolsReportCanIdentify(t *testing.T) {
 		}, want: []place{inManifest("R7", "check[counter.apalache.termination.unfair].apalache.temporal")}},
 		{name: "a TLC invariant among two, which TLC names", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.mutex.no-lock").Config = "Counter_two.cfg"
-		}, files: map[string]string{"Counter_two.cfg": "SPECIFICATION Spec\nINVARIANTS TypeOK MutualExclusion\n"}},
+		}, files: map[string]string{"Counter_two.cfg": "SPECIFICATION Spec\nINVARIANTS TypeOK MutualExclusion\n"},
+			remove: []string{"Counter_nolock.cfg"}},
 	})
 }
 
@@ -339,7 +341,7 @@ func TestDeadlockCheckingIsOffOnlyWithAStatedReason(t *testing.T) {
 		{name: "a TLC configuration that sets it on with a reason", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.done.reachable").Config = "Counter_on.cfg"
 		}, files: map[string]string{"Counter_on.cfg": "SPECIFICATION Spec\nINVARIANT NotAllDone\nCHECK_DEADLOCK TRUE\n"},
-			want: []place{inManifest("R10", "check[counter.done.reachable].deadlock_reason")}},
+			remove: []string{"Counter_done.cfg"}, want: []place{inManifest("R10", "check[counter.done.reachable].deadlock_reason")}},
 		{name: "Apalache off with no reason", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.apalache.termination.unfair").DeadlockReason = ""
 		}, want: []place{inManifest("R10", "check[counter.apalache.termination.unfair].deadlock_reason")}},
@@ -348,7 +350,7 @@ func TestDeadlockCheckingIsOffOnlyWithAStatedReason(t *testing.T) {
 		}, want: []place{inManifest("R10", "check[counter.apalache.termination.unfair].deadlock_reason")}},
 		{name: "a deadlock expected with checking off", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.stuck").Config = "Counter_done.cfg"
-		}, want: []place{inManifest("R10", "check[counter.stuck].expect.violation.class")}},
+		}, remove: []string{"Counter_stuck.cfg"}, want: []place{inManifest("R10", "check[counter.stuck].expect.violation.class")}},
 		{name: "a reason on a tool without deadlock checking", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.parse").DeadlockReason = "SANY never deadlocks."
 		}, want: []place{inManifest("R10", "check[counter.parse].deadlock_reason")}},
@@ -376,7 +378,7 @@ func TestACheckIsWellFormedForItsToolAndMode(t *testing.T) {
 		}, want: []place{inManifest("INV-00026", "check[counter.typecheck].config")}},
 		{name: "TLC without a configuration", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.assert.overflow").Config = ""
-		}, want: []place{inManifest("INV-00026", "check[counter.assert.overflow].config")}},
+		}, remove: []string{"Counter_overflow.cfg"}, want: []place{inManifest("INV-00026", "check[counter.assert.overflow].config")}},
 		{name: "a TLC simulation without settings", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.done.reachable").Simulate = nil
 		}, want: []place{inManifest("INV-00026", "check[counter.done.reachable].simulate")}},
@@ -450,7 +452,7 @@ func TestThePlusCalFlagMatchesTheModuleAndEveryPlusCalModuleIsChecked(t *testing
 			"MC_Counter.tla": "---- MODULE MC_Counter ----\n(* --fair algorithm MC { skip } *)\n====\n"},
 			want: []place{inManifest("R14", "module[MC_Counter.tla].pluscal")}},
 		{name: "a module declared pluscal with no algorithm", files: map[string]string{
-			"Counter.tla": "---- MODULE Counter ----\nEXTENDS Naturals\n====\n"},
+			"Counter.tla": "---- MODULE Counter ----\nEXTENDS Naturals\nCONSTANT Increments\nASSUME BoundPositive == Increments > 0\n====\n"},
 			want: []place{inManifest("R14", "module[Counter.tla].pluscal")}},
 		{name: "a PlusCal module with no translation check", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.translation").Tool = modelv0.Tool_TOOL_SANY
