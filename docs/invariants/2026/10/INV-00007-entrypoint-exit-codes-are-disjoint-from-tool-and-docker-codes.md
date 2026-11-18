@@ -9,10 +9,12 @@ aliases:
   - "INV-00007"
 predicate: 'EntrypointCodes ∩ (ToolCodes ∪ JvmCodes ∪ RuntimeCodes) = {} ∧ ∀ p ∈ P: p.containerExit = IF p.killedBy = ⊥ THEN p.toolExit ELSE 128 + p.killedBy'
 severity: high
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "entrypoint-exit-codes"
+  - "entrypoint-exit-codes-disjoint"
 authorship: agent
 assistant: claude-fable-5-1
 ---

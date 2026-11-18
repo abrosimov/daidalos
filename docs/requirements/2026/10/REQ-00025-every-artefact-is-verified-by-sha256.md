@@ -16,6 +16,7 @@ superseded_by: []
 anchored_by:
   - "pins-schema"
   - "first-pins"
+  - "artefact-verification"
 authorship: agent
 assistant: claude-fable-5-1
 ---

@@ -20,7 +20,7 @@ verifies:
 depends_on:
   - "[[WS-00003-verifier-dispatch-with-the-documented-defaults]]"
 agent: "software-engineer-go"
-status: planned
+status: done
 supersedes: []
 superseded_by: []
 authorship: agent

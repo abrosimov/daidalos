@@ -15,7 +15,10 @@ status: proposed
 supersedes:
   - "[[REQ-00014-pass-tool-outcomes-through-unchanged]]"
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "pass-through-defaults"
+  - "pin-check-before-start"
+  - "tool-supervision"
 authorship: agent
 assistant: claude-fable-5-1
 ---

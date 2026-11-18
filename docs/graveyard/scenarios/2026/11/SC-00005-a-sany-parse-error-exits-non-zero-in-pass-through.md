@@ -4,7 +4,7 @@ created: 2026-11-10
 language: en
 type: note
 subtype: scenario
-retention: active
+retention: buried
 aliases:
   - "SC-00005"
 covers:
@@ -12,10 +12,12 @@ covers:
   - "[[REQ-00002-parse-with-sany]]"
 exercises:
   - "[[INV-00031-pass-through-adds-exactly-the-documented-defaults-the-caller-did-not-give]]"
-status: proposed
+status: superseded
 supersedes: []
-superseded_by: []
-anchored_by: []
+superseded_by:
+  - "[[SC-00050-a-sany-parse-error-exits-with-sanys-own-non-zero-status-in-pass-through]]"
+anchored_by:
+  - "sany-parse-error-exits-non-zero"
 authorship: agent
 assistant: claude-fable-5-1
 ---

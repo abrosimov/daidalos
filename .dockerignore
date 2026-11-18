@@ -1,0 +1,13 @@
+*
+!go.mod
+!go.sum
+!buf.yaml
+!buf.gen.yaml
+!proto/
+!cmd/
+!internal/
+!toolchain/
+internal/pb/
+internal/imagetest/
+**/*_test.go
+**/testdata/

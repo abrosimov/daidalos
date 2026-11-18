@@ -9,10 +9,11 @@ aliases:
   - "INV-00012"
 predicate: '∀ x ∈ Runs, f ∈ Created(x): owner(f) = IF x.containerUid = 0 THEN owner(x.workdir) ELSE x.containerUid'
 severity: high
-status: formal
+status: checked
 supersedes: []
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "files-belong-to-the-owner"
 authorship: agent
 assistant: claude-fable-5-1
 ---
