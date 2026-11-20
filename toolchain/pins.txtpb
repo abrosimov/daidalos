@@ -360,21 +360,22 @@ pin {
   }
 }
 
-# The base image: Ubuntu 24.04, which tlapm's release is built on and which
-# ships the bash apalache-mc needs and the ps tlapm runs at start-up (D-054).
-# The digests are the platform manifests of the index the recipe pinned before
-# this file held the base, as `docker buildx imagetools inspect` listed them.
+# The base image: Ubuntu 26.04, whose glibc the tlapm release needs (its build
+# of 9a52faf requires GLIBC_2.42), and which ships the bash apalache-mc needs
+# and the ps tlapm runs at start-up (D-054).
+# The digests are the platform manifests of the index, as
+# `docker buildx imagetools inspect ubuntu:26.04` listed them on 2026-11-20.
 # The base is pulled by Docker, not installed by supply.
 base_image {
-  name: "ubuntu:24.04"
-  index_digest: "sha256:73b999393d07f2bf65a40373778a44dc9a6d54ad7718d29247d8ff9413c4d6a8"
+  name: "ubuntu:26.04"
+  index_digest: "sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db"
   manifest {
     platform: PLATFORM_LINUX_AMD64
-    digest: "sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec"
+    digest: "sha256:0d5255be560e2d2ddcfbfda88549e9e815ef29e7cd7fc62183d5709e6e2963c6"
   }
   manifest {
     platform: PLATFORM_LINUX_ARM64
-    digest: "sha256:c92376659a7f14cc1f51615d73c9f4b7d8e18d59f370e02b4ed683ab4485c66c"
+    digest: "sha256:7e7957462d7b6db141de67623f46135d82a6bc131bc2ff369aedfccfa91c0a1b"
   }
-  pinned_on: "2026-11-17"
+  pinned_on: "2026-11-20"
 }
