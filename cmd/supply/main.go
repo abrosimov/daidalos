@@ -108,10 +108,11 @@ func (c *licencesCmd) Run() error {
 }
 
 type buildArgsCmd struct {
-	Pins     string `required:"" type:"existingfile" help:"The pins file."`
-	Platform string `required:"" help:"The platform to build, as linux/amd64."`
-	Version  string `default:"0.1.0-dev" help:"The image's version; a development version until a published tag, the first of which is 0.1.0 (D-045)."`
-	Revision string `required:"" help:"The full commit the image is built from."`
+	Pins     string    `required:"" type:"existingfile" help:"The pins file."`
+	Platform string    `required:"" help:"The platform to build, as linux/amd64."`
+	Version  string    `default:"0.1.0-dev" help:"The image's version; a development version until a published tag, the first of which is 0.1.0 (D-045)."`
+	Revision string    `required:"" help:"The full commit the image is built from."`
+	Created  time.Time `required:"" help:"The committer time of that commit, in RFC 3339; the label carries it in UTC."`
 }
 
 func (c *buildArgsCmd) Run() error {
@@ -123,7 +124,7 @@ func (c *buildArgsCmd) Run() error {
 	if err != nil {
 		return err
 	}
-	args, err := supply.BuildArgs(set, platform, c.Version, c.Revision)
+	args, err := supply.BuildArgs(set, platform, c.Version, c.Revision, c.Created)
 	if err != nil {
 		return err
 	}
