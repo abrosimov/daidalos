@@ -132,7 +132,7 @@ library {
   name: "tlaps"
   implicit: false
   pin: "tlapm"
-  pin_build_id: "43825070744"
+  pin_build_id: "44365053958"
   location: "tlapm/lib/tlapm/stdlib"
   module { name: "BagsTheorems" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
   module { name: "BagsTheorems_proofs" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }

@@ -115,29 +115,29 @@ pin {
 
 # TLAPS. Rolling pre-release of tlaplus/tlapm main, taken from upstream until
 # the owner's fork has its release (D-052). Upstream names the build only by the
-# run of its rolling-prerelease workflow: run 43825070744 built the commit below
-# and uploaded this archive on 2026-11-16; the tlapm binary in it embeds the
-# short hash bf665f4. Refreshed on 2026-11-17 from the build of 2026-11-10,
+# run of its rolling-prerelease workflow: run 44365053958 built the commit below
+# and uploaded this archive on 2026-11-18; the tlapm binary in it embeds the
+# short hash 9a52faf. Refreshed on 2026-11-20 from the build of 2026-11-16,
 # whose bytes upstream no longer served (D-052).
 pin {
   name: "tlapm"
   version: "1.6.0-pre"
   build {
     repository: "https://github.com/tlaplus/tlapm"
-    build_id: "43825070744"
-    commit: "bf665f4d162c1ae5010ca878578cd50a810ec205"
+    build_id: "44365053958"
+    commit: "9a52fafb00245ace0877ec8d91c4a09a7caa8061"
     moving_tag: "1.6.0-pre"
-    pinned_on: "2026-11-17"
+    pinned_on: "2026-11-20"
   }
   artefact {
     platform: PLATFORM_LINUX_AMD64
     url: "https://github.com/tlaplus/tlapm/releases/download/1.6.0-pre/tlapm-1.6.0-pre-x86_64-linux-gnu.tar.gz"
     mirror_url: "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/tlapm-1.6.0-pre-x86_64-linux-gnu.tar.gz"
-    sha256: "1fcb037a300929d4bed8539511f65073fc19762abd9cea5260fe91d0f2d617df"
+    sha256: "d9c06a04eb6b1b4192d3e22d5378143d09c9801414b9ad7ff6e918d34093c1f0"
     origin: ORIGIN_RELEASE
   }
   # `tlapm --version`: the short hash of the source commit.
-  banner: "bf665f4"
+  banner: "9a52faf"
   # The back ends and the jars the archive bundles. Versions are those
   # tlapm's deps/ build files name at the commit above, confirmed in the bytes
   # where they carry one; digests are of the files in the archive.
@@ -215,7 +215,7 @@ pin {
     name: "zenon"
     version: "0.8.4"
     path: "tlapm/lib/tlapm/backends/bin/zenon"
-    sha256: "2aa214cb532c9e1b834ad9152ab33fcd6ff54614f1a6543893ff97655ff43096"
+    sha256: "3673300ace809a4d5b57a4027ffa7dbe29a67d86d121bd738e86ff4739605791"
     licence: "BSD-3-Clause"
     licence_text {
       repository_file: "tlapm/zenon/LICENSE"
@@ -227,7 +227,7 @@ pin {
     name: "ls4"
     version: "1.0"
     path: "tlapm/lib/tlapm/backends/bin/ls4"
-    sha256: "77c2ef25a03645f0a1b8f2286dc3fe9dc7ad777134086898803e12e0046e0f6c"
+    sha256: "7f9d2f543a419eec6dcc4fe34d36eac9174c214e91d9415285f571e8a6fa1f47"
     licence: "MIT"
     licence_text {
       repository_file: "tlapm/ls4/LICENSE"
@@ -241,7 +241,7 @@ pin {
     name: "ptl_to_trp"
     version: ""
     path: "tlapm/lib/tlapm/backends/bin/ptl_to_trp"
-    sha256: "fbcb8a422ed4a8d25f07700de7986c9b2748ff8812e4fafb6749232f0e49ba78"
+    sha256: "f1b3ee27e5330a999c3d9122083df875839b4d31972e977862422ead4b23063c"
     licence: "BSD-2-Clause"
     licence_text {
       path: "home/doc/tlapm/LICENSE"
