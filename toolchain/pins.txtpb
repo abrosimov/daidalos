@@ -29,35 +29,35 @@
 # have moved is refreshed to what upstream serves at the time of pinning (D-052).
 
 # SANY, TLC and the PlusCal translator. Rolling build of tlaplus/tlaplus master:
-# CalVer tag 2026.11.15.002146 points at the commit below, and the jar under
-# v1.8.0 and rolling carried this digest on 2026-11-15.
+# CalVer tag 2026.11.19.180144 points at the commit below, and the jar under
+# v1.8.0 and rolling carried this digest on 2026-11-20.
 pin {
   name: "tla2tools"
-  version: "2026.11.15.002146"
+  version: "2026.11.19.180144"
   build {
     repository: "https://github.com/tlaplus/tlaplus"
-    build_id: "2026.11.15.002146"
+    build_id: "2026.11.19.180144"
     commit: "bc1b506bdcad80bb518bf3776a9161c34ff0fc4c"
     moving_tag: "v1.8.0"
-    pinned_on: "2026-11-15"
+    pinned_on: "2026-11-20"
   }
   artefact {
     platform: PLATFORM_LINUX_AMD64
     url: "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar"
     mirror_url: "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/tla2tools.jar"
-    sha256: "7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f"
+    sha256: "fdffef247f563ef6edbfd44958d2a82db79e7564e07cb673262d896353fa6713"
     origin: ORIGIN_RELEASE
   }
   artefact {
     platform: PLATFORM_LINUX_ARM64
     url: "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar"
     mirror_url: "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/tla2tools.jar"
-    sha256: "7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f"
+    sha256: "fdffef247f563ef6edbfd44958d2a82db79e7564e07cb673262d896353fa6713"
     origin: ORIGIN_RELEASE
   }
   # TLC has no version option; its first line on every start is this banner
   # (`java -cp tla2tools.jar tlc2.TLC -version`). SANY has no banner.
-  banner: "TLC2 Version 2026.11.15.002146 (rev: bc1b506)"
+  banner: "TLC2 Version 2026.11.19.180144 (rev: bc1b506)"
   licence: "MIT"
   # License.txt is the tools' own MIT licence; the others are those of the
   # libraries the jar bundles (an EPL-2.0 text, Apache Commons Math, JLine).
@@ -250,8 +250,8 @@ pin {
       repository_file: "tlapm/ptl_to_trp/README"
     }
   }
-  # tlapm's own copy of the TLA+ tools; in this build, the same bytes as the
-  # tla2tools pin above.
+  # tlapm's own copy of the TLA+ tools: the tla2tools build of 2026-11-15, the
+  # same commit as the tla2tools pin above in an earlier build.
   component {
     name: "tla2tools"
     version: "2.0 2026-11-15"

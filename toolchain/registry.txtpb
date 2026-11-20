@@ -26,7 +26,7 @@ library {
   name: "standard-modules"
   implicit: true
   pin: "tla2tools"
-  pin_build_id: "2026.11.15.002146"
+  pin_build_id: "2026.11.19.180144"
   location: "tla2tools.jar!/tla2sany/StandardModules"
   module { name: "Bags" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
   module { name: "FiniteSets" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
