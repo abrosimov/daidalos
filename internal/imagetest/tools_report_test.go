@@ -13,15 +13,14 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/encoding/protojson"
 
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/toolsreport"
 )
 
-func committedPins(t *testing.T) *pinsv0.PinSet {
+func committedPins(t *testing.T) *pins.Set {
 	t.Helper()
-	set, err := pins.Load(filepath.Join(repositoryRoot(t), "toolchain", "pins.txtpb"))
+	set, err := pins.Load(filepath.Join(repositoryRoot(t), pins.FileName))
 	require.NoError(t, err)
 	return set
 }
@@ -49,10 +48,10 @@ func TestTheToolsReportListsEveryPinnedToolWithItsDigest(t *testing.T) {
 	for _, name := range []string{"tla2tools", "apalache", "tlapm", "community-modules", "jdk"} {
 		pin, err := pins.Find(set, name)
 		require.NoError(t, err)
-		artefact, err := pins.ArtefactFor(pin, pinsv0.Platform_PLATFORM_LINUX_AMD64)
+		artefact, err := pins.ArtefactFor(pin, pins.LinuxAMD64)
 		require.NoError(t, err)
-		require.NotEmpty(t, pin.GetBanner(), "pin %q records no banner", name)
-		require.Contains(t, out, "\n  "+name+"\n    version    "+pin.GetVersion()+"\n    sha256     "+artefact.GetSha256()+"\n    banner     "+pin.GetBanner()+"\n")
+		require.NotEmpty(t, pin.Banner, "pin %q records no banner", name)
+		require.Contains(t, out, "\n  "+name+"\n    version    "+pin.Version+"\n    sha256     "+artefact.SHA256+"\n    banner     "+pin.Banner+"\n")
 	}
 	for _, backEnd := range []string{"z3", "isabelle", "zenon", "ls4"} {
 		require.Contains(t, out, "\n    component "+backEnd+"\n")
@@ -78,7 +77,7 @@ func TestEveryBannerOfThePinsIsTheFirstLineItsToolPrintsInTheImage(t *testing.T)
 			out, _ := docker(context.Background(), append([]string{"run", "--rm", "--platform", platform, "--network", "none"}, args...)...)
 
 			first, _, _ := strings.Cut(out, "\n")
-			require.Equal(t, strings.TrimSpace(first), pin.GetBanner(), out)
+			require.Equal(t, strings.TrimSpace(first), pin.Banner, out)
 		})
 	}
 }
@@ -99,7 +98,7 @@ func TestTheToolsReportAsProtobufJSONListsTheInjectedDefaults(t *testing.T) {
 	require.NoError(t, toolsreport.WriteText(&rendered, &report))
 	require.Equal(t, text, rendered.String(), "the JSON carries the content of the text form")
 	requireImageVersion(t, report.GetImageVersion())
-	require.Equal(t, pinsv0.Platform_PLATFORM_LINUX_AMD64, report.GetPlatform())
+	require.Equal(t, toolsv0.Platform_PLATFORM_LINUX_AMD64, report.GetPlatform())
 
 	// D-029's table, as the entrypoint resolves it in this image.
 	want := map[toolsv0.Verifier][]string{

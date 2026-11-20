@@ -11,7 +11,6 @@ import (
 	"slices"
 	"strings"
 
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/smokeresults"
 )
@@ -53,7 +52,7 @@ type imageIndex struct {
 }
 
 type platformImage struct {
-	platform pinsv0.Platform
+	platform pins.Platform
 	digest   string
 	smoke    *smokeresults.Results
 }
@@ -62,7 +61,7 @@ type platformImage struct {
 // whose smoke suite did not succeed on every platform of the index, or a pin
 // without an artefact for one of them, so that no notes describe an image the
 // pipeline did not build and test.
-func ReleaseNotes(set *pinsv0.PinSet, r Release) (string, error) {
+func ReleaseNotes(set *pins.Set, r Release) (string, error) {
 	if !versionPattern.MatchString(r.Version) {
 		return "", fmt.Errorf("the version %q is not a semantic version", r.Version)
 	}
@@ -156,9 +155,9 @@ func checkComparison(c *smokeresults.PlatformComparison, images []*platformImage
 	if !c.IdenticalExceptPlatform {
 		return fmt.Errorf("the two platforms' run records differ in more than the platform field (SC-00045): %s", strings.Join(c.Differences, "; "))
 	}
-	compared := map[pinsv0.Platform]string{
-		pinsv0.Platform_PLATFORM_LINUX_AMD64: c.AMD64RecordSHA256,
-		pinsv0.Platform_PLATFORM_LINUX_ARM64: c.ARM64RecordSHA256,
+	compared := map[pins.Platform]string{
+		pins.LinuxAMD64: c.AMD64RecordSHA256,
+		pins.LinuxARM64: c.ARM64RecordSHA256,
 	}
 	for _, img := range images {
 		if got := compared[img.platform]; got != img.smoke.Template.RecordSHA256 {
@@ -169,7 +168,7 @@ func checkComparison(c *smokeresults.PlatformComparison, images []*platformImage
 }
 
 type notes struct {
-	set     *pinsv0.PinSet
+	set     *pins.Set
 	release Release
 	images  []*platformImage
 	digest  string
@@ -223,11 +222,11 @@ func (n *notes) render() (string, error) {
 }
 
 func (n *notes) base(rev string) error {
-	base := n.set.GetBaseImage()
+	base := n.set.BaseImage
 	if base == nil {
 		return errors.New("the pins file names no base image")
 	}
-	n.line("Built from commit [`%s`](%s/commit/%s) on the base image `%s`, index %s:", rev, ImageSource, rev, cell(base.GetName()), code(base.GetIndexDigest()))
+	n.line("Built from commit [`%s`](%s/commit/%s) on the base image `%s`, index %s:", rev, ImageSource, rev, cell(base.Name), code(base.IndexDigest))
 	n.line("")
 	n.header("Platform", "Base image manifest")
 	for _, img := range n.images {
@@ -245,17 +244,17 @@ func (n *notes) base(rev string) error {
 func (n *notes) pins() error {
 	n.line("## Pins")
 	n.line("")
-	n.line("Every external artefact of the image, as `toolchain/pins.txtpb` pins it at that commit. The build verified each against its sha256; the mirror serves the same bytes when upstream no longer does.")
+	n.line("Every external artefact of the image, as `pins.env` pins it at that commit. The build verified each against its sha256; the mirror serves the same bytes when upstream no longer does.")
 	n.line("")
 	n.header("Pin", "Version", "Build", "Commit", "Platform", "sha256", "Mirror")
-	for _, pin := range n.set.GetPin() {
+	for _, pin := range n.set.Pins {
 		for _, img := range n.images {
 			a, err := pins.ArtefactFor(pin, img.platform)
 			if err != nil {
 				return fmt.Errorf("listing the pins of the release: %w", err)
 			}
-			n.row(cell(pin.GetName()), cell(pin.GetVersion()), cell(pin.GetBuild().GetBuildId()), code(pin.GetBuild().GetCommit()),
-				pins.PlatformName(img.platform), code(a.GetSha256()), cell(a.GetMirrorUrl()))
+			n.row(cell(pin.Name), cell(pin.Version), cell(pin.Build.BuildID), code(pin.Build.Commit),
+				pins.PlatformName(img.platform), code(a.SHA256), cell(a.MirrorURL))
 		}
 	}
 	n.line("")

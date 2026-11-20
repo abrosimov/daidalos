@@ -5,8 +5,8 @@
 # directory its template command copies.
 # `task image:build` builds it with the arguments `supply build-args` derives
 # from the pins: the base image, the version and the labels, so that this file
-# names no version. `--build-context pins=<dir>` builds it from the pins.txtpb
-# in <dir> instead of toolchain/pins.txtpb.
+# names no version. `--build-context pins=<dir>` builds it from the pins.env
+# in <dir> instead of the repository's pins.env.
 # ariadne-kadmou[image-recipe|implements|kadmos://oikos/requirements/2026/10/REQ-00027-runs-without-network.md]
 
 ARG GO_IMAGE=golang:1.27.4-trixie@sha256:f18c3d73a184fb0582828510722e723b63a93f7188d11dd223d9be6f6880e65d
@@ -14,7 +14,7 @@ ARG GO_IMAGE=golang:1.27.4-trixie@sha256:f18c3d73a184fb0582828510722e723b63a93f7
 ARG BASE_IMAGE
 
 FROM scratch AS pins
-COPY toolchain/pins.txtpb /pins.txtpb
+COPY pins.env /pins.env
 
 FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS go
 WORKDIR /src
@@ -46,11 +46,11 @@ ARG TARGETPLATFORM
 COPY toolchain/registry.txtpb toolchain/apalache-empty-config.json /toolchain/
 COPY toolchain/licences /toolchain/licences
 RUN --mount=type=bind,from=pins,target=/pins \
-    /out/build/supply install --pins /pins/pins.txtpb --platform "$TARGETPLATFORM" --dest /opt/daidalos \
- && /out/build/supply observe-isabelle --pins /pins/pins.txtpb --dest /opt/daidalos \
+    /out/build/supply install --pins /pins/pins.env --platform "$TARGETPLATFORM" --dest /opt/daidalos \
+ && /out/build/supply observe-isabelle --pins /pins/pins.env --dest /opt/daidalos \
  && /out/build/supply library-path --registry /toolchain/registry.txtpb --dest /opt/daidalos \
- && /out/build/supply licences --pins /pins/pins.txtpb --dest /opt/daidalos --repository /toolchain/licences \
- && cp /pins/pins.txtpb /toolchain/registry.txtpb /toolchain/apalache-empty-config.json /opt/daidalos/
+ && /out/build/supply licences --pins /pins/pins.env --dest /opt/daidalos --repository /toolchain/licences \
+ && cp /pins/pins.env /toolchain/registry.txtpb /toolchain/apalache-empty-config.json /opt/daidalos/
 
 FROM go AS entrypoint
 COPY cmd cmd

@@ -14,6 +14,7 @@ import (
 	"github.com/abrosimov/daidalos/internal/judging"
 	"github.com/abrosimov/daidalos/internal/layout"
 	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
+	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/selection"
 	"github.com/abrosimov/daidalos/internal/validation"
@@ -96,7 +97,7 @@ func judgeWorkingDirectory(patterns []selection.Pattern, record string, updateKe
 		Model:      judging.Model{Manifest: m.manifest, Mount: m.mount, Dir: m.dir},
 		Patterns:   patterns,
 		UpdateKept: updateKept,
-		Image:      judging.Image{Version: imageVersion, Platform: platform, Pins: set},
+		Image:      judging.Image{Version: imageVersion, Platform: toolsv0.Platform(platform), Pins: set},
 		Start: func(inv judging.Invocation, out judging.Output) (execution.Ended, error) {
 			runner := execution.Runner{
 				Root:       layout.Root,

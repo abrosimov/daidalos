@@ -11,15 +11,15 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
+	"github.com/abrosimov/daidalos/internal/pins"
 )
 
-func pathText(p string) *pinsv0.LicenceText {
-	return &pinsv0.LicenceText{Source: &pinsv0.LicenceText_Path{Path: p}}
+func pathText(p string) pins.LicenceText {
+	return pins.LicenceText{Path: p}
 }
 
-func repositoryText(p string) *pinsv0.LicenceText {
-	return &pinsv0.LicenceText{Source: &pinsv0.LicenceText_RepositoryFile{RepositoryFile: p}}
+func repositoryText(p string) pins.LicenceText {
+	return pins.LicenceText{RepositoryFile: p}
 }
 
 func writeTree(t *testing.T, root string, files map[string]string) {
@@ -89,17 +89,17 @@ func assembled(t *testing.T, dest string) map[string]string {
 
 func TestAssembleCopiesEveryPinsAndComponentsLicenceTextsUnderTheirNames(t *testing.T) {
 	dest, repository := installedTree(t)
-	set := &pinsv0.PinSet{Pin: []*pinsv0.Pin{
-		{Name: "jdk", LicenceText: []*pinsv0.LicenceText{pathText("home/legal"), pathText("home/NOTICE")}},
+	set := &pins.Set{Pins: []*pins.Pin{
+		{Name: "jdk", LicenceTexts: []pins.LicenceText{pathText("home/legal"), pathText("home/NOTICE")}},
 		{
-			Name:        "tool",
-			LicenceText: []*pinsv0.LicenceText{pathText("tool/doc/LICENSE")},
-			Component: []*pinsv0.Component{
-				{Name: "bundled", LicenceText: []*pinsv0.LicenceText{
+			Name:         "tool",
+			LicenceTexts: []pins.LicenceText{pathText("tool/doc/LICENSE")},
+			Components: []pins.Component{
+				{Name: "bundled", LicenceTexts: []pins.LicenceText{
 					pathText("tool/lib/bundled.jar!/License.txt"),
 					pathText("tool/lib/bundled.jar!/META-INF/LICENSE.md"),
 				}},
-				{Name: "back-end", LicenceText: []*pinsv0.LicenceText{repositoryText("tool/back-end/COPYING")}},
+				{Name: "back-end", LicenceTexts: []pins.LicenceText{repositoryText("tool/back-end/COPYING")}},
 			},
 		},
 	}}
@@ -130,46 +130,46 @@ func TestAssembleCopiesEveryPinsAndComponentsLicenceTextsUnderTheirNames(t *test
 func TestAssembleStopsWhenATextCannotBeCopied(t *testing.T) {
 	tests := []struct {
 		name string
-		pin  *pinsv0.Pin
+		pin  *pins.Pin
 		want string
 	}{
 		{
 			name: "a pin without a licence text",
-			pin:  &pinsv0.Pin{Name: "tool"},
+			pin:  &pins.Pin{Name: "tool"},
 			want: "licence texts of tool: the pins file names none",
 		},
 		{
 			name: "a component without a licence text",
-			pin: &pinsv0.Pin{Name: "tool", LicenceText: []*pinsv0.LicenceText{pathText("tool/doc/LICENSE")},
-				Component: []*pinsv0.Component{{Name: "z3"}}},
+			pin: &pins.Pin{Name: "tool", LicenceTexts: []pins.LicenceText{pathText("tool/doc/LICENSE")},
+				Components: []pins.Component{{Name: "z3"}}},
 			want: "licence texts of tool/z3: the pins file names none",
 		},
 		{
 			name: "a path the artefact does not ship",
-			pin:  &pinsv0.Pin{Name: "tool", LicenceText: []*pinsv0.LicenceText{pathText("tool/COPYING")}},
+			pin:  &pins.Pin{Name: "tool", LicenceTexts: []pins.LicenceText{pathText("tool/COPYING")}},
 			want: "licence texts of tool: path tool/COPYING:",
 		},
 		{
 			name: "a jar member the jar does not hold",
-			pin:  &pinsv0.Pin{Name: "tool", LicenceText: []*pinsv0.LicenceText{pathText("tool/lib/bundled.jar!/LICENSE")}},
+			pin:  &pins.Pin{Name: "tool", LicenceTexts: []pins.LicenceText{pathText("tool/lib/bundled.jar!/LICENSE")}},
 			want: "licence texts of tool: jar tool/lib/bundled.jar has no file LICENSE",
 		},
 		{
 			name: "two texts under one name",
-			pin: &pinsv0.Pin{Name: "tool", LicenceText: []*pinsv0.LicenceText{
+			pin: &pins.Pin{Name: "tool", LicenceTexts: []pins.LicenceText{
 				pathText("tool/doc/LICENSE"), pathText("tool/lib/bundled.jar!/META-INF/LICENSE.md"), pathText("tool/doc/LICENSE"),
 			}},
 			want: "file exists",
 		},
 		{
 			name: "a component name that is a path",
-			pin: &pinsv0.Pin{Name: "tool", LicenceText: []*pinsv0.LicenceText{pathText("tool/doc/LICENSE")},
-				Component: []*pinsv0.Component{{Name: "../jdk", LicenceText: []*pinsv0.LicenceText{pathText("tool/doc/LICENSE")}}}},
+			pin: &pins.Pin{Name: "tool", LicenceTexts: []pins.LicenceText{pathText("tool/doc/LICENSE")},
+				Components: []pins.Component{{Name: "../jdk", LicenceTexts: []pins.LicenceText{pathText("tool/doc/LICENSE")}}}},
 			want: "the component's name is not a single path element",
 		},
 		{
 			name: "a path through a link that leaves the pin's directory",
-			pin:  &pinsv0.Pin{Name: "tool", LicenceText: []*pinsv0.LicenceText{pathText("escape/NOTICE")}},
+			pin:  &pins.Pin{Name: "tool", LicenceTexts: []pins.LicenceText{pathText("escape/NOTICE")}},
 			want: "licence texts of tool: path escape/NOTICE:",
 		},
 	}
@@ -178,7 +178,7 @@ func TestAssembleStopsWhenATextCannotBeCopied(t *testing.T) {
 			dest, repository := installedTree(t)
 			require.NoError(t, os.Symlink("../jdk/jdk-25", filepath.Join(dest, "tool", "escape")))
 
-			err := LicenceAssembler{Dest: dest, Repository: repository, Log: &bytes.Buffer{}}.Assemble(&pinsv0.PinSet{Pin: []*pinsv0.Pin{tt.pin}})
+			err := LicenceAssembler{Dest: dest, Repository: repository, Log: &bytes.Buffer{}}.Assemble(&pins.Set{Pins: []*pins.Pin{tt.pin}})
 
 			require.ErrorContains(t, err, tt.want)
 		})

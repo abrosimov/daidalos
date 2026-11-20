@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/encoding/protojson"
 
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 )
 
@@ -77,7 +76,7 @@ func TestPlatformDifferencesNameEveryVersionThePlatformsDisagreeOn(t *testing.T)
 		},
 		{
 			name:   "the same platform twice",
-			change: func(r *toolsv0.ToolsReport) { r.Platform = pinsv0.Platform_PLATFORM_LINUX_AMD64 },
+			change: func(r *toolsv0.ToolsReport) { r.Platform = toolsv0.Platform_PLATFORM_LINUX_AMD64 },
 			want:   []string{"both reports are of linux/amd64"},
 		},
 	}

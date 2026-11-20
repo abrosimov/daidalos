@@ -11,20 +11,20 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
+	"github.com/abrosimov/daidalos/internal/pins"
 )
 
-func (u *upstream) mirroredPin(name, file, sha, movingTag string) *pinsv0.Pin {
+func (u *upstream) mirroredPin(name, file, sha, movingTag string) *pins.Pin {
 	p := u.pin(name, file, sha)
-	p.Artefact[0].MirrorUrl = u.srv.URL + "/mirror/" + file
+	p.Artefacts[0].MirrorURL = u.srv.URL + "/mirror/" + file
 	p.Build.MovingTag = movingTag
 	return p
 }
 
-func installOnePin(t *testing.T, up *upstream, pin *pinsv0.Pin) (Installer, string, error) {
+func installOnePin(t *testing.T, up *upstream, pin *pins.Pin) (Installer, string, error) {
 	t.Helper()
 	in, log := up.installer(t)
-	err := in.Install(context.Background(), &pinsv0.PinSet{Pin: []*pinsv0.Pin{pin}}, pinsv0.Platform_PLATFORM_LINUX_AMD64)
+	err := in.Install(context.Background(), &pins.Set{Pins: []*pins.Pin{pin}}, pins.LinuxAMD64)
 	return in, log.String(), err
 }
 
@@ -75,7 +75,7 @@ func TestAnImmutableReleaseIsReadFromTheMirrorWhenUpstreamCannotBeReached(t *tes
 	gone := httptest.NewTLSServer(nil)
 	gone.Close()
 	pin := up.mirroredPin("a", "a.jar", sum(jar), "")
-	pin.Artefact[0].Url = gone.URL + "/releases/a.jar"
+	pin.Artefacts[0].URL = gone.URL + "/releases/a.jar"
 
 	in, log, err := installOnePin(t, up, pin)
 

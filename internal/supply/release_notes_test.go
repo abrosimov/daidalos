@@ -9,7 +9,6 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/smokeresults"
 )
@@ -26,25 +25,25 @@ var (
 	releasedFrom = "bf665f4d162c1ae5010ca878578cd50a810ec205"
 )
 
-func releasedSet() *pinsv0.PinSet {
-	artefact := func(platform pinsv0.Platform, file, sha string) *pinsv0.Artefact {
-		return &pinsv0.Artefact{Platform: platform, Url: "https://example.org/" + file,
-			MirrorUrl: "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/" + file, Sha256: sha}
+func releasedSet() *pins.Set {
+	artefact := func(platform pins.Platform, file, sha string) pins.Artefact {
+		return pins.Artefact{Platform: platform, URL: "https://example.org/" + file,
+			MirrorURL: "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/" + file, SHA256: sha}
 	}
 	set := labelledSet()
 	set.BaseImage.IndexDigest = baseIndex
-	set.Pin = []*pinsv0.Pin{
+	set.Pins = []*pins.Pin{
 		{Name: "tla2tools", Version: "2026.11.15.002146",
-			Build: &pinsv0.BuildIdentity{BuildId: "2026.11.15.002146", Commit: "bc1b506bdcad80bb518bf3776a9161c34ff0fc4c"},
-			Artefact: []*pinsv0.Artefact{
-				artefact(pinsv0.Platform_PLATFORM_LINUX_AMD64, "tla2tools.jar", jarSHA256),
-				artefact(pinsv0.Platform_PLATFORM_LINUX_ARM64, "tla2tools.jar", jarSHA256),
+			Build: pins.BuildIdentity{BuildID: "2026.11.15.002146", Commit: "bc1b506bdcad80bb518bf3776a9161c34ff0fc4c"},
+			Artefacts: []pins.Artefact{
+				artefact(pins.LinuxAMD64, "tla2tools.jar", jarSHA256),
+				artefact(pins.LinuxARM64, "tla2tools.jar", jarSHA256),
 			}},
 		{Name: "jdk", Version: "25.0.5+8",
-			Build: &pinsv0.BuildIdentity{BuildId: "jdk-25.0.5+8"},
-			Artefact: []*pinsv0.Artefact{
-				artefact(pinsv0.Platform_PLATFORM_LINUX_AMD64, "jdk-x64.tar.gz", jdkAMD64),
-				artefact(pinsv0.Platform_PLATFORM_LINUX_ARM64, "jdk-aarch64.tar.gz", jdkARM64),
+			Build: pins.BuildIdentity{BuildID: "jdk-25.0.5+8"},
+			Artefacts: []pins.Artefact{
+				artefact(pins.LinuxAMD64, "jdk-x64.tar.gz", jdkAMD64),
+				artefact(pins.LinuxARM64, "jdk-aarch64.tar.gz", jdkARM64),
 			}},
 	}
 	return set
@@ -116,7 +115,7 @@ Built from commit [~` + releasedFrom + `~](https://github.com/abrosimov/daidalos
 
 ## Pins
 
-Every external artefact of the image, as ~toolchain/pins.txtpb~ pins it at that commit. The build verified each against its sha256; the mirror serves the same bytes when upstream no longer does.
+Every external artefact of the image, as ~pins.env~ pins it at that commit. The build verified each against its sha256; the mirror serves the same bytes when upstream no longer does.
 
 | Pin | Version | Build | Commit | Platform | sha256 | Mirror |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -159,19 +158,19 @@ func TestTheReleaseNotesListEveryPinOfTheRepositoryPinsFileWithItsBuildDigestAnd
 	require.True(t, found, notes)
 	table, _, _ = strings.Cut(table, "\n\n")
 	rows := strings.Split(table, "\n")
-	require.Len(t, rows, len(set.GetPin()))
-	for i, pin := range set.GetPin() {
-		a, err := pins.ArtefactFor(pin, pinsv0.Platform_PLATFORM_LINUX_AMD64)
+	require.Len(t, rows, len(set.Pins))
+	for i, pin := range set.Pins {
+		a, err := pins.ArtefactFor(pin, pins.LinuxAMD64)
 		require.NoError(t, err)
-		require.NotEmpty(t, a.GetMirrorUrl(), pin.GetName())
+		require.NotEmpty(t, a.MirrorURL, pin.Name)
 		commit := "—"
-		if c := pin.GetBuild().GetCommit(); c != "" {
+		if c := pin.Build.Commit; c != "" {
 			commit = "`" + c + "`"
 		}
-		cells := []string{pin.GetName(), pin.GetVersion(), pin.GetBuild().GetBuildId(), commit, "linux/amd64", "`" + a.GetSha256() + "`", a.GetMirrorUrl()}
+		cells := []string{pin.Name, pin.Version, pin.Build.BuildID, commit, "linux/amd64", "`" + a.SHA256 + "`", a.MirrorURL}
 		require.Equal(t, "| "+strings.Join(cells, " | ")+" |", rows[i])
 	}
-	base, err := pins.BaseImageFor(set, pinsv0.Platform_PLATFORM_LINUX_AMD64)
+	base, err := pins.BaseImageFor(set, pins.LinuxAMD64)
 	require.NoError(t, err)
 	_, baseDigest, _ := strings.Cut(base, "@")
 	require.Contains(t, notes, "| linux/amd64 | `"+baseDigest+"` |")
@@ -183,7 +182,7 @@ func TestTheReleaseNotesRefuseARelease(t *testing.T) {
 	failed.Smoke[0].Problems = []string{"the judged run took 130 s"}
 	tests := []struct {
 		name   string
-		set    *pinsv0.PinSet
+		set    *pins.Set
 		modify func(*Release)
 		want   string
 	}{
@@ -219,9 +218,9 @@ func TestTheReleaseNotesRefuseARelease(t *testing.T) {
 		{name: "whose index names no manifest", modify: func(r *Release) { r.Index = indexJSON() },
 			want: "the multi-platform index names no manifest"},
 		{name: "with a pin that has no artefact for a platform of the index",
-			set: func() *pinsv0.PinSet {
+			set: func() *pins.Set {
 				set := releasedSet()
-				set.Pin[1].Artefact = set.Pin[1].Artefact[:1]
+				set.Pins[1].Artefacts = set.Pins[1].Artefacts[:1]
 				return set
 			}(),
 			want: `listing the pins of the release: pin "jdk" has no artefact for linux/arm64`},

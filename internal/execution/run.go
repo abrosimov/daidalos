@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/abrosimov/daidalos/internal/layout"
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	registryv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/registry/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/registry"
@@ -158,7 +157,7 @@ func lastValue(environ []string, name string) string {
 	return ""
 }
 
-func imageOf(root string, set *pinsv0.PinSet, reg *registryv0.LibraryRegistry, platform pinsv0.Platform) (Image, error) {
+func imageOf(root string, set *pins.Set, reg *registryv0.LibraryRegistry, platform pins.Platform) (Image, error) {
 	tla2tools, err := jarOf(root, set, pinTla2tools, platform)
 	if err != nil {
 		return Image{}, err
@@ -187,7 +186,7 @@ func imageOf(root string, set *pinsv0.PinSet, reg *registryv0.LibraryRegistry, p
 	return image, nil
 }
 
-func jarOf(root string, set *pinsv0.PinSet, name string, platform pinsv0.Platform) (string, error) {
+func jarOf(root string, set *pins.Set, name string, platform pins.Platform) (string, error) {
 	pin, err := pins.Find(set, name)
 	if err != nil {
 		return "", err
@@ -196,7 +195,7 @@ func jarOf(root string, set *pinsv0.PinSet, name string, platform pinsv0.Platfor
 	if err != nil {
 		return "", err
 	}
-	file, err := layout.ArtefactFileName(a.GetUrl())
+	file, err := layout.ArtefactFileName(a.URL)
 	if err != nil {
 		return "", fmt.Errorf("pin %q: %w", name, err)
 	}

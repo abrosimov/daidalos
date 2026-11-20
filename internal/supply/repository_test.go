@@ -11,15 +11,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 )
 
 var repositoryRoot = filepath.Join("..", "..")
 
-func repositoryPins(t *testing.T) *pinsv0.PinSet {
+func repositoryPins(t *testing.T) *pins.Set {
 	t.Helper()
-	set, err := pins.Load(filepath.Join(repositoryRoot, "toolchain", "pins.txtpb"))
+	set, err := pins.Load(filepath.Join(repositoryRoot, pins.FileName))
 	require.NoError(t, err)
 	return set
 }
@@ -29,20 +28,20 @@ func TestEveryPinAndComponentNamesALicenceTextAndEveryKeptTextIsNamed(t *testing
 	kept := filepath.Join(repositoryRoot, "toolchain", "licences")
 
 	named := map[string]bool{}
-	check := func(what string, texts []*pinsv0.LicenceText, licence string) {
+	check := func(what string, texts []pins.LicenceText, licence string) {
 		require.NotEmpty(t, texts, "%s names no licence text", what)
 		require.NotEmpty(t, licence, "%s names no licence", what)
 		for _, lt := range texts {
-			if f := lt.GetRepositoryFile(); f != "" {
+			if f := lt.RepositoryFile; f != "" {
 				require.FileExists(t, filepath.Join(kept, filepath.FromSlash(f)), what)
 				named[f] = true
 			}
 		}
 	}
-	for _, pin := range set.GetPin() {
-		check("pin "+pin.GetName(), pin.GetLicenceText(), pin.GetLicence())
-		for _, c := range pin.GetComponent() {
-			check("component "+pin.GetName()+"/"+c.GetName(), c.GetLicenceText(), c.GetLicence())
+	for _, pin := range set.Pins {
+		check("pin "+pin.Name, pin.LicenceTexts, pin.Licence)
+		for _, c := range pin.Components {
+			check("component "+pin.Name+"/"+c.Name, c.LicenceTexts, c.Licence)
 		}
 	}
 
@@ -66,8 +65,8 @@ func TestTheTlapmPinNamesEveryBundledPartTheLicenceDirectoryMustCover(t *testing
 	require.NoError(t, err)
 
 	var components []string
-	for _, c := range tlapm.GetComponent() {
-		components = append(components, c.GetName())
+	for _, c := range tlapm.Components {
+		components = append(components, c.Name)
 	}
 	for _, part := range []string{"isabelle", "polyml", "gmp", "z3", "zenon", "ls4"} {
 		require.Contains(t, components, part)
@@ -102,7 +101,7 @@ var stageName = regexp.MustCompile(`(?i)^FROM .* AS (\S+)$`)
 // ariadne-kadmou[image-takes-external-bytes-from-the-pins|tests|kadmos://oikos/invariants/2026/10/INV-00008-every-external-artefact-matches-its-pinned-sha256.md#Statement]
 func TestEveryExternalArtefactOfTheImageComesThroughThePins(t *testing.T) {
 	set := repositoryPins(t)
-	for _, platform := range []pinsv0.Platform{pinsv0.Platform_PLATFORM_LINUX_AMD64, pinsv0.Platform_PLATFORM_LINUX_ARM64} {
+	for _, platform := range []pins.Platform{pins.LinuxAMD64, pins.LinuxARM64} {
 		_, err := pins.BaseImageFor(set, platform)
 		require.NoError(t, err)
 	}

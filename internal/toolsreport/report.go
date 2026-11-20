@@ -14,14 +14,13 @@ import (
 	"github.com/abrosimov/daidalos/internal/execution"
 	"github.com/abrosimov/daidalos/internal/jsonform"
 	"github.com/abrosimov/daidalos/internal/layout"
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	registryv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/registry/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/registry"
 )
 
-func Load(root string, platform pinsv0.Platform, imageVersion string) (*toolsv0.ToolsReport, error) {
+func Load(root string, platform pins.Platform, imageVersion string) (*toolsv0.ToolsReport, error) {
 	set, err := pins.Load(filepath.Join(root, layout.PinsFile))
 	if err != nil {
 		return nil, err
@@ -33,9 +32,9 @@ func Load(root string, platform pinsv0.Platform, imageVersion string) (*toolsv0.
 	return build(root, set, reg, platform, imageVersion)
 }
 
-func build(root string, set *pinsv0.PinSet, reg *registryv0.LibraryRegistry, platform pinsv0.Platform, imageVersion string) (*toolsv0.ToolsReport, error) {
-	report := &toolsv0.ToolsReport{ImageVersion: imageVersion, Platform: platform}
-	for _, pin := range set.GetPin() {
+func build(root string, set *pins.Set, reg *registryv0.LibraryRegistry, platform pins.Platform, imageVersion string) (*toolsv0.ToolsReport, error) {
+	report := &toolsv0.ToolsReport{ImageVersion: imageVersion, Platform: toolsv0.Platform(platform)}
+	for _, pin := range set.Pins {
 		tool, err := toolEntry(pin, platform)
 		if err != nil {
 			return nil, fmt.Errorf("reporting the tools: %w", err)
@@ -49,8 +48,8 @@ func build(root string, set *pinsv0.PinSet, reg *registryv0.LibraryRegistry, pla
 		}
 		report.Library = append(report.Library, &toolsv0.LibraryEntry{
 			Name:        lib.GetName(),
-			Pin:         pin.GetName(),
-			Version:     pin.GetVersion(),
+			Pin:         pin.Name,
+			Version:     pin.Version,
 			ModuleCount: uint32(len(lib.GetModule())),
 		})
 	}
@@ -71,22 +70,51 @@ func build(root string, set *pinsv0.PinSet, reg *registryv0.LibraryRegistry, pla
 	return report, nil
 }
 
-func toolEntry(pin *pinsv0.Pin, platform pinsv0.Platform) (*toolsv0.ToolEntry, error) {
+func toolEntry(pin *pins.Pin, platform pins.Platform) (*toolsv0.ToolEntry, error) {
 	a, err := pins.ArtefactFor(pin, platform)
 	if err != nil {
 		return nil, err
 	}
-	if a.GetSha256() == "" {
-		return nil, fmt.Errorf("pin %q has no sha256 for %s", pin.GetName(), pins.PlatformName(platform))
+	if a.SHA256 == "" {
+		return nil, fmt.Errorf("pin %q has no sha256 for %s", pin.Name, pins.PlatformName(platform))
 	}
-	return &toolsv0.ToolEntry{
-		Name:      pin.GetName(),
-		Version:   pin.GetVersion(),
-		Build:     pin.GetBuild(),
-		Sha256:    a.GetSha256(),
-		Banner:    pin.GetBanner(),
-		Component: pin.GetComponent(),
-	}, nil
+	entry := &toolsv0.ToolEntry{
+		Name:    pin.Name,
+		Version: pin.Version,
+		Build: &toolsv0.BuildIdentity{
+			Repository: pin.Build.Repository,
+			BuildId:    pin.Build.BuildID,
+			Commit:     pin.Build.Commit,
+			MovingTag:  pin.Build.MovingTag,
+			PinnedOn:   pin.Build.PinnedOn,
+		},
+		Sha256: a.SHA256,
+		Banner: pin.Banner,
+	}
+	for _, c := range pin.Components {
+		entry.Component = append(entry.Component, &toolsv0.Component{
+			Name:        c.Name,
+			Version:     c.Version,
+			Path:        c.Path,
+			Sha256:      c.SHA256,
+			Commit:      c.Commit,
+			Licence:     c.Licence,
+			LicenceText: licenceTexts(c.LicenceTexts),
+		})
+	}
+	return entry, nil
+}
+
+func licenceTexts(texts []pins.LicenceText) []*toolsv0.LicenceText {
+	var out []*toolsv0.LicenceText
+	for _, lt := range texts {
+		if lt.Path != "" {
+			out = append(out, &toolsv0.LicenceText{Source: &toolsv0.LicenceText_Path{Path: lt.Path}})
+			continue
+		}
+		out = append(out, &toolsv0.LicenceText{Source: &toolsv0.LicenceText_RepositoryFile{RepositoryFile: lt.RepositoryFile}})
+	}
+	return out
 }
 
 func verifierDefaults(d execution.VerifierDefaults) (*toolsv0.VerifierDefaults, error) {

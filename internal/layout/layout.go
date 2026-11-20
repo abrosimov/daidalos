@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	registryv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/registry/v0"
+	"github.com/abrosimov/daidalos/internal/pins"
 )
 
 const (
@@ -16,7 +17,7 @@ const (
 	// directory its archive unpacks to, so that paths to it carry no version.
 	HomeLink = "home"
 
-	PinsFile             = "pins.txtpb"
+	PinsFile             = pins.FileName
 	RegistryFile         = "registry.txtpb"
 	ApalacheEmptyConfig  = "apalache-empty-config.json"
 	libraryPathDirectory = "library-path"

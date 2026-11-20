@@ -10,7 +10,7 @@ import (
 
 	"github.com/abrosimov/daidalos/internal/jsonform"
 	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
+	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/smokeresults"
 )
@@ -30,11 +30,11 @@ func comparePlatforms(amd64, arm64 []byte) (smokeresults.PlatformComparison, err
 		ARM64RecordSHA256: fmt.Sprintf("%x", sha256.Sum256(arm64)),
 		Differences:       []string{},
 	}
-	a, err := withoutPlatform(amd64, pinsv0.Platform_PLATFORM_LINUX_AMD64)
+	a, err := withoutPlatform(amd64, toolsv0.Platform_PLATFORM_LINUX_AMD64)
 	if err != nil {
 		return c, fmt.Errorf("the linux/amd64 record: %w", err)
 	}
-	b, err := withoutPlatform(arm64, pinsv0.Platform_PLATFORM_LINUX_ARM64)
+	b, err := withoutPlatform(arm64, toolsv0.Platform_PLATFORM_LINUX_ARM64)
 	if err != nil {
 		return c, fmt.Errorf("the linux/arm64 record: %w", err)
 	}
@@ -46,13 +46,13 @@ func comparePlatforms(amd64, arm64 []byte) (smokeresults.PlatformComparison, err
 // withoutPlatform is the record laid out again with its platform field
 // cleared, after checking that it names the platform and that its bytes are
 // the stable layout of what it holds.
-func withoutPlatform(data []byte, platform pinsv0.Platform) ([]byte, error) {
+func withoutPlatform(data []byte, platform toolsv0.Platform) ([]byte, error) {
 	var r evidencev0.RunRecord
 	if err := protojson.Unmarshal(data, &r); err != nil {
 		return nil, fmt.Errorf("reading it as a daidalos.evidence.v0.RunRecord: %w", err)
 	}
 	if r.GetPlatform() != platform {
-		return nil, fmt.Errorf("it is the record of %s, not of %s", pins.PlatformName(r.GetPlatform()), pins.PlatformName(platform))
+		return nil, fmt.Errorf("it is the record of %s, not of %s", pins.PlatformName(pins.Platform(r.GetPlatform())), pins.PlatformName(pins.Platform(platform)))
 	}
 	stable, err := jsonform.Stable(&r)
 	if err != nil {
@@ -61,7 +61,7 @@ func withoutPlatform(data []byte, platform pinsv0.Platform) ([]byte, error) {
 	if !bytes.Equal(stable, data) {
 		return nil, fmt.Errorf("it is not in the stable layout the judge writes, so its bytes cannot be compared")
 	}
-	r.Platform = pinsv0.Platform_PLATFORM_UNSPECIFIED
+	r.Platform = toolsv0.Platform_PLATFORM_UNSPECIFIED
 	return jsonform.Stable(&r)
 }
 

@@ -13,10 +13,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/encoding/prototext"
-	"google.golang.org/protobuf/proto"
 
 	"github.com/abrosimov/daidalos/internal/layout"
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	registryv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/registry/v0"
 )
 
@@ -74,8 +72,12 @@ func unpackedPin(t *testing.T, root, pin, top string) {
 	require.NoError(t, os.Symlink(top, filepath.Join(root, pin, layout.HomeLink)))
 }
 
-func amd64Artefact(url string, digest string) []*pinsv0.Artefact {
-	return []*pinsv0.Artefact{{Platform: pinsv0.Platform_PLATFORM_LINUX_AMD64, Url: url, Sha256: digest}}
+// amd64Artefact is the pins.env lines of the linux/amd64 artefact of the pin
+// whose keys start with prefix.
+func amd64Artefact(prefix, url, digest string) string {
+	return prefix + "_URL_linux_amd64=" + url + "\n" +
+		prefix + "_SHA256_linux_amd64=" + digest + "\n" +
+		prefix + "_ORIGIN_linux_amd64=release\n"
 }
 
 // fakeImage lays out the five pins as the image does, with the test binary in
@@ -97,28 +99,26 @@ func fakeImage(t *testing.T) string {
 	writeFile(t, filepath.Join(root, "tlapm", "tlapm", "lib", "z3"), z3)
 
 	const digest = "0000000000000000000000000000000000000000000000000000000000000000"
-	set := &pinsv0.PinSet{Pin: []*pinsv0.Pin{
-		{Name: "tla2tools", Artefact: amd64Artefact("https://example.org/tla2tools.jar", sha(tla2tools))},
-		{Name: "apalache", Artefact: amd64Artefact("https://example.org/apalache-0.62.4.tgz", digest)},
-		{Name: "tlapm", Artefact: amd64Artefact("https://example.org/tlapm.tar.gz", digest),
-			Component: []*pinsv0.Component{
-				{Name: "z3", Path: "tlapm/lib/z3", Sha256: sha(z3)},
-				{Name: "isabelle", Path: "tlapm/lib/Isabelle"},
-			}},
-		{Name: "community-modules", Artefact: amd64Artefact("https://example.org/CommunityModules-deps.jar", sha(communityModules))},
-		{Name: "jdk", Artefact: amd64Artefact("https://example.org/jdk.tar.gz", digest)},
-	}}
+	set := "PINS=tla2tools apalache tlapm community-modules jdk\n" +
+		amd64Artefact("TLA2TOOLS", "https://example.org/tla2tools.jar", sha(tla2tools)) +
+		amd64Artefact("APALACHE", "https://example.org/apalache-0.62.4.tgz", digest) +
+		amd64Artefact("TLAPM", "https://example.org/tlapm.tar.gz", digest) +
+		"TLAPM_COMPONENTS=z3 isabelle\n" +
+		"TLAPM_COMPONENT_Z3_PATH=tlapm/lib/z3\n" +
+		"TLAPM_COMPONENT_Z3_SHA256=" + sha(z3) + "\n" +
+		"TLAPM_COMPONENT_ISABELLE_PATH=tlapm/lib/Isabelle\n" +
+		amd64Artefact("COMMUNITY_MODULES", "https://example.org/CommunityModules-deps.jar", sha(communityModules)) +
+		amd64Artefact("JDK", "https://example.org/jdk.tar.gz", digest)
 	reg := &registryv0.LibraryRegistry{Library: []*registryv0.Library{
 		{Name: "standard-modules", Implicit: true, Pin: "tla2tools", Location: "tla2tools.jar!/tla2sany/StandardModules",
 			Module: []*registryv0.Module{{Name: "Naturals", Tool: []registryv0.Tool{registryv0.Tool_TOOL_SANY, registryv0.Tool_TOOL_TLC}}}},
 		{Name: "community-modules", Pin: "community-modules", Location: "CommunityModules-deps.jar!/",
 			Module: []*registryv0.Module{{Name: "SequencesExt", Tool: []registryv0.Tool{registryv0.Tool_TOOL_TLC}}}},
 	}}
-	for name, msg := range map[string]proto.Message{layout.PinsFile: set, layout.RegistryFile: reg} {
-		text, err := prototext.Marshal(msg)
-		require.NoError(t, err)
-		writeFile(t, filepath.Join(root, name), text)
-	}
+	writeFile(t, filepath.Join(root, layout.PinsFile), []byte(set))
+	text, err := prototext.Marshal(reg)
+	require.NoError(t, err)
+	writeFile(t, filepath.Join(root, layout.RegistryFile), text)
 	return root
 }
 

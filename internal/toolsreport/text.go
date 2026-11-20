@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/abrosimov/daidalos/internal/execution"
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 )
@@ -18,7 +17,7 @@ func WriteText(w io.Writer, report *toolsv0.ToolsReport) error {
 	t := &textWriter{w: bufio.NewWriter(w)}
 	t.line("Image")
 	t.field(2, "version", report.GetImageVersion())
-	t.field(2, "platform", pins.PlatformName(report.GetPlatform()))
+	t.field(2, "platform", pins.PlatformName(pins.Platform(report.GetPlatform())))
 
 	t.line("")
 	t.line("Tools")
@@ -76,7 +75,7 @@ func (t *textWriter) field(indent int, name, value string) {
 	t.line(fmt.Sprintf("%s%-11s%s", strings.Repeat(" ", indent), name, value))
 }
 
-func (t *textWriter) build(b *pinsv0.BuildIdentity) {
+func (t *textWriter) build(b *toolsv0.BuildIdentity) {
 	t.field(4, "build", b.GetBuildId())
 	t.field(4, "commit", b.GetCommit())
 	t.field(4, "repository", b.GetRepository())

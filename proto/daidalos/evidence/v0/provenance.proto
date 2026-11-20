@@ -9,7 +9,7 @@ syntax = "proto3";
 
 package daidalos.evidence.v0;
 
-import "daidalos/pins/v0/pins.proto";
+import "daidalos/tools/v0/toolchain.proto";
 
 option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0;evidencev0";
 
@@ -31,7 +31,7 @@ message Provenance {
   // The image's version, as its tools report states it.
   string image_version = 7;
   // The platform the image ran on.
-  daidalos.pins.v0.Platform platform = 8;
+  daidalos.tools.v0.Platform platform = 8;
 }
 
 // One source file and its digest.

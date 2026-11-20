@@ -10,7 +10,7 @@ import (
 	"net/http"
 	"os"
 
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
+	"github.com/abrosimov/daidalos/internal/pins"
 )
 
 type source struct {
@@ -25,13 +25,13 @@ func (s source) String() string {
 // readOrder follows D-023 and D-030: upstream, then the mirror, for an
 // immutable release; the mirror for a build under a moving tag, whose
 // upstream bytes do not stay; upstream alone while the pin names no mirror.
-func readOrder(pin *pinsv0.Pin, a *pinsv0.Artefact) []source {
-	upstream := source{kind: "upstream", url: a.GetUrl()}
-	if a.GetMirrorUrl() == "" {
+func readOrder(pin *pins.Pin, a pins.Artefact) []source {
+	upstream := source{kind: "upstream", url: a.URL}
+	if a.MirrorURL == "" {
 		return []source{upstream}
 	}
-	mirror := source{kind: "mirror", url: a.GetMirrorUrl()}
-	if pin.GetBuild().GetMovingTag() != "" {
+	mirror := source{kind: "mirror", url: a.MirrorURL}
+	if pin.Build.MovingTag != "" {
 		return []source{mirror, upstream}
 	}
 	return []source{upstream, mirror}

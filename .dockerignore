@@ -3,6 +3,7 @@
 !go.sum
 !buf.yaml
 !buf.gen.yaml
+!pins.env
 !proto/
 !cmd/
 !internal/

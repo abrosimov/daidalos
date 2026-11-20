@@ -10,14 +10,13 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/abrosimov/daidalos/internal/layout"
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 )
 
 const testRelease = "https://github.com/abrosimov/daidalos/releases/download/mirror-test/"
 
-func (u *upstream) artefactFor(platform pinsv0.Platform, file, sha string) *pinsv0.Artefact {
-	return &pinsv0.Artefact{Platform: platform, Url: u.srv.URL + "/releases/" + file, MirrorUrl: testRelease + file, Sha256: sha}
+func (u *upstream) artefactFor(platform pins.Platform, file, sha string) pins.Artefact {
+	return pins.Artefact{Platform: platform, URL: u.srv.URL + "/releases/" + file, MirrorURL: testRelease + file, SHA256: sha}
 }
 
 func (u *upstream) preparer(t *testing.T) (MirrorPreparer, *bytes.Buffer) {
@@ -26,14 +25,14 @@ func (u *upstream) preparer(t *testing.T) (MirrorPreparer, *bytes.Buffer) {
 	return MirrorPreparer{Client: u.srv.Client(), Dest: filepath.Join(t.TempDir(), "mirror"), Log: &log}, &log
 }
 
-func twoPlatformSet(up *upstream, amd64Tool, arm64Tool []byte) *pinsv0.PinSet {
-	amd, arm := pinsv0.Platform_PLATFORM_LINUX_AMD64, pinsv0.Platform_PLATFORM_LINUX_ARM64
-	return &pinsv0.PinSet{Pin: []*pinsv0.Pin{
-		{Name: "a", Version: "1.0", Artefact: []*pinsv0.Artefact{
+func twoPlatformSet(up *upstream, amd64Tool, arm64Tool []byte) *pins.Set {
+	amd, arm := pins.LinuxAMD64, pins.LinuxARM64
+	return &pins.Set{Pins: []*pins.Pin{
+		{Name: "a", Version: "1.0", Artefacts: []pins.Artefact{
 			up.artefactFor(amd, "a.jar", sum(jar)),
 			up.artefactFor(arm, "a.jar", sum(jar)),
 		}},
-		{Name: "tool", Version: "2.0", Artefact: []*pinsv0.Artefact{
+		{Name: "tool", Version: "2.0", Artefacts: []pins.Artefact{
 			up.artefactFor(amd, "tool-amd64.tgz", sum(amd64Tool)),
 			up.artefactFor(arm, "tool-arm64.tgz", sum(arm64Tool)),
 		}},
@@ -138,8 +137,8 @@ func TestPrepareMirrorRefusesPinsThatNameNoUsableMirrorBeforeAnyDownload(t *test
 		t.Run(tt.name, func(t *testing.T) {
 			up := serve(t, map[string][]byte{"/releases/a.jar": jar})
 			p, _ := up.preparer(t)
-			set := &pinsv0.PinSet{Pin: []*pinsv0.Pin{{Name: "a", Artefact: []*pinsv0.Artefact{{
-				Platform: pinsv0.Platform_PLATFORM_LINUX_AMD64, Url: up.srv.URL + "/releases/" + tt.file, MirrorUrl: tt.mirror, Sha256: sum(jar),
+			set := &pins.Set{Pins: []*pins.Pin{{Name: "a", Artefacts: []pins.Artefact{{
+				Platform: pins.LinuxAMD64, URL: up.srv.URL + "/releases/" + tt.file, MirrorURL: tt.mirror, SHA256: sum(jar),
 			}}}}}
 
 			_, err := p.Prepare(context.Background(), set)
@@ -153,8 +152,8 @@ func TestPrepareMirrorRefusesPinsThatNameNoUsableMirrorBeforeAnyDownload(t *test
 func TestPrepareMirrorRefusesTwoArtefactsWithOneFileNameAndDifferentBytes(t *testing.T) {
 	up := serve(t, map[string][]byte{})
 	p, _ := up.preparer(t)
-	amd, arm := pinsv0.Platform_PLATFORM_LINUX_AMD64, pinsv0.Platform_PLATFORM_LINUX_ARM64
-	set := &pinsv0.PinSet{Pin: []*pinsv0.Pin{{Name: "tool", Artefact: []*pinsv0.Artefact{
+	amd, arm := pins.LinuxAMD64, pins.LinuxARM64
+	set := &pins.Set{Pins: []*pins.Pin{{Name: "tool", Artefacts: []pins.Artefact{
 		up.artefactFor(amd, "tool.tgz", sum([]byte("amd64"))),
 		up.artefactFor(arm, "tool.tgz", sum([]byte("arm64"))),
 	}}}}
@@ -175,7 +174,7 @@ func TestUploadCommandNamesTheReleaseAndQuotesThePaths(t *testing.T) {
 }
 
 func TestTheRepositoryPinsMirrorEveryArtefactToOneReleaseUnderItsUpstreamFileName(t *testing.T) {
-	set, err := pins.Load(filepath.Join("..", "..", "toolchain", "pins.txtpb"))
+	set, err := pins.Load(filepath.Join("..", "..", pins.FileName))
 	require.NoError(t, err)
 
 	files, err := mirrorFiles(set)
@@ -185,11 +184,11 @@ func TestTheRepositoryPinsMirrorEveryArtefactToOneReleaseUnderItsUpstreamFileNam
 	require.Len(t, releases, 1)
 	require.Equal(t, "abrosimov/daidalos", releases[0].Repository)
 	require.Equal(t, "mirror-2026-11-20", releases[0].Tag)
-	for _, pin := range set.GetPin() {
-		for _, a := range pin.GetArtefact() {
-			name, err := layout.ArtefactFileName(a.GetUrl())
+	for _, pin := range set.Pins {
+		for _, a := range pin.Artefacts {
+			name, err := layout.ArtefactFileName(a.URL)
 			require.NoError(t, err)
-			require.Equal(t, "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/"+name, a.GetMirrorUrl(), pin.GetName())
+			require.Equal(t, "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/"+name, a.MirrorURL, pin.Name)
 		}
 	}
 }
