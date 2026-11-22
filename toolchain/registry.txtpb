@@ -26,7 +26,7 @@ library {
   name: "standard-modules"
   implicit: true
   pin: "tla2tools"
-  pin_build_id: "2026.11.15.002146"
+  pin_build_id: "2026.11.19.180144"
   location: "tla2tools.jar!/tla2sany/StandardModules"
   module { name: "Bags" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
   module { name: "FiniteSets" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
@@ -132,7 +132,7 @@ library {
   name: "tlaps"
   implicit: false
   pin: "tlapm"
-  pin_build_id: "43825070744"
+  pin_build_id: "44365053958"
   location: "tlapm/lib/tlapm/stdlib"
   module { name: "BagsTheorems" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
   module { name: "BagsTheorems_proofs" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }

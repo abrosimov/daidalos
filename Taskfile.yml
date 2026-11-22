@@ -47,7 +47,7 @@ tasks:
     cmds:
       # supply build-args prints shell-quoted words, which eval splits as written.
       - |
-        args="$(go run ./cmd/supply build-args --pins toolchain/pins.txtpb --platform {{.PLATFORM}} {{if .VERSION}}--version {{.VERSION}} {{end}}--revision "$(git rev-parse HEAD)")"
+        args="$(go run ./cmd/supply build-args --pins toolchain/pins.txtpb --platform {{.PLATFORM}} {{if .VERSION}}--version {{.VERSION}} {{end}}--revision "$(git rev-parse HEAD)" --created "$(git show -s --format=%cI HEAD)")"
         eval "docker buildx build --platform {{.PLATFORM}} --progress plain --load $args --tag {{.IMAGE}} ."
 
   image:test:

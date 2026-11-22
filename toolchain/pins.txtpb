@@ -29,35 +29,35 @@
 # have moved is refreshed to what upstream serves at the time of pinning (D-052).
 
 # SANY, TLC and the PlusCal translator. Rolling build of tlaplus/tlaplus master:
-# CalVer tag 2026.11.15.002146 points at the commit below, and the jar under
-# v1.8.0 and rolling carried this digest on 2026-11-15.
+# CalVer tag 2026.11.19.180144 points at the commit below, and the jar under
+# v1.8.0 and rolling carried this digest on 2026-11-20.
 pin {
   name: "tla2tools"
-  version: "2026.11.15.002146"
+  version: "2026.11.19.180144"
   build {
     repository: "https://github.com/tlaplus/tlaplus"
-    build_id: "2026.11.15.002146"
+    build_id: "2026.11.19.180144"
     commit: "bc1b506bdcad80bb518bf3776a9161c34ff0fc4c"
     moving_tag: "v1.8.0"
-    pinned_on: "2026-11-15"
+    pinned_on: "2026-11-20"
   }
   artefact {
     platform: PLATFORM_LINUX_AMD64
     url: "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar"
     mirror_url: "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/tla2tools.jar"
-    sha256: "7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f"
+    sha256: "fdffef247f563ef6edbfd44958d2a82db79e7564e07cb673262d896353fa6713"
     origin: ORIGIN_RELEASE
   }
   artefact {
     platform: PLATFORM_LINUX_ARM64
     url: "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar"
     mirror_url: "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/tla2tools.jar"
-    sha256: "7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f"
+    sha256: "fdffef247f563ef6edbfd44958d2a82db79e7564e07cb673262d896353fa6713"
     origin: ORIGIN_RELEASE
   }
   # TLC has no version option; its first line on every start is this banner
   # (`java -cp tla2tools.jar tlc2.TLC -version`). SANY has no banner.
-  banner: "TLC2 Version 2026.11.15.002146 (rev: bc1b506)"
+  banner: "TLC2 Version 2026.11.19.180144 (rev: bc1b506)"
   licence: "MIT"
   # License.txt is the tools' own MIT licence; the others are those of the
   # libraries the jar bundles (an EPL-2.0 text, Apache Commons Math, JLine).
@@ -115,29 +115,29 @@ pin {
 
 # TLAPS. Rolling pre-release of tlaplus/tlapm main, taken from upstream until
 # the owner's fork has its release (D-052). Upstream names the build only by the
-# run of its rolling-prerelease workflow: run 43825070744 built the commit below
-# and uploaded this archive on 2026-11-16; the tlapm binary in it embeds the
-# short hash bf665f4. Refreshed on 2026-11-17 from the build of 2026-11-10,
+# run of its rolling-prerelease workflow: run 44365053958 built the commit below
+# and uploaded this archive on 2026-11-18; the tlapm binary in it embeds the
+# short hash 9a52faf. Refreshed on 2026-11-20 from the build of 2026-11-16,
 # whose bytes upstream no longer served (D-052).
 pin {
   name: "tlapm"
   version: "1.6.0-pre"
   build {
     repository: "https://github.com/tlaplus/tlapm"
-    build_id: "43825070744"
-    commit: "bf665f4d162c1ae5010ca878578cd50a810ec205"
+    build_id: "44365053958"
+    commit: "9a52fafb00245ace0877ec8d91c4a09a7caa8061"
     moving_tag: "1.6.0-pre"
-    pinned_on: "2026-11-17"
+    pinned_on: "2026-11-20"
   }
   artefact {
     platform: PLATFORM_LINUX_AMD64
     url: "https://github.com/tlaplus/tlapm/releases/download/1.6.0-pre/tlapm-1.6.0-pre-x86_64-linux-gnu.tar.gz"
     mirror_url: "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/tlapm-1.6.0-pre-x86_64-linux-gnu.tar.gz"
-    sha256: "1fcb037a300929d4bed8539511f65073fc19762abd9cea5260fe91d0f2d617df"
+    sha256: "d9c06a04eb6b1b4192d3e22d5378143d09c9801414b9ad7ff6e918d34093c1f0"
     origin: ORIGIN_RELEASE
   }
   # `tlapm --version`: the short hash of the source commit.
-  banner: "bf665f4"
+  banner: "9a52faf"
   # The back ends and the jars the archive bundles. Versions are those
   # tlapm's deps/ build files name at the commit above, confirmed in the bytes
   # where they carry one; digests are of the files in the archive.
@@ -215,7 +215,7 @@ pin {
     name: "zenon"
     version: "0.8.4"
     path: "tlapm/lib/tlapm/backends/bin/zenon"
-    sha256: "2aa214cb532c9e1b834ad9152ab33fcd6ff54614f1a6543893ff97655ff43096"
+    sha256: "3673300ace809a4d5b57a4027ffa7dbe29a67d86d121bd738e86ff4739605791"
     licence: "BSD-3-Clause"
     licence_text {
       repository_file: "tlapm/zenon/LICENSE"
@@ -227,7 +227,7 @@ pin {
     name: "ls4"
     version: "1.0"
     path: "tlapm/lib/tlapm/backends/bin/ls4"
-    sha256: "77c2ef25a03645f0a1b8f2286dc3fe9dc7ad777134086898803e12e0046e0f6c"
+    sha256: "7f9d2f543a419eec6dcc4fe34d36eac9174c214e91d9415285f571e8a6fa1f47"
     licence: "MIT"
     licence_text {
       repository_file: "tlapm/ls4/LICENSE"
@@ -241,7 +241,7 @@ pin {
     name: "ptl_to_trp"
     version: ""
     path: "tlapm/lib/tlapm/backends/bin/ptl_to_trp"
-    sha256: "fbcb8a422ed4a8d25f07700de7986c9b2748ff8812e4fafb6749232f0e49ba78"
+    sha256: "f1b3ee27e5330a999c3d9122083df875839b4d31972e977862422ead4b23063c"
     licence: "BSD-2-Clause"
     licence_text {
       path: "home/doc/tlapm/LICENSE"
@@ -250,8 +250,8 @@ pin {
       repository_file: "tlapm/ptl_to_trp/README"
     }
   }
-  # tlapm's own copy of the TLA+ tools; in this build, the same bytes as the
-  # tla2tools pin above.
+  # tlapm's own copy of the TLA+ tools: the tla2tools build of 2026-11-15, the
+  # same commit as the tla2tools pin above in an earlier build.
   component {
     name: "tla2tools"
     version: "2.0 2026-11-15"
@@ -360,21 +360,22 @@ pin {
   }
 }
 
-# The base image: Ubuntu 24.04, which tlapm's release is built on and which
-# ships the bash apalache-mc needs and the ps tlapm runs at start-up (D-054).
-# The digests are the platform manifests of the index the recipe pinned before
-# this file held the base, as `docker buildx imagetools inspect` listed them.
+# The base image: Ubuntu 26.04, whose glibc the tlapm release needs (its build
+# of 9a52faf requires GLIBC_2.42), and which ships the bash apalache-mc needs
+# and the ps tlapm runs at start-up (D-054).
+# The digests are the platform manifests of the index, as
+# `docker buildx imagetools inspect ubuntu:26.04` listed them on 2026-11-20.
 # The base is pulled by Docker, not installed by supply.
 base_image {
-  name: "ubuntu:24.04"
-  index_digest: "sha256:73b999393d07f2bf65a40373778a44dc9a6d54ad7718d29247d8ff9413c4d6a8"
+  name: "ubuntu:26.04"
+  index_digest: "sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db"
   manifest {
     platform: PLATFORM_LINUX_AMD64
-    digest: "sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec"
+    digest: "sha256:0d5255be560e2d2ddcfbfda88549e9e815ef29e7cd7fc62183d5709e6e2963c6"
   }
   manifest {
     platform: PLATFORM_LINUX_ARM64
-    digest: "sha256:c92376659a7f14cc1f51615d73c9f4b7d8e18d59f370e02b4ed683ab4485c66c"
+    digest: "sha256:7e7957462d7b6db141de67623f46135d82a6bc131bc2ff369aedfccfa91c0a1b"
   }
-  pinned_on: "2026-11-17"
+  pinned_on: "2026-11-20"
 }
