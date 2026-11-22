@@ -10,7 +10,6 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/encoding/protojson"
 
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/toolsreport"
 )
@@ -35,7 +34,7 @@ func TestBothPlatformImagesReportTheSameToolVersions(t *testing.T) {
 	amd64Report := toolsReportOf(t, image(), platform)
 	arm64Report := toolsReportOf(t, arm64, "linux/arm64")
 
-	require.Equal(t, pinsv0.Platform_PLATFORM_LINUX_AMD64, amd64Report.GetPlatform())
-	require.Equal(t, pinsv0.Platform_PLATFORM_LINUX_ARM64, arm64Report.GetPlatform())
+	require.Equal(t, toolsv0.Platform_PLATFORM_LINUX_AMD64, amd64Report.GetPlatform())
+	require.Equal(t, toolsv0.Platform_PLATFORM_LINUX_ARM64, arm64Report.GetPlatform())
 	require.Empty(t, toolsreport.PlatformDifferences(amd64Report, arm64Report))
 }

@@ -13,7 +13,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
+	"github.com/abrosimov/daidalos/internal/pins"
 )
 
 func inImage(t *testing.T, script string) string {
@@ -26,15 +26,15 @@ func inImage(t *testing.T, script string) string {
 
 // textName is where the licence directory keeps a text: under its base name,
 // the member's for a jar member.
-func textName(lt *pinsv0.LicenceText) string {
-	if f := lt.GetRepositoryFile(); f != "" {
+func textName(lt pins.LicenceText) string {
+	if f := lt.RepositoryFile; f != "" {
 		return path.Base(f)
 	}
-	_, member, inJar := strings.Cut(lt.GetPath(), "!/")
+	_, member, inJar := strings.Cut(lt.Path, "!/")
 	if inJar {
 		return path.Base(member)
 	}
-	return path.Base(lt.GetPath())
+	return path.Base(lt.Path)
 }
 
 // ariadne-kadmou[licence-directory-lists-every-pin|tests|kadmos://oikos/requirements/2026/10/REQ-00028-anyone-can-pull-it.md]
@@ -47,13 +47,13 @@ func TestTheLicenceDirectoryHoldsTheTextsOfThisRepositoryAndOfEveryPinAndCompone
 
 	require.True(t, present("daidalos/LICENSE"), listing)
 	require.True(t, present("daidalos/NOTICE"), listing)
-	for _, pin := range committedPins(t).GetPin() {
-		for _, lt := range pin.GetLicenceText() {
-			require.True(t, present(pin.GetName()+"/"+textName(lt)), "%s: %v\n%s", pin.GetName(), lt, listing)
+	for _, pin := range committedPins(t).Pins {
+		for _, lt := range pin.LicenceTexts {
+			require.True(t, present(pin.Name+"/"+textName(lt)), "%s: %v\n%s", pin.Name, lt, listing)
 		}
-		for _, c := range pin.GetComponent() {
-			for _, lt := range c.GetLicenceText() {
-				require.True(t, present(pin.GetName()+"/"+c.GetName()+"/"+textName(lt)), "%s/%s: %v\n%s", pin.GetName(), c.GetName(), lt, listing)
+		for _, c := range pin.Components {
+			for _, lt := range c.LicenceTexts {
+				require.True(t, present(pin.Name+"/"+c.Name+"/"+textName(lt)), "%s/%s: %v\n%s", pin.Name, c.Name, lt, listing)
 			}
 		}
 	}

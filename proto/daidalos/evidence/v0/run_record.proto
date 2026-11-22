@@ -52,7 +52,7 @@ import "daidalos/evidence/v0/counterexample.proto";
 import "daidalos/evidence/v0/outcome.proto";
 import "daidalos/evidence/v0/provenance.proto";
 import "daidalos/model/v0/manifest.proto";
-import "daidalos/pins/v0/pins.proto";
+import "daidalos/tools/v0/toolchain.proto";
 
 option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0;evidencev0";
 
@@ -62,7 +62,7 @@ message RunRecord {
   string schema_version = 1;
   // The image's version, as its tools report states it.
   string image_version = 2;
-  daidalos.pins.v0.Platform platform = 3;
+  daidalos.tools.v0.Platform platform = 3;
   // Every tool the run started, once each, sorted by pin name.
   repeated ToolIdentity tool = 4;
   // The model's name and status. A run judges one model, so the status holds

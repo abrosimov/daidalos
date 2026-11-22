@@ -1,0 +1,351 @@
+{
+  "Pins": [
+    {
+      "Name": "tla2tools",
+      "Version": "2026.11.15.002146",
+      "Build": {
+        "Repository": "https://github.com/tlaplus/tlaplus",
+        "BuildID": "2026.11.15.002146",
+        "Commit": "bc1b506bdcad80bb518bf3776a9161c34ff0fc4c",
+        "MovingTag": "v1.8.0",
+        "PinnedOn": "2026-11-15"
+      },
+      "Artefacts": [
+        {
+          "Platform": 1,
+          "URL": "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar",
+          "MirrorURL": "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/tla2tools.jar",
+          "SHA256": "7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f",
+          "Origin": "release"
+        },
+        {
+          "Platform": 2,
+          "URL": "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar",
+          "MirrorURL": "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/tla2tools.jar",
+          "SHA256": "7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f",
+          "Origin": "release"
+        }
+      ],
+      "Banner": "TLC2 Version 2026.11.15.002146 (rev: bc1b506)",
+      "Components": null,
+      "Licence": "MIT",
+      "LicenceTexts": [
+        {
+          "Path": "tla2tools.jar!/License.txt",
+          "RepositoryFile": ""
+        },
+        {
+          "Path": "tla2tools.jar!/META-INF/LICENSE.md",
+          "RepositoryFile": ""
+        },
+        {
+          "Path": "tla2tools.jar!/CommonsMath-LICENSE.txt",
+          "RepositoryFile": ""
+        },
+        {
+          "Path": "tla2tools.jar!/CommonsMath-NOTICE.txt",
+          "RepositoryFile": ""
+        },
+        {
+          "Path": "tla2tools.jar!/jline-LICENSE.txt",
+          "RepositoryFile": ""
+        }
+      ]
+    },
+    {
+      "Name": "apalache",
+      "Version": "0.62.4",
+      "Build": {
+        "Repository": "https://github.com/apalache-mc/apalache",
+        "BuildID": "v0.62.4",
+        "Commit": "7954daf7563a69cce9d0b89c8542e40bf46f7c6e",
+        "MovingTag": "",
+        "PinnedOn": "2026-11-15"
+      },
+      "Artefacts": [
+        {
+          "Platform": 1,
+          "URL": "https://github.com/apalache-mc/apalache/releases/download/v0.62.4/apalache-0.62.4.tgz",
+          "MirrorURL": "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/apalache-0.62.4.tgz",
+          "SHA256": "b781b53bba32fac14ac2e02b0332e1dc2edc64cb7b850c0608d8142cc7aa2ef4",
+          "Origin": "release"
+        },
+        {
+          "Platform": 2,
+          "URL": "https://github.com/apalache-mc/apalache/releases/download/v0.62.4/apalache-0.62.4.tgz",
+          "MirrorURL": "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/apalache-0.62.4.tgz",
+          "SHA256": "b781b53bba32fac14ac2e02b0332e1dc2edc64cb7b850c0608d8142cc7aa2ef4",
+          "Origin": "release"
+        }
+      ],
+      "Banner": "0.62.4",
+      "Components": null,
+      "Licence": "Apache-2.0",
+      "LicenceTexts": [
+        {
+          "Path": "home/LICENSE",
+          "RepositoryFile": ""
+        }
+      ]
+    },
+    {
+      "Name": "tlapm",
+      "Version": "1.6.0-pre",
+      "Build": {
+        "Repository": "https://github.com/tlaplus/tlapm",
+        "BuildID": "43825070744",
+        "Commit": "bf665f4d162c1ae5010ca878578cd50a810ec205",
+        "MovingTag": "1.6.0-pre",
+        "PinnedOn": "2026-11-17"
+      },
+      "Artefacts": [
+        {
+          "Platform": 1,
+          "URL": "https://github.com/tlaplus/tlapm/releases/download/1.6.0-pre/tlapm-1.6.0-pre-x86_64-linux-gnu.tar.gz",
+          "MirrorURL": "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/tlapm-1.6.0-pre-x86_64-linux-gnu.tar.gz",
+          "SHA256": "1fcb037a300929d4bed8539511f65073fc19762abd9cea5260fe91d0f2d617df",
+          "Origin": "release"
+        }
+      ],
+      "Banner": "bf665f4",
+      "Components": [
+        {
+          "Name": "z3",
+          "Version": "4.8.9",
+          "Path": "tlapm/lib/tlapm/backends/bin/z3",
+          "SHA256": "4321b0c0db1574a1e90881d9e097f12b8753d0c3e78b21a0155c77005a631436",
+          "Commit": "",
+          "Licence": "MIT",
+          "LicenceTexts": [
+            {
+              "Path": "",
+              "RepositoryFile": "tlapm/z3/LICENSE.txt"
+            }
+          ]
+        },
+        {
+          "Name": "isabelle",
+          "Version": "Isabelle2025",
+          "Path": "tlapm/lib/tlapm/backends/Isabelle-install",
+          "SHA256": "",
+          "Commit": "",
+          "Licence": "BSD-3-Clause",
+          "LicenceTexts": [
+            {
+              "Path": "",
+              "RepositoryFile": "tlapm/isabelle/COPYRIGHT"
+            }
+          ]
+        },
+        {
+          "Name": "polyml",
+          "Version": "5.9.1",
+          "Path": "tlapm/lib/tlapm/backends/Isabelle-install/poly/poly",
+          "SHA256": "b64da72c014ea243e500bc881fa3050a997eb7a5e3e398961e56a54c064d3ff2",
+          "Commit": "90c0dbb2514e1498819da4c14bbeff62481e2149",
+          "Licence": "LGPL-2.1-only",
+          "LicenceTexts": [
+            {
+              "Path": "",
+              "RepositoryFile": "tlapm/polyml/COPYING"
+            }
+          ]
+        },
+        {
+          "Name": "gmp",
+          "Version": "6.1.2",
+          "Path": "tlapm/lib/tlapm/backends/Isabelle-install/poly/libgmp.so.10",
+          "SHA256": "0afb61ed94ddc86f27874cf86f2c93a782fef1890bc62e6f5f5bb9581e3c72ad",
+          "Commit": "",
+          "Licence": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+          "LicenceTexts": [
+            {
+              "Path": "",
+              "RepositoryFile": "tlapm/gmp/COPYING.LESSERv3"
+            },
+            {
+              "Path": "",
+              "RepositoryFile": "tlapm/gmp/COPYINGv2"
+            },
+            {
+              "Path": "",
+              "RepositoryFile": "tlapm/gmp/COPYINGv3"
+            }
+          ]
+        },
+        {
+          "Name": "zenon",
+          "Version": "0.8.4",
+          "Path": "tlapm/lib/tlapm/backends/bin/zenon",
+          "SHA256": "2aa214cb532c9e1b834ad9152ab33fcd6ff54614f1a6543893ff97655ff43096",
+          "Commit": "",
+          "Licence": "BSD-3-Clause",
+          "LicenceTexts": [
+            {
+              "Path": "",
+              "RepositoryFile": "tlapm/zenon/LICENSE"
+            }
+          ]
+        },
+        {
+          "Name": "ls4",
+          "Version": "1.0",
+          "Path": "tlapm/lib/tlapm/backends/bin/ls4",
+          "SHA256": "77c2ef25a03645f0a1b8f2286dc3fe9dc7ad777134086898803e12e0046e0f6c",
+          "Commit": "",
+          "Licence": "MIT",
+          "LicenceTexts": [
+            {
+              "Path": "",
+              "RepositoryFile": "tlapm/ls4/LICENSE"
+            }
+          ]
+        },
+        {
+          "Name": "ptl_to_trp",
+          "Version": "",
+          "Path": "tlapm/lib/tlapm/backends/bin/ptl_to_trp",
+          "SHA256": "fbcb8a422ed4a8d25f07700de7986c9b2748ff8812e4fafb6749232f0e49ba78",
+          "Commit": "",
+          "Licence": "BSD-2-Clause",
+          "LicenceTexts": [
+            {
+              "Path": "home/doc/tlapm/LICENSE",
+              "RepositoryFile": ""
+            },
+            {
+              "Path": "",
+              "RepositoryFile": "tlapm/ptl_to_trp/README"
+            }
+          ]
+        },
+        {
+          "Name": "tla2tools",
+          "Version": "2.0 2026-11-15",
+          "Path": "tlapm/lib/tlapm/backends/bin/tla2tools.jar",
+          "SHA256": "7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f",
+          "Commit": "bc1b506bdcad80bb518bf3776a9161c34ff0fc4c",
+          "Licence": "MIT",
+          "LicenceTexts": [
+            {
+              "Path": "tlapm/lib/tlapm/backends/bin/tla2tools.jar!/License.txt",
+              "RepositoryFile": ""
+            }
+          ]
+        },
+        {
+          "Name": "community-modules",
+          "Version": "",
+          "Path": "tlapm/lib/tlapm/stdlib/CommunityModules.jar",
+          "SHA256": "f9ceeef40e8fa7a7944329802256ecedc18c81658fb4e55768b093e0bc617e28",
+          "Commit": "",
+          "Licence": "MIT",
+          "LicenceTexts": [
+            {
+              "Path": "tlapm/lib/tlapm/stdlib/CommunityModules.jar!/LICENSE",
+              "RepositoryFile": ""
+            }
+          ]
+        }
+      ],
+      "Licence": "BSD-2-Clause",
+      "LicenceTexts": [
+        {
+          "Path": "home/doc/tlapm/LICENSE",
+          "RepositoryFile": ""
+        }
+      ]
+    },
+    {
+      "Name": "community-modules",
+      "Version": "202610262215",
+      "Build": {
+        "Repository": "https://github.com/tlaplus/CommunityModules",
+        "BuildID": "202610262215",
+        "Commit": "1805e9d5e1cef05d74806309fb87788e69b48f26",
+        "MovingTag": "",
+        "PinnedOn": "2026-11-15"
+      },
+      "Artefacts": [
+        {
+          "Platform": 1,
+          "URL": "https://github.com/tlaplus/CommunityModules/releases/download/202610262215/CommunityModules-deps.jar",
+          "MirrorURL": "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/CommunityModules-deps.jar",
+          "SHA256": "1c77d512e73ae9fde27103bee9115898fc9d62bea3a99313aeb5eb14c6284af6",
+          "Origin": "release"
+        },
+        {
+          "Platform": 2,
+          "URL": "https://github.com/tlaplus/CommunityModules/releases/download/202610262215/CommunityModules-deps.jar",
+          "MirrorURL": "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/CommunityModules-deps.jar",
+          "SHA256": "1c77d512e73ae9fde27103bee9115898fc9d62bea3a99313aeb5eb14c6284af6",
+          "Origin": "release"
+        }
+      ],
+      "Banner": "Created-By: 17.0.20.1+1 (Eclipse Adoptium)",
+      "Components": null,
+      "Licence": "MIT",
+      "LicenceTexts": [
+        {
+          "Path": "CommunityModules-deps.jar!/LICENSE",
+          "RepositoryFile": ""
+        }
+      ]
+    },
+    {
+      "Name": "jdk",
+      "Version": "25.0.5+8",
+      "Build": {
+        "Repository": "https://github.com/adoptium/temurin25-binaries",
+        "BuildID": "jdk-25.0.5+8",
+        "Commit": "",
+        "MovingTag": "",
+        "PinnedOn": "2026-11-15"
+      },
+      "Artefacts": [
+        {
+          "Platform": 1,
+          "URL": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5%2B8/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5_8.tar.gz",
+          "MirrorURL": "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5_8.tar.gz",
+          "SHA256": "68982529869257d0ee6b824ec5aa270ff8b118bb438670da0b97ebdab178d7fb",
+          "Origin": "release"
+        },
+        {
+          "Platform": 2,
+          "URL": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5%2B8/OpenJDK25U-jdk_aarch64_linux_hotspot_25.0.5_8.tar.gz",
+          "MirrorURL": "https://github.com/abrosimov/daidalos/releases/download/mirror-2026-11-20/OpenJDK25U-jdk_aarch64_linux_hotspot_25.0.5_8.tar.gz",
+          "SHA256": "bb5b2ded252f21c6090cf780b0a408ad0d83bbb557e702955643557f13231880",
+          "Origin": "release"
+        }
+      ],
+      "Banner": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "Components": null,
+      "Licence": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "LicenceTexts": [
+        {
+          "Path": "home/legal",
+          "RepositoryFile": ""
+        },
+        {
+          "Path": "home/NOTICE",
+          "RepositoryFile": ""
+        }
+      ]
+    }
+  ],
+  "BaseImage": {
+    "Name": "ubuntu:24.04",
+    "IndexDigest": "sha256:73b999393d07f2bf65a40373778a44dc9a6d54ad7718d29247d8ff9413c4d6a8",
+    "Manifests": [
+      {
+        "Platform": 1,
+        "Digest": "sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec"
+      },
+      {
+        "Platform": 2,
+        "Digest": "sha256:c92376659a7f14cc1f51615d73c9f4b7d8e18d59f370e02b4ed683ab4485c66c"
+      }
+    ],
+    "PinnedOn": "2026-11-17"
+  }
+}

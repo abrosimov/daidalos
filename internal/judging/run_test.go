@@ -16,7 +16,7 @@ import (
 	"github.com/abrosimov/daidalos/internal/jsonform"
 	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
+	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/selection"
 )
@@ -117,9 +117,9 @@ func templateCopy(t *testing.T) string {
 
 func testImage(t *testing.T) Image {
 	t.Helper()
-	set, err := pins.Load(filepath.Join(repositoryRoot, "toolchain", "pins.txtpb"))
+	set, err := pins.Load(filepath.Join(repositoryRoot, pins.FileName))
 	require.NoError(t, err)
-	return Image{Version: "0.0.0-dev.test", Platform: pinsv0.Platform_PLATFORM_LINUX_AMD64, Pins: set}
+	return Image{Version: "0.0.0-dev.test", Platform: toolsv0.Platform_PLATFORM_LINUX_AMD64, Pins: set}
 }
 
 func patterns(t *testing.T, texts ...string) []selection.Pattern {
@@ -191,7 +191,7 @@ func TestEveryCheckOfTheTemplateJudgedOnItsCapturePassesAndTheRecordListsThemByI
 	r := j.record
 	require.Equal(t, "daidalos.evidence.v0", r.GetSchemaVersion())
 	require.Equal(t, "0.0.0-dev.test", r.GetImageVersion())
-	require.Equal(t, pinsv0.Platform_PLATFORM_LINUX_AMD64, r.GetPlatform())
+	require.Equal(t, toolsv0.Platform_PLATFORM_LINUX_AMD64, r.GetPlatform())
 	var tools []string
 	for _, tool := range r.GetTool() {
 		tools = append(tools, tool.GetName())

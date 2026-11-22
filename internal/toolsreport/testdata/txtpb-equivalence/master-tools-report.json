@@ -1,0 +1,184 @@
+{
+  "platform": "PLATFORM_LINUX_AMD64",
+  "tool": [
+    {
+      "name": "tla2tools",
+      "version": "2026.11.15.002146",
+      "build": {
+        "repository": "https://github.com/tlaplus/tlaplus",
+        "buildId": "2026.11.15.002146",
+        "commit": "bc1b506bdcad80bb518bf3776a9161c34ff0fc4c",
+        "movingTag": "v1.8.0",
+        "pinnedOn": "2026-11-15"
+      },
+      "sha256": "7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f",
+      "banner": "TLC2 Version 2026.11.15.002146 (rev: bc1b506)"
+    },
+    {
+      "name": "apalache",
+      "version": "0.62.4",
+      "build": {
+        "repository": "https://github.com/apalache-mc/apalache",
+        "buildId": "v0.62.4",
+        "commit": "7954daf7563a69cce9d0b89c8542e40bf46f7c6e",
+        "pinnedOn": "2026-11-15"
+      },
+      "sha256": "b781b53bba32fac14ac2e02b0332e1dc2edc64cb7b850c0608d8142cc7aa2ef4",
+      "banner": "0.62.4"
+    },
+    {
+      "name": "tlapm",
+      "version": "1.6.0-pre",
+      "build": {
+        "repository": "https://github.com/tlaplus/tlapm",
+        "buildId": "43825070744",
+        "commit": "bf665f4d162c1ae5010ca878578cd50a810ec205",
+        "movingTag": "1.6.0-pre",
+        "pinnedOn": "2026-11-17"
+      },
+      "sha256": "1fcb037a300929d4bed8539511f65073fc19762abd9cea5260fe91d0f2d617df",
+      "banner": "bf665f4",
+      "component": [
+        {
+          "name": "z3",
+          "version": "4.8.9",
+          "path": "tlapm/lib/tlapm/backends/bin/z3",
+          "sha256": "4321b0c0db1574a1e90881d9e097f12b8753d0c3e78b21a0155c77005a631436",
+          "licence": "MIT",
+          "licenceText": [
+            {
+              "repositoryFile": "tlapm/z3/LICENSE.txt"
+            }
+          ]
+        },
+        {
+          "name": "isabelle",
+          "version": "Isabelle2025",
+          "path": "tlapm/lib/tlapm/backends/Isabelle-install",
+          "licence": "BSD-3-Clause",
+          "licenceText": [
+            {
+              "repositoryFile": "tlapm/isabelle/COPYRIGHT"
+            }
+          ]
+        },
+        {
+          "name": "polyml",
+          "version": "5.9.1",
+          "path": "tlapm/lib/tlapm/backends/Isabelle-install/poly/poly",
+          "sha256": "b64da72c014ea243e500bc881fa3050a997eb7a5e3e398961e56a54c064d3ff2",
+          "commit": "90c0dbb2514e1498819da4c14bbeff62481e2149",
+          "licence": "LGPL-2.1-only",
+          "licenceText": [
+            {
+              "repositoryFile": "tlapm/polyml/COPYING"
+            }
+          ]
+        },
+        {
+          "name": "gmp",
+          "version": "6.1.2",
+          "path": "tlapm/lib/tlapm/backends/Isabelle-install/poly/libgmp.so.10",
+          "sha256": "0afb61ed94ddc86f27874cf86f2c93a782fef1890bc62e6f5f5bb9581e3c72ad",
+          "licence": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+          "licenceText": [
+            {
+              "repositoryFile": "tlapm/gmp/COPYING.LESSERv3"
+            },
+            {
+              "repositoryFile": "tlapm/gmp/COPYINGv2"
+            },
+            {
+              "repositoryFile": "tlapm/gmp/COPYINGv3"
+            }
+          ]
+        },
+        {
+          "name": "zenon",
+          "version": "0.8.4",
+          "path": "tlapm/lib/tlapm/backends/bin/zenon",
+          "sha256": "2aa214cb532c9e1b834ad9152ab33fcd6ff54614f1a6543893ff97655ff43096",
+          "licence": "BSD-3-Clause",
+          "licenceText": [
+            {
+              "repositoryFile": "tlapm/zenon/LICENSE"
+            }
+          ]
+        },
+        {
+          "name": "ls4",
+          "version": "1.0",
+          "path": "tlapm/lib/tlapm/backends/bin/ls4",
+          "sha256": "77c2ef25a03645f0a1b8f2286dc3fe9dc7ad777134086898803e12e0046e0f6c",
+          "licence": "MIT",
+          "licenceText": [
+            {
+              "repositoryFile": "tlapm/ls4/LICENSE"
+            }
+          ]
+        },
+        {
+          "name": "ptl_to_trp",
+          "path": "tlapm/lib/tlapm/backends/bin/ptl_to_trp",
+          "sha256": "fbcb8a422ed4a8d25f07700de7986c9b2748ff8812e4fafb6749232f0e49ba78",
+          "licence": "BSD-2-Clause",
+          "licenceText": [
+            {
+              "path": "home/doc/tlapm/LICENSE"
+            },
+            {
+              "repositoryFile": "tlapm/ptl_to_trp/README"
+            }
+          ]
+        },
+        {
+          "name": "tla2tools",
+          "version": "2.0 2026-11-15",
+          "path": "tlapm/lib/tlapm/backends/bin/tla2tools.jar",
+          "sha256": "7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f",
+          "commit": "bc1b506bdcad80bb518bf3776a9161c34ff0fc4c",
+          "licence": "MIT",
+          "licenceText": [
+            {
+              "path": "tlapm/lib/tlapm/backends/bin/tla2tools.jar!/License.txt"
+            }
+          ]
+        },
+        {
+          "name": "community-modules",
+          "path": "tlapm/lib/tlapm/stdlib/CommunityModules.jar",
+          "sha256": "f9ceeef40e8fa7a7944329802256ecedc18c81658fb4e55768b093e0bc617e28",
+          "licence": "MIT",
+          "licenceText": [
+            {
+              "path": "tlapm/lib/tlapm/stdlib/CommunityModules.jar!/LICENSE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "community-modules",
+      "version": "202610262215",
+      "build": {
+        "repository": "https://github.com/tlaplus/CommunityModules",
+        "buildId": "202610262215",
+        "commit": "1805e9d5e1cef05d74806309fb87788e69b48f26",
+        "pinnedOn": "2026-11-15"
+      },
+      "sha256": "1c77d512e73ae9fde27103bee9115898fc9d62bea3a99313aeb5eb14c6284af6",
+      "banner": "Created-By: 17.0.20.1+1 (Eclipse Adoptium)"
+    },
+    {
+      "name": "jdk",
+      "version": "25.0.5+8",
+      "build": {
+        "repository": "https://github.com/adoptium/temurin25-binaries",
+        "buildId": "jdk-25.0.5+8",
+        "pinnedOn": "2026-11-15"
+      },
+      "sha256": "68982529869257d0ee6b824ec5aa270ff8b118bb438670da0b97ebdab178d7fb",
+      "banner": "openjdk version \"25.0.5\" 2026-10-20 LTS"
+    }
+  ]
+}

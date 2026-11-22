@@ -19,7 +19,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/abrosimov/daidalos/internal/layout"
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
+	"github.com/abrosimov/daidalos/internal/pins"
 )
 
 type member struct {
@@ -87,15 +87,15 @@ func serve(t *testing.T, files map[string][]byte) *upstream {
 	return u
 }
 
-func (u *upstream) pin(name, file, sha string) *pinsv0.Pin {
-	return &pinsv0.Pin{
+func (u *upstream) pin(name, file, sha string) *pins.Pin {
+	return &pins.Pin{
 		Name:    name,
 		Version: "1.0",
-		Build:   &pinsv0.BuildIdentity{BuildId: "b-" + name, Commit: "c-" + name},
-		Artefact: []*pinsv0.Artefact{{
-			Platform: pinsv0.Platform_PLATFORM_LINUX_AMD64,
-			Url:      u.srv.URL + "/releases/" + file,
-			Sha256:   sha,
+		Build:   pins.BuildIdentity{BuildID: "b-" + name, Commit: "c-" + name},
+		Artefacts: []pins.Artefact{{
+			Platform: pins.LinuxAMD64,
+			URL:      u.srv.URL + "/releases/" + file,
+			SHA256:   sha,
 		}},
 	}
 }
@@ -116,9 +116,9 @@ func TestInstallPlacesAVerifiedJarAndUnpacksAVerifiedArchiveBehindAHomeLink(t *t
 	)
 	up := serve(t, map[string][]byte{"/releases/a.jar": jar, "/releases/tool-1.0.tar.gz": archive})
 	in, log := up.installer(t)
-	set := &pinsv0.PinSet{Pin: []*pinsv0.Pin{up.pin("a", "a.jar", sum(jar)), up.pin("tool", "tool-1.0.tar.gz", sum(archive))}}
+	set := &pins.Set{Pins: []*pins.Pin{up.pin("a", "a.jar", sum(jar)), up.pin("tool", "tool-1.0.tar.gz", sum(archive))}}
 
-	require.NoError(t, in.Install(context.Background(), set, pinsv0.Platform_PLATFORM_LINUX_AMD64))
+	require.NoError(t, in.Install(context.Background(), set, pins.LinuxAMD64))
 
 	got, err := os.ReadFile(filepath.Join(in.Dest, "a", "a.jar"))
 	require.NoError(t, err)
@@ -139,9 +139,9 @@ func TestInstallRefusesAWrongDigestAndNamesTheArtefact(t *testing.T) {
 	other := []byte("bytes upstream replaced")
 	up := serve(t, map[string][]byte{"/releases/a.jar": jar, "/releases/b.jar": other})
 	in, _ := up.installer(t)
-	set := &pinsv0.PinSet{Pin: []*pinsv0.Pin{up.pin("a", "a.jar", sum(jar)), up.pin("b", "b.jar", sum(jar))}}
+	set := &pins.Set{Pins: []*pins.Pin{up.pin("a", "a.jar", sum(jar)), up.pin("b", "b.jar", sum(jar))}}
 
-	err := in.Install(context.Background(), set, pinsv0.Platform_PLATFORM_LINUX_AMD64)
+	err := in.Install(context.Background(), set, pins.LinuxAMD64)
 
 	var rejected *ArtefactRejectedError
 	require.ErrorAs(t, err, &rejected)
@@ -161,10 +161,10 @@ func TestInstallNamesEveryPinWithoutAnArtefactForThePlatformBeforeAnyDownload(t 
 	up := serve(t, map[string][]byte{"/releases/a.jar": jar})
 	in, _ := up.installer(t)
 	both := up.pin("a", "a.jar", sum(jar))
-	both.Artefact = append(both.Artefact, &pinsv0.Artefact{Platform: pinsv0.Platform_PLATFORM_LINUX_ARM64, Url: both.Artefact[0].Url, Sha256: sum(jar)})
-	set := &pinsv0.PinSet{Pin: []*pinsv0.Pin{both, up.pin("tlapm", "tlapm.tar.gz", sum(jar)), up.pin("z", "z.jar", sum(jar))}}
+	both.Artefacts = append(both.Artefacts, pins.Artefact{Platform: pins.LinuxARM64, URL: both.Artefacts[0].URL, SHA256: sum(jar)})
+	set := &pins.Set{Pins: []*pins.Pin{both, up.pin("tlapm", "tlapm.tar.gz", sum(jar)), up.pin("z", "z.jar", sum(jar))}}
 
-	err := in.Install(context.Background(), set, pinsv0.Platform_PLATFORM_LINUX_ARM64)
+	err := in.Install(context.Background(), set, pins.LinuxARM64)
 
 	require.EqualError(t, err, "ArtefactMissing tlapm 1.0 linux/arm64: the pins file names no artefact of this pin for the platform, so the image cannot be built for it; nothing was downloaded\n"+
 		"ArtefactMissing z 1.0 linux/arm64: the pins file names no artefact of this pin for the platform, so the image cannot be built for it; nothing was downloaded")
@@ -181,9 +181,9 @@ func TestInstallRefusesAnArchiveWithoutOneTopLevelDirectory(t *testing.T) {
 	)
 	up := serve(t, map[string][]byte{"/releases/tool.tgz": archive})
 	in, _ := up.installer(t)
-	set := &pinsv0.PinSet{Pin: []*pinsv0.Pin{up.pin("tool", "tool.tgz", sum(archive))}}
+	set := &pins.Set{Pins: []*pins.Pin{up.pin("tool", "tool.tgz", sum(archive))}}
 
-	err := in.Install(context.Background(), set, pinsv0.Platform_PLATFORM_LINUX_AMD64)
+	err := in.Install(context.Background(), set, pins.LinuxAMD64)
 
 	require.ErrorContains(t, err, "the archive unpacks to 2 top-level entries; the image layout needs exactly one directory")
 }
@@ -191,9 +191,9 @@ func TestInstallRefusesAnArchiveWithoutOneTopLevelDirectory(t *testing.T) {
 func TestInstallReportsAnUpstreamThatDoesNotServeTheArtefact(t *testing.T) {
 	up := serve(t, map[string][]byte{})
 	in, _ := up.installer(t)
-	set := &pinsv0.PinSet{Pin: []*pinsv0.Pin{up.pin("a", "a.jar", sum(jar))}}
+	set := &pins.Set{Pins: []*pins.Pin{up.pin("a", "a.jar", sum(jar))}}
 
-	err := in.Install(context.Background(), set, pinsv0.Platform_PLATFORM_LINUX_AMD64)
+	err := in.Install(context.Background(), set, pins.LinuxAMD64)
 
 	require.ErrorContains(t, err, `pin "a": downloading `+up.srv.URL+"/releases/a.jar: 404 Not Found")
 }

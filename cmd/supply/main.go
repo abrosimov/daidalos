@@ -235,11 +235,11 @@ func (c *observeIsabelleCmd) Run() error {
 	if err != nil {
 		return err
 	}
-	for _, comp := range pin.GetComponent() {
-		if comp.GetName() != c.Component {
+	for _, comp := range pin.Components {
+		if comp.Name != c.Component {
 			continue
 		}
-		obs, err := supply.ObserveIsabelle(filepath.Join(c.Dest, pin.GetName(), filepath.FromSlash(comp.GetPath())))
+		obs, err := supply.ObserveIsabelle(filepath.Join(c.Dest, pin.Name, filepath.FromSlash(comp.Path)))
 		if err != nil {
 			return err
 		}

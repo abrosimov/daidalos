@@ -130,7 +130,7 @@ docker run --rm --entrypoint find ghcr.io/abrosimov/daidalos:0.1.0 /opt/daidalos
 ## Pins and the mirror
 
 Every external artefact in the image — each tool, the JDK and the base image —
-is named in [`toolchain/pins.txtpb`](toolchain/pins.txtpb) by version, the
+is named in [`pins.env`](pins.env) by version, the
 upstream build and commit it comes from, and its sha256 for each platform. The
 build verifies every artefact against its sha256 and stops on a mismatch. The
 release notes of each version carry the full table of its pins.

@@ -57,7 +57,7 @@ jobs:
           if printf '%s\n' "$changed" | grep -Evq '^(docs/|spikes/|README\.md$|LICENSE$|NOTICE$|$)'; then
             code=true
           fi
-          if printf '%s\n' "$changed" | grep -Eq '^(Dockerfile|\.dockerignore|go\.mod|go\.sum|buf\.(gen\.)?yaml|Taskfile\.yml|toolchain/|template/|cmd/|internal/|proto/)'; then
+          if printf '%s\n' "$changed" | grep -Eq '^(Dockerfile|\.dockerignore|go\.mod|go\.sum|buf\.(gen\.)?yaml|Taskfile\.yml|pins\.env$|toolchain/|template/|cmd/|internal/|proto/)'; then
             image=true
           fi
           go=false

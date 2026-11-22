@@ -16,8 +16,9 @@ import (
 	"github.com/abrosimov/daidalos/internal/outcome"
 	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
+	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	tracev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/trace/v0"
+	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/selection"
 	"github.com/abrosimov/daidalos/internal/traceconv"
 )
@@ -47,8 +48,8 @@ func (m Model) scratch() string {
 // Image is what the record says about the image the run executed in.
 type Image struct {
 	Version  string
-	Platform pinsv0.Platform
-	Pins     *pinsv0.PinSet
+	Platform toolsv0.Platform
+	Pins     *pins.Set
 }
 
 // Output is where a started tool writes.

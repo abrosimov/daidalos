@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"strings"
 
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 )
@@ -16,7 +15,7 @@ import (
 // build it comes from, of a bundled component, of a library. Digests are
 // compared only for presence, since an artefact built per platform has its own.
 func PlatformDifferences(a, b *toolsv0.ToolsReport) []string {
-	d := differences{a: pins.PlatformName(a.GetPlatform()), b: pins.PlatformName(b.GetPlatform())}
+	d := differences{a: pins.PlatformName(pins.Platform(a.GetPlatform())), b: pins.PlatformName(pins.Platform(b.GetPlatform()))}
 	if a.GetPlatform() == b.GetPlatform() {
 		d.list = append(d.list, "both reports are of "+d.a)
 	}
@@ -61,7 +60,7 @@ func (d *differences) tool(ta, tb *toolsv0.ToolEntry) {
 	if tb.GetSha256() == "" {
 		d.list = append(d.list, tool+"has no sha256 on "+d.b)
 	}
-	name := func(c *pinsv0.Component) string { return c.GetName() }
+	name := func(c *toolsv0.Component) string { return c.GetName() }
 	if !d.compare(tool+"components", joined(ta.GetComponent(), name), joined(tb.GetComponent(), name)) {
 		return
 	}

@@ -8,7 +8,7 @@ syntax = "proto3";
 
 package daidalos.tools.v0;
 
-import "daidalos/pins/v0/pins.proto";
+import "daidalos/tools/v0/toolchain.proto";
 
 option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0;toolsv0";
 
@@ -20,7 +20,7 @@ message ToolsReport {
   // development version before publication.
   string image_version = 1;
   // The platform the image runs on.
-  daidalos.pins.v0.Platform platform = 2;
+  Platform platform = 2;
   // One entry per pin of the pins file, in the order of the pins file.
   repeated ToolEntry tool = 3;
   // One entry per library of the registry, in the order of the registry.
@@ -35,13 +35,13 @@ message ToolEntry {
   // `jdk`).
   string name = 1;
   string version = 2;
-  daidalos.pins.v0.BuildIdentity build = 3;
+  BuildIdentity build = 3;
   // The sha256 of this platform's artefact the build verified. Never empty.
   string sha256 = 4;
   // The banner the pin records.
   string banner = 5;
   // The pin's bundled parts (tlapm's back ends, for example).
-  repeated daidalos.pins.v0.Component component = 6;
+  repeated Component component = 6;
 }
 
 // One library of the registry.

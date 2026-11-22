@@ -14,7 +14,7 @@
 # with the notes `supply release-notes` writes from the pins and the smoke
 # results.
 #
-# Until tlapm has a linux/arm64 artefact in toolchain/pins.txtpb (WS-00023, from
+# Until tlapm has a linux/arm64 artefact in pins.env (WS-00023, from
 # the fork's release), the linux/arm64 build is expected to fail at
 # `supply install` with "ArtefactMissing tlapm 1.6.0-pre linux/arm64", the
 # linux/arm64 smoke job then fails for want of an image, and the merge job,
@@ -277,7 +277,7 @@ jobs:
       - name: Write the release notes, refused unless both platforms passed the smoke suite and every pin covers both
         run: |
           task proto
-          go run ./cmd/supply release-notes --pins toolchain/pins.txtpb --version "$VERSION" --revision "$GITHUB_SHA" \
+          go run ./cmd/supply release-notes --pins pins.env --version "$VERSION" --revision "$GITHUB_SHA" \
             --index index.json --smoke smoke/smoke-amd64/smoke.json --smoke smoke/smoke-arm64/smoke.json \
             --comparison smoke/smoke-platform-comparison/platform-comparison.json > release-notes.md
       # The registry answers 404 for a tag it does not hold; anything but 404

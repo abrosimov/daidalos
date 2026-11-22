@@ -14,7 +14,7 @@ import (
 	"strings"
 
 	"github.com/abrosimov/daidalos/internal/layout"
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
+	"github.com/abrosimov/daidalos/internal/pins"
 )
 
 // LicenceAssembler fills the image's licence directory from the pins: every
@@ -30,19 +30,19 @@ type LicenceAssembler struct {
 	Log        io.Writer
 }
 
-func (a LicenceAssembler) Assemble(set *pinsv0.PinSet) error {
+func (a LicenceAssembler) Assemble(set *pins.Set) error {
 	out := filepath.Join(a.Dest, layout.LicencesDir)
-	for _, pin := range set.GetPin() {
-		dir := filepath.Join(out, pin.GetName())
-		if err := a.copyTexts(pin.GetName(), pin.GetName(), dir, pin.GetLicenceText()); err != nil {
+	for _, pin := range set.Pins {
+		dir := filepath.Join(out, pin.Name)
+		if err := a.copyTexts(pin.Name, pin.Name, dir, pin.LicenceTexts); err != nil {
 			return err
 		}
-		for _, c := range pin.GetComponent() {
-			label := pin.GetName() + "/" + c.GetName()
-			if !isPathElement(c.GetName()) {
+		for _, c := range pin.Components {
+			label := pin.Name + "/" + c.Name
+			if !isPathElement(c.Name) {
 				return fmt.Errorf("licence texts of %s: the component's name is not a single path element", label)
 			}
-			if err := a.copyTexts(pin.GetName(), label, filepath.Join(dir, c.GetName()), c.GetLicenceText()); err != nil {
+			if err := a.copyTexts(pin.Name, label, filepath.Join(dir, c.Name), c.LicenceTexts); err != nil {
 				return err
 			}
 		}
@@ -54,7 +54,7 @@ func isPathElement(name string) bool {
 	return name != "" && !strings.ContainsAny(name, `/\`) && filepath.IsLocal(name)
 }
 
-func (a LicenceAssembler) copyTexts(pin, label, dir string, texts []*pinsv0.LicenceText) error {
+func (a LicenceAssembler) copyTexts(pin, label, dir string, texts []pins.LicenceText) error {
 	if len(texts) == 0 {
 		return fmt.Errorf("licence texts of %s: the pins file names none, and the licence directory must hold one for every pin and component", label)
 	}
@@ -74,32 +74,32 @@ func (a LicenceAssembler) copyTexts(pin, label, dir string, texts []*pinsv0.Lice
 }
 
 // copyText returns a description of the source it copied from.
-func (a LicenceAssembler) copyText(pin, dir string, lt *pinsv0.LicenceText) (string, error) {
-	switch src := lt.GetSource().(type) {
-	case *pinsv0.LicenceText_Path:
+func (a LicenceAssembler) copyText(pin, dir string, lt pins.LicenceText) (string, error) {
+	switch {
+	case lt.Path != "":
 		root, err := os.OpenRoot(layout.PinDir(a.Dest, pin))
 		if err != nil {
 			return "", fmt.Errorf("opening the pin's directory: %w", err)
 		}
 		defer func() { _ = root.Close() }()
-		from := pin + ":" + src.Path
-		if jar, member, inJar := strings.Cut(src.Path, "!/"); inJar {
+		from := pin + ":" + lt.Path
+		if jar, member, inJar := strings.Cut(lt.Path, "!/"); inJar {
 			return from, copyJarMember(root, jar, member, dir)
 		}
-		return from, copyFromRoot(root, src.Path, dir)
-	case *pinsv0.LicenceText_RepositoryFile:
+		return from, copyFromRoot(root, lt.Path, dir)
+	case lt.RepositoryFile != "":
 		root, err := os.OpenRoot(a.Repository)
 		if err != nil {
 			return "", fmt.Errorf("opening %s: %w", a.Repository, err)
 		}
 		defer func() { _ = root.Close() }()
-		from := "repository:" + src.RepositoryFile
-		f, err := root.Open(filepath.FromSlash(src.RepositoryFile))
+		from := "repository:" + lt.RepositoryFile
+		f, err := root.Open(filepath.FromSlash(lt.RepositoryFile))
 		if err != nil {
-			return "", fmt.Errorf("repository_file %s: %w", src.RepositoryFile, err)
+			return "", fmt.Errorf("repository_file %s: %w", lt.RepositoryFile, err)
 		}
 		defer func() { _ = f.Close() }()
-		return from, writeText(f, filepath.Join(dir, path.Base(src.RepositoryFile)))
+		return from, writeText(f, filepath.Join(dir, path.Base(lt.RepositoryFile)))
 	default:
 		return "", errors.New("a licence_text names neither a path nor a repository_file")
 	}

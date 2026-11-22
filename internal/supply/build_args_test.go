@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
+	"github.com/abrosimov/daidalos/internal/pins"
 )
 
 const (
@@ -18,18 +18,18 @@ const (
 
 var committedAt = time.Date(2026, time.November, 2, 10, 30, 5, 0, time.UTC)
 
-func labelledSet() *pinsv0.PinSet {
-	return &pinsv0.PinSet{
-		Pin: []*pinsv0.Pin{{Name: "tla2tools", Version: "2026.11.15.002146"}, {Name: "jdk", Version: "25.0.5+8"}},
-		BaseImage: &pinsv0.BaseImage{Name: "ubuntu:24.04", Manifest: []*pinsv0.ImageManifest{
-			{Platform: pinsv0.Platform_PLATFORM_LINUX_AMD64, Digest: amd64Manifest},
-			{Platform: pinsv0.Platform_PLATFORM_LINUX_ARM64, Digest: arm64Manifest},
+func labelledSet() *pins.Set {
+	return &pins.Set{
+		Pins: []*pins.Pin{{Name: "tla2tools", Version: "2026.11.15.002146"}, {Name: "jdk", Version: "25.0.5+8"}},
+		BaseImage: &pins.BaseImage{Name: "ubuntu:24.04", Manifests: []pins.ImageManifest{
+			{Platform: pins.LinuxAMD64, Digest: amd64Manifest},
+			{Platform: pins.LinuxARM64, Digest: arm64Manifest},
 		}},
 	}
 }
 
 func TestBuildArgsTakeTheBaseImageOfThePlatformAndLabelEveryPinsVersion(t *testing.T) {
-	args, err := BuildArgs(labelledSet(), pinsv0.Platform_PLATFORM_LINUX_ARM64, "0.1.0", commit, committedAt)
+	args, err := BuildArgs(labelledSet(), pins.LinuxARM64, "0.1.0", commit, committedAt)
 
 	require.NoError(t, err)
 	require.Equal(t, []string{
@@ -68,7 +68,7 @@ func TestBuildArgsLabelTheCreationTimeAsTheSameInstantInUTC(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			args, err := BuildArgs(labelledSet(), pinsv0.Platform_PLATFORM_LINUX_AMD64, "0.1.0", commit, tt.created)
+			args, err := BuildArgs(labelledSet(), pins.LinuxAMD64, "0.1.0", commit, tt.created)
 
 			require.NoError(t, err)
 			require.Equal(t, []string{"--label", tt.want}, args[4:6])
@@ -77,7 +77,7 @@ func TestBuildArgsLabelTheCreationTimeAsTheSameInstantInUTC(t *testing.T) {
 }
 
 func TestImageLabelsPutTheCreationTimeFirst(t *testing.T) {
-	labels, err := ImageLabels(labelledSet(), pinsv0.Platform_PLATFORM_LINUX_AMD64, "0.1.0", commit, committedAt)
+	labels, err := ImageLabels(labelledSet(), pins.LinuxAMD64, "0.1.0", commit, committedAt)
 
 	require.NoError(t, err)
 	require.Equal(t, Label{Key: "org.opencontainers.image.created", Value: "2026-11-02T10:30:05Z"}, labels[0])
@@ -85,12 +85,12 @@ func TestImageLabelsPutTheCreationTimeFirst(t *testing.T) {
 }
 
 func TestTheSameInputsGiveIdenticalLabels(t *testing.T) {
-	first, err := BuildArgs(labelledSet(), pinsv0.Platform_PLATFORM_LINUX_ARM64, "0.1.0", commit, committedAt)
+	first, err := BuildArgs(labelledSet(), pins.LinuxARM64, "0.1.0", commit, committedAt)
 	require.NoError(t, err)
 
-	again, err := BuildArgs(labelledSet(), pinsv0.Platform_PLATFORM_LINUX_ARM64, "0.1.0", commit, committedAt)
+	again, err := BuildArgs(labelledSet(), pins.LinuxARM64, "0.1.0", commit, committedAt)
 	require.NoError(t, err)
-	otherZone, err := BuildArgs(labelledSet(), pinsv0.Platform_PLATFORM_LINUX_ARM64, "0.1.0", commit, committedAt.In(time.FixedZone("", 9*3600)))
+	otherZone, err := BuildArgs(labelledSet(), pins.LinuxARM64, "0.1.0", commit, committedAt.In(time.FixedZone("", 9*3600)))
 	require.NoError(t, err)
 
 	require.Equal(t, first, again)
@@ -99,10 +99,10 @@ func TestTheSameInputsGiveIdenticalLabels(t *testing.T) {
 
 func TestBuildArgsRefuseWhatTheyCannotLabel(t *testing.T) {
 	noArm64 := labelledSet()
-	noArm64.BaseImage.Manifest = noArm64.BaseImage.Manifest[:1]
+	noArm64.BaseImage.Manifests = noArm64.BaseImage.Manifests[:1]
 	tests := []struct {
 		name     string
-		set      *pinsv0.PinSet
+		set      *pins.Set
 		version  string
 		revision string
 		created  time.Time
@@ -110,7 +110,7 @@ func TestBuildArgsRefuseWhatTheyCannotLabel(t *testing.T) {
 	}{
 		{name: "no base manifest for the platform", set: noArm64, version: "0.1.0", revision: commit, created: committedAt,
 			want: "the base image ubuntu:24.04 has no manifest for linux/arm64"},
-		{name: "no base image", set: &pinsv0.PinSet{}, version: "0.1.0", revision: commit, created: committedAt,
+		{name: "no base image", set: &pins.Set{}, version: "0.1.0", revision: commit, created: committedAt,
 			want: "the pins file names no base image"},
 		{name: "a short commit", set: labelledSet(), version: "0.1.0", revision: "bf665f4", created: committedAt,
 			want: `the revision "bf665f4" is not a full 40-character lowercase hex commit`},
@@ -127,7 +127,7 @@ func TestBuildArgsRefuseWhatTheyCannotLabel(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, err := BuildArgs(tt.set, pinsv0.Platform_PLATFORM_LINUX_ARM64, tt.version, tt.revision, tt.created)
+			_, err := BuildArgs(tt.set, pins.LinuxARM64, tt.version, tt.revision, tt.created)
 
 			require.EqualError(t, err, tt.want)
 		})

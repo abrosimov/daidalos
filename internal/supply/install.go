@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 
 	"github.com/abrosimov/daidalos/internal/layout"
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 )
 
@@ -49,26 +48,26 @@ type Installer struct {
 }
 
 type selected struct {
-	pin      *pinsv0.Pin
-	artefact *pinsv0.Artefact
+	pin      *pins.Pin
+	artefact pins.Artefact
 	fileName string
 }
 
 // Install downloads every artefact of the pin set for the platform, verifies
 // each against its sha256 and places it under Dest; it stops at the first
 // artefact that no source serves as pinned.
-func (in Installer) Install(ctx context.Context, set *pinsv0.PinSet, platform pinsv0.Platform) error {
+func (in Installer) Install(ctx context.Context, set *pins.Set, platform pins.Platform) error {
 	var all []selected
 	var missing []error
-	for _, pin := range set.GetPin() {
+	for _, pin := range set.Pins {
 		a, err := pins.ArtefactFor(pin, platform)
 		if err != nil {
-			missing = append(missing, &ArtefactMissingError{Pin: pin.GetName(), Version: pin.GetVersion(), Platform: pins.PlatformName(platform)})
+			missing = append(missing, &ArtefactMissingError{Pin: pin.Name, Version: pin.Version, Platform: pins.PlatformName(platform)})
 			continue
 		}
-		name, err := layout.ArtefactFileName(a.GetUrl())
+		name, err := layout.ArtefactFileName(a.URL)
 		if err != nil {
-			return fmt.Errorf("pin %q: %w", pin.GetName(), err)
+			return fmt.Errorf("pin %q: %w", pin.Name, err)
 		}
 		all = append(all, selected{pin: pin, artefact: a, fileName: name})
 	}
@@ -86,11 +85,11 @@ func (in Installer) Install(ctx context.Context, set *pinsv0.PinSet, platform pi
 	return nil
 }
 
-func (in Installer) installOne(ctx context.Context, s selected, platform pinsv0.Platform) error {
+func (in Installer) installOne(ctx context.Context, s selected, platform pins.Platform) error {
 	pin := s.pin
-	dir := filepath.Join(in.Dest, pin.GetName())
+	dir := filepath.Join(in.Dest, pin.Name)
 	if err := os.Mkdir(dir, 0o755); err != nil {
-		return fmt.Errorf("pin %q: creating %s: %w", pin.GetName(), dir, err)
+		return fmt.Errorf("pin %q: creating %s: %w", pin.Name, dir, err)
 	}
 	part, err := in.fetch(ctx, s, platform)
 	if err != nil {
@@ -100,21 +99,21 @@ func (in Installer) installOne(ctx context.Context, s selected, platform pinsv0.
 
 	if layout.IsArchive(s.fileName) {
 		if err := unpack(part, dir); err != nil {
-			return fmt.Errorf("pin %q: unpacking %s: %w", pin.GetName(), s.fileName, err)
+			return fmt.Errorf("pin %q: unpacking %s: %w", pin.Name, s.fileName, err)
 		}
 		return linkHome(dir)
 	}
 	if err := os.Chmod(part, 0o644); err != nil {
-		return fmt.Errorf("pin %q: %w", pin.GetName(), err)
+		return fmt.Errorf("pin %q: %w", pin.Name, err)
 	}
 	if err := os.Rename(part, filepath.Join(dir, s.fileName)); err != nil {
-		return fmt.Errorf("pin %q: placing %s: %w", pin.GetName(), s.fileName, err)
+		return fmt.Errorf("pin %q: placing %s: %w", pin.Name, s.fileName, err)
 	}
 	return nil
 }
 
 // fetch returns the path of the verified download and logs which source served it.
-func (in Installer) fetch(ctx context.Context, s selected, platform pinsv0.Platform) (string, error) {
+func (in Installer) fetch(ctx context.Context, s selected, platform pins.Platform) (string, error) {
 	var failures []sourceFailure
 	for _, src := range readOrder(s.pin, s.artefact) {
 		part, err := in.fetchFrom(ctx, s, src, platform)
@@ -130,40 +129,40 @@ func (in Installer) fetch(ctx context.Context, s selected, platform pinsv0.Platf
 			break
 		}
 	}
-	return "", unavailable(s.pin.GetName(), failures)
+	return "", unavailable(s.pin.Name, failures)
 }
 
-func (in Installer) fetchFrom(ctx context.Context, s selected, src source, platform pinsv0.Platform) (string, error) {
-	part, got, err := writeTemp(in.Dest, "."+s.pin.GetName()+"-*.part", func(w io.Writer) error {
+func (in Installer) fetchFrom(ctx context.Context, s selected, src source, platform pins.Platform) (string, error) {
+	part, got, err := writeTemp(in.Dest, "."+s.pin.Name+"-*.part", func(w io.Writer) error {
 		return download(ctx, in.Client, src.url, w)
 	})
 	if err != nil {
 		return "", err
 	}
-	if got != s.artefact.GetSha256() {
+	if got != s.artefact.SHA256 {
 		_ = os.Remove(part)
 		return "", &ArtefactRejectedError{
-			Pin:      s.pin.GetName(),
-			Version:  s.pin.GetVersion(),
+			Pin:      s.pin.Name,
+			Version:  s.pin.Version,
 			Platform: pins.PlatformName(platform),
 			URL:      src.url,
-			Want:     s.artefact.GetSha256(),
+			Want:     s.artefact.SHA256,
 			Got:      got,
 		}
 	}
 	return part, nil
 }
 
-func (in Installer) logVerified(s selected, platform pinsv0.Platform, src source, failures []sourceFailure) error {
+func (in Installer) logVerified(s selected, platform pins.Platform, src source, failures []sourceFailure) error {
 	pin := s.pin
 	line := fmt.Sprintf("ArtefactVerified %s %s %s sha256 %s build %s commit %s from %s",
-		pin.GetName(), pin.GetVersion(), pins.PlatformName(platform), s.artefact.GetSha256(),
-		pin.GetBuild().GetBuildId(), pin.GetBuild().GetCommit(), src)
+		pin.Name, pin.Version, pins.PlatformName(platform), s.artefact.SHA256,
+		pin.Build.BuildID, pin.Build.Commit, src)
 	for _, f := range failures {
 		line += fmt.Sprintf(" after %s failed: %s", f.source.kind, f.reason())
 	}
 	if _, err := fmt.Fprintln(in.Log, line); err != nil {
-		return fmt.Errorf("pin %q: writing the build log: %w", pin.GetName(), err)
+		return fmt.Errorf("pin %q: writing the build log: %w", pin.Name, err)
 	}
 	return nil
 }

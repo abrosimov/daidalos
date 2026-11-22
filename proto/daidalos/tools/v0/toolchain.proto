@@ -1,0 +1,72 @@
+// The toolchain the image carries, as its reports and records name it: the
+// platforms the image is built for, the upstream build each pinned tool comes
+// from and the parts bundled inside a tool. The values come from pins.env.
+syntax = "proto3";
+
+package daidalos.tools.v0;
+
+option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0;toolsv0";
+
+// A platform the image is built for.
+enum Platform {
+  PLATFORM_UNSPECIFIED = 0;
+  PLATFORM_LINUX_AMD64 = 1;
+  PLATFORM_LINUX_ARM64 = 2;
+}
+
+// Where the bytes were built from. For an immutable release, the release tag
+// and the commit it points at; for a build published under a moving tag, the
+// identifier upstream gives that build, its commit, and the moving tag it was
+// first fetched under.
+message BuildIdentity {
+  // The upstream source repository, as an HTTPS URL.
+  string repository = 1;
+  // The identifier upstream gives the build: a CalVer build tag, a CI run ID,
+  // or the release tag of an immutable release.
+  string build_id = 2;
+  // The full 40-character lowercase hex commit the build was made from.
+  // Empty only when no source reveals it; the comment in pins.env says who
+  // fills it.
+  string commit = 3;
+  // The moving tag the artefact was first fetched under (`v1.8.0`,
+  // `1.6.0-pre`). Empty for an immutable release. Records where the bytes
+  // were found, not what they are.
+  string moving_tag = 4;
+  // The date the pin was taken from upstream, `YYYY-MM-DD` (UTC). A rolling
+  // pin is refreshed to what upstream serves at the time of pinning.
+  string pinned_on = 5;
+}
+
+// A part bundled inside an artefact.
+message Component {
+  // `z3`, `isabelle`, `zenon`, `ls4`, ...
+  string name = 1;
+  // The part's own version. Empty when the bundled bytes carry none and no
+  // source names one; the comment in pins.env says so.
+  string version = 2;
+  // Path of the part inside the unpacked artefact.
+  string path = 3;
+  // Lowercase hex sha256 of the bundled file, where the part is one file.
+  // Informational: the artefact's sha256 is what the build verifies.
+  string sha256 = 4;
+  // The commit the part was built from, where the bundled bytes name one.
+  string commit = 5;
+  // SPDX licence expression of the part.
+  string licence = 6;
+  // The part's licence texts, which the image build copies into its licence
+  // directory (REQ-00028). Every component names at least one.
+  repeated LicenceText licence_text = 7;
+}
+
+// One licence text: a file or directory the artefact ships, or, for a part
+// that ships none, a file of this repository taken from the part's source at
+// its pinned version, whose URL the comment in pins.env records.
+message LicenceText {
+  oneof source {
+    // Relative to the pin's directory; `<jar>!/<member>` names a member of a
+    // jar. A directory is copied whole.
+    string path = 1;
+    // Relative to toolchain/licences/ of this repository.
+    string repository_file = 2;
+  }
+}

@@ -11,7 +11,6 @@ import (
 	"path/filepath"
 
 	"github.com/abrosimov/daidalos/internal/layout"
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 )
 
@@ -47,7 +46,7 @@ func (e *PinMismatchError) Error() string {
 // the pins file gives a sha256 for: a jar artefact itself, and the components
 // of an archive whose digest the pins file records. An unpacked archive has no
 // digest of its own in the image.
-func CheckPins(root string, set *pinsv0.PinSet, platform pinsv0.Platform, v Verifier) error {
+func CheckPins(root string, set *pins.Set, platform pins.Platform, v Verifier) error {
 	for _, name := range pinsOf[v] {
 		pin, err := pins.Find(set, name)
 		if err != nil {
@@ -57,21 +56,21 @@ func CheckPins(root string, set *pinsv0.PinSet, platform pinsv0.Platform, v Veri
 		if err != nil {
 			return fmt.Errorf("InvocationRefused: %w", err)
 		}
-		file, err := layout.ArtefactFileName(a.GetUrl())
+		file, err := layout.ArtefactFileName(a.URL)
 		if err != nil {
 			return fmt.Errorf("InvocationRefused pin %q: %w", name, err)
 		}
 		dir := layout.PinDir(root, name)
 		if !layout.IsArchive(file) {
-			if err := checkFile(name, filepath.Join(dir, file), a.GetSha256()); err != nil {
+			if err := checkFile(name, filepath.Join(dir, file), a.SHA256); err != nil {
 				return err
 			}
 		}
-		for _, c := range pin.GetComponent() {
-			if c.GetSha256() == "" {
+		for _, c := range pin.Components {
+			if c.SHA256 == "" {
 				continue
 			}
-			if err := checkFile(name, filepath.Join(dir, filepath.FromSlash(c.GetPath())), c.GetSha256()); err != nil {
+			if err := checkFile(name, filepath.Join(dir, filepath.FromSlash(c.Path)), c.SHA256); err != nil {
 				return err
 			}
 		}

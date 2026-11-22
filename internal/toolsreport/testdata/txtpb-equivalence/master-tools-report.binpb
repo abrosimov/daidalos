@@ -1,0 +1,29 @@
+†
+	tla2tools2026.11.15.002146u
+"https://github.com/tlaplus/tlaplus2026.11.15.002146(bc1b506bdcad80bb518bf3776a9161c34ff0fc4c"v1.8.0*
+2026-11-15"@7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f*-TLC2 Version 2026.11.15.002146 (rev: bc1b506)Æ
+apalache0.62.4h
+'https://github.com/apalache-mc/apalachev0.62.4(7954daf7563a69cce9d0b89c8542e40bf46f7c6e*
+2026-11-15"@b781b53bba32fac14ac2e02b0332e1dc2edc64cb7b850c0608d8142cc7aa2ef4*0.62.4Ã
+tlapm	1.6.0-prep
+ https://github.com/tlaplus/tlapm43825070744(bf665f4d162c1ae5010ca878578cd50a810ec205"	1.6.0-pre*
+2026-11-17"@1fcb037a300929d4bed8539511f65073fc19762abd9cea5260fe91d0f2d617df*bf665f42‹
+z34.8.9tlapm/lib/tlapm/backends/bin/z3"@4321b0c0db1574a1e90881d9e097f12b8753d0c3e78b21a0155c77005a6314362MIT:tlapm/z3/LICENSE.txt2m
+isabelleIsabelle2025)tlapm/lib/tlapm/backends/Isabelle-install2BSD-3-Clause:tlapm/isabelle/COPYRIGHT2×
+polyml5.9.13tlapm/lib/tlapm/backends/Isabelle-install/poly/poly"@b64da72c014ea243e500bc881fa3050a997eb7a5e3e398961e56a54c064d3ff2*(90c0dbb2514e1498819da4c14bbeff62481e21492LGPL-2.1-only:tlapm/polyml/COPYING2þ
+gmp6.1.2;tlapm/lib/tlapm/backends/Isabelle-install/poly/libgmp.so.10"@0afb61ed94ddc86f27874cf86f2c93a782fef1890bc62e6f5f5bb9581e3c72ad2%LGPL-3.0-or-later OR GPL-2.0-or-later:tlapm/gmp/COPYING.LESSERv3:tlapm/gmp/COPYINGv2:tlapm/gmp/COPYINGv32™
+zenon0.8.4"tlapm/lib/tlapm/backends/bin/zenon"@2aa214cb532c9e1b834ad9152ab33fcd6ff54614f1a6543893ff97655ff430962BSD-3-Clause:tlapm/zenon/LICENSE2ˆ
+ls41.0 tlapm/lib/tlapm/backends/bin/ls4"@77c2ef25a03645f0a1b8f2286dc3fe9dc7ad777134086898803e12e0046e0f6c2MIT:tlapm/ls4/LICENSE2º
+
+ptl_to_trp'tlapm/lib/tlapm/backends/bin/ptl_to_trp"@fbcb8a422ed4a8d25f07700de7986c9b2748ff8812e4fafb6749232f0e49ba782BSD-2-Clause:
+home/doc/tlapm/LICENSE:tlapm/ptl_to_trp/README2ó
+	tla2tools2.0 2026-11-15*tlapm/lib/tlapm/backends/bin/tla2tools.jar"@7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f*(bc1b506bdcad80bb518bf3776a9161c34ff0fc4c2MIT:9
+7tlapm/lib/tlapm/backends/bin/tla2tools.jar!/License.txt2¿
+community-modules+tlapm/lib/tlapm/stdlib/CommunityModules.jar"@f9ceeef40e8fa7a7944329802256ecedc18c81658fb4e55768b093e0bc617e282MIT:6
+4tlapm/lib/tlapm/stdlib/CommunityModules.jar!/LICENSE‚
+community-modules202610262215q
++https://github.com/tlaplus/CommunityModules202610262215(1805e9d5e1cef05d74806309fb87788e69b48f26*
+2026-11-15"@1c77d512e73ae9fde27103bee9115898fc9d62bea3a99313aeb5eb14c6284af6**Created-By: 17.0.20.1+1 (Eclipse Adoptium)Æ
+jdk25.0.5+8J
+.https://github.com/adoptium/temurin25-binariesjdk-25.0.5+8*
+2026-11-15"@68982529869257d0ee6b824ec5aa270ff8b118bb438670da0b97ebdab178d7fb*'openjdk version "25.0.5" 2026-10-20 LTS

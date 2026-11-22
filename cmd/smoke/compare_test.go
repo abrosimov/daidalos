@@ -11,7 +11,7 @@ import (
 
 	"github.com/abrosimov/daidalos/internal/jsonform"
 	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
+	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 )
 
 func exampleRecord(t *testing.T) *evidencev0.RunRecord {
@@ -23,7 +23,7 @@ func exampleRecord(t *testing.T) *evidencev0.RunRecord {
 	return &r
 }
 
-func recordOf(t *testing.T, platform pinsv0.Platform, change func(*evidencev0.RunRecord)) []byte {
+func recordOf(t *testing.T, platform toolsv0.Platform, change func(*evidencev0.RunRecord)) []byte {
 	t.Helper()
 	r := exampleRecord(t)
 	r.Platform = platform
@@ -36,8 +36,8 @@ func recordOf(t *testing.T, platform pinsv0.Platform, change func(*evidencev0.Ru
 }
 
 func TestRecordsThatDifferOnlyInThePlatformCompareIdentical(t *testing.T) {
-	amd64 := recordOf(t, pinsv0.Platform_PLATFORM_LINUX_AMD64, nil)
-	arm64 := recordOf(t, pinsv0.Platform_PLATFORM_LINUX_ARM64, nil)
+	amd64 := recordOf(t, toolsv0.Platform_PLATFORM_LINUX_AMD64, nil)
+	arm64 := recordOf(t, toolsv0.Platform_PLATFORM_LINUX_ARM64, nil)
 
 	c, err := comparePlatforms(amd64, arm64)
 
@@ -48,8 +48,8 @@ func TestRecordsThatDifferOnlyInThePlatformCompareIdentical(t *testing.T) {
 }
 
 func TestAnyDifferenceBesidesThePlatformIsNamedByLine(t *testing.T) {
-	amd64 := recordOf(t, pinsv0.Platform_PLATFORM_LINUX_AMD64, nil)
-	arm64 := recordOf(t, pinsv0.Platform_PLATFORM_LINUX_ARM64, func(r *evidencev0.RunRecord) {
+	amd64 := recordOf(t, toolsv0.Platform_PLATFORM_LINUX_AMD64, nil)
+	arm64 := recordOf(t, toolsv0.Platform_PLATFORM_LINUX_ARM64, func(r *evidencev0.RunRecord) {
 		r.GetTool()[0].Sha256 = strings.Repeat("b", 64)
 	})
 
@@ -62,7 +62,7 @@ func TestAnyDifferenceBesidesThePlatformIsNamedByLine(t *testing.T) {
 }
 
 func TestARecordOfTheWrongPlatformIsRefused(t *testing.T) {
-	amd64 := recordOf(t, pinsv0.Platform_PLATFORM_LINUX_AMD64, nil)
+	amd64 := recordOf(t, toolsv0.Platform_PLATFORM_LINUX_AMD64, nil)
 
 	_, err := comparePlatforms(amd64, amd64)
 
@@ -70,9 +70,9 @@ func TestARecordOfTheWrongPlatformIsRefused(t *testing.T) {
 }
 
 func TestARecordNotInTheJudgesLayoutIsRefused(t *testing.T) {
-	amd64 := recordOf(t, pinsv0.Platform_PLATFORM_LINUX_AMD64, nil)
-	arm64 := recordOf(t, pinsv0.Platform_PLATFORM_LINUX_ARM64, nil)
-	compact, err := protojson.Marshal(exampleRecordOn(t, pinsv0.Platform_PLATFORM_LINUX_ARM64))
+	amd64 := recordOf(t, toolsv0.Platform_PLATFORM_LINUX_AMD64, nil)
+	arm64 := recordOf(t, toolsv0.Platform_PLATFORM_LINUX_ARM64, nil)
+	compact, err := protojson.Marshal(exampleRecordOn(t, toolsv0.Platform_PLATFORM_LINUX_ARM64))
 	require.NoError(t, err)
 
 	_, err = comparePlatforms(amd64, compact)
@@ -81,7 +81,7 @@ func TestARecordNotInTheJudgesLayoutIsRefused(t *testing.T) {
 	require.NotEqual(t, string(arm64), string(compact))
 }
 
-func exampleRecordOn(t *testing.T, platform pinsv0.Platform) *evidencev0.RunRecord {
+func exampleRecordOn(t *testing.T, platform toolsv0.Platform) *evidencev0.RunRecord {
 	t.Helper()
 	r := exampleRecord(t)
 	r.Platform = platform

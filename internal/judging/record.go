@@ -90,11 +90,11 @@ func pinIdentity(image Image, name string) (*evidencev0.ToolIdentity, error) {
 	if err != nil {
 		return nil, err
 	}
-	a, err := pins.ArtefactFor(pin, image.Platform)
+	a, err := pins.ArtefactFor(pin, pins.Platform(image.Platform))
 	if err != nil {
 		return nil, err
 	}
-	return &evidencev0.ToolIdentity{Name: name, Version: pin.GetVersion(), Sha256: a.GetSha256(), Banner: pin.GetBanner()}, nil
+	return &evidencev0.ToolIdentity{Name: name, Version: pin.Version, Sha256: a.SHA256, Banner: pin.Banner}, nil
 }
 
 // unestablished is every declared construct that no holding check of the

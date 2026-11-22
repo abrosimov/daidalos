@@ -7,7 +7,6 @@ import (
 	"strings"
 	"time"
 
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 )
 
@@ -32,7 +31,7 @@ func ToolVersionLabel(pin string) string {
 // creation time is the committer time of the revision, in UTC, so that a
 // rebuild of one commit carries the same labels and the base image's own
 // creation time does not show through.
-func ImageLabels(set *pinsv0.PinSet, platform pinsv0.Platform, version, revision string, created time.Time) ([]Label, error) {
+func ImageLabels(set *pins.Set, platform pins.Platform, version, revision string, created time.Time) ([]Label, error) {
 	if version == "" {
 		return nil, errors.New("the image version is empty")
 	}
@@ -56,8 +55,8 @@ func ImageLabels(set *pinsv0.PinSet, platform pinsv0.Platform, version, revision
 		{"org.opencontainers.image.base.name", name},
 		{"org.opencontainers.image.base.digest", digest},
 	}
-	for _, pin := range set.GetPin() {
-		labels = append(labels, Label{ToolVersionLabel(pin.GetName()), pin.GetVersion()})
+	for _, pin := range set.Pins {
+		labels = append(labels, Label{ToolVersionLabel(pin.Name), pin.Version})
 	}
 	return labels, nil
 }
@@ -65,7 +64,7 @@ func ImageLabels(set *pinsv0.PinSet, platform pinsv0.Platform, version, revision
 // BuildArgs are the arguments `docker buildx build` takes from the pins for
 // one platform: the base image by its digest, the image's version and its
 // labels, so that the recipe names no version.
-func BuildArgs(set *pinsv0.PinSet, platform pinsv0.Platform, version, revision string, created time.Time) ([]string, error) {
+func BuildArgs(set *pins.Set, platform pins.Platform, version, revision string, created time.Time) ([]string, error) {
 	base, err := pins.BaseImageFor(set, platform)
 	if err != nil {
 		return nil, err

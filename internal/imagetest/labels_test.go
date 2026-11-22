@@ -13,7 +13,6 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/encoding/protojson"
 
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/supply"
@@ -29,7 +28,7 @@ func TestTheImageLabelsCarryEveryPinsVersionTheCommitAndTheBaseImage(t *testing.
 	var report toolsv0.ToolsReport
 	require.NoError(t, protojson.Unmarshal([]byte(reportJSON), &report), reportJSON)
 	set := committedPins(t)
-	base, err := pins.BaseImageFor(set, pinsv0.Platform_PLATFORM_LINUX_AMD64)
+	base, err := pins.BaseImageFor(set, pins.LinuxAMD64)
 	require.NoError(t, err)
 
 	requireImageVersion(t, labels["org.opencontainers.image.version"])
@@ -43,7 +42,7 @@ func TestTheImageLabelsCarryEveryPinsVersionTheCommitAndTheBaseImage(t *testing.
 	committedAt, err := time.Parse(time.RFC3339, strings.TrimSpace(string(committed)))
 	require.NoError(t, err, string(committed))
 	require.Equal(t, committedAt.UTC().Format(time.RFC3339), labels["org.opencontainers.image.created"], "the creation time is the committer time of the revision, in UTC")
-	for _, pin := range set.GetPin() {
-		require.Equal(t, pin.GetVersion(), labels[supply.ToolVersionLabel(pin.GetName())], pin.GetName())
+	for _, pin := range set.Pins {
+		require.Equal(t, pin.Version, labels[supply.ToolVersionLabel(pin.Name)], pin.Name)
 	}
 }

@@ -14,7 +14,6 @@ import (
 
 	"github.com/abrosimov/daidalos/internal/execution"
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
-	pinsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/pins/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/selection"
 	"github.com/abrosimov/daidalos/internal/toolsreport"
@@ -84,7 +83,7 @@ func runTemplate(copyTo copyTemplate, args ...string) (int, string, string) {
 
 var testReport = &toolsv0.ToolsReport{
 	ImageVersion: "0.1.0-dev",
-	Platform:     pinsv0.Platform_PLATFORM_LINUX_AMD64,
+	Platform:     toolsv0.Platform_PLATFORM_LINUX_AMD64,
 	Tool:         []*toolsv0.ToolEntry{{Name: "tla2tools", Version: "2026.11.15.002146", Sha256: strings.Repeat("a", 64), Banner: "TLC2 Version 2026.11.15.002146 (rev: bc1b506)"}},
 	VerifierDefaults: []*toolsv0.VerifierDefaults{{Verifier: toolsv0.Verifier_VERIFIER_TLAPM,
 		Injected: []*toolsv0.InjectedDefault{{Option: "--strict", Reason: "a failed or incomplete proof exits non-zero"}}}},
@@ -116,7 +115,7 @@ func TestToolsWithTheJSONFlagWritesTheReportAsProtobufJSON(t *testing.T) {
 
 func TestToolsExitsWithTheRunFailedCodeWhenThePinsCannotBeRead(t *testing.T) {
 	start, _ := fakeVerifier(0, nil)
-	unreadable := errors.New("reading the pins file: open /opt/daidalos/pins.txtpb: no such file or directory")
+	unreadable := errors.New("reading the pins file: open /opt/daidalos/pins.env: no such file or directory")
 
 	code, stdout, stderr := runEntrypointReporting(start, func() (*toolsv0.ToolsReport, error) { return nil, unreadable }, "tools")
 

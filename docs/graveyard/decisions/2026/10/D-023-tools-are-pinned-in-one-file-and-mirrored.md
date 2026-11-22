@@ -4,12 +4,13 @@ created: 2026-10-31
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-023"
-status: accepted
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[D-068-tools-are-pinned-in-a-flat-pins-env-moved-by-renovate]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---
