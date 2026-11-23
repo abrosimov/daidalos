@@ -52,6 +52,16 @@
         "fileFilters": ["pins.env"],
         "executionMode": "branch"
       }
+    },
+    {
+      "description": "internal/pb is generated from proto/ and not committed, so Renovate's own go get and gomodTidy cannot resolve the packages that import it and fail the branch with go.sum stale. The artifact update is skipped instead, and the repository's own task generates the bindings first, then tidies. The runner executes post-upgrade commands without a shell, so each step is its own command, and each is allowlisted verbatim on the Renovate server.",
+      "matchManagers": ["gomod"],
+      "skipArtifactsUpdate": true,
+      "postUpgradeTasks": {
+        "commands": ["./bin/bootstrap.sh --tools-only", ".hermetic/bin/task tidy"],
+        "fileFilters": ["go.mod", "go.sum"],
+        "executionMode": "branch"
+      }
     }
   ]
 }

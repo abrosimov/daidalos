@@ -34,3 +34,6 @@ go.work.sum
 
 # Generated from proto/ by `task proto`; never committed
 /internal/pb/
+
+# The Go toolchain and Task installed by bin/bootstrap.sh
+/.hermetic/
