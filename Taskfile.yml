@@ -11,6 +11,22 @@ tasks:
     cmds:
       - go tool buf generate
 
+  tidy:
+    desc: Generate internal/pb, then sync go.mod and go.sum, which go mod tidy cannot do without the generated packages
+    cmds:
+      # The Go installed by bin/bootstrap.sh comes first when it exists, which is
+      # how the Renovate runner gets one; otherwise the host's Go is used. It is
+      # exported here rather than under env:, because Task does not let a
+      # Taskfile override a variable the environment already sets. buf runs
+      # protoc-gen-go through go tool, so it needs the same PATH. The first pass
+      # tolerates the missing packages, so that go.sum holds what go tool buf
+      # needs to run after a dependency moved.
+      - |
+        export PATH="{{.ROOT_DIR}}/.hermetic/stacks/go/toolchain/bin:$PATH"
+        go mod tidy -e
+        go tool buf generate
+        go mod tidy
+
   proto:breaking:
     desc: Refuse a breaking change to the manifest schema against the package as landed on master (REQ-00029, D-056)
     cmds:
