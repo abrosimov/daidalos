@@ -28,7 +28,7 @@ assistant: claude-opus-5-5
 
 ## Outcome
 
-The manifest of a unit is `daidalos.jsonc`, a JWCC file people edit. It is
+The manifest of a unit is `daidalos.jsonc`, a JWCC file whose comments survive every change. It is
 read by standardising it with hujson and reading the result with the
 protobuf JSON reader into the generated type, and it must be laid out as
 hujson's formatter lays it out. The schema and revision rules decide what an

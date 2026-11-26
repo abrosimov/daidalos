@@ -106,7 +106,7 @@ assistant: claude-opus-5-5
 - [[D-056-the-manifest-schema-reserves-no-names-prefixes-enum-values-and-places-resource-limits-on-the-check]]
   is superseded: what rested on prototext — the reason for having no
   reserved names, the `txtpbfmt` formatter, the `.txtpb` samples — gives
-  way to [[D-069-files-people-edit-are-jwcc-read-into-the-protobuf-types]]
+  way to [[D-069-every-format-is-declared-in-protobuf-and-a-file-whose-comments-must-survive-is-jwcc]]
   and the rules above; its other points are restated above, with keys in
   lowerCamelCase.
 - [[D-037-a-module-declaration-carries-a-path-and-the-pluscal-flag-only]]

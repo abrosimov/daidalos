@@ -10,7 +10,7 @@ aliases:
 status: superseded
 supersedes: []
 superseded_by:
-  - "[[D-069-files-people-edit-are-jwcc-read-into-the-protobuf-types]]"
+  - "[[D-069-every-format-is-declared-in-protobuf-and-a-file-whose-comments-must-survive-is-jwcc]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

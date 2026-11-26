@@ -27,7 +27,7 @@ one reads and the other misreads would split the standard. A reader older
 than the manifest must still run it, while a misspelt key in a manifest of
 the reader's own revision would silently weaken a check
 ([[D-072-the-manifest-declares-only-what-the-files-cannot-tell-and-unknown-keys-are-judged-by-revision]],
-[[D-069-files-people-edit-are-jwcc-read-into-the-protobuf-types]]).
+[[D-069-every-format-is-declared-in-protobuf-and-a-file-whose-comments-must-survive-is-jwcc]]).
 
 ## Requirement
 
@@ -63,5 +63,5 @@ and a breaking change is a new version.
 
 - [[REQ-00029-the-manifest-schema-is-versioned-and-strict]] (predecessor)
 - [[D-072-the-manifest-declares-only-what-the-files-cannot-tell-and-unknown-keys-are-judged-by-revision]],
-  [[D-069-files-people-edit-are-jwcc-read-into-the-protobuf-types]],
+  [[D-069-every-format-is-declared-in-protobuf-and-a-file-whose-comments-must-survive-is-jwcc]],
   [[D-059-validate-exits-67-reports-one-finding-per-line-and-names-rules-by-r-number-or-invariant]]

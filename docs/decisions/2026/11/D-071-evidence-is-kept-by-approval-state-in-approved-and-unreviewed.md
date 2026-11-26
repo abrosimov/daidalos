@@ -80,7 +80,7 @@ assistant: claude-opus-5-5
 
 daidalos owns four protobuf packages, every one with the suffix `v0` and
 every one declared as
-[[D-069-files-people-edit-are-jwcc-read-into-the-protobuf-types]]
+[[D-069-every-format-is-declared-in-protobuf-and-a-file-whose-comments-must-survive-is-jwcc]]
 requires. Their consumers are apme, nomos and the bindings of nomos's
 designs. Field spellings are the engineers'; the content below is what each
 package must carry.
