@@ -4,12 +4,13 @@ created: 2026-10-31
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-002"
-status: accepted
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[D-069-files-people-edit-are-jwcc-read-into-the-protobuf-types]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

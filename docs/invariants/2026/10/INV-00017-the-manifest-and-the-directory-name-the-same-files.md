@@ -9,9 +9,10 @@ aliases:
   - "INV-00017"
 predicate: '∀ m ∈ M: ListedPaths(m) ⊆ Dir(m) ∧ {f ∈ Dir(m) : ext(f) ∈ {tla, cfg}} \ (Under(Reserved) ∪ Generated) ⊆ ListedPaths(m)'
 severity: high
-status: checked
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[INV-00035-a-units-files-are-placed-and-named-for-their-role-and-every-configuration-is-checked]]"
 anchored_by:
   - "validation-matches-the-directory-and-the-manifest"
 authorship: agent

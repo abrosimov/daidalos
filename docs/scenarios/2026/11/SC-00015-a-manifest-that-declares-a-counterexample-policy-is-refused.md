@@ -12,9 +12,10 @@ covers:
   - "[[REQ-00029-the-manifest-schema-is-versioned-and-strict]]"
 exercises:
   - "[[INV-00033-every-expected-violation-keeps-its-counterexample-and-no-policy-is-declared]]"
-status: proposed
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[SC-00052-a-manifest-of-the-readers-revision-that-declares-a-counterexample-policy-is-refused]]"
 anchored_by:
   - "counterexample-policy-field-refused"
 authorship: agent

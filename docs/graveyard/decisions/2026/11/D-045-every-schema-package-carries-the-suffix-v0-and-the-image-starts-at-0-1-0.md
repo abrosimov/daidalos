@@ -4,13 +4,15 @@ created: 2026-11-10
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-045"
-status: accepted
+status: superseded
 supersedes:
   - "[[D-015-one-text-protobuf-manifest-per-model-directory]]"
-superseded_by: []
+superseded_by:
+  - "[[D-070-a-model-is-one-unit-directory-under-tla-named-after-its-main-module-and-daidalos-init-creates-one]]"
+  - "[[D-072-the-manifest-declares-only-what-the-files-cannot-tell-and-unknown-keys-are-judged-by-revision]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

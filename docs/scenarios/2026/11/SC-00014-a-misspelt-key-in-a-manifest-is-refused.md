@@ -12,9 +12,10 @@ covers:
   - "[[REQ-00017-validate-a-model-directory]]"
 exercises:
   - "[[INV-00003-every-check-declares-exactly-one-expected-outcome]]"
-status: proposed
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[SC-00051-a-misspelt-key-in-a-manifest-of-the-readers-revision-is-refused-with-a-hint]]"
 anchored_by:
   - "misspelt-manifest-key-refused"
 authorship: agent
