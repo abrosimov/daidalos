@@ -56,7 +56,8 @@ choices needs them. JWCC carries comments, so that reason no longer holds.
   ([[D-071-evidence-is-kept-by-approval-state-in-approved-and-unreviewed]]).
 - The concept notes that describe the manifest as text protobuf —
   [[product-specification-model-directory]], [[domain-model-bridge]] and
-  [[domain-model-model-definition]] — are amended in place to this rule.
+  [[domain-model-model-definition]] — still say text protobuf and are to be
+  amended to this rule.
 
 ## Evidence
 
