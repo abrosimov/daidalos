@@ -10,9 +10,10 @@ aliases:
 kind: quality
 serves:
   - "[[formal-verifier#Mira the model author]]"
-status: proposed
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[REQ-00039-the-manifest-schema-names-its-revision-and-a-reader-judges-unknown-keys-by-it]]"
 anchored_by:
   - "manifest-schema"
 authorship: agent

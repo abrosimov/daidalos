@@ -4,12 +4,13 @@ created: 2026-11-10
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-047"
-status: accepted
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[D-071-evidence-is-kept-by-approval-state-in-approved-and-unreviewed]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

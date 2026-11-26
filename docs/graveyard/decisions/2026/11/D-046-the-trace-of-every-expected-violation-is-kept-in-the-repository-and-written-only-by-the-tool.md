@@ -4,13 +4,14 @@ created: 2026-11-10
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-046"
-status: accepted
+status: superseded
 supersedes:
   - "[[D-021-each-model-declares-its-counterexample-policy]]"
-superseded_by: []
+superseded_by:
+  - "[[D-071-evidence-is-kept-by-approval-state-in-approved-and-unreviewed]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

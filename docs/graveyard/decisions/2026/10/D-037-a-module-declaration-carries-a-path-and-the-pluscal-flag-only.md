@@ -4,12 +4,13 @@ created: 2026-10-31
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-037"
-status: accepted
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[D-072-the-manifest-declares-only-what-the-files-cannot-tell-and-unknown-keys-are-judged-by-revision]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

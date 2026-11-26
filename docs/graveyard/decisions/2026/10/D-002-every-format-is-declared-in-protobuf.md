@@ -4,12 +4,13 @@ created: 2026-10-31
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-002"
-status: accepted
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[D-069-every-format-is-declared-in-protobuf-and-a-file-whose-comments-must-survive-is-jwcc]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

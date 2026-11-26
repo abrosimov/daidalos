@@ -4,12 +4,13 @@ created: 2026-10-31
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-016"
-status: accepted
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[D-070-a-model-is-one-unit-directory-under-tla-named-after-its-main-module-and-daidalos-init-creates-one]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---

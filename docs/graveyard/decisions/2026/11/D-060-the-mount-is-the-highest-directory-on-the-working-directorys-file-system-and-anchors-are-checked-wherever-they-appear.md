@@ -4,12 +4,13 @@ created: 2026-11-18
 language: en
 type: meta
 subtype: decision
-retention: active
+retention: buried
 aliases:
   - "D-060"
-status: proposed
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by:
+  - "[[D-073-an-anchor-stands-only-above-a-check-or-a-named-definition-and-the-mount-is-the-highest-directory-on-the-working-directorys-file-system]]"
 authorship: agent
 assistant: claude-fable-5-1
 ---
