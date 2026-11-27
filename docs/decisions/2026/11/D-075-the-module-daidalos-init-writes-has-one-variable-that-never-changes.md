@@ -69,7 +69,7 @@ the author writes one, which D-070 rules out.
 ## Evidence
 
 - `spikes/ws-00028/image/p6.sh` and its output
-  `spikes/ws-00028/image/p6.out`, run on 2026-11-27 in the probe image
+  `spikes/ws-00028/image/p6.txt`, run on 2026-11-27 in the probe image
   described in `spikes/ws-00028/README.md`: `NoVars` (`Init == TRUE`,
   `Next == TRUE`, `Spec == Init /\ [][Next]_<<>>`) exit 0 with "0 states
   generated, 0 distinct states found"; `InitNext` (`INIT Init`, `NEXT

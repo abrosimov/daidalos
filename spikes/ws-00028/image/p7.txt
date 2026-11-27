@@ -1,0 +1,17 @@
+### sany tla/Counter/Counter.tla
+exit 0
+Semantic processing of module Counter
+Linting of module Counter
+### tlc -config tla/Counter/Counter.cfg tla/Counter/Counter.tla
+exit 0
+Model checking completed. No error has been found.
+211 states generated, 136 distinct states found, 0 states left on queue.
+### same with the unit as the working directory
+exit 0
+Model checking completed. No error has been found.
+211 states generated, 136 distinct states found, 0 states left on queue.
+### scratch directories left in /tmp
+0
+### a write into the mount fails
+touch: cannot touch '/work/x': Read-only file system
+mount unchanged

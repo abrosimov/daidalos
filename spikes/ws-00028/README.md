@@ -20,7 +20,7 @@ tests cover the behaviour they rely on.
   `tla/Counter/` (its `.tla` and `.cfg` files; no manifest) for P4, P5 and
   P7, and on the modules under `image/p6/tla/` for P6, each mounted at
   `/work` as the comment at the top of each script shows. Outputs:
-  `image/p4.out` to `image/p7.out`.
+  `image/p4.txt` to `image/p7.txt`.
 
 ### Where the probe image differs from today's `master`
 
