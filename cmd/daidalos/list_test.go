@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"github.com/tailscale/hujson"
 	"google.golang.org/protobuf/encoding/protojson"
-	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/abrosimov/daidalos/internal/execution"
@@ -21,10 +21,12 @@ import (
 
 func conformanceManifest(t *testing.T) *modelv0.Manifest {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join("..", "..", "proto", "daidalos", "model", "v0", "testdata", "conformance.txtpb"))
+	data, err := os.ReadFile(filepath.Join("..", "..", "proto", "daidalos", "model", "v0", "testdata", "conformance.jsonc"))
+	require.NoError(t, err)
+	std, err := hujson.Standardize(data)
 	require.NoError(t, err)
 	var m modelv0.Manifest
-	require.NoError(t, prototext.Unmarshal(data, &m))
+	require.NoError(t, protojson.Unmarshal(std, &m))
 	return &m
 }
 
@@ -44,9 +46,13 @@ func listedIDs(t *testing.T, stdout string) []string {
 	return ids
 }
 
+// The model's name is the working directory's name (D-070); the tests
+// name it as the conformance sample's unit would be named.
+func init() { workingModelName = func() string { return "Counter" } }
+
 func TestListWritesEveryCheckOfTheValidModelAsText(t *testing.T) {
 	m := conformanceManifest(t)
-	l, err := listing.Of(m, nil)
+	l, err := listing.Of("Counter", m, nil)
 	require.NoError(t, err)
 	var want bytes.Buffer
 	require.NoError(t, listing.WriteText(&want, l))
@@ -67,7 +73,7 @@ func TestListWithPatternsWritesOnlyTheChecksTheyMatch(t *testing.T) {
 
 func TestListWithTheJSONFlagWritesTheListingAsProtobufJSON(t *testing.T) {
 	m := conformanceManifest(t)
-	want, err := listing.Of(m, nil)
+	want, err := listing.Of("Counter", m, nil)
 	require.NoError(t, err)
 
 	code, stdout, stderr := runValidating(validModel(m), "list", "--json")

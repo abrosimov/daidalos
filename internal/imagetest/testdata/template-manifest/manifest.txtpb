@@ -4,20 +4,11 @@
 # A manifest for the template's files, laid beside a copy of template/ by the
 # tests of list until the template carries its own manifest (WS-00012).
 
-model: "Counter"
+schema: "daidalos.model.v0"
+revision: 1
 status: MODEL_STATUS_ACTIVE
-qualification: "Several processes add to one shared counter under a lock. Checks mutual exclusion for two processes and two increments each, and proves it for any instance; not a claim about any lock implementation."
-libraries: "tlaps"
 
-module {
-  path: "Counter.tla"
-  pluscal: true
-}
-module {
-  path: "Counter_proof.tla"
-}
-
-check {
+checks {
   id: "counter.parse"
   tool: TOOL_SANY
   mode: MODE_PARSE
@@ -28,7 +19,7 @@ check {
   claim: "The algorithm's module parses."
 }
 
-check {
+checks {
   id: "counter.translation"
   tool: TOOL_PLUSCAL
   mode: MODE_TRANSLATION_CURRENT
@@ -39,7 +30,7 @@ check {
   claim: "The committed translation is the translation of the committed algorithm."
 }
 
-check {
+checks {
   id: "counter.mutex"
   tool: TOOL_TLC
   mode: MODE_EXHAUSTIVE
@@ -51,7 +42,7 @@ check {
   claim: "With the lock, at most one process is in the critical section."
 }
 
-check {
+checks {
   id: "counter.mutex.no-lock"
   tool: TOOL_TLC
   mode: MODE_EXHAUSTIVE
@@ -67,7 +58,7 @@ check {
   claim: "Without the lock, both processes enter the critical section."
 }
 
-check {
+checks {
   id: "counter.proof"
   tool: TOOL_TLAPS
   mode: MODE_PROVE

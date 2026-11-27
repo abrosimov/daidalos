@@ -8,6 +8,8 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
+	"path"
 	"regexp"
 	"slices"
 	"strconv"
@@ -71,7 +73,7 @@ func ValidManifest(in Input) (*modelv0.Manifest, []Finding, error) {
 		dir:            dir,
 		manifest:       m,
 		manifestText:   data,
-		modules:        map[string]*modelv0.ModuleDeclaration{},
+		modules:        map[string]bool{},
 		constructs:     map[string]bool{},
 		configurations: map[string]*Configuration{},
 		unreadable:     map[string]bool{},
@@ -81,10 +83,12 @@ func ValidManifest(in Input) (*modelv0.Manifest, []Finding, error) {
 	v.add(layoutFinding(data)...)
 	v.add(enumFindings(m.ProtoReflect(), "")...)
 	v.manifestFields()
-	v.moduleDeclarations()
+	if err := v.unitModules(); err != nil {
+		return nil, nil, err
+	}
 	v.constructDeclarations()
 	labels := v.checkIDs()
-	for i, c := range m.GetCheck() {
+	for i, c := range m.GetChecks() {
 		if err := v.check(c, labels[i]); err != nil {
 			return nil, nil, err
 		}
@@ -122,15 +126,15 @@ type validator struct {
 	manifest     *modelv0.Manifest
 	manifestText []byte
 	findings     []Finding
-	// modules and constructs hold the first declaration of each well-formed
-	// path and name.
-	modules    map[string]*modelv0.ModuleDeclaration
+	// modules holds the unit's modules, every .tla file of the unit's
+	// directory (D-072); constructs the first declaration of each name.
+	modules    map[string]bool
 	constructs map[string]bool
 	// configurations caches each TLC configuration read; unreadable marks one
 	// already reported, so that a file several checks name is reported once.
 	configurations map[string]*Configuration
 	unreadable     map[string]bool
-	// moduleText holds every declared module that exists, by its path.
+	// moduleText holds the text of every module of the unit, by its path.
 	moduleText map[string][]byte
 	// sources are the listed modules and the source dependencies, and
 	// closures what each resolves to per tool; modelModules sets them.
@@ -147,43 +151,69 @@ func (v *validator) report(rule, field, format string, args ...any) {
 	v.add(Finding{Rule: rule, File: ManifestFile, Field: field, Message: fmt.Sprintf(format, args...)})
 }
 
+// The package and the revision of daidalos.model.v0 this reader knows.
+const (
+	ManifestSchema   = "daidalos.model.v0"
+	ManifestRevision = 1
+)
+
 func (v *validator) manifestFields() {
 	m := v.manifest
-	if strings.TrimSpace(m.GetModel()) == "" {
-		v.report("R1", "model", "required: the model's name, spelt as its main module is named")
+	switch m.GetSchema() {
+	case ManifestSchema:
+	case "":
+		v.report("R1", "schema", "required: the package the manifest is written in, %s", ManifestSchema)
+	default:
+		v.report("R1", "schema", "%q is not a package this reader knows; it reads %s", m.GetSchema(), ManifestSchema)
+	}
+	if m.GetRevision() == 0 {
+		v.report("R1", "revision", "required: the revision of %s the manifest was written for, a positive whole number", ManifestSchema)
 	}
 	if m.GetStatus() == modelv0.ModelStatus_MODEL_STATUS_UNSPECIFIED {
 		v.report("R29", "status", "required: MODEL_STATUS_ACTIVE or MODEL_STATUS_HELD")
 	}
-	if strings.TrimSpace(m.GetQualification()) == "" {
-		v.report("R1", "qualification", "required: what the model is a candidate for and what it does not claim")
-	}
-	if len(m.GetModule()) == 0 {
-		v.report("R1", "module", "required: at least one module")
-	}
-	if len(m.GetCheck()) == 0 {
-		v.report("R1", "check", "required: at least one check")
+	if len(m.GetChecks()) == 0 {
+		v.report("R1", "checks", "required: at least one check")
 	}
 }
 
-func (v *validator) moduleDeclarations() {
-	for i, mod := range v.manifest.GetModule() {
-		p := mod.GetPath()
-		if p == "" {
-			v.report("R1", "module[#"+strconv.Itoa(i+1)+"].path", "required: the module file, relative to the manifest")
-			continue
+// unitModules reads the unit's modules: every .tla file of the unit's
+// directory outside the reserved and generated directories, which the
+// manifest no longer lists (D-072).
+func (v *validator) unitModules() error {
+	err := fs.WalkDir(v.dir, ".", func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return fmt.Errorf("listing the unit's directory at %s: %w", p, err)
 		}
-		field := "module[" + p + "].path"
-		if problem := pathProblem(p); problem != "" {
-			v.report("R3", field, "%s", problem)
-			continue
+		if d.IsDir() {
+			if p != "." && (skippedDirectory(d.Name()) || slices.Contains(reservedDirectories, p)) {
+				return fs.SkipDir
+			}
+			return nil
 		}
-		if _, seen := v.modules[p]; seen {
-			v.report("R1", field, "%s is declared twice; module paths are unique", p)
-			continue
+		if !d.Type().IsRegular() || path.Ext(p) != ".tla" || generatedFile(d.Name()) {
+			return nil
 		}
-		v.modules[p] = mod
+		data, err := fs.ReadFile(v.dir, p)
+		if err != nil {
+			return fmt.Errorf("reading the module %s: %w", p, err)
+		}
+		v.modules[p] = true
+		v.moduleText[p] = data
+		return nil
+	})
+	if err != nil {
+		return err
 	}
+	if len(v.modules) == 0 {
+		v.add(Finding{Rule: "R1", File: ".", Message: "the unit holds no module: a model is at least one .tla file beside its manifest"})
+	}
+	return nil
+}
+
+// moduleList is the unit's modules, sorted.
+func (v *validator) moduleList() []string {
+	return slices.Sorted(maps.Keys(v.modules))
 }
 
 func (v *validator) constructDeclarations() {
@@ -207,7 +237,7 @@ var checkIDSyntax = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_-]*(\.[A-Za-z0-9]
 // each check's findings use: its id when that names it alone, otherwise its
 // position.
 func (v *validator) checkIDs() []string {
-	checks := v.manifest.GetCheck()
+	checks := v.manifest.GetChecks()
 	count := map[string]int{}
 	for _, c := range checks {
 		count[c.GetId()]++
@@ -277,47 +307,24 @@ func (v *validator) configuration(path, field string) (*Configuration, error) {
 	return cfg, nil
 }
 
-// pluscal applies R14 to every declared module and R15 to the translation
-// checks: the flag matches the module's algorithm, every PlusCal module has
-// a translation check, and every translation check names a PlusCal module.
+// pluscal applies R15 to the translation checks over the derived PlusCal
+// flag: a module holds a PlusCal algorithm exactly when its text carries the
+// translator's marker; every such module has a translation check, and every
+// translation check names one.
 func (v *validator) pluscal(labels []string) error {
 	translated := map[string]bool{}
-	for i, c := range v.manifest.GetCheck() {
-		if c.GetTool() != modelv0.Tool_TOOL_PLUSCAL {
-			continue
-		}
-		mod, declared := v.modules[c.GetModule()]
-		if !declared {
+	for i, c := range v.manifest.GetChecks() {
+		if c.GetTool() != modelv0.Tool_TOOL_PLUSCAL || !v.modules[c.GetModule()] {
 			continue
 		}
 		translated[c.GetModule()] = true
-		if !mod.GetPluscal() {
-			v.report("R15", "check["+labels[i]+"].module", "a translation check names %s, which is not declared pluscal", c.GetModule())
+		if !pluscalAlgorithm.Match(v.moduleText[c.GetModule()]) {
+			v.report("R15", "check["+labels[i]+"].module", "a translation check names %s, which contains no PlusCal algorithm (no --algorithm or --fair algorithm)", c.GetModule())
 		}
 	}
-	for _, mod := range v.manifest.GetModule() {
-		p := mod.GetPath()
-		if v.modules[p] != mod {
-			continue
-		}
-		field := "module[" + p + "]"
-		data, err := fs.ReadFile(v.dir, p)
-		if errors.Is(err, fs.ErrNotExist) {
-			v.report("R3", field+".path", "names the module %s, which does not exist", p)
-		} else if err != nil {
-			return fmt.Errorf("reading the module %s: %w", p, err)
-		} else {
-			v.moduleText[p] = data
-			hasAlgorithm := pluscalAlgorithm.Match(data)
-			switch {
-			case hasAlgorithm && !mod.GetPluscal():
-				v.report("R14", field+".pluscal", "%s contains a PlusCal algorithm and is not declared pluscal", p)
-			case !hasAlgorithm && mod.GetPluscal():
-				v.report("R14", field+".pluscal", "%s is declared pluscal and contains no algorithm (no --algorithm or --fair algorithm)", p)
-			}
-		}
-		if mod.GetPluscal() && !translated[p] {
-			v.report("R15", field+".pluscal", "%s is declared pluscal and no check of tool TOOL_PLUSCAL names it, so its translation is never compared", p)
+	for _, p := range v.moduleList() {
+		if pluscalAlgorithm.Match(v.moduleText[p]) && !translated[p] {
+			v.add(Finding{Rule: "R15", File: p, Message: fmt.Sprintf("%s contains a PlusCal algorithm and no check of tool TOOL_PLUSCAL names it, so its translation is never compared", p)})
 		}
 	}
 	return nil
@@ -326,7 +333,7 @@ func (v *validator) pluscal(labels []string) error {
 func (v *validator) constructsEstablished() {
 	namedBy := map[string][]string{}
 	established := map[string]bool{}
-	for _, c := range v.manifest.GetCheck() {
+	for _, c := range v.manifest.GetChecks() {
 		holding := c.GetExpect().GetHolding() != modelv0.HoldingClass_HOLDING_CLASS_UNSPECIFIED
 		for _, name := range c.GetConstructs() {
 			namedBy[name] = append(namedBy[name], c.GetId())

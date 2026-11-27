@@ -147,7 +147,7 @@ func keptTemplateCopy(t *testing.T) string {
 	t.Helper()
 	dir := templateCopy(t)
 	tools := &fakeTools{t: t, captures: templateCaptures}
-	_, err := Run(Request{Model: Model{Manifest: templateManifest(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
+	_, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
 		Image: testImage(t), Start: tools.start, UpdateKept: true})
 	require.NoError(t, err)
 	require.NoError(t, os.RemoveAll(filepath.Join(dir, execution.ScratchDir)))
@@ -160,7 +160,7 @@ func judgeTemplate(t *testing.T, status modelv0.ModelStatus, captures map[string
 	m := templateManifest(t)
 	m.Status = status
 	tools := &fakeTools{t: t, captures: captures}
-	r := Request{Model: Model{Manifest: m, Mount: dir, Dir: "."}, Patterns: patterns(t, texts...), Image: testImage(t), Start: tools.start}
+	r := Request{Model: Model{Name: "Counter", Manifest: m, Mount: dir, Dir: "."}, Patterns: patterns(t, texts...), Image: testImage(t), Start: tools.start}
 	record, err := Run(r)
 	return judgedTemplate{dir: dir, tools: tools, record: record, err: err, request: r}
 }
@@ -225,7 +225,7 @@ func TestEveryCheckOfTheTemplateJudgedOnItsCapturePassesAndTheRecordListsThemByI
 		order = append(order, inv.CheckID)
 	}
 	var manifestOrder []string
-	for _, c := range j.request.Model.Manifest.GetCheck() {
+	for _, c := range j.request.Model.Manifest.GetChecks() {
 		manifestOrder = append(manifestOrder, c.GetId())
 	}
 	require.Equal(t, manifestOrder, order, "checks run in manifest order")
@@ -265,7 +265,7 @@ func TestTheChecksRunOnTheSnapshotAndAChangeToTheWorkingTreeDuringTheRunReachesN
 			require.NoError(t, os.WriteFile(filepath.Join(dir, "Counter.tla"), []byte("edited while the run runs\n"), 0o644))
 		}
 	}
-	record, err := Run(Request{Model: Model{Manifest: m, Mount: dir, Dir: "."}, Patterns: patterns(t, "counter.parse", "counter.translation"),
+	record, err := Run(Request{Model: Model{Name: "Counter", Manifest: m, Mount: dir, Dir: "."}, Patterns: patterns(t, "counter.parse", "counter.translation"),
 		Image: testImage(t), Start: tools.start})
 	j.record = record
 
@@ -289,11 +289,10 @@ func TestASourceDependencyIsCopiedBesideTheModelAsTheMountLaysItOut(t *testing.T
 	require.NoError(t, os.WriteFile(filepath.Join(model, "spec", "Hosting.tla"), []byte("---- MODULE Hosting ----\n====\n"), 0o644))
 	require.NoError(t, os.WriteFile(filepath.Join(mount, "hosting_lifecycle", "HostingLifecycle.tla"), []byte("---- MODULE HostingLifecycle ----\n====\n"), 0o644))
 	m := &modelv0.Manifest{
-		SourceDependencies: []string{"../hosting_lifecycle/HostingLifecycle.tla"},
-		Module:             []*modelv0.ModuleDeclaration{{Path: "spec/Hosting.tla"}},
+		DependsOn: []string{"../hosting_lifecycle/HostingLifecycle.tla"},
 	}
 
-	s, err := takeSnapshot(Model{Manifest: m, Mount: mount, Dir: "process_hosting"}, filepath.Join(model, ".build", "snapshot"))
+	s, err := takeSnapshot(Model{Name: "Counter", Manifest: m, Mount: mount, Dir: "process_hosting"}, filepath.Join(model, ".build", "snapshot"))
 
 	require.NoError(t, err)
 	root := filepath.Join(model, ".build", "snapshot")
@@ -306,9 +305,9 @@ func TestASourceDependencyIsCopiedBesideTheModelAsTheMountLaysItOut(t *testing.T
 
 func TestASourceOutsideTheMountIsNeverRead(t *testing.T) {
 	mount := t.TempDir()
-	m := &modelv0.Manifest{SourceDependencies: []string{"../outside/Secret.tla"}}
+	m := &modelv0.Manifest{DependsOn: []string{"../outside/Secret.tla"}}
 
-	_, err := takeSnapshot(Model{Manifest: m, Mount: mount, Dir: "."}, filepath.Join(mount, ".build", "snapshot"))
+	_, err := takeSnapshot(Model{Name: "Counter", Manifest: m, Mount: mount, Dir: "."}, filepath.Join(mount, ".build", "snapshot"))
 
 	require.ErrorContains(t, err, "../outside/Secret.tla")
 }
@@ -318,7 +317,7 @@ func TestAJudgedRunWritesNothingOutsideTheScratchDirectory(t *testing.T) {
 	dir := keptTemplateCopy(t)
 	before := modelFiles(t, dir)
 
-	_, err := Run(Request{Model: Model{Manifest: templateManifest(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
+	_, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
 		Image: testImage(t), Start: (&fakeTools{t: t, captures: templateCaptures}).start})
 
 	require.NoError(t, err)
@@ -460,7 +459,7 @@ func TestAnInterruptedRunJudgesNothingMoreAndReturnsNoRecord(t *testing.T) {
 	interrupted := false
 	tools.before = func(Invocation) { interrupted = true }
 
-	record, err := Run(Request{Model: Model{Manifest: templateManifest(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
+	record, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
 		Image: testImage(t), Start: tools.start,
 		Interrupted: func() (syscall.Signal, bool) { return syscall.SIGTERM, interrupted }})
 

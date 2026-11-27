@@ -34,6 +34,8 @@ const (
 
 // Model is a manifest that validated with no finding, and where it lies.
 type Model struct {
+	// Name is the model's name, the unit directory's name (D-070).
+	Name     string
 	Manifest *modelv0.Manifest
 	// Mount is the absolute path of the mount; Dir the model directory inside
 	// it, slash-separated, "." for the mount itself.
@@ -92,7 +94,7 @@ func (e *InterruptedError) Error() string {
 // record. A pattern that selects no check is a selection.UnmatchedError and
 // nothing runs (INV-00002).
 func Run(r Request) (*evidencev0.RunRecord, error) {
-	checks, err := selection.Checks(r.Model.Manifest.GetCheck(), r.Patterns)
+	checks, err := selection.Checks(r.Model.Manifest.GetChecks(), r.Patterns)
 	if err != nil {
 		return nil, err
 	}

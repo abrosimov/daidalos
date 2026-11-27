@@ -55,12 +55,12 @@ func (v *validator) directoryListing() error {
 	for p := range v.modules {
 		named[p] = true
 	}
-	for _, c := range v.manifest.GetCheck() {
+	for _, c := range v.manifest.GetChecks() {
 		if c.GetConfig() != "" {
 			named[path.Clean(c.GetConfig())] = true
 		}
 	}
-	for _, dep := range v.manifest.GetSourceDependencies() {
+	for _, dep := range v.manifest.GetDependsOn() {
 		if p, ok := v.inMount(dep); ok && dep != "" {
 			named[v.display(p)] = true
 		}
@@ -78,11 +78,10 @@ func (v *validator) directoryListing() error {
 		if named[p] || generatedFile(d.Name()) {
 			return nil
 		}
-		switch path.Ext(p) {
-		case ".cfg":
+		// Every .tla file is a module of the unit (D-072), so only an unnamed
+		// configuration is left over.
+		if path.Ext(p) == ".cfg" {
 			v.add(Finding{Rule: "R3", File: p, Message: "no check names this configuration, so it is never checked; name it in a check's config, or remove it"})
-		case ".tla":
-			v.add(Finding{Rule: "R3", File: p, Message: "no module entry of the manifest lists this module; list it, or remove it"})
 		}
 		return nil
 	})
@@ -105,7 +104,7 @@ func (v *validator) keptCounterexamples() error {
 	}
 	known := map[string]bool{}
 	owns := map[string]bool{}
-	for _, c := range v.manifest.GetCheck() {
+	for _, c := range v.manifest.GetChecks() {
 		known[c.GetId()] = true
 		owns[c.GetId()] = owns[c.GetId()] || c.GetExpect().GetViolation() != nil
 	}

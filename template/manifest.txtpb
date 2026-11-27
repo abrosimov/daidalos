@@ -1,30 +1,16 @@
 # proto-file: proto/daidalos/model/v0/manifest.proto
 # proto-message: daidalos.model.v0.Manifest
 
-model: "Counter"
+schema: "daidalos.model.v0"
+revision: 1
 status: MODEL_STATUS_ACTIVE
-qualification: "Several processes add to one shared counter under a lock. Checks mutual exclusion for two processes and two increments each with TLC and Apalache, samples three processes and three increments by simulation, shows that every process can finish, and proves mutual exclusion for any instance; not a claim about any lock implementation, the final count or termination."
-assumptions: "The lock is one indivisible step that waits until the lock is free and takes it."
-assumptions: "Two processes making two increments each exercise the interleaving that loses an increment."
-libraries: "tlaps"
 
 constructs {
   name: "mutual-exclusion"
   claim: "At most one process is in the critical section at any time."
 }
 
-module {
-  path: "Counter.tla"
-  pluscal: true
-}
-module {
-  path: "ApaCounterMin.tla"
-}
-module {
-  path: "Counter_proof.tla"
-}
-
-check {
+checks {
   id: "counter.parse"
   tool: TOOL_SANY
   mode: MODE_PARSE
@@ -35,7 +21,7 @@ check {
   claim: "The algorithm's module parses."
 }
 
-check {
+checks {
   id: "counter.translation"
   tool: TOOL_PLUSCAL
   mode: MODE_TRANSLATION_CURRENT
@@ -46,7 +32,7 @@ check {
   claim: "The committed translation is the translation of the committed algorithm."
 }
 
-check {
+checks {
   id: "counter.mutex"
   tool: TOOL_TLC
   mode: MODE_EXHAUSTIVE
@@ -59,7 +45,7 @@ check {
   constructs: "mutual-exclusion"
 }
 
-check {
+checks {
   id: "counter.mutex.no-lock"
   tool: TOOL_TLC
   mode: MODE_EXHAUSTIVE
@@ -75,7 +61,7 @@ check {
   claim: "Without the lock, both processes enter the critical section."
 }
 
-check {
+checks {
   id: "counter.done.reachable"
   tool: TOOL_TLC
   mode: MODE_EXHAUSTIVE
@@ -98,7 +84,7 @@ check {
   }
 }
 
-check {
+checks {
   id: "counter.mutex.simulate"
   tool: TOOL_TLC
   mode: MODE_SIMULATE
@@ -119,7 +105,7 @@ check {
 # The Apalache checks name ApaCounterMin.tla, which declares the types Apalache
 # needs and instantiates Counter unchanged: the translator erases any type
 # written inside the algorithm (D-058).
-check {
+checks {
   id: "counter.apalache.typecheck"
   tool: TOOL_APALACHE
   mode: MODE_TYPECHECK
@@ -130,7 +116,7 @@ check {
   claim: "The Apalache entry module and the specification it instantiates are well typed."
 }
 
-check {
+checks {
   id: "counter.apalache.mutex"
   tool: TOOL_APALACHE
   mode: MODE_CHECK
@@ -147,7 +133,7 @@ check {
   }
 }
 
-check {
+checks {
   id: "counter.apalache.mutex.no-lock"
   tool: TOOL_APALACHE
   mode: MODE_CHECK
@@ -167,7 +153,7 @@ check {
   }
 }
 
-check {
+checks {
   id: "counter.apalache.write"
   tool: TOOL_APALACHE
   mode: MODE_TEST
@@ -184,7 +170,7 @@ check {
   }
 }
 
-check {
+checks {
   id: "counter.proof"
   tool: TOOL_TLAPS
   mode: MODE_PROVE

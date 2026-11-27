@@ -121,6 +121,12 @@ jobs:
             echo "the base holds no daidalos.model.v0 yet; there is nothing to compare against"
             exit 0
           fi
+          # The package was reset once before 0.1.0 (D-072); a base from before
+          # the reset, whose Manifest has no `schema` field, is no baseline.
+          if ! git show "$BASE:proto/daidalos/model/v0/manifest.proto" | grep -q '^  string schema = 1;$'; then
+            echo "the base holds daidalos.model.v0 from before its reset; the comparison restarts once the reset lands"
+            exit 0
+          fi
           go tool buf breaking --against ".git#ref=$BASE" --against-config buf.yaml --path proto/daidalos/model/v0
       - name: Generate the protobuf types
         if: env.GO_PROJECT == 'true'

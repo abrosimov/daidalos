@@ -93,8 +93,8 @@ func (s checkScope) requiredFields() {
 	switch {
 	case c.GetModule() == "":
 		s.report("R1", "module", "required: the module the tool is pointed at")
-	case s.v.modules[c.GetModule()] == nil && pathProblem(c.GetModule()) == "":
-		s.report("INV-00026", "module", "names %s, which no module entry of the manifest declares", c.GetModule())
+	case !s.v.modules[c.GetModule()] && pathProblem(c.GetModule()) == "":
+		s.report("INV-00026", "module", "names %s, which is not a module of the unit (a .tla file beside the manifest)", c.GetModule())
 	case pathProblem(c.GetModule()) != "":
 		s.report("R3", "module", "%s", pathProblem(c.GetModule()))
 	}

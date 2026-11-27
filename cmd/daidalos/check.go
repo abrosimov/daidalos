@@ -94,7 +94,7 @@ func judgeWorkingDirectory(patterns []selection.Pattern, record string, updateKe
 	relay := relayInterruption(signals)
 	defer relay.stop()
 	r, err := judging.Run(judging.Request{
-		Model:      judging.Model{Manifest: m.manifest, Mount: m.mount, Dir: m.dir},
+		Model:      judging.Model{Name: filepath.Base(m.workDir), Manifest: m.manifest, Mount: m.mount, Dir: m.dir},
 		Patterns:   patterns,
 		UpdateKept: updateKept,
 		Image:      judging.Image{Version: imageVersion, Platform: toolsv0.Platform(platform), Pins: set},

@@ -4,15 +4,11 @@
 # SC-00035: a check expecting HOLDS whose configuration admits no initial
 # state.
 
-model: "Empty"
+schema: "daidalos.model.v0"
+revision: 1
 status: MODEL_STATUS_ACTIVE
-qualification: "A specification with no initial state; not a claim about anything."
 
-module {
-  path: "Empty.tla"
-}
-
-check {
+checks {
   id: "empty.holds"
   tool: TOOL_TLC
   mode: MODE_EXHAUSTIVE

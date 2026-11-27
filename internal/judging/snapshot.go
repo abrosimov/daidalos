@@ -2,11 +2,14 @@ package judging
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
 	"slices"
+	"strings"
 
+	"github.com/abrosimov/daidalos/internal/execution"
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 )
 
@@ -48,7 +51,11 @@ func takeSnapshot(m Model, target string) (*Snapshot, error) {
 	defer func() { _ = into.Close() }()
 
 	s := &Snapshot{Dir: filepath.Join(target, filepath.FromSlash(m.Dir)), files: map[string][]byte{}}
-	modules, others := sourcesOf(m.Manifest)
+	listed, err := unitModules(mount, m.Dir)
+	if err != nil {
+		return nil, err
+	}
+	modules, others := sourcesOf(m.Manifest, listed)
 	for _, rel := range slices.Concat(modules, others) {
 		if _, done := s.files[rel]; done {
 			continue
@@ -75,14 +82,49 @@ func takeSnapshot(m Model, target string) (*Snapshot, error) {
 	return s, nil
 }
 
-// sourcesOf is the modules, listed and depended on, and the configurations,
-// by their path relative to the manifest.
-func sourcesOf(m *modelv0.Manifest) (modules, configurations []string) {
-	for _, d := range m.GetModule() {
-		modules = append(modules, d.GetPath())
+// unitModules is the unit's modules, every .tla file of its directory
+// outside the reserved and generated directories, by their path relative to
+// the manifest (D-072).
+func unitModules(mount *os.Root, dir string) ([]string, error) {
+	unit, err := fs.Sub(mount.FS(), dir)
+	if err != nil {
+		return nil, fmt.Errorf("opening the unit's directory %s: %w", dir, err)
 	}
-	modules = append(modules, m.GetSourceDependencies()...)
-	for _, c := range m.GetCheck() {
+	var modules []string
+	err = fs.WalkDir(unit, ".", func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return fmt.Errorf("listing the unit's directory at %s: %w", p, err)
+		}
+		if d.IsDir() {
+			if p != "." && skippedByModules(p, d.Name()) {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		if d.Type().IsRegular() && path.Ext(p) == ".tla" && !strings.Contains(d.Name(), "_TTrace_") {
+			modules = append(modules, p)
+		}
+		return nil
+	})
+	return modules, err
+}
+
+// skippedByModules is a directory no module is read from: what the tools
+// and the judge write, and git's own (the directories validation skips).
+func skippedByModules(p, name string) bool {
+	switch name {
+	case ".git", "states", "_apalache-out", ".tlacache":
+		return true
+	}
+	return p == "counterexamples" || p == execution.ScratchDir
+}
+
+// sourcesOf is the modules, the unit's and depended on, and the
+// configurations, by their path relative to the manifest.
+func sourcesOf(m *modelv0.Manifest, listed []string) (modules, configurations []string) {
+	modules = slices.Clone(listed)
+	modules = append(modules, m.GetDependsOn()...)
+	for _, c := range m.GetChecks() {
 		if cfg := c.GetConfig(); cfg != "" && !slices.Contains(configurations, cfg) {
 			configurations = append(configurations, cfg)
 		}

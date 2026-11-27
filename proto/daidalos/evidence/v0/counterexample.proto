@@ -72,6 +72,29 @@ message Counterexample {
   // follows from `trace`; a file whose digest does not match its trace was not
   // written by the tool and is refused.
   string trace_sha256 = 8;
+  // The revision of the counterexample format the writer used, a positive
+  // whole number, so that a later reader can tell an older file. A file
+  // written before the field existed has none and reads as revision 1.
+  uint32 revision = 9;
+  // The tool's own trace file the counterexample was converted from.
+  NativeTrace native = 10;
+}
+
+// The tool's own trace file: TLC's JSON trace dump or Apalache's ITF. Only its
+// format and digest are kept; the file itself stays in the run's scratch.
+message NativeTrace {
+  NativeTraceFormat format = 1;
+  // Lowercase hex sha256 of the file's bytes as the tool wrote them.
+  string sha256 = 2;
+}
+
+// The format of a tool's own trace file.
+enum NativeTraceFormat {
+  NATIVE_TRACE_FORMAT_UNSPECIFIED = 0;
+  // TLC's `-dumpTrace json` output.
+  NATIVE_TRACE_FORMAT_TLC_JSON = 1;
+  // Apalache's Informal Trace Format, `*.itf.json`.
+  NATIVE_TRACE_FORMAT_ITF = 2;
 }
 
 // The regression key: the part of a counterexample a change of the model is

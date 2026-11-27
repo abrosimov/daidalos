@@ -1,0 +1,298 @@
+// Conformance example of the manifest schema: every field set at least once,
+// every tool, every mode that admits an outcome, every outcome class and every
+// kind, each check carrying exactly the options its tool and mode allow. The
+// content is illustrative: the modules and configurations it names do not
+// exist, so it is a schema example, not a unit.
+{
+	"schema":   "daidalos.model.v0",
+	"revision": 1,
+	"status":   "MODEL_STATUS_ACTIVE",
+	"notes": [
+		"kadmos://oikos/concepts/counter/counter.md",
+		"https://example.invalid/counter/design",
+	],
+	"constructs": [
+		{
+			"name":  "mutual-exclusion",
+			"claim": "At most one process is in the critical section at any time.",
+		},
+	],
+	"dependsOn": [
+		"../shared/Locks.tla",
+	],
+	"checks": [
+		{
+			"id":     "counter.parse",
+			"tool":   "TOOL_SANY",
+			"mode":   "MODE_PARSE",
+			"module": "Counter.tla",
+			"expect": {
+				"holding": "HOLDING_CLASS_PARSES",
+			},
+			"claim":   "Every module parses.",
+			"timeout": 60,
+			"heap":    "512m",
+		},
+		{
+			"id":     "counter.translation",
+			"tool":   "TOOL_PLUSCAL",
+			"mode":   "MODE_TRANSLATION_CURRENT",
+			"module": "Counter.tla",
+			"expect": {
+				"holding": "HOLDING_CLASS_CURRENT",
+			},
+			"claim": "The committed translation is the translation of the committed algorithm.",
+		},
+		{
+			"id":     "counter.mutex",
+			"tool":   "TOOL_TLC",
+			"mode":   "MODE_EXHAUSTIVE",
+			"module": "Counter.tla",
+			"config": "Counter.cfg",
+			"expect": {
+				"holding": "HOLDING_CLASS_HOLDS",
+			},
+			"claim": "At most one process is in the critical section.",
+			"constructs": [
+				"mutual-exclusion",
+			],
+			"notes": [
+				"kadmos://oikos/concepts/counter/counter-mutual-exclusion.md",
+			],
+			"dumpDot": true,
+			"workers": 4,
+			"timeout": 900,
+			"heap":    "4g",
+		},
+		{
+			"id":     "counter.mutex.no-lock",
+			"tool":   "TOOL_TLC",
+			"mode":   "MODE_EXHAUSTIVE",
+			"module": "Counter.tla",
+			"config": "Counter_nolock.cfg",
+			"expect": {
+				"violation": {
+					"class":    "VIOLATION_CLASS_INVARIANT_VIOLATED",
+					"violates": "MutualExclusion",
+					"kind":     "KIND_CONTRAST",
+				},
+			},
+			"claim":   "Without the lock, both processes enter the critical section.",
+			"workers": 1,
+		},
+		// Counter_done.cfg sets CHECK_DEADLOCK FALSE, so the check states why.
+		{
+			"id":     "counter.done.reachable",
+			"tool":   "TOOL_TLC",
+			"mode":   "MODE_SIMULATE",
+			"module": "Counter.tla",
+			"config": "Counter_done.cfg",
+			"expect": {
+				"violation": {
+					"class":    "VIOLATION_CLASS_INVARIANT_VIOLATED",
+					"violates": "NotAllDone",
+					"kind":     "KIND_WITNESS",
+				},
+			},
+			"claim":          "A behaviour in which both processes finish exists, so the termination check is not vacuous.",
+			"deadlockReason": "Both processes finishing is the intended final state.",
+			"simulate": {
+				"traces": "1000",
+				"depth":  50,
+				"seed":   "20261117",
+			},
+			"project": {
+				"eventVar":       "lastEvent",
+				"observationVar": "observed",
+				"hide": [
+					"pc",
+					"lockHolder",
+				],
+			},
+		},
+		{
+			"id":     "counter.termination.unfair",
+			"tool":   "TOOL_TLC",
+			"mode":   "MODE_EXHAUSTIVE",
+			"module": "Counter.tla",
+			"config": "Counter_unfair.cfg",
+			"expect": {
+				"violation": {
+					"class":    "VIOLATION_CLASS_PROPERTY_VIOLATED",
+					"violates": "Termination",
+					"kind":     "KIND_FINDING",
+				},
+			},
+			"claim": "Without weak fairness a process can wait forever; the open question records the gap.",
+			"notes": [
+				"kadmos://oikos/concepts/counter/counter-fairness-gap.md",
+			],
+		},
+		{
+			"id":     "counter.stuck",
+			"tool":   "TOOL_TLC",
+			"mode":   "MODE_EXHAUSTIVE",
+			"module": "Counter.tla",
+			"config": "Counter_stuck.cfg",
+			"expect": {
+				"violation": {
+					"class": "VIOLATION_CLASS_DEADLOCK",
+					"kind":  "KIND_PROBE",
+				},
+			},
+			"claim": "With a lock that is never released, the system deadlocks.",
+		},
+		{
+			"id":     "counter.bound.zero",
+			"tool":   "TOOL_TLC",
+			"mode":   "MODE_EXHAUSTIVE",
+			"module": "Counter.tla",
+			"config": "Counter_zero.cfg",
+			"expect": {
+				"violation": {
+					"class":    "VIOLATION_CLASS_ASSUMPTION_VIOLATED",
+					"violates": "BoundPositive",
+					"kind":     "KIND_PROBE",
+				},
+			},
+			"claim": "A bound of zero increments contradicts the model's assumption.",
+		},
+		{
+			"id":     "counter.assert.overflow",
+			"tool":   "TOOL_TLC",
+			"mode":   "MODE_EXHAUSTIVE",
+			"module": "Counter.tla",
+			"config": "Counter_overflow.cfg",
+			"expect": {
+				"violation": {
+					"class": "VIOLATION_CLASS_ASSERTION_VIOLATED",
+					"kind":  "KIND_CONTRAST",
+				},
+			},
+			"claim": "Without the bound check, the algorithm's assertion on the counter fails.",
+		},
+		{
+			"id":     "counter.typecheck",
+			"tool":   "TOOL_APALACHE",
+			"mode":   "MODE_TYPECHECK",
+			"module": "MC_Counter.tla",
+			"expect": {
+				"holding": "HOLDING_CLASS_TYPECHECKS",
+			},
+			"claim": "The Apalache entry module is well typed.",
+		},
+		{
+			"id":     "counter.apalache.mutex",
+			"tool":   "TOOL_APALACHE",
+			"mode":   "MODE_CHECK",
+			"module": "MC_Counter.tla",
+			"expect": {
+				"holding": "HOLDING_CLASS_HOLDS",
+			},
+			"claim": "Mutual exclusion and the type invariant hold for every behaviour of up to twenty steps.",
+			"constructs": [
+				"mutual-exclusion",
+			],
+			"apalache": {
+				"init":  "Init",
+				"next":  "Next",
+				"cinit": "ConstInit",
+				"inv": [
+					"MutualExclusion",
+					"TypeOK",
+				],
+				"length": 20,
+			},
+		},
+		{
+			"id":     "counter.apalache.termination.unfair",
+			"tool":   "TOOL_APALACHE",
+			"mode":   "MODE_CHECK",
+			"module": "MC_Counter.tla",
+			"expect": {
+				"violation": {
+					"class":    "VIOLATION_CLASS_PROPERTY_VIOLATED",
+					"violates": "Termination",
+					"kind":     "KIND_CONTRAST",
+				},
+			},
+			"claim":          "Without fairness, Apalache finds a behaviour that never terminates.",
+			"deadlockReason": "Both processes finishing is the intended final state.",
+			"apalache": {
+				"cinit": "ConstInit",
+				"temporal": [
+					"Termination",
+				],
+				"length":   12,
+				"deadlock": false,
+			},
+		},
+		{
+			"id":     "counter.apalache.simulate",
+			"tool":   "TOOL_APALACHE",
+			"mode":   "MODE_SIMULATE",
+			"module": "MC_Counter.tla",
+			"expect": {
+				"holding": "HOLDING_CLASS_HOLDS",
+			},
+			"claim": "Twenty random runs of ten steps find no violation of mutual exclusion; not an exhaustive result.",
+			"apalache": {
+				"cinit": "ConstInit",
+				"inv": [
+					"MutualExclusion",
+				],
+				"length": 10,
+				"maxRun": 20,
+			},
+		},
+		{
+			"id":     "counter.apalache.increment",
+			"tool":   "TOOL_APALACHE",
+			"mode":   "MODE_TEST",
+			"module": "MC_Counter.tla",
+			"expect": {
+				"holding": "HOLDING_CLASS_HOLDS",
+			},
+			"claim": "One increment from any prepared state raises the counter by one.",
+			"apalache": {
+				"cinit":     "ConstInit",
+				"before":    "TestBefore",
+				"action":    "Increment",
+				"assertion": "CounterRaisedByOne",
+			},
+		},
+		{
+			"id":     "counter.apalache.increment.twice",
+			"tool":   "TOOL_APALACHE",
+			"mode":   "MODE_TEST",
+			"module": "MC_Counter.tla",
+			"expect": {
+				"violation": {
+					"class":    "VIOLATION_CLASS_ASSERTION_VIOLATED",
+					"violates": "CounterRaisedByTwo",
+					"kind":     "KIND_CONTRAST",
+				},
+			},
+			"claim": "One increment does not raise the counter by two.",
+			"apalache": {
+				"before":    "TestBefore",
+				"action":    "Increment",
+				"assertion": "CounterRaisedByTwo",
+			},
+		},
+		{
+			"id":     "counter.proof",
+			"tool":   "TOOL_TLAPS",
+			"mode":   "MODE_PROVE",
+			"module": "Counter_proof.tla",
+			"expect": {
+				"holding": "HOLDING_CLASS_PROVED",
+			},
+			"claim": "Mutual exclusion is an inductive invariant, for any number of increments.",
+			"constructs": [
+				"mutual-exclusion",
+			],
+			"timeout": 600,
+		},
+	],
+}

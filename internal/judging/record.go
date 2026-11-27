@@ -42,11 +42,11 @@ func assemble(r Request, checks []*modelv0.Check, results []*evidencev0.CheckRes
 		ImageVersion:  r.Image.Version,
 		Platform:      r.Image.Platform,
 		Tool:          tools,
-		Model:         m.GetModel(),
+		Model:         r.Model.Name,
 		ModelStatus:   m.GetStatus(),
 		Selection: &evidencev0.Selection{
 			Pattern:    patternTexts(r.Patterns),
-			All:        len(checks) == len(m.GetCheck()),
+			All:        len(checks) == len(m.GetChecks()),
 			UpdateKept: r.UpdateKept,
 		},
 		Check: results,
@@ -105,7 +105,7 @@ func unestablished(m *modelv0.Manifest, results []*evidencev0.CheckResult) []str
 		passed[r.GetId()] = r.GetVerdict() == evidencev0.Verdict_VERDICT_PASS
 	}
 	established := map[string]bool{}
-	for _, c := range m.GetCheck() {
+	for _, c := range m.GetChecks() {
 		if c.GetExpect().GetViolation() != nil || !passed[c.GetId()] {
 			continue
 		}

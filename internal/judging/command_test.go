@@ -25,7 +25,7 @@ func templateManifest(t *testing.T) *modelv0.Manifest {
 
 func checkOf(t *testing.T, m *modelv0.Manifest, id string) *modelv0.Check {
 	t.Helper()
-	for _, c := range m.GetCheck() {
+	for _, c := range m.GetChecks() {
 		if c.GetId() == id {
 			return c
 		}
@@ -61,7 +61,7 @@ func TestEveryTemplateCheckRunsItsToolWithItsDeclaredModeModuleConfigurationAndO
 		{"counter.proof", execution.TLAPS, []string{"Counter_proof.tla"}},
 	}
 	m := templateManifest(t)
-	require.Len(t, tests, len(m.GetCheck()))
+	require.Len(t, tests, len(m.GetChecks()))
 	snapshot := &Snapshot{Dir: "/model/.build/snapshot", SearchPath: []string{"/model/.build/snapshot"}}
 	for _, tt := range tests {
 		t.Run(tt.id, func(t *testing.T) {

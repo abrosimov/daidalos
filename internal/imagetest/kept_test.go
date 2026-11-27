@@ -92,7 +92,7 @@ func rewriteManifest(t *testing.T, model string, change func(*modelv0.Manifest))
 
 func manifestCheck(t *testing.T, m *modelv0.Manifest, id string) *modelv0.Check {
 	t.Helper()
-	for _, c := range m.GetCheck() {
+	for _, c := range m.GetChecks() {
 		if c.GetId() == id {
 			return c
 		}
