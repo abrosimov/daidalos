@@ -15,6 +15,8 @@ depends_on:
   - "[[WS-00028-spike-the-libraries-and-tools-under-the-model-directory-layout]]"
   - "[[WS-00033-units-in-the-commands-and-the-scratch-directory]]"
 agent: "software-engineer-go"
+related:
+  - "[[D-075-the-module-daidalos-init-writes-has-one-variable-that-never-changes]]"
 status: planned
 supersedes: []
 superseded_by: []

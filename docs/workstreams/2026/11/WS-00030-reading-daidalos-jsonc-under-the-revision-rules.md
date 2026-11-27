@@ -18,6 +18,8 @@ depends_on:
   - "[[WS-00028-spike-the-libraries-and-tools-under-the-model-directory-layout]]"
   - "[[WS-00029-the-reset-of-the-model-schema-and-the-evidence-fields]]"
 agent: "software-engineer-go"
+related:
+  - "[[D-074-the-manifest-reader-refuses-an-enum-number-and-a-null-and-finds-unknown-keys-in-the-syntax-tree]]"
 status: planned
 supersedes: []
 superseded_by: []
