@@ -23,8 +23,6 @@ func TestTheManifestAndTheDirectoryNameTheSameModulesAndConfigurations(t *testin
 	runRuleCases(t, []ruleCase{
 		{name: "an undeclared configuration", files: map[string]string{"Counter_extra.cfg": "SPECIFICATION Spec\n"},
 			want: []place{{Rule: "R3", File: "Counter_extra.cfg"}}},
-		{name: "an undeclared module in a subdirectory", files: map[string]string{"spec/Extra.tla": module},
-			want: []place{{Rule: "R3", File: "spec/Extra.tla"}}, message: "no module entry of the manifest lists this module"},
 		{name: "the tools' generated files", files: map[string]string{
 			"Counter_TTrace_1700000000.tla":                            module,
 			"states/26-11-17/MC.tla":                                   module,
@@ -36,9 +34,7 @@ func TestTheManifestAndTheDirectoryNameTheSameModulesAndConfigurations(t *testin
 			"counterexamples/Extra.cfg":  "SPECIFICATION Spec\n",
 			"counterexamples/Extra.json": "{}\n",
 		}, want: []place{{Rule: "R24", File: "counterexamples/Extra.cfg"}, {Rule: "R24", File: "counterexamples/Extra.json"}}},
-		{name: "a module listed in a subdirectory", change: func(m *modelv0.Manifest) {
-			m.Module = append(m.Module, &modelv0.ModuleDeclaration{Path: "spec/Extra.tla"})
-		}, files: map[string]string{"spec/Extra.tla": module}},
+		{name: "a module in a subdirectory", files: map[string]string{"spec/Extra.tla": module}},
 		{name: "a listed configuration that is missing, reported once where the manifest names it", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.stuck").Config = "Counter_missing.cfg"
 		}, remove: []string{"Counter_stuck.cfg"}, want: []place{inManifest("R3", "check[counter.stuck].config")}},

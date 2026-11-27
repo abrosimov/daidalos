@@ -4,15 +4,11 @@
 # SC-00019: an Apalache contrast expecting Filled violated lists the
 # invariants Ranges and Filled.
 
-model: "Kernel"
+schema: "daidalos.model.v0"
+revision: 1
 status: MODEL_STATUS_ACTIVE
-qualification: "A kernel that fills a bounded store one item at a time; not a claim about any store implementation."
 
-module {
-  path: "Kernel.tla"
-}
-
-check {
+checks {
   id: "kernel.filled.contrast"
   tool: TOOL_APALACHE
   mode: MODE_CHECK

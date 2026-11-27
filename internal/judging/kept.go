@@ -167,7 +167,7 @@ func (r Request) provenance(c *modelv0.Check, s *Snapshot) (*evidencev0.Provenan
 		sources = append(sources, &evidencev0.SourceFile{Path: rel, Sha256: fmt.Sprintf("%x", sha256.Sum256(s.files[rel]))})
 	}
 	return &evidencev0.Provenance{
-		Model:        r.Model.Manifest.GetModel(),
+		Model:        r.Model.Name,
 		CheckId:      c.GetId(),
 		Config:       c.GetConfig(),
 		Module:       c.GetModule(),

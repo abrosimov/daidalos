@@ -23,7 +23,7 @@ func (c *listCmd) Run(kctx *kong.Context, validate validateDirectory) error {
 	if len(findings) > 0 {
 		return refuseInvalid(kctx, findings)
 	}
-	l, err := listing.Of(m, c.Patterns)
+	l, err := listing.Of(workingModelName(), m, c.Patterns)
 	var unmatched *selection.UnmatchedError
 	if errors.As(err, &unmatched) {
 		return &execution.RefusedError{Code: execution.ExitUsage, Err: err}

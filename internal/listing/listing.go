@@ -19,13 +19,14 @@ import (
 	"github.com/abrosimov/daidalos/internal/selection"
 )
 
-// Of lists the checks of m that the patterns select, in manifest order.
-func Of(m *modelv0.Manifest, patterns []selection.Pattern) (*modelv0.CheckListing, error) {
-	checks, err := selection.Checks(m.GetCheck(), patterns)
+// Of lists the checks of m that the patterns select, in manifest order; model
+// is the model's name, the unit directory's name (D-070).
+func Of(model string, m *modelv0.Manifest, patterns []selection.Pattern) (*modelv0.CheckListing, error) {
+	checks, err := selection.Checks(m.GetChecks(), patterns)
 	if err != nil {
 		return nil, err
 	}
-	l := &modelv0.CheckListing{Model: m.GetModel(), Status: m.GetStatus()}
+	l := &modelv0.CheckListing{Model: model, Status: m.GetStatus()}
 	for _, c := range checks {
 		l.Check = append(l.Check, &modelv0.ListedCheck{
 			Id:     c.GetId(),

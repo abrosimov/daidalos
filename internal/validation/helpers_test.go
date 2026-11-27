@@ -4,11 +4,14 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"testing"
 	"testing/fstest"
 
 	"github.com/protocolbuffers/txtpbfmt/parser"
 	"github.com/stretchr/testify/require"
+	"github.com/tailscale/hujson"
+	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
 
@@ -29,19 +32,31 @@ func readFile(t *testing.T, path string) []byte {
 	return data
 }
 
+// readSample reads a JWCC schema sample as WS-00029 states: standardised by
+// hujson, then read by the protobuf JSON reader with unknown fields refused.
+func readSample(t *testing.T, name string) (*modelv0.Manifest, error) {
+	t.Helper()
+	std, err := hujson.Standardize(readFile(t, schemaSample(t, name)))
+	require.NoError(t, err)
+	var m modelv0.Manifest
+	return &m, protojson.Unmarshal(std, &m)
+}
+
 func conformanceManifest(t *testing.T) *modelv0.Manifest {
 	t.Helper()
-	var m modelv0.Manifest
-	require.NoError(t, prototext.Unmarshal(readFile(t, schemaSample(t, "conformance.txtpb")), &m))
-	return &m
+	m, err := readSample(t, "conformance.jsonc")
+	require.NoError(t, err)
+	return m
 }
 
 // manifestText is m as an author would commit it: the schema header, laid
 // out by txtpbfmt.
 func manifestText(t *testing.T, m *modelv0.Manifest) []byte {
 	t.Helper()
-	body, err := prototext.Marshal(m)
+	body, err := prototext.MarshalOptions{Multiline: true, Indent: "  "}.Marshal(m)
 	require.NoError(t, err)
+	// prototext writes `key: {`; an author writes `key {`, as txtpbfmt keeps it.
+	body = regexp.MustCompile(`(?m)^(\s*[a-z_]+):\s*\{$`).ReplaceAll(body, []byte("$1 {"))
 	text := append([]byte("# proto-file: proto/daidalos/model/v0/manifest.proto\n# proto-message: daidalos.model.v0.Manifest\n\n"), body...)
 	formatted, err := parser.Format(text)
 	require.NoError(t, err)
@@ -60,10 +75,9 @@ func conformanceModel(t *testing.T, m *modelv0.Manifest) fstest.MapFS {
 		fsys[e.Name()] = &fstest.MapFile{Data: readFile(t, filepath.Join(dir, e.Name()))}
 	}
 	if m == nil {
-		fsys[ManifestFile] = &fstest.MapFile{Data: readFile(t, schemaSample(t, "conformance.txtpb"))}
-	} else {
-		fsys[ManifestFile] = &fstest.MapFile{Data: manifestText(t, m)}
+		m = conformanceManifest(t)
 	}
+	fsys[ManifestFile] = &fstest.MapFile{Data: manifestText(t, m)}
 	return fsys
 }
 
@@ -82,7 +96,7 @@ func conformanceWith(t *testing.T, change func(*modelv0.Manifest), files map[str
 
 func checkOf(t *testing.T, m *modelv0.Manifest, id string) *modelv0.Check {
 	t.Helper()
-	for _, c := range m.GetCheck() {
+	for _, c := range m.GetChecks() {
 		if c.GetId() == id {
 			return c
 		}

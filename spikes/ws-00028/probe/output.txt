@@ -1,0 +1,54 @@
+== P1: formatter keeps comments, idempotent, leading extra per element
+formatted once:
+// Top of file: the model of a counter.
+{
+	"model":         "Counter", // end of a line
+	"status":        "MODEL_STATUS_ACTIVE",
+	"qualification": "q",
+	"check": [
+		// ariadne-kadmou[first|evidences|kadmos://oikos/x.md]
+		{
+			"id":      "counter.safety",
+			"tool":    "TOOL_TLC",
+			"mode":    "MODE_EXHAUSTIVE",
+			"module":  "Counter.tla",
+			"dumpDot": true,
+			// before a closing brace
+		},
+		/* block above the second */ {
+			"id":     "counter.parse",
+			"tool":   "TOOL_SANY",
+			"mode":   "MODE_PARSE",
+			"module": "Counter.tla",
+		},
+	],
+}
+
+keeps "// Top of file"                 true
+keeps "// end of a line"               true
+keeps "// ariadne-kadmou[first"        true
+keeps "// before a closing brace"      true
+keeps "/* block above the second */"   true
+idempotent: true
+check[0] BeforeExtra="\n\t\t// ariadne-kadmou[first|evidences|kadmos://oikos/x.md]\n\t\t"
+check[1] BeforeExtra="\n\t\t/* block above the second */ "
+array AfterExtra (before ']')="\n\t"
+== P2: Standardize keeps every byte offset
+same length: true newlines at the same offsets: true
+type error:   proto: (line 10:18): invalid value for bool field dumpDot: "yes"
+author's offset of the bad value: 336 (line 10, column 18)
+hujson syntax error: hujson: line 5, column 24: invalid character '"' after object value (expecting ',' or '}')
+== P3: key spellings and unknown enum names
+camel dumpDot, sourceDependencies            err=<nil>  -> source_dependencies:"a"  check:{deadlock_reason:"r"  dump_dot:true}
+snake dump_dot, source_dependencies          err=<nil>  -> source_dependencies:"a"  check:{deadlock_reason:"r"  dump_dot:true}
+unknown key, strict                          err=proto: (line 1:2): unknown field "nope"  -> 
+unknown key, DiscardUnknown                  err=<nil>  -> 
+unknown enum name, strict                    err=proto: (line 1:11): invalid value for enum field status: "MODEL_STATUS_NOPE"  -> 
+unknown enum name, DiscardUnknown            err=<nil>  -> model:"M"
+unknown enum in repeated msg, Discard        err=<nil>  -> check:{id:"a"}
+enum by number                               err=<nil>  -> status:MODEL_STATUS_ACTIVE
+enum by unknown number                       err=<nil>  -> status:7
+duplicate key                                err=proto: (line 1:14): duplicate field "model"  -> model:"A"
+null for a scalar and a message              err=<nil>  -> check:{}
+both snake and camel of one field            err=proto: (line 1:29): duplicate field "source_dependencies"  -> source_dependencies:"a"
+both members of a oneof                      err=proto: (line 1:54): error parsing "violation", oneof daidalos.model.v0.ExpectedOutcome.outcome is already set  -> 

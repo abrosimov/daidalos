@@ -152,5 +152,20 @@
   ],
   "unestablishedConstruct": [
     "lock-released"
-  ]
+  ],
+  "manifestReading": {
+    "manifestRevision": 2,
+    "readerRevision": 1,
+    "warning": [
+      {
+        "file": "daidalos.jsonc",
+        "line": 7,
+        "column": 5,
+        "message": "unknown key \"coverageGoal\" of revision 2, which this reader (revision 1) does not know; ignored"
+      }
+    ],
+    "ignoredKey": [
+      "checks[2].coverageGoal"
+    ]
+  }
 }

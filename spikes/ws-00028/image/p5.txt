@@ -1,0 +1,36 @@
+### with ApaCounterMin.cfg beside the module, no --config
+exit 0
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+PASS #2: ConfigurationPass                                        I@13:32:38.013
+EXITCODE: OK
+### same, after removing ApaCounterMin.cfg
+exit 0
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+PASS #2: ConfigurationPass                                        I@13:32:40.485
+EXITCODE: OK
+### Counter.tla with Counter.cfg beside it (the naming rule's layout), typecheck
+exit 255
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+Typing input error: Expected a type annotation for VARIABLE tmp   E@13:32:42.566
+EXITCODE: ERROR (255)
+### Counter.tla with Counter.cfg, check
+exit 255
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+Counter.tla:44:30-44:32: type input error: Expected a type annotation for VARIABLE tmp E@13:32:43.781
+EXITCODE: ERROR (255)
+### control: ApaCounterMin.cfg passed with --config
+1
+exit 12
+  > Using inv predicate(s) NeverStarts from the TLC config        I@13:32:44.485
+  > ApaCounterMin.cfg: found INVARIANTS: NeverStarts              I@13:32:45.359
+  > Set an invariant to NeverStarts                               I@13:32:45.362
+Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, NeverStarts, Next I@13:32:45.387
+Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, NeverStarts, Next I@13:32:45.436
+  > Producing verification conditions from the invariant NeverStarts I@13:32:45.444
+Check the trace in: /tmp/tmp.2kLr72wZxu/out/ApaCounterMin.tla/2026-11-27T13-32-44_10581813089185934634/violation1.tla, /tmp/tmp.2kLr72wZxu/out/ApaCounterMin.tla/2026-11-27T13-32-44_10581813089185934634/MCviolation1.out, /tmp/tmp.2kLr72wZxu/out/ApaCounterMin.tla/2026-11-27T13-32-44_10581813089185934634/violation1.json, /tmp/tmp.2kLr72wZxu/out/ApaCounterMin.tla/2026-11-27T13-32-44_10581813089185934634/violation1.itf.json I@13:32:46.038
+State 0: state invariant 0 violated.                              I@13:32:46.040
+### again with the cfg beside it and no --config, showing the ConfigurationPass lines
+exit 0
+PASS #2: ConfigurationPass                                        I@13:32:47.736
+  > Set the initialization predicate to Init                      I@13:32:47.739
+  > Set the transition predicate to Next                          I@13:32:47.740

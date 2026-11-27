@@ -3,20 +3,16 @@
 
 # SC-00020: the construct mutual-exclusion is named only by a contrast.
 
-model: "Counter"
+schema: "daidalos.model.v0"
+revision: 1
 status: MODEL_STATUS_ACTIVE
-qualification: "Two processes enter a critical section under a lock; not a claim about any lock implementation."
 
 constructs {
   name: "mutual-exclusion"
   claim: "At most one process is in the critical section at any time."
 }
 
-module {
-  path: "Counter.tla"
-}
-
-check {
+checks {
   id: "counter.mutex"
   tool: TOOL_TLC
   mode: MODE_EXHAUSTIVE
@@ -28,7 +24,7 @@ check {
   claim: "At most one process is in the critical section."
 }
 
-check {
+checks {
   id: "counter.mutex.no-lock"
   tool: TOOL_TLC
   mode: MODE_EXHAUSTIVE

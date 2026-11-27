@@ -1,0 +1,70 @@
+### NoVars
+---- MODULE NoVars ----
+Init == TRUE
+Next == TRUE
+Spec == Init /\ [][Next]_<<>>
+====
+SPECIFICATION Spec
+exit 0
+Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 0.0
+0 states generated, 0 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 0.
+### NoVars, SANY
+exit 0
+### InitNext
+---- MODULE InitNext ----
+Init == TRUE
+Next == TRUE
+====
+INIT Init
+NEXT Next
+exit 151
+Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Error: The initial predicate Init cannot be a constant.
+### InitNext, SANY
+exit 0
+### Empty
+---- MODULE Empty ----
+VARIABLE x
+Init == x = 0
+Next == UNCHANGED x
+Spec == Init /\ [][Next]_x
+====
+SPECIFICATION Spec
+exit 0
+Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 5.4E-20
+2 states generated, 1 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 1.
+### Empty, SANY
+exit 0
+### Name
+---- MODULE Name ----
+VARIABLE state
+vars == <<state>>
+Init == state = "start"
+Next == UNCHANGED vars
+Spec == Init /\ [][Next]_vars
+====
+SPECIFICATION Spec
+exit 0
+Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 5.4E-20
+2 states generated, 1 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 1.
+### Name, SANY
+exit 0

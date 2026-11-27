@@ -4,18 +4,11 @@
 # SC-00022: spec/Graph.tla and probes/Graph.tla are both listed and both
 # carry the module name Graph, so a reference to Graph has two sources.
 
-model: "Graph"
+schema: "daidalos.model.v0"
+revision: 1
 status: MODEL_STATUS_ACTIVE
-qualification: "A directed graph of three nodes; not a claim about any graph library."
 
-module {
-  path: "spec/Graph.tla"
-}
-module {
-  path: "probes/Graph.tla"
-}
-
-check {
+checks {
   id: "graph.parse"
   tool: TOOL_SANY
   mode: MODE_PARSE

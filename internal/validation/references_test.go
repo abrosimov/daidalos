@@ -39,7 +39,7 @@ const evidencesAnchor = "counter-mutex-evidence|evidences|kadmos://oikos/concept
 func TestAHeldModelWithAnEvidencesAnchorIsReportedAsR31(t *testing.T) {
 	findings := validateFS(t, heldModel(t, anchorLine("#", evidencesAnchor)))
 
-	require.Equal(t, []Finding{{Rule: "R31", File: ManifestFile, Line: 16,
+	require.Equal(t, []Finding{{Rule: "R31", File: ManifestFile, Line: 12,
 		Message: "the model is MODEL_STATUS_HELD and the anchor counter-mutex-evidence is an evidences link; a held model is a candidate, not a contract, so its results are no evidence: remove the anchor or make the model MODEL_STATUS_ACTIVE"}}, findings)
 }
 
@@ -108,7 +108,7 @@ func TestAnchorsAreWellFormedAndTheirSlugsUniqueWithinTheMount(t *testing.T) {
 		fsys := conformanceModel(t, nil)
 		fsys["Counter_proof.tla"] = &fstest.MapFile{Data: []byte("---- MODULE Counter_proof ----\nEXTENDS Counter\n" + wellFormed[0] + "\n====\n")}
 		manifest := string(fsys[ManifestFile].Data)
-		parse := "check {\n  id: \"counter.parse\""
+		parse := "checks {\n  id: \"counter.parse\""
 		fsys[ManifestFile] = &fstest.MapFile{Data: []byte(replaceOnce(t, manifest, parse, anchorLine("#", "put-spec|tests|kadmos://oikos/a.md")+"\n"+parse))}
 
 		findings := validateFS(t, fsys)

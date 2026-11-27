@@ -3,16 +3,11 @@
 
 # SC-00032: a proof module with a step no back end can prove.
 
-model: "Fails"
+schema: "daidalos.model.v0"
+revision: 1
 status: MODEL_STATUS_ACTIVE
-qualification: "Two theorems about small sums, one of them false; not a claim about anything else."
-libraries: "tlaps"
 
-module {
-  path: "Fails.tla"
-}
-
-check {
+checks {
   id: "fails.proof"
   tool: TOOL_TLAPS
   mode: MODE_PROVE

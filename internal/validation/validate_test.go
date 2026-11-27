@@ -63,23 +63,34 @@ func TestThreeFindingsInOneDirectoryAreReportedInOneRun(t *testing.T) {
 	}, placesOf(findings))
 }
 
+// ariadne-kadmou[manifest-sample-refuses-a-misspelt-key|tests|kadmos://oikos/scenarios/2026/11/SC-00051-a-misspelt-key-in-a-manifest-of-the-readers-revision-is-refused-with-a-hint.md]
 func TestAMisspeltKeyIsRefusedWithTheKeyAndItsLine(t *testing.T) {
-	findings := validateFS(t, sampleAsManifest(t, "refused-misspelt-expect.txtpb"))
+	_, err := readSample(t, "refused-misspelt-expect.jsonc")
+	require.ErrorContains(t, err, `unknown field "expected"`)
 
-	require.Equal(t, []Finding{{Rule: "R1", File: ManifestFile, Line: 19, Column: 3,
-		Message: "not a daidalos.model.v0.Manifest: unknown field: expected"}}, findings)
+	text := replaceOnce(t, string(manifestText(t, conformanceManifest(t))), "  expect {\n", "  expected {\n")
+	findings := validateFS(t, fstest.MapFS{ManifestFile: &fstest.MapFile{Data: []byte(text)}})
+
+	require.Len(t, findings, 1)
+	require.Equal(t, place{Rule: "R1", File: ManifestFile}, placesOf(findings)[0])
+	require.Equal(t, "not a daidalos.model.v0.Manifest: unknown field: expected", findings[0].Message)
+	require.Positive(t, findings[0].Line)
 }
 
 // ariadne-kadmou[validation-refuses-a-counterexample-policy|tests|kadmos://oikos/invariants/2026/11/INV-00033-every-expected-violation-keeps-its-counterexample-and-no-policy-is-declared.md#Statement]
 func TestAManifestDeclaringACounterexamplePolicyIsRefusedAsCarryingAnUndeclaredField(t *testing.T) {
-	findings := validateFS(t, sampleAsManifest(t, "refused-counterexamples-field.txtpb"))
+	_, err := readSample(t, "refused-counterexamples-field.jsonc")
+	require.ErrorContains(t, err, `unknown field "counterexamples"`)
 
-	require.Equal(t, []Finding{{Rule: "R1", File: ManifestFile, Line: 9, Column: 1,
-		Message: "not a daidalos.model.v0.Manifest: unknown field: counterexamples"}}, findings)
+	text := replaceOnce(t, string(manifestText(t, conformanceManifest(t))), "status: MODEL_STATUS_ACTIVE\n", "status: MODEL_STATUS_ACTIVE\ncounterexamples: DERIVED\n")
+	findings := validateFS(t, fstest.MapFS{ManifestFile: &fstest.MapFile{Data: []byte(text)}})
+
+	require.Equal(t, []place{{Rule: "R1", File: ManifestFile}}, placesOf(findings))
+	require.Equal(t, "not a daidalos.model.v0.Manifest: unknown field: counterexamples", findings[0].Message)
 }
 
 func TestAValueOfTheWrongTypeIsRefusedWithItsLine(t *testing.T) {
-	text := "# proto-file: proto/daidalos/model/v0/manifest.proto\n# proto-message: daidalos.model.v0.Manifest\n\nmodel: \"Counter\"\nstatus: \"ACTIVE\"\n"
+	text := "# proto-file: proto/daidalos/model/v0/manifest.proto\n# proto-message: daidalos.model.v0.Manifest\n\nschema: \"daidalos.model.v0\"\nstatus: \"ACTIVE\"\n"
 
 	findings := validateFS(t, fstest.MapFS{ManifestFile: &fstest.MapFile{Data: []byte(text)}})
 
@@ -90,7 +101,7 @@ func TestAValueOfTheWrongTypeIsRefusedWithItsLine(t *testing.T) {
 }
 
 func TestTheManifestNamesItsSchemaAndIsLaidOutByTheFormatter(t *testing.T) {
-	sample := string(readFile(t, schemaSample(t, "conformance.txtpb")))
+	sample := string(manifestText(t, conformanceManifest(t)))
 	header := "# proto-file: proto/daidalos/model/v0/manifest.proto\n# proto-message: daidalos.model.v0.Manifest\n\n"
 	tests := []struct {
 		name string
@@ -107,7 +118,7 @@ func TestTheManifestNamesItsSchemaAndIsLaidOutByTheFormatter(t *testing.T) {
 				{Rule: "R1", File: ManifestFile, Line: 1, Message: `the header names proto-message "daidalos.model.v1.Manifest"; it names ` + "`# proto-message: daidalos.model.v0.Manifest`"},
 			}},
 		{name: "not laid out", text: replaceOnce(t, sample, "status: MODEL_STATUS_ACTIVE\n", "status:   MODEL_STATUS_ACTIVE\n"),
-			want: []Finding{{Rule: "R1", File: ManifestFile, Line: 12,
+			want: []Finding{{Rule: "R1", File: ManifestFile, Line: 6,
 				Message: "not laid out by txtpbfmt from this line on; format the manifest with txtpbfmt"}}},
 	}
 	for _, tt := range tests {
@@ -125,23 +136,22 @@ func TestAnEnumNumberTheSchemaDoesNotDeclareIsRefused(t *testing.T) {
 		checkOf(t, m, "counter.proof").Tool = modelv0.Tool(9)
 	}, nil))
 
-	require.Equal(t, []place{inManifest("R1", "check[#16].tool")}, placesOf(findings))
+	require.Equal(t, []place{inManifest("R1", "checks[#16].tool")}, placesOf(findings))
 	require.Equal(t, "9 is not a value of daidalos.model.v0.Tool", findings[0].Message)
 }
 
 func TestTheManifestsOwnRequiredFieldsAreReported(t *testing.T) {
 	runRuleCases(t, []ruleCase{
-		{name: "no model name", change: func(m *modelv0.Manifest) { m.Model = "" },
-			want: []place{inManifest("R1", "model")}},
+		{name: "no schema", change: func(m *modelv0.Manifest) { m.Schema = "" },
+			want: []place{inManifest("R1", "schema")}},
+		{name: "another package", change: func(m *modelv0.Manifest) { m.Schema = "daidalos.model.v1" },
+			want: []place{inManifest("R1", "schema")}},
+		{name: "no revision", change: func(m *modelv0.Manifest) { m.Revision = 0 },
+			want: []place{inManifest("R1", "revision")}},
 		{name: "no status", change: func(m *modelv0.Manifest) { m.Status = modelv0.ModelStatus_MODEL_STATUS_UNSPECIFIED },
 			want: []place{inManifest("R29", "status")}},
-		{name: "no qualification", change: func(m *modelv0.Manifest) { m.Qualification = " " },
-			want: []place{inManifest("R1", "qualification")}},
 		{name: "no claim", change: func(m *modelv0.Manifest) { checkOf(t, m, "counter.proof").Claim = "" },
 			want: []place{inManifest("R1", "check[counter.proof].claim")}},
-		{name: "a module declared twice", change: func(m *modelv0.Manifest) {
-			m.Module = append(m.Module, &modelv0.ModuleDeclaration{Path: "Counter_proof.tla"})
-		}, want: []place{inManifest("R1", "module[Counter_proof.tla].path")}},
 		{name: "a construct declared twice", change: func(m *modelv0.Manifest) {
 			m.Constructs = append(m.Constructs, &modelv0.Construct{Name: "mutual-exclusion", Claim: "again"})
 		}, want: []place{inManifest("R1", "constructs[mutual-exclusion].name")}},
@@ -156,12 +166,7 @@ func TestEveryFileTheManifestNamesLiesInTheDirectoryAndExists(t *testing.T) {
 		{name: "a configuration outside the directory", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.stuck").Config = "../Counter_stuck.cfg"
 		}, remove: []string{"Counter_stuck.cfg"}, want: []place{inManifest("R3", "check[counter.stuck].config")}},
-		{name: "a module under a reserved directory", change: func(m *modelv0.Manifest) {
-			m.Module = append(m.Module, &modelv0.ModuleDeclaration{Path: ".build/Extra.tla"})
-		}, want: []place{inManifest("R3", "module[.build/Extra.tla].path")}, message: "lies under .build/"},
-		{name: "a module that does not exist", change: func(m *modelv0.Manifest) {
-			m.Module = append(m.Module, &modelv0.ModuleDeclaration{Path: "spec/Extra.tla"})
-		}, want: []place{inManifest("R3", "module[spec/Extra.tla].path")}},
+		{name: "a module under a reserved directory is not a module of the unit", files: map[string]string{".build/Extra.tla": "---- MODULE Extra ----\n====\n"}},
 	})
 }
 
@@ -202,7 +207,7 @@ func TestEveryCheckDeclaresExactlyOneExpectedOutcome(t *testing.T) {
 
 		require.Len(t, findings, 1)
 		require.Equal(t, place{Rule: "R1", File: ManifestFile}, placesOf(findings)[0])
-		require.Equal(t, 45, findings[0].Line)
+		require.Equal(t, 21, findings[0].Line)
 	})
 }
 
@@ -448,19 +453,19 @@ func TestSymmetryIsNotCombinedWithALivenessProperty(t *testing.T) {
 // ariadne-kadmou[validation-matches-the-pluscal-flag|tests|kadmos://oikos/invariants/2026/10/INV-00028-the-pluscal-flag-matches-the-module-and-is-checked.md#Statement]
 func TestThePlusCalFlagMatchesTheModuleAndEveryPlusCalModuleIsChecked(t *testing.T) {
 	runRuleCases(t, []ruleCase{
-		{name: "an algorithm in a module not declared pluscal", files: map[string]string{
+		{name: "an algorithm in a module no translation check names", files: map[string]string{
 			"MC_Counter.tla": "---- MODULE MC_Counter ----\n(* --fair algorithm MC { skip } *)\n====\n"},
-			want: []place{inManifest("R14", "module[MC_Counter.tla].pluscal")}},
-		{name: "a module declared pluscal with no algorithm", files: map[string]string{
+			want: []place{{Rule: "R15", File: "MC_Counter.tla"}}},
+		{name: "a translation check of a module with no algorithm", files: map[string]string{
 			"Counter.tla": "---- MODULE Counter ----\nEXTENDS Naturals\nCONSTANT Increments\nASSUME BoundPositive == Increments > 0\n====\n"},
-			want: []place{inManifest("R14", "module[Counter.tla].pluscal")}},
+			want: []place{inManifest("R15", "check[counter.translation].module")}},
 		{name: "a PlusCal module with no translation check", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.translation").Tool = modelv0.Tool_TOOL_SANY
 			checkOf(t, m, "counter.translation").Mode = modelv0.Mode_MODE_PARSE
 			checkOf(t, m, "counter.translation").Expect = &modelv0.ExpectedOutcome{Outcome: &modelv0.ExpectedOutcome_Holding{Holding: modelv0.HoldingClass_HOLDING_CLASS_PARSES}}
-		}, want: []place{inManifest("R15", "module[Counter.tla].pluscal")}},
-		{name: "a translation check of a module not declared pluscal", change: func(m *modelv0.Manifest) {
-			m.Check = append(m.Check, &modelv0.Check{Id: "counter.mc.translation", Tool: modelv0.Tool_TOOL_PLUSCAL,
+		}, want: []place{{Rule: "R15", File: "Counter.tla"}}},
+		{name: "a translation check of a module that holds no algorithm", change: func(m *modelv0.Manifest) {
+			m.Checks = append(m.Checks, &modelv0.Check{Id: "counter.mc.translation", Tool: modelv0.Tool_TOOL_PLUSCAL,
 				Mode: modelv0.Mode_MODE_TRANSLATION_CURRENT, Module: "MC_Counter.tla", Claim: "Current.",
 				Expect: &modelv0.ExpectedOutcome{Outcome: &modelv0.ExpectedOutcome_Holding{Holding: modelv0.HoldingClass_HOLDING_CLASS_CURRENT}}})
 		}, want: []place{inManifest("R15", "check[counter.mc.translation].module")}},

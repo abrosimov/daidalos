@@ -31,9 +31,15 @@ tasks:
     desc: Refuse a breaking change to the manifest schema against the package as landed on master (REQ-00029, D-056)
     cmds:
       # buf refuses a baseline with no .proto file, which master is until the package lands there.
+      # The package was reset once before 0.1.0 (D-072): a master from before the reset, whose
+      # Manifest has no `schema` field, is no baseline, and the comparison restarts at the reset.
       - |
         if ! git cat-file -e master:proto/daidalos/model/v0/manifest.proto 2>/dev/null; then
           echo "master holds no daidalos.model.v0 yet; there is nothing to compare against"
+          exit 0
+        fi
+        if ! git show master:proto/daidalos/model/v0/manifest.proto | grep -q '^  string schema = 1;$'; then
+          echo "master holds daidalos.model.v0 from before its reset; the comparison restarts once the reset lands"
           exit 0
         fi
         go tool buf breaking --against '.git#branch=master' --against-config buf.yaml --path proto/daidalos/model/v0

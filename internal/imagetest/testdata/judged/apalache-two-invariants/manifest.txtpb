@@ -4,15 +4,11 @@
 # SC-00031: a holding Apalache check lists the invariants Ranges and Filled,
 # and Filled fails once the store is full.
 
-model: "Kernel"
+schema: "daidalos.model.v0"
+revision: 1
 status: MODEL_STATUS_ACTIVE
-qualification: "A kernel that fills a bounded store one item at a time; not a claim about any store implementation."
 
-module {
-  path: "Kernel.tla"
-}
-
-check {
+checks {
   id: "kernel.store"
   tool: TOOL_APALACHE
   mode: MODE_CHECK

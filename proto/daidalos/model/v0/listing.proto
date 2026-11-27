@@ -12,7 +12,8 @@ option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0
 
 // One listing, of one valid manifest.
 message CheckListing {
-  // The manifest's `model`.
+  // The model's name, derived from the unit directory's name (D-070); the
+  // manifest does not declare it.
   string model = 1;
   // The manifest's `status`: every listing of a held model reads as held
   // (INV-00015).

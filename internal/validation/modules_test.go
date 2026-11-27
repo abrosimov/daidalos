@@ -15,14 +15,14 @@ import (
 func TestTwoListedModulesWithOneNameAreRefusedNamingBothPaths(t *testing.T) {
 	findings := fixture(t, "two-modules-one-name")
 
-	require.Equal(t, []Finding{{Rule: "INV-00021", File: ManifestFile, Field: "module[probes/Graph.tla].path",
-		Message: "spec/Graph.tla and probes/Graph.tla both carry the module name Graph; a module name resolves to exactly one source, so the tools cannot tell which one a reference means"}}, findings)
+	require.Equal(t, []Finding{{Rule: "INV-00021", File: "spec/Graph.tla",
+		Message: "probes/Graph.tla and spec/Graph.tla both carry the module name Graph; a module name resolves to exactly one source, so the tools cannot tell which one a reference means"}}, findings)
 }
 
-func addModule(path string) func(*modelv0.Manifest) {
-	return func(m *modelv0.Manifest) {
-		m.Module = append(m.Module, &modelv0.ModuleDeclaration{Path: path})
-	}
+// addModule leaves the manifest as it is: a module is a .tla file of the
+// unit, which the manifest no longer lists (D-072); the case's files add it.
+func addModule(string) func(*modelv0.Manifest) {
+	return func(*modelv0.Manifest) {}
 }
 
 func extending(name string, extends ...string) string {
@@ -46,21 +46,16 @@ func TestEveryModuleReferenceResolvesToExactlyOneSource(t *testing.T) {
 			addModule("spec/Graph.tla")(m)
 			addModule("probes/Graph.tla")(m)
 		}, files: map[string]string{"spec/Graph.tla": extending("Graph"), "probes/Graph.tla": extending("Graph")},
-			want: []place{inManifest("INV-00021", "module[probes/Graph.tla].path")}, message: "spec/Graph.tla and probes/Graph.tla both carry the module name Graph"},
+			want: []place{{Rule: "INV-00021", File: "spec/Graph.tla"}}, message: "probes/Graph.tla and spec/Graph.tla both carry the module name Graph"},
 		{name: "a listed module named like a source dependency", change: addModule("lib/Locks.tla"),
 			files:   map[string]string{"lib/Locks.tla": extending("Locks")},
-			want:    []place{inManifest("INV-00021", "source_dependencies[../shared/Locks.tla]")},
+			want:    []place{inManifest("INV-00021", "dependsOn[../shared/Locks.tla]")},
 			message: "lib/Locks.tla and ../shared/Locks.tla both carry the module name Locks"},
 		{name: "a model module named like a registry module", change: addModule("SequencesExt.tla"),
 			files: map[string]string{"SequencesExt.tla": extending("SequencesExt")},
-			want:  []place{inManifest("R21", "module[SequencesExt.tla].path")}, message: "SequencesExt.tla carries the name of the module SequencesExt of the registry library community-modules"},
+			want:  []place{{Rule: "R21", File: "SequencesExt.tla"}}, message: "SequencesExt.tla carries the name of the module SequencesExt of the registry library community-modules"},
 		{name: "a name nothing provides", change: addModule("Extra.tla"), files: map[string]string{"Extra.tla": extending("Extra", "Missing")},
-			want: []place{{Rule: "R20", File: "Extra.tla"}}, message: "EXTENDS Missing resolves to no source: no listed module, source dependency, standard module or declared library is named Missing"},
-		{name: "a registry module of an undeclared library", change: func(m *modelv0.Manifest) {
-			addModule("Extra.tla")(m)
-			m.Libraries = nil
-		}, files: map[string]string{"Extra.tla": extending("Extra", "SequencesExt")},
-			want: []place{{Rule: "R20", File: "Extra.tla"}}, message: "SequencesExt is a module of the registry library community-modules, which libraries does not declare"},
+			want: []place{{Rule: "R20", File: "Extra.tla"}}, message: "EXTENDS Missing resolves to no source: no module of the unit, dependency or registry library is named Missing"},
 		{name: "a declared library module the check's tool does not resolve", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.typecheck").Module = "Apa.tla"
 			addModule("Apa.tla")(m)
@@ -68,10 +63,6 @@ func TestEveryModuleReferenceResolvesToExactlyOneSource(t *testing.T) {
 			want: []place{{Rule: "R20", File: "Apa.tla"}}, message: "INSTANCE Bitwise does not resolve for APALACHE, the tool of check counter.typecheck: the registry says APALACHE does not resolve the module Bitwise of the library community-modules (D-034)"},
 		{name: "a reference to a module nested in the same file", change: addModule("Outer.tla"),
 			files: map[string]string{"Outer.tla": "---- MODULE Outer ----\n---- MODULE Inner ----\nX == 1\n====\nI == INSTANCE Inner\n====\n"}},
-		{name: "a library that is not in the registry", change: func(m *modelv0.Manifest) { m.Libraries = append(m.Libraries, "graph-theory") },
-			want: []place{inManifest("R20", "libraries[#2]")}, message: `"graph-theory" names no library of the registry; it has community-modules, apalache and tlaps`},
-		{name: "the standard modules declared", change: func(m *modelv0.Manifest) { m.Libraries = append(m.Libraries, "standard-modules") },
-			want: []place{inManifest("R20", "libraries[#2]")}, message: "standard-modules are always available"},
 	})
 }
 
@@ -83,18 +74,18 @@ func TestASourceDependencyLiesInsideTheMount(t *testing.T) {
 		message string
 	}{
 		{name: "outside the mount", deps: []string{"../../../hosting_lifecycle/HostingLifecycle.tla"},
-			want: []place{inManifest("R22", "source_dependencies[../../../hosting_lifecycle/HostingLifecycle.tla]")}, message: "lies outside the mount"},
+			want: []place{inManifest("R22", "dependsOn[../../../hosting_lifecycle/HostingLifecycle.tla]")}, message: "lies outside the mount"},
 		{name: "inside the mount and missing", deps: []string{"../hosting_lifecycle/HostingLifecycle.tla"},
-			want: []place{inManifest("R3", "source_dependencies[../hosting_lifecycle/HostingLifecycle.tla]")}, message: "names the module ../hosting_lifecycle/HostingLifecycle.tla, which does not exist"},
+			want: []place{inManifest("R3", "dependsOn[../hosting_lifecycle/HostingLifecycle.tla]")}, message: "names the module ../hosting_lifecycle/HostingLifecycle.tla, which does not exist"},
 		{name: "absolute", deps: []string{"/models/shared/Locks.tla"},
-			want: []place{inManifest("R22", "source_dependencies[/models/shared/Locks.tla]")}},
+			want: []place{inManifest("R22", "dependsOn[/models/shared/Locks.tla]")}},
 		{name: "not a module", deps: []string{"../shared/Locks.cfg"},
-			want: []place{inManifest("R22", "source_dependencies[../shared/Locks.cfg]")}},
-		{name: "empty", deps: []string{""}, want: []place{inManifest("R22", "source_dependencies[#1]")}},
+			want: []place{inManifest("R22", "dependsOn[../shared/Locks.cfg]")}},
+		{name: "empty", deps: []string{""}, want: []place{inManifest("R22", "dependsOn[#1]")}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			findings := validateFS(t, conformanceWith(t, func(m *modelv0.Manifest) { m.SourceDependencies = tt.deps }, nil))
+			findings := validateFS(t, conformanceWith(t, func(m *modelv0.Manifest) { m.DependsOn = tt.deps }, nil))
 
 			require.Equal(t, tt.want, placesOf(findings), "%v", findings)
 			if tt.message != "" {
@@ -117,8 +108,8 @@ func TestADependencyResolvesOnlyWithItsDirectoryMounted(t *testing.T) {
 			out[name] = f
 		}
 		manifest := string(out["process_hosting/manifest.txtpb"].Data)
-		out["process_hosting/manifest.txtpb"] = &fstest.MapFile{Data: []byte(replaceOnce(t, manifest, "module {\n",
-			"source_dependencies: \"../hosting_lifecycle/HostingLifecycle.tla\"\n\nmodule {\n"))}
+		out["process_hosting/manifest.txtpb"] = &fstest.MapFile{Data: []byte(replaceOnce(t, manifest, "status: MODEL_STATUS_ACTIVE\n",
+			"status: MODEL_STATUS_ACTIVE\ndepends_on: \"../hosting_lifecycle/HostingLifecycle.tla\"\n"))}
 		return out
 	}
 	parent := withDependency(hosting)
@@ -129,7 +120,7 @@ func TestADependencyResolvesOnlyWithItsDirectoryMounted(t *testing.T) {
 	require.NoError(t, err)
 	findings := validateWith(t, alone, ".", &fakeParser{})
 	require.Equal(t, []place{
-		inManifest("R22", "source_dependencies[../hosting_lifecycle/HostingLifecycle.tla]"),
+		inManifest("R22", "dependsOn[../hosting_lifecycle/HostingLifecycle.tla]"),
 		{Rule: "R20", File: "Counter.tla"},
 	}, placesOf(findings))
 }
@@ -139,7 +130,7 @@ func TestEveryListedModuleIsParsedWithTheDirectoriesOfTheModelsModules(t *testin
 
 	require.Empty(t, validateWith(t, mounted(conformanceModel(t, nil)), mountedModelDir, parser))
 
-	require.Equal(t, []string{"models/counter/Counter.tla", "models/counter/MC_Counter.tla", "models/counter/Counter_proof.tla"}, parser.parsed)
+	require.Equal(t, []string{"models/counter/Counter.tla", "models/counter/Counter_proof.tla", "models/counter/MC_Counter.tla"}, parser.parsed)
 	require.Equal(t, []string{"models/counter", "models/shared"}, parser.searchPath)
 }
 

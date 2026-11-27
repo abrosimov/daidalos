@@ -95,6 +95,10 @@ message Vector {
   repeated ClaimReference claim_ref = 8;
   // Where the trace came from: the model, the check, the sources and the tool.
   daidalos.evidence.v0.Provenance provenance = 9;
+  // The `trace_sha256` of the approved counterexample the vector was projected
+  // from, so that a run can tell a scenario that no longer belongs to its
+  // counterexample. Empty in a vector written before the field existed.
+  string counterexample_trace_sha256 = 10;
 }
 
 // One step of the behaviour: the event that drives it and what is observable

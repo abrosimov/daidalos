@@ -219,7 +219,7 @@ func (v *validator) noteReferences(labels []string) {
 			v.report("R27", "notes[#"+strconv.Itoa(i+1)+"]", "%s", problem)
 		}
 	}
-	for ci, c := range v.manifest.GetCheck() {
+	for ci, c := range v.manifest.GetChecks() {
 		for i, n := range c.GetNotes() {
 			if problem := noteProblem(n); problem != "" {
 				v.report("R27", "check["+labels[ci]+"].notes[#"+strconv.Itoa(i+1)+"]", "%s", problem)

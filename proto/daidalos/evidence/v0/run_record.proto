@@ -79,6 +79,34 @@ message RunRecord {
   // True exactly when every check's verdict is pass and, with every check
   // selected, no construct is unestablished.
   bool succeeded = 10;
+  // How the manifest was read (D-072). Absent in a record written before the
+  // field existed.
+  ManifestReading manifest_reading = 11;
+}
+
+// The reading of the manifest a judged run judged: both revisions, every
+// warning and every key the reader ignored.
+message ManifestReading {
+  // The `revision` the manifest declares.
+  uint32 manifest_revision = 1;
+  // The revision of daidalos.model.v0 the reader knows.
+  uint32 reader_revision = 2;
+  // Every warning, in the order of the file.
+  repeated ReadingWarning warning = 3;
+  // Every key the reader ignored, by its path in the file
+  // (`checks[2].fooBar`), in the order of the file.
+  repeated string ignored_key = 4;
+}
+
+// One warning of a manifest reading.
+message ReadingWarning {
+  // The file, relative to the working directory, with `/` as separator.
+  string file = 1;
+  // The line and column, counted from 1, as the author's file has them.
+  uint32 line = 2;
+  uint32 column = 3;
+  // The warning's text.
+  string message = 4;
 }
 
 // What the run was asked to judge.

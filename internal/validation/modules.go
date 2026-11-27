@@ -53,21 +53,18 @@ type registryModule struct {
 
 type resolution struct {
 	registry map[string]registryModule
-	declared map[string]bool
 	byName   map[string][]*moduleSource
 	byListed map[string]*moduleSource
 	reported map[string]bool
 }
 
 // modelModules applies R20 to R22 and INV-00021 (REQ-00036, D-034): the
-// declared libraries are registry libraries, the source dependencies lie in
-// the mount, no two of the model's modules share a name or take a registry
-// module's name, and every name a module extends or instantiates resolves,
-// for every tool that reads it, to exactly one source.
+// dependencies lie in the mount, no two of the model's modules share a name
+// or take a registry module's name, and every name a module extends or
+// instantiates resolves, for every tool that reads it, to exactly one source.
 func (v *validator) modelModules() error {
 	r := &resolution{
 		registry: map[string]registryModule{},
-		declared: map[string]bool{},
 		byName:   map[string][]*moduleSource{},
 		byListed: map[string]*moduleSource{},
 		reported: map[string]bool{},
@@ -79,13 +76,8 @@ func (v *validator) modelModules() error {
 			r.registry[mod.GetName()] = registryModule{library: lib, tools: mod.GetTool()}
 		}
 	}
-	v.libraryDeclarations()
-	for _, mod := range v.manifest.GetModule() {
-		p := mod.GetPath()
-		if v.modules[p] != mod {
-			continue
-		}
-		s := &moduleSource{path: path.Join(v.in.Dir, p), display: p, field: "module[" + p + "].path", listed: true}
+	for _, p := range v.moduleList() {
+		s := &moduleSource{path: path.Join(v.in.Dir, p), display: p, field: p, listed: true}
 		if data, ok := v.moduleText[p]; ok {
 			s.module = scanModule(data)
 		}
@@ -101,7 +93,7 @@ func (v *validator) modelModules() error {
 			v.resolve(s, registryv0.Tool_TOOL_SANY, "the parse of every listed module")
 		}
 	}
-	for _, c := range v.manifest.GetCheck() {
+	for _, c := range v.manifest.GetChecks() {
 		tool, resolves := resolvingTool[c.GetTool()]
 		if root := r.byListed[c.GetModule()]; resolves && root != nil {
 			v.resolve(root, tool, "check "+c.GetId())
@@ -121,37 +113,14 @@ func (v *validator) addSource(s *moduleSource) {
 	v.resolution.byName[s.name] = append(v.resolution.byName[s.name], s)
 }
 
-func (v *validator) libraryDeclarations() {
-	var offered []string
-	byName := map[string]*registryv0.Library{}
-	for _, lib := range v.in.Registry.GetLibrary() {
-		byName[lib.GetName()] = lib
-		if !lib.GetImplicit() {
-			offered = append(offered, lib.GetName())
-		}
-	}
-	for i, name := range v.manifest.GetLibraries() {
-		field := "libraries[#" + strconv.Itoa(i+1) + "]"
-		lib, ok := byName[name]
-		switch {
-		case !ok:
-			v.report("R20", field, "%q names no library of the registry; it has %s", name, listNames(offered))
-		case lib.GetImplicit():
-			v.report("R20", field, "%s are always available, so libraries never names them", name)
-		default:
-			v.resolution.declared[name] = true
-		}
-	}
-}
-
 // sourceDependencies applies R22: a dependency is a module path relative to
 // the manifest that lies inside the mount; a missing one is reported under R3.
 func (v *validator) sourceDependencies() error {
-	for i, dep := range v.manifest.GetSourceDependencies() {
-		field := "source_dependencies[" + dep + "]"
+	for i, dep := range v.manifest.GetDependsOn() {
+		field := "dependsOn[" + dep + "]"
 		switch {
 		case dep == "":
-			v.report("R22", "source_dependencies[#"+strconv.Itoa(i+1)+"]", "empty: a dependency is the path of another model's module, relative to the manifest, such as ../shared/Locks.tla")
+			v.report("R22", "dependsOn[#"+strconv.Itoa(i+1)+"]", "empty: a dependency is the path of another model's module, relative to the manifest, such as ../shared/Locks.tla")
 			continue
 		case path.IsAbs(dep) || strings.Contains(dep, `\`):
 			v.report("R22", field, "%q is not a path relative to the manifest, such as ../shared/Locks.tla", dep)
@@ -184,21 +153,33 @@ func (v *validator) moduleNames() {
 	r := v.resolution
 	for _, s := range v.sources {
 		if same := r.byName[s.name]; same[0] != s {
-			v.report("INV-00021", s.field, "%s and %s both carry the module name %s; a module name resolves to exactly one source, so the tools cannot tell which one a reference means",
+			v.sourceFinding(s, "INV-00021", "%s and %s both carry the module name %s; a module name resolves to exactly one source, so the tools cannot tell which one a reference means",
 				same[0].display, s.display, s.name)
 		}
 		if rm, ok := r.registry[s.name]; ok {
-			v.report("R21", s.field, "%s carries the name of the module %s of the registry library %s; no model module takes a registry module's name, so that no tool resolves the name to the other one",
+			v.sourceFinding(s, "R21", "%s carries the name of the module %s of the registry library %s; no model module takes a registry module's name, so that no tool resolves the name to the other one",
 				s.display, s.name, rm.library.GetName())
 		}
 	}
 }
 
+// sourceFinding reports a finding about a module: in the module's own file
+// for a module of the unit, which the manifest no longer lists, and at its
+// manifest entry for a dependency.
+func (v *validator) sourceFinding(s *moduleSource, rule, format string, args ...any) {
+	if s.listed {
+		v.add(Finding{Rule: rule, File: s.display, Message: fmt.Sprintf(format, args...)})
+		return
+	}
+	v.report(rule, s.field, format, args...)
+}
+
 // libraryServes is whether the registry gives tool a module of the name from
-// a library every model may use or this one declares.
+// a registry library. A model no longer declares its libraries: they are
+// read from the registry modules its modules use (D-072).
 func (r *resolution) libraryServes(name string, tool registryv0.Tool) bool {
 	rm, ok := r.registry[name]
-	return ok && (rm.library.GetImplicit() || r.declared[rm.library.GetName()]) && slices.Contains(rm.tools, tool)
+	return ok && slices.Contains(rm.tools, tool)
 }
 
 func (v *validator) resolve(root *moduleSource, tool registryv0.Tool, user string) {
@@ -261,11 +242,8 @@ func (v *validator) unresolved(s *moduleSource, ref moduleReference, tool regist
 	case toolBound:
 		message = fmt.Sprintf("%s %s does not resolve for %s, the tool of %s: the registry says %s does not resolve the module %s of the library %s (D-034)",
 			ref.keyword, ref.name, toolName(tool), user, toolName(tool), ref.name, rm.library.GetName())
-	case inRegistry:
-		message = fmt.Sprintf("%s %s resolves to no declared source: %s is a module of the registry library %s, which libraries does not declare",
-			ref.keyword, ref.name, ref.name, rm.library.GetName())
 	default:
-		message = fmt.Sprintf("%s %s resolves to no source: no listed module, source dependency, standard module or declared library is named %s",
+		message = fmt.Sprintf("%s %s resolves to no source: no module of the unit, dependency or registry library is named %s",
 			ref.keyword, ref.name, ref.name)
 	}
 	v.add(Finding{Rule: "R20", File: s.display, Line: ref.line, Message: message})
@@ -278,7 +256,7 @@ func toolName(tool registryv0.Tool) string {
 // namedAssumptions applies R7 to ASSUMPTION_VIOLATED: the property is a named
 // ASSUME of the check's module or of a module it uses (INV-00004).
 func (v *validator) namedAssumptions(labels []string) {
-	for i, c := range v.manifest.GetCheck() {
+	for i, c := range v.manifest.GetChecks() {
 		viol := c.GetExpect().GetViolation()
 		if c.GetTool() != modelv0.Tool_TOOL_TLC || viol.GetClass() != modelv0.ViolationClass_VIOLATION_CLASS_ASSUMPTION_VIOLATED || viol.GetViolates() == "" {
 			continue

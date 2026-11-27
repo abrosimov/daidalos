@@ -21,6 +21,16 @@ func validateWorkingDirectory(signals <-chan os.Signal) (*modelv0.Manifest, []va
 	return m.manifest, m.findings, err
 }
 
+// workingModelName is the model's name: the name of the unit directory, the
+// working directory (D-070). A variable, so that tests can name the model.
+var workingModelName = func() string {
+	wd, err := os.Getwd()
+	if err != nil {
+		return ""
+	}
+	return filepath.Base(wd)
+}
+
 // workingModel is the model in the working directory, validated.
 type workingModel struct {
 	workDir string

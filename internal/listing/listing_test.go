@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"github.com/tailscale/hujson"
 	"google.golang.org/protobuf/encoding/protojson"
-	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
 
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
@@ -18,10 +18,12 @@ import (
 
 func conformanceManifest(t *testing.T) *modelv0.Manifest {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join("..", "..", "proto", "daidalos", "model", "v0", "testdata", "conformance.txtpb"))
+	data, err := os.ReadFile(filepath.Join("..", "..", "proto", "daidalos", "model", "v0", "testdata", "conformance.jsonc"))
+	require.NoError(t, err)
+	std, err := hujson.Standardize(data)
 	require.NoError(t, err)
 	var m modelv0.Manifest
-	require.NoError(t, prototext.Unmarshal(data, &m))
+	require.NoError(t, protojson.Unmarshal(std, &m))
 	return &m
 }
 
@@ -65,7 +67,7 @@ counter.proof                        TLAPS     PROVE                PROVED      
 `
 
 func TestTheListingOfTheConformanceSampleHasOneLinePerCheckInManifestOrder(t *testing.T) {
-	l, err := Of(conformanceManifest(t), nil)
+	l, err := Of("Counter", conformanceManifest(t), nil)
 	require.NoError(t, err)
 
 	require.Equal(t, conformanceListing, text(t, l))
@@ -74,14 +76,14 @@ func TestTheListingOfTheConformanceSampleHasOneLinePerCheckInManifestOrder(t *te
 func TestEveryListedCheckCarriesItsIDToolModeExpectedOutcomeAndClaim(t *testing.T) {
 	m := conformanceManifest(t)
 
-	l, err := Of(m, patterns(t, "counter.mutex*"))
+	l, err := Of("Counter", m, patterns(t, "counter.mutex*"))
 
 	require.NoError(t, err)
 	require.Equal(t, "Counter", l.GetModel())
 	require.Equal(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, l.GetStatus())
 	require.Len(t, l.GetCheck(), 2)
 	for i, c := range l.GetCheck() {
-		declared := m.GetCheck()[2+i]
+		declared := m.GetChecks()[2+i]
 		require.Equal(t, declared.GetId(), c.GetId())
 		require.Equal(t, declared.GetTool(), c.GetTool())
 		require.Equal(t, declared.GetMode(), c.GetMode())
@@ -91,7 +93,7 @@ func TestEveryListedCheckCarriesItsIDToolModeExpectedOutcomeAndClaim(t *testing.
 }
 
 func TestTheListingOfAnActiveModelNamesItActive(t *testing.T) {
-	l, err := Of(conformanceManifest(t), patterns(t, "counter.parse"))
+	l, err := Of("Counter", conformanceManifest(t), patterns(t, "counter.parse"))
 	require.NoError(t, err)
 
 	require.True(t, strings.HasPrefix(text(t, l), "Counter is an active model: the results of its checks are evidence.\n"))
@@ -102,7 +104,7 @@ func TestTheListingOfAHeldModelReadsAsHeld(t *testing.T) {
 	m := conformanceManifest(t)
 	m.Status = modelv0.ModelStatus_MODEL_STATUS_HELD
 
-	l, err := Of(m, patterns(t, "counter.parse"))
+	l, err := Of("Counter", m, patterns(t, "counter.parse"))
 
 	require.NoError(t, err)
 	require.Equal(t, modelv0.ModelStatus_MODEL_STATUS_HELD, l.GetStatus())
@@ -111,9 +113,9 @@ func TestTheListingOfAHeldModelReadsAsHeld(t *testing.T) {
 
 func TestAClaimSpanningLinesIsListedOnOneLine(t *testing.T) {
 	m := conformanceManifest(t)
-	m.GetCheck()[0].Claim = "Every module\n\tparses."
+	m.GetChecks()[0].Claim = "Every module\n\tparses."
 
-	l, err := Of(m, patterns(t, "counter.parse"))
+	l, err := Of("Counter", m, patterns(t, "counter.parse"))
 
 	require.NoError(t, err)
 	lines := strings.Split(strings.TrimSuffix(text(t, l), "\n"), "\n")
@@ -122,14 +124,14 @@ func TestAClaimSpanningLinesIsListedOnOneLine(t *testing.T) {
 }
 
 func TestAPatternMatchingNoCheckListsNothing(t *testing.T) {
-	_, err := Of(conformanceManifest(t), patterns(t, "counter.mutx*"))
+	_, err := Of("Counter", conformanceManifest(t), patterns(t, "counter.mutx*"))
 
 	var unmatched *selection.UnmatchedError
 	require.ErrorAs(t, err, &unmatched)
 }
 
 func TestTheJSONFormIsTheListingInTheStableLayout(t *testing.T) {
-	l, err := Of(conformanceManifest(t), patterns(t, "counter.mutex.no-lock"))
+	l, err := Of("Counter", conformanceManifest(t), patterns(t, "counter.mutex.no-lock"))
 	require.NoError(t, err)
 
 	var out bytes.Buffer

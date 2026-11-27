@@ -1,33 +1,44 @@
-// The manifest of one model directory, manifest.txtpb: the declared facts of
-// one TLA+ model — its name, status and qualification, its modules, and every
-// check with the one outcome it must report — written by people in the text
-// format of protobuf. Validation reads it strictly against this package, the
-// judge runs the checks it declares, and the later CLI reads it unchanged.
-// ariadne-kadmou[manifest-schema|implements|kadmos://oikos/requirements/2026/10/REQ-00029-the-manifest-schema-is-versioned-and-strict.md]
+// The manifest of one unit, `daidalos.jsonc`: what the unit's files cannot
+// tell about one TLA+ model — its status, its constructs, the units it
+// depends on and every check with the one outcome it must report — written
+// by people as JWCC (D-069) and read, once standardised, by the protobuf JSON
+// reader into this package. The model's name, its modules, the PlusCal flag
+// of each module and the libraries it uses are derived from the unit's files
+// and are not declared (D-070, D-072).
+// ariadne-kadmou[manifest-schema|implements|kadmos://oikos/requirements/2026/11/REQ-00039-the-manifest-schema-names-its-revision-and-a-reader-judges-unknown-keys-by-it.md]
 //
-// Strictness. A reader refuses any key this package does not declare. No
-// field or enum value is ever marked `reserved` here: Go's text-format reader
-// skips a reserved field name silently instead of refusing it, so a reserved
-// `counterexamples`, a reserved module `role` or a reserved kind `PROPERTY`
-// would be accepted without a word, against REQ-00029 and SC-00015. The names
-// the decisions removed from the draft manifest are simply absent.
+// Keys. Every key is the field's lowerCamelCase JSON name (`dumpDot`,
+// `deadlockReason`, `dependsOn`). The proto field name (`dump_dot`), which
+// the protobuf JSON reader would also accept, is refused by the reader, as
+// are an enum value given as a number and `null` (WS-00030, D-074).
+//
+// Strictness. The file names its package and revision (`"schema":
+// "daidalos.model.v0"`, `"revision": N`). An unknown key is a warning when
+// the file's revision is newer than the reader's and a finding otherwise; an
+// unknown enum name is always a finding (D-072). No field or enum value is
+// ever marked `reserved`: a removed field is simply absent, so that the
+// reader sees its key and judges it by those rules.
+//
+// Reset. The package was reset once, before the image's 0.1.0, to this lean
+// manifest; field numbers were reassigned then (D-072). From the reset on, a
+// change that breaks it is refused against the package as landed on master.
 //
 // Option tables. D-038 fixes, per tool and mode, which option fields a check
 // may carry and which it must carry; validation refuses any other. The schema
 // cannot express the tables, so they live in the comments of Tool and Mode,
 // and the fields name the tables they appear in. "—" means "not allowed".
 //
-//   Tool      Mode                 config simulate dump_dot apalache deadlock_reason project workers heap timeout
-//   SANY      PARSE                —      —        —        —        —               —       —       yes  yes
-//   PLUSCAL   TRANSLATION_CURRENT  —      —        —        —        —               —       —       yes  yes
-//   TLC       EXHAUSTIVE           must   —        yes      —        cfg             witness yes     yes  yes
-//   TLC       SIMULATE             must   must     —        —        cfg             witness =1      yes  yes
+//   Tool      Mode                 config simulate dumpDot apalache deadlockReason project workers heap timeout
+//   SANY      PARSE                —      —        —       —        —              —       —       yes  yes
+//   PLUSCAL   TRANSLATION_CURRENT  —      —        —       —        —              —       —       yes  yes
+//   TLC       EXHAUSTIVE           must   —        yes     —        cfg            witness yes     yes  yes
+//   TLC       SIMULATE             must   must     —       —        cfg            witness =1      yes  yes
 //   TLC       COVERAGE             every COVERAGE check is refused: no outcome is admissible (D-048, OQ-005)
-//   APALACHE  TYPECHECK            —      —        —        —        —               —       —       yes  yes
-//   APALACHE  CHECK                —      —        —        check    apalache        witness —       yes  yes
-//   APALACHE  SIMULATE             —      —        —        simulate apalache        witness —       yes  yes
-//   APALACHE  TEST                 —      —        —        test     —               —       —       yes  yes
-//   TLAPS     PROVE                —      —        —        —        —               —       —       —    yes
+//   APALACHE  TYPECHECK            —      —        —       —        —              —       —       yes  yes
+//   APALACHE  CHECK                —      —        —       check    apalache       witness —       yes  yes
+//   APALACHE  SIMULATE             —      —        —       simulate apalache       witness —       yes  yes
+//   APALACHE  TEST                 —      —        —       test     —              —       —       yes  yes
+//   TLAPS     PROVE                —      —        —       —        —              —       —       —    yes
 //
 //   cfg       required exactly when the configuration sets CHECK_DEADLOCK FALSE (D-033)
 //   apalache  required exactly when `apalache.deadlock` is false (D-033)
@@ -36,7 +47,7 @@
 //   =1        if present, exactly 1; every check expecting a violation, in any
 //             TLC mode, likewise runs with exactly one worker (D-038)
 //   check     `apalache` fields init, next, cinit, inv, temporal, length, deadlock
-//   simulate  the `check` fields and max_run
+//   simulate  the `check` fields and maxRun
 //   test      `apalache` fields before, action, assertion (all three required) and cinit
 syntax = "proto3";
 
@@ -44,54 +55,47 @@ package daidalos.model.v0;
 
 option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0;modelv0";
 
-// One manifest, at the top of one model directory. Its identity is the
-// directory's path within the mount.
+// One manifest, `daidalos.jsonc` at the top of one unit directory. Its
+// identity is the unit's path within the mount; the model is named after
+// the unit directory (D-070).
 //
 // There is no counterexample policy: every check expecting a violation keeps
-// its counterexample under `counterexamples/<check id>.json`, and no field
-// switches that off (D-046). The draft manifest's `counterexamples` field is
-// therefore not declared, and a manifest carrying it is refused as carrying an
-// unknown key (SC-00015).
+// its counterexample, and no field switches that off (D-046, D-071). A
+// manifest carrying a `counterexamples` key is refused as carrying an unknown
+// key of the reader's revision (SC-00052).
 // ariadne-kadmou[manifest-declares-no-counterexample-policy|implements|kadmos://oikos/invariants/2026/11/INV-00033-every-expected-violation-keeps-its-counterexample-and-no-policy-is-declared.md#Statement]
 message Manifest {
-  // The model's name, spelt as its main module is named (`Counter` for
-  // `Counter.tla`). Required. From nomos's `model`.
-  string model = 1;
+  // The package the file is written in, exactly `daidalos.model.v0`.
+  // Required: a file naming another package, or this one with another major
+  // version, is refused and nothing else of it is read (D-072).
+  string schema = 1;
+  // The revision of the package the file was written for: a positive whole
+  // number. Required. It decides whether an unknown key is a warning or a
+  // finding (D-072).
+  uint32 revision = 2;
   // Whether the model's results are evidence or a candidate's. Required: no
   // default, so MODEL_STATUS_UNSPECIFIED is refused. From nomos's `status`
-  // (D-019).
-  ModelStatus status = 2;
-  // One paragraph: what the model is a candidate for and what it does not
-  // claim. Required, for an active model as for a held one. From nomos's
-  // `qualification`.
-  string qualification = 3;
-  // Every load-bearing assumption of the model, one per entry, in prose for
-  // readers; no rule reads them. From nomos's `assumptions`.
-  repeated string assumptions = 4;
+  // (D-019). What a held model is a candidate for is said in the unit's
+  // README.
+  ModelStatus status = 3;
   // References to documentation for context, claiming nothing: a `kadmos://`
   // address where the repository has a kadmos vault, otherwise a
   // repository-relative path or a URL; the form is read from the syntax.
   // Generalises nomos's `spec_doc` and `references` and the `sources` of
   // tlaplus/Examples (D-032). An `evidences` link is a code anchor in a comment
   // above a check, never an entry here.
-  repeated string notes = 5;
-  // Registry names of the libraries the model uses beyond the standard
-  // modules (`community-modules`), as the library registry names them
-  // (D-034). The standard modules are never listed.
-  repeated string libraries = 6;
-  // Modules of other models this one extends or instantiates: paths relative
-  // to this manifest, inside the mount. From nomos's `source_dependencies`.
-  repeated string source_dependencies = 7;
+  repeated string notes = 4;
   // Named claims some holding check must establish. Names are unique within
   // the manifest. From apme's `construct`.
-  repeated Construct constructs = 8;
-  // Every module of the model, one entry each; at least one. Paths are unique.
-  // From the `modules` of tlaplus/Examples.
-  repeated ModuleDeclaration module = 9;
+  repeated Construct constructs = 5;
+  // Modules of other units this model extends or instantiates: paths relative
+  // to this manifest, inside the mount. The `source_dependencies` of the
+  // manifest before the reset, with the same meaning (D-072).
+  repeated string depends_on = 6;
   // Every check of the model, one entry each, in the order listing and
   // judging report them; at least one. From apme's `check`, the `models` of
   // tlaplus/Examples and nomos's `variants`.
-  repeated Check check = 10;
+  repeated Check checks = 7;
 }
 
 // Whether a model's results are evidence (D-019).
@@ -114,18 +118,6 @@ message Construct {
   string claim = 2;
 }
 
-// One module of the model. A path and the PlusCal flag only: the draft's
-// `role` is not declared, because no rule reads it (D-037).
-message ModuleDeclaration {
-  // The module file, relative to the manifest (`Counter.tla`,
-  // `spec/Counter.tla`). Outside `counterexamples/` and `.build/`.
-  string path = 1;
-  // True exactly when the module contains a PlusCal algorithm; such a module
-  // is the module of at least one PLUSCAL TRANSLATION_CURRENT check
-  // (INV-00028). From the `features` of tlaplus/Examples.
-  bool pluscal = 2;
-}
-
 // One declared run of one tool with one expected outcome. Fields from apme's
 // `check`, as the draft manifest and the decisions after it read them; the
 // option tables of the file header say which tool and mode allow which
@@ -141,8 +133,9 @@ message Check {
   // What the tool is asked to do; one of its tool's modes (INV-00026).
   // Required. From the `mode` of tlaplus/Examples, extended.
   Mode mode = 3;
-  // The path of the module the tool is pointed at, as one `module` entry of
-  // the manifest lists it. Required. From apme's `module`.
+  // The module the tool is pointed at, as a path relative to the manifest
+  // (`Counter.tla`); one of the unit's modules. Required. From apme's
+  // `module`.
   string module = 4;
   // The TLC configuration file, relative to the manifest: the single source
   // of the run's constants, invariants, properties and deadlock setting
@@ -174,8 +167,8 @@ message Check {
   // The Apalache checker settings. Apalache CHECK, SIMULATE and TEST only;
   // a TYPECHECK carries none (D-038).
   ApalacheOptions apalache = 12;
-  // Whether TLC writes the run's state graph, as a `dot` file, under
-  // `.build/`. TLC EXHAUSTIVE only. New in the draft manifest (TLC's
+  // Whether TLC writes the run's state graph, as a `dot` file, under the
+  // unit's `.daidalos/`. TLC EXHAUSTIVE only. New in the draft manifest (TLC's
   // `-dump dot`).
   bool dump_dot = 13;
   // How a vector is projected from this check's trace (D-047). Only on a
@@ -377,7 +370,7 @@ message ApalacheOptions {
   // The number of random runs (`--max-run`). SIMULATE only.
   optional uint32 max_run = 7;
   // Whether deadlock is checked; absent means checked. False passes
-  // `--no-deadlock` and requires the check's `deadlock_reason` (D-033).
+  // `--no-deadlock` and requires the check's `deadlockReason` (D-033).
   // CHECK and SIMULATE.
   optional bool deadlock = 8;
   // The operator that prepares the test, like Init. TEST only, required.
@@ -410,9 +403,9 @@ message Projection {
   // The specification variable whose value is each step's event. Required.
   string event_var = 1;
   // The specification variable whose value is each step's observation.
-  // Required; differs from `event_var`.
+  // Required; differs from `eventVar`.
   string observation_var = 2;
   // Variables left out of the vector's situation and steps. Neither
-  // `event_var` nor `observation_var` is listed.
+  // `eventVar` nor `observationVar` is listed.
   repeated string hide = 3;
 }
