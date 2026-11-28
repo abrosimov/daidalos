@@ -1,0 +1,33 @@
+error: Invariant violated
+error: Invariant violated
+Nov 28, 2026 7:19:50 PM com.google.protobuf.GeneratedMessage warnPre22Gencode
+WARNING: Vulnerable protobuf generated type in use: io.grpc.reflection.v1alpha.ServerReflectionRequest
+As of 2022/09/29 (release 21.7) makeExtensionsImmutable should not be called from protobuf gencode. If you are seeing this message, your gencode is vulnerable to a denial of service attack. You should regenerate your code using protobuf 25.6 or later. Use the latest version that meets your needs. However, if you understand the risks and wish to continue with vulnerable gencode, you can set the system property `-Dcom.google.protobuf.use_unsafe_pre22_gencode` on the command line to silence this warning. You also can set `-Dcom.google.protobuf.error_on_unsafe_pre22_gencode` to throw an error instead. See security vulnerability: https://github.com/protocolbuffers/protobuf/security/advisories/GHSA-h4h5-3hr4-j3g2
+error: found a counterexample
+# the vars list of the --mbt trace
+['counterNoLock::counter::counter', 'counterNoLock::counter::done', 'counterNoLock::counter::lock', 'counterNoLock::counter::pc', 'counterNoLock::counter::tmp', 'mbt::actionTaken', 'mbt::nondetPicks', 'mbt::actionTaken', 'mbt::nondetPicks']
+# #meta of the simulator's ITF and of verify's ITF
+{'format': 'ITF', 'format-description': 'https://apalache-mc.org/docs/adr/015adr-trace.html', 'source': 'counter.qnt', 'status': 'violation', 'description': 'Created by Quint on Sat Nov 28 2026 19:19:45 GMT+0000 (Coordinated Universal Time)', 'timestamp': 1795893585726}
+{'format': 'ITF', 'format-description': 'https://apalache-mc.org/docs/adr/015adr-trace.html', 'description': 'Created by Apalache on Sat Nov 28 19:19:52 UTC 2026', 'varTypes': {'counterNoLock::counter::counter': 'Int', 'counterNoLock::counter::lock': 'Bool', 'counterNoLock::counter::tmp': '(Str -> Int)', 'counterNoLock::counter::done': '(Str -> Int)', 'counterNoLock::counter::pc': '(Str -> Str)'}}
+$ go run spikes/ws-00039/probe/main.go spikes/ws-00039/itf/apalache-own-violation1.itf.json spikes/ws-00039/itf/counterLock_termination.dump.json spikes/ws-00039/itf/counterNoLock_mutex.dump.json spikes/ws-00039/itf/quint-run-mbt.itf.json spikes/ws-00039/itf/quint-run-violation.itf.json spikes/ws-00039/itf/quint-verify-apalache-lasso.itf.json spikes/ws-00039/itf/quint-verify-apalache-violation.itf.json
+apalache-own-violation1.itf.json: accepted: 5 states, loop_to none, stuttering false
+  variables ["counterNoLock::counter::counter" "counterNoLock::counter::done" "counterNoLock::counter::lock" "counterNoLock::counter::pc" "counterNoLock::counter::tmp"]
+  actions []
+counterLock_termination.dump.json: accepted: 18 states, loop_to none, stuttering true
+  variables ["counterLock_counter_counter" "counterLock_counter_done" "counterLock_counter_lock" "counterLock_counter_pc" "counterLock_counter_tmp"]
+  actions ["counterLock_counter_loopStep" "counterLock_counter_loopStep" "counterLock_counter_acquire" "counterLock_counter_readStep" "counterLock_counter_writeStep" "counterLock_counter_loopStep" "counterLock_counter_acquire" "counterLock_counter_readStep" "counterLock_counter_writeStep" "counterLock_counter_loopStep" "counterLock_counter_acquire" "counterLock_counter_readStep" "counterLock_counter_writeStep" "counterLock_counter_loopStep" "counterLock_counter_acquire" "counterLock_counter_readStep" "counterLock_counter_writeStep"]
+counterNoLock_mutex.dump.json: accepted: 5 states, loop_to none, stuttering false
+  variables ["counterNoLock_counter_counter" "counterNoLock_counter_done" "counterNoLock_counter_lock" "counterNoLock_counter_pc" "counterNoLock_counter_tmp"]
+  actions ["counterNoLock_counter_loopStep" "counterNoLock_counter_acquire" "counterNoLock_counter_loopStep" "counterNoLock_counter_acquire"]
+quint-run-mbt.itf.json: REFUSED: "mbt::actionTaken" is listed twice among the variables and parameters
+quint-run-violation.itf.json: accepted: 18 states, loop_to none, stuttering false
+  variables ["counterLock::counter::counter" "counterLock::counter::done" "counterLock::counter::lock" "counterLock::counter::pc" "counterLock::counter::tmp"]
+  actions []
+quint-verify-apalache-lasso.itf.json: accepted: 2 states, loop_to none, stuttering false
+  variables ["__InLoop" "__q::temporalProps_init" "__saved___temporal_t_1" "__saved___temporal_t_2" "__saved_counterLock::counter::counter" "__saved_counterLock::counter::done" "__saved_counterLock::counter::lock" "__saved_counterLock::counter::pc" "__saved_counterLock::counter::tmp" "__temporal_t_1" "__temporal_t_2" "__temporal_t_2_unroll" "__temporal_t_2_unroll_prev" "counterLock::counter::counter" "counterLock::counter::done" "counterLock::counter::lock" "counterLock::counter::pc" "counterLock::counter::tmp"]
+  actions []
+quint-verify-apalache-violation.itf.json: accepted: 5 states, loop_to none, stuttering false
+  variables ["counterNoLock::counter::counter" "counterNoLock::counter::done" "counterNoLock::counter::lock" "counterNoLock::counter::pc" "counterNoLock::counter::tmp"]
+  actions []
+exit 0, 0.1 s
+

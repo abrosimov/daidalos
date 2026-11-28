@@ -1,0 +1,19 @@
+#!/bin/sh
+# compile-tla OUT.tla QUINT-COMPILE-ARGS...
+#
+# Runs `quint compile --target tlaplus` against an Apalache server started
+# here, so that the TLA+ on stdout is the only thing in OUT.tla. When quint
+# starts the server itself, the server's log lines (with timestamps and
+# random bytes) go to the same stdout and end up above the MODULE line.
+# Needs APALACHE_MC; the server's log goes to OUT.tla.server.log.
+out=$1; shift
+"$APALACHE_MC" server --port=8822 > "$out.server.log" 2>&1 &
+srv=$!
+i=0
+until python3 -I -c 'import socket; socket.create_connection(("127.0.0.1", 8822), 1)' 2>/dev/null; do
+  i=$((i + 1)); [ $i -gt 120 ] && { kill $srv; exit 99; }; sleep 0.5
+done
+quint compile --target tlaplus "$@" > "$out"
+rc=$?
+kill $srv; wait $srv 2>/dev/null
+exit $rc

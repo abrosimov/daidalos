@@ -1,0 +1,385 @@
+0.35.0
+$ /home/user/daidalos/spikes/ws-00039/bin/offline quint typecheck counter.qnt
+exit 0, 0.8 s
+
+$ /home/user/daidalos/spikes/ws-00039/bin/offline quint test --main counterLock counter.qnt
+
+  counterLock
+    ok twoIncrementsTest passed 10000 test(s)
+    ok p1AloneTest passed 10000 test(s)
+
+  2 passing (1718ms)
+exit 0, 2.5 s
+
+$ /home/user/daidalos/spikes/ws-00039/bin/offline quint run --main counterLock --invariant MutualExclusion --max-steps 30 --max-samples 10000 --seed 20261117 --verbosity 1 counter.qnt
+[ok] No violation found (3411ms at 2932 traces/second).
+Use --seed=0x156f211 --backend=rust to reproduce.
+exit 0, 4.1 s
+
+$ /home/user/daidalos/spikes/ws-00039/bin/offline quint run --main counterLock --invariant CounterBelowTotal --max-steps 30 --seed 20261117 --out-itf itf/run_broken_{seq}.itf.json counter.qnt
+An example execution:
+
+[State 0]
+{
+  counterLock::counter::counter: 0,
+  counterLock::counter::done: Map("p1" -> 0, "p2" -> 0),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Loop", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 1]
+{
+  counterLock::counter::counter: 0,
+  counterLock::counter::done: Map("p1" -> 0, "p2" -> 0),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Acquire", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 2]
+{
+  counterLock::counter::counter: 0,
+  counterLock::counter::done: Map("p1" -> 0, "p2" -> 0),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Read", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 3]
+{
+  counterLock::counter::counter: 0,
+  counterLock::counter::done: Map("p1" -> 0, "p2" -> 0),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Write", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 4]
+{
+  counterLock::counter::counter: 0,
+  counterLock::counter::done: Map("p1" -> 0, "p2" -> 0),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Write", "p2" -> "Acquire"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 5]
+{
+  counterLock::counter::counter: 1,
+  counterLock::counter::done: Map("p1" -> 1, "p2" -> 0),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Loop", "p2" -> "Acquire"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 6]
+{
+  counterLock::counter::counter: 1,
+  counterLock::counter::done: Map("p1" -> 1, "p2" -> 0),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Acquire", "p2" -> "Acquire"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 7]
+{
+  counterLock::counter::counter: 1,
+  counterLock::counter::done: Map("p1" -> 1, "p2" -> 0),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Acquire", "p2" -> "Read"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 8]
+{
+  counterLock::counter::counter: 1,
+  counterLock::counter::done: Map("p1" -> 1, "p2" -> 0),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Acquire", "p2" -> "Write"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 1)
+}
+
+[State 9]
+{
+  counterLock::counter::counter: 2,
+  counterLock::counter::done: Map("p1" -> 1, "p2" -> 1),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Acquire", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 1)
+}
+
+[State 10]
+{
+  counterLock::counter::counter: 2,
+  counterLock::counter::done: Map("p1" -> 1, "p2" -> 1),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Read", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 1)
+}
+
+[State 11]
+{
+  counterLock::counter::counter: 2,
+  counterLock::counter::done: Map("p1" -> 1, "p2" -> 1),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Write", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 2, "p2" -> 1)
+}
+
+[State 12]
+{
+  counterLock::counter::counter: 3,
+  counterLock::counter::done: Map("p1" -> 2, "p2" -> 1),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Loop", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 2, "p2" -> 1)
+}
+
+[State 13]
+{
+  counterLock::counter::counter: 3,
+  counterLock::counter::done: Map("p1" -> 2, "p2" -> 1),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Done", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 2, "p2" -> 1)
+}
+
+[State 14]
+{
+  counterLock::counter::counter: 3,
+  counterLock::counter::done: Map("p1" -> 2, "p2" -> 1),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Done", "p2" -> "Acquire"),
+  counterLock::counter::tmp: Map("p1" -> 2, "p2" -> 1)
+}
+
+[State 15]
+{
+  counterLock::counter::counter: 3,
+  counterLock::counter::done: Map("p1" -> 2, "p2" -> 1),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Done", "p2" -> "Read"),
+  counterLock::counter::tmp: Map("p1" -> 2, "p2" -> 1)
+}
+
+[State 16]
+{
+  counterLock::counter::counter: 3,
+  counterLock::counter::done: Map("p1" -> 2, "p2" -> 1),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Done", "p2" -> "Write"),
+  counterLock::counter::tmp: Map("p1" -> 2, "p2" -> 3)
+}
+
+[State 17]
+{
+  counterLock::counter::counter: 4,
+  counterLock::counter::done: Map("p1" -> 2, "p2" -> 2),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Done", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 2, "p2" -> 3)
+}
+
+[violation] Found an issue (22ms at 45 traces/second).
+  ❌ CounterBelowTotal
+Use --verbosity=3 to show executions.
+error: Invariant violated
+exit 1, 0.8 s
+
+$ /home/user/daidalos/spikes/ws-00039/bin/offline quint run --main counterLock --invariant CounterBelowTotal --max-steps 30 --seed 20261117 counter.qnt
+An example execution:
+
+[State 0]
+{
+  counterLock::counter::counter: 0,
+  counterLock::counter::done: Map("p1" -> 0, "p2" -> 0),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Loop", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 1]
+{
+  counterLock::counter::counter: 0,
+  counterLock::counter::done: Map("p1" -> 0, "p2" -> 0),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Acquire", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 2]
+{
+  counterLock::counter::counter: 0,
+  counterLock::counter::done: Map("p1" -> 0, "p2" -> 0),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Read", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 3]
+{
+  counterLock::counter::counter: 0,
+  counterLock::counter::done: Map("p1" -> 0, "p2" -> 0),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Write", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 4]
+{
+  counterLock::counter::counter: 0,
+  counterLock::counter::done: Map("p1" -> 0, "p2" -> 0),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Write", "p2" -> "Acquire"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 5]
+{
+  counterLock::counter::counter: 1,
+  counterLock::counter::done: Map("p1" -> 1, "p2" -> 0),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Loop", "p2" -> "Acquire"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 6]
+{
+  counterLock::counter::counter: 1,
+  counterLock::counter::done: Map("p1" -> 1, "p2" -> 0),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Acquire", "p2" -> "Acquire"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 7]
+{
+  counterLock::counter::counter: 1,
+  counterLock::counter::done: Map("p1" -> 1, "p2" -> 0),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Acquire", "p2" -> "Read"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 0)
+}
+
+[State 8]
+{
+  counterLock::counter::counter: 1,
+  counterLock::counter::done: Map("p1" -> 1, "p2" -> 0),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Acquire", "p2" -> "Write"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 1)
+}
+
+[State 9]
+{
+  counterLock::counter::counter: 2,
+  counterLock::counter::done: Map("p1" -> 1, "p2" -> 1),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Acquire", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 1)
+}
+
+[State 10]
+{
+  counterLock::counter::counter: 2,
+  counterLock::counter::done: Map("p1" -> 1, "p2" -> 1),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Read", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 0, "p2" -> 1)
+}
+
+[State 11]
+{
+  counterLock::counter::counter: 2,
+  counterLock::counter::done: Map("p1" -> 1, "p2" -> 1),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Write", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 2, "p2" -> 1)
+}
+
+[State 12]
+{
+  counterLock::counter::counter: 3,
+  counterLock::counter::done: Map("p1" -> 2, "p2" -> 1),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Loop", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 2, "p2" -> 1)
+}
+
+[State 13]
+{
+  counterLock::counter::counter: 3,
+  counterLock::counter::done: Map("p1" -> 2, "p2" -> 1),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Done", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 2, "p2" -> 1)
+}
+
+[State 14]
+{
+  counterLock::counter::counter: 3,
+  counterLock::counter::done: Map("p1" -> 2, "p2" -> 1),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Done", "p2" -> "Acquire"),
+  counterLock::counter::tmp: Map("p1" -> 2, "p2" -> 1)
+}
+
+[State 15]
+{
+  counterLock::counter::counter: 3,
+  counterLock::counter::done: Map("p1" -> 2, "p2" -> 1),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Done", "p2" -> "Read"),
+  counterLock::counter::tmp: Map("p1" -> 2, "p2" -> 1)
+}
+
+[State 16]
+{
+  counterLock::counter::counter: 3,
+  counterLock::counter::done: Map("p1" -> 2, "p2" -> 1),
+  counterLock::counter::lock: true,
+  counterLock::counter::pc: Map("p1" -> "Done", "p2" -> "Write"),
+  counterLock::counter::tmp: Map("p1" -> 2, "p2" -> 3)
+}
+
+[State 17]
+{
+  counterLock::counter::counter: 4,
+  counterLock::counter::done: Map("p1" -> 2, "p2" -> 2),
+  counterLock::counter::lock: false,
+  counterLock::counter::pc: Map("p1" -> "Done", "p2" -> "Loop"),
+  counterLock::counter::tmp: Map("p1" -> 2, "p2" -> 3)
+}
+
+[violation] Found an issue (20ms at 50 traces/second).
+  ❌ CounterBelowTotal
+Use --verbosity=3 to show executions.
+Use --seed=0x13528fd --backend=rust to reproduce.
+error: Invariant violated
+exit 1, 0.7 s
+
+$ /home/user/daidalos/spikes/ws-00039/bin/offline quint run --main counterNoLock --invariant MutualExclusion --max-steps 30 --seed 20261117 --verbosity 1 counter.qnt
+[violation] Found an issue (26ms at 38 traces/second).
+  ❌ MutualExclusion
+Use --seed=0x13528fd --backend=rust to reproduce.
+error: Invariant violated
+exit 1, 0.9 s
+
+$ /home/user/daidalos/spikes/ws-00039/bin/offline quint run --backend typescript --main counterLock --invariant MutualExclusion --max-steps 30 --max-samples 10000 --seed 20261117 --verbosity 1 counter.qnt
+[ok] No violation found (22328ms at 448 traces/second).
+Use --seed=0x13528fd --backend=typescript to reproduce.
+exit 0, 23.1 s
+
+$ /home/user/daidalos/spikes/ws-00039/bin/offline quint run --main counterLock --invariant CounterBelowTotal --max-steps 30 --seed 20261117 --out-itf missing/run_{seq}.itf.json counter.qnt
+/tmp/claude-0/-home-user/1a9faa14-0e59-511b-8eb1-956cac71b8ae/scratchpad/quint-spike/T/quint/node_modules/@informalsystems/quint/dist/src/rust/commandWrapper.js:111
+            throw new Error(`Failed to parse data from Rust evaluator: ${error} ${json_bigint_1.default.stringify(error)}`);
+                  ^
+
+Error: Failed to parse data from Rust evaluator: Error: ENOENT: no such file or directory, open '/tmp/claude-0/-home-user/1a9faa14-0e59-511b-8eb1-956cac71b8ae/scratchpad/quint-spike/T/work.mTsrhZ/missing/run_0.itf.json' {"errno":-2,"code":"ENOENT","syscall":"open","path":"/tmp/claude-0/-home-user/1a9faa14-0e59-511b-8eb1-956cac71b8ae/scratchpad/quint-spike/T/work.mTsrhZ/missing/run_0.itf.json"}
+    at CommandWrapper.simulate (/tmp/claude-0/-home-user/1a9faa14-0e59-511b-8eb1-956cac71b8ae/scratchpad/quint-spike/T/quint/node_modules/@informalsystems/quint/dist/src/rust/commandWrapper.js:111:19)
+    at async runSimulator (/tmp/claude-0/-home-user/1a9faa14-0e59-511b-8eb1-956cac71b8ae/scratchpad/quint-spike/T/quint/node_modules/@informalsystems/quint/dist/src/cliCommands.js:352:19)
+
+Node.js v22.23.5
+exit 1, 0.9 s
+
