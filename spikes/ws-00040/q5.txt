@@ -1,0 +1,59 @@
+souffle  five runs:       5 4d6aeca9f537 | reversed input: raw 2c1dd1e59974, sorted 289d75ac8b17 (sorted original 289d75ac8b17)
+prolog   five runs:       5 a2ee1a7f3b17 | reversed input: raw a1a025d13b90, sorted 289d75ac8b17 (sorted original 289d75ac8b17)
+clingo   five runs:       5 2f741fb66acd | reversed input: raw b19b56e1bb13, sorted 289d75ac8b17 (sorted original 289d75ac8b17)
+mangle   five runs:       1 207e5a3ed3ee       1 308606e5612e       1 92289c4441ce       1 b625b5a8709d       1 d682854ae97f | reversed input: raw b19233f6182d, sorted 289d75ac8b17 (sorted original 289d75ac8b17)
+# Soufflé -j 4, five runs
+      1 5932f2a80b0c
+      2 913b23e3583e
+      1 ae79d4f2717b
+      1 b45708c6db6d
+# the first five finding rows of each engine, as written
+## souffle
+finding	R02	blocking	synthetic/liveness:flaw.found	synthetic/liveness/counterexamples/flaw.found.json
+finding	R06	blocking	counterexample-policy-field-refused	SC-00015 -> SC-00052
+finding	R06	blocking	misspelt-manifest-key-refused	SC-00014 -> SC-00051
+finding	R06	blocking	validation-matches-the-directory-and-the-manifest	INV-00017 -> INV-00035
+finding	R13	blocking	H-1/C-2	invariant_checked INV-00035
+## prolog
+finding	R02	blocking	synthetic/liveness:flaw.found	synthetic/liveness/counterexamples/flaw.found.json
+finding	R03	warning	REQ-00025	pins-schema
+finding	R04	warning	SC-00051	manifest-sample-refuses-a-misspelt-key
+finding	R04	warning	REQ-00039	manifest-schema
+finding	R06	blocking	counterexample-policy-field-refused	SC-00015 -> SC-00052
+## clingo
+finding	R02	blocking	synthetic/liveness:flaw.found	synthetic/liveness/counterexamples/flaw.found.json
+finding	R06	blocking	counterexample-policy-field-refused	SC-00015 -> SC-00052
+finding	R06	blocking	misspelt-manifest-key-refused	SC-00014 -> SC-00051
+finding	R06	blocking	validation-matches-the-directory-and-the-manifest	INV-00017 -> INV-00035
+finding	R10	blocking	D-074	2
+## mangle
+finding	R20	warning	WS-00018	INV-00020
+finding	R20	warning	WS-00026	INV-00020
+finding	R20	warning	WS-00026	INV-00010
+finding	R20	warning	WS-00010	INV-00017
+finding	R20	warning	WS-00012	INV-00017
+# the first five finding rows on the reversed input
+## souffle
+finding	R02	blocking	synthetic/liveness:flaw.found	synthetic/liveness/counterexamples/flaw.found.json
+finding	R06	blocking	validation-matches-the-directory-and-the-manifest	INV-00017 -> INV-00035
+finding	R06	blocking	misspelt-manifest-key-refused	SC-00014 -> SC-00051
+finding	R06	blocking	counterexample-policy-field-refused	SC-00015 -> SC-00052
+finding	R13	blocking	H-1/C-2	invariant_checked INV-00035
+## prolog
+finding	R02	blocking	synthetic/liveness:flaw.found	synthetic/liveness/counterexamples/flaw.found.json
+finding	R03	warning	REQ-00025	pins-schema
+finding	R04	warning	REQ-00039	manifest-schema
+finding	R04	warning	SC-00051	manifest-sample-refuses-a-misspelt-key
+finding	R06	blocking	validation-matches-the-directory-and-the-manifest	INV-00017 -> INV-00035
+## clingo
+finding	R02	blocking	synthetic/liveness:flaw.found	synthetic/liveness/counterexamples/flaw.found.json
+finding	R06	blocking	validation-matches-the-directory-and-the-manifest	INV-00017 -> INV-00035
+finding	R06	blocking	misspelt-manifest-key-refused	SC-00014 -> SC-00051
+finding	R06	blocking	counterexample-policy-field-refused	SC-00015 -> SC-00052
+finding	R10	blocking	D-074	2
+## mangle
+finding	R19	warning	REQ-00024	INV-00010
+finding	R19	warning	REQ-00026	INV-00009
+finding	R19	warning	REQ-00023	INV-00017
+finding	R19	warning	REQ-00017	INV-00017
+finding	R19	warning	REQ-00013	INV-00010

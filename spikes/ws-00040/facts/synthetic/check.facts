@@ -1,0 +1,6 @@
+synthetic/liveness:live.apalache	synthetic/liveness	apalache	check	Live.tla	none
+synthetic/liveness:live.tlc	synthetic/liveness	tlc	exhaustive	Live.tla	Live.cfg
+synthetic/liveness:live.tlc.assumed	synthetic/liveness	tlc	exhaustive	Live.tla	Live_assumed.cfg
+synthetic/liveness:flaw.found	synthetic/liveness	tlc	exhaustive	Live.tla	Flaw.cfg
+synthetic/liveness:flaw.tested	synthetic/liveness	tlc	exhaustive	Live.tla	Flaw_tested.cfg
+synthetic/liveness:holds.but.kept	synthetic/liveness	tlc	exhaustive	Live.tla	Holds.cfg

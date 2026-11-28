@@ -1,0 +1,61 @@
+$ bash /home/user/daidalos/spikes/ws-00040/bin/ruletest.sh
+R01/fires    souffle  pass
+R01/fires    prolog   pass
+R01/fires    clingo   pass
+R01/fires    mangle   pass
+R01/quiet    souffle  pass
+R01/quiet    prolog   pass
+R01/quiet    clingo   pass
+R01/quiet    mangle   pass
+R06/fires    souffle  pass
+R06/fires    prolog   pass
+R06/fires    clingo   pass
+R06/fires    mangle   pass
+R06/quiet    souffle  pass
+R06/quiet    prolog   pass
+R06/quiet    clingo   pass
+R06/quiet    mangle   pass
+R13/fires    souffle  pass
+R13/fires    prolog   pass
+R13/fires    clingo   pass
+R13/fires    mangle   pass
+R13/quiet    souffle  pass
+R13/quiet    prolog   pass
+R13/quiet    clingo   pass
+R13/quiet    mangle   pass
+R16/fires    souffle  pass
+R16/fires    prolog   pass
+R16/fires    clingo   pass
+R16/fires    mangle   pass
+R16/quiet    souffle  pass
+R16/quiet    prolog   pass
+R16/quiet    clingo   pass
+R16/quiet    mangle   pass
+R19/fires    souffle  pass
+R19/fires    prolog   pass
+R19/fires    clingo   pass
+R19/fires    mangle   pass
+R19/quiet    souffle  pass
+R19/quiet    prolog   pass
+R19/quiet    clingo   pass
+R19/quiet    mangle   pass
+exit 0, 3.42 s
+
+# R16 without its '!assumption(C, "fairness", _)' premise, Soufflé only
+136c136
+<   !assumption(C, "fairness", _).
+---
+>   true.
+R16/quiet on the broken rule set:
+finding	R16	warning	u:c	Live
+# the cases and the rows they expect
+tests/R01/fires/: finding R01 blocking INV-1 status checked, no tests or evidences anchor
+tests/R01/quiet/: (none)
+tests/R06/fires/: finding R06 blocking s-1 A -> C
+tests/R06/quiet/: (none)
+tests/R13/fires/: finding R13 blocking H/C1 invariant_checked INV-1
+tests/R13/quiet/: (none)
+tests/R16/fires/: finding R16 warning u:c Live
+tests/R16/quiet/: (none)
+tests/R19/fires/: finding R19 warning R I
+tests/R19/quiet/: (none)

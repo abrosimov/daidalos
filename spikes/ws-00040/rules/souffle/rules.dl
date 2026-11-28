@@ -1,0 +1,167 @@
+// The twenty rules of spikes/ws-00040, in Soufflé. Each finding is
+// finding(rule, severity, subject, detail); severity is blocking, warning
+// or info. The rule numbers match rules/RULES.md.
+#include "vocabulary.dl"
+
+// ---------------------------------------------------------------- derived
+// Level 1: an invariant some test or evidence anchor points at.
+.decl evidenced(i: NoteId)
+evidenced(I) :- anchor(_, "tests", I, _, _, _).
+evidenced(I) :- anchor(_, "evidences", I, _, _, _).
+
+.decl anchor_slug(s: Slug)
+anchor_slug(S) :- anchor(S, _, _, _, _, _).
+
+.decl superseded(old: NoteId, new: NoteId)
+superseded(O, N) :- fm_link(N, "supersedes", O).
+superseded(O, N) :- fm_link(O, "superseded_by", N).
+
+.decl superseded_tc(old: NoteId, new: NoteId)
+superseded_tc(O, N) :- superseded(O, N).
+superseded_tc(O, M) :- superseded(O, N), superseded_tc(N, M).
+
+.decl is_superseded(n: NoteId)
+is_superseded(O) :- superseded(O, _).
+
+.decl current(n: NoteId)
+current(N) :- note(N, _, S, H), S != "superseded", H != "graveyard", !is_superseded(N).
+
+// Level 2: a checked, current invariant that evidence backs.
+.decl established(i: NoteId)
+established(I) :- invariant(I, "checked", _), evidenced(I), current(I).
+
+// Level 3: a requirement a scenario covers whose exercised invariant is not
+// established.
+.decl req_weak(r: NoteId, i: NoteId)
+req_weak(R, I) :- fm_link(S, "covers", R), fm_link(S, "exercises", I), invariant(I, _, _), current(S), !established(I).
+
+.decl link(a: NoteId, b: NoteId)
+link(A, B) :- fm_link(A, _, B).
+link(A, B) :- body_link(A, B).
+
+.decl decision(d: NoteId)
+decision(D) :- note(D, "decision", _, _), current(D).
+
+// A note a current decision reaches through a chain of current decisions.
+.decl decided(n: NoteId)
+decided(X) :- decision(D), link(D, X).
+decided(X) :- decided(D), decision(D), link(D, X).
+
+.decl passed(c: CheckId)
+passed(C) :- run(_, C, "pass").
+.decl failed(c: CheckId)
+failed(C) :- run(_, C, "fail").
+
+// A claim is backed when an observed fact says the same thing.
+.decl backed(h: Handoff, c: symbol)
+backed(H, C) :- claim(H, C, "invariant_checked", I), established(I).
+backed(H, C) :- claim(H, C, "test_exists", S), anchor(S, "tests", _, _, _, _).
+backed(H, C) :- claim(H, C, "run_passed", K), passed(K).
+backed(H, C) :- claim(H, C, "counterexample_kept", K), kept_counterexample(K, _).
+
+// A claim is contradicted when an observed fact says the opposite.
+.decl contradicted(h: Handoff, c: symbol, why: symbol)
+contradicted(H, C, cat("observed run failed: ", K)) :- claim(H, C, "run_passed", K), failed(K).
+contradicted(H, C, cat("observed status ", S)) :- claim(H, C, "invariant_checked", I), invariant(I, S, _), S != "checked".
+
+// ---------------------------------------------------------------- findings
+.decl finding(rule: symbol, severity: symbol, subject: symbol, detail: symbol)
+.output finding
+
+// R01 absence: a checked invariant no test or evidence anchor points at.
+finding("R01", "blocking", I, "status checked, no tests or evidences anchor") :-
+  invariant(I, "checked", _), current(I), !evidenced(I).
+
+// R02 absence: a kept counterexample of a finding with no regression test.
+finding("R02", "blocking", C, F) :-
+  check_expect(C, "violation", _, _, "finding"), kept_counterexample(C, F), !cex_regression(C, _).
+
+// R03 absence: a slug in anchored_by that no code anchor carries.
+finding("R03", "warning", N, S) :- anchored_by(N, S), !anchor_slug(S).
+
+// R04 absence: a code anchor whose note does not list its slug.
+finding("R04", "warning", N, S) :- anchor(S, _, N, _, _, _), note(N, _, _, _), !anchored_by(N, S).
+
+// R05 absence: a code anchor that names no note.
+finding("R05", "blocking", S, T) :- anchor(S, _, T, _, _, _), !note(T, _, _, _).
+
+// R06 transitive: an anchor on a note superseded through a chain, naming
+// the current end of the chain.
+finding("R06", "blocking", S, cat(N, " -> ", M)) :-
+  anchor(S, _, N, _, _, _), superseded_tc(N, M), current(M).
+
+// R07 transitive: a current requirement no current decision reaches.
+finding("R07", "info", R, "reached by no current decision") :-
+  requirement(R, _), current(R), !decided(R).
+
+// R08 transitive: a supersession cycle.
+finding("R08", "blocking", N, "supersedes itself through a chain") :- superseded_tc(N, N).
+
+// R09 counting: share of current invariants checked, per severity.
+.decl severity(s: Word)
+severity(S) :- invariant(I, _, S), current(I).
+finding("R09", "info", S, cat(to_string(K), "/", to_string(T), "/", to_string(K * 100 / T))) :-
+  severity(S),
+  T = count : { invariant(I, _, S), current(I) },
+  K = count : { invariant(I, "checked", S), current(I) }.
+
+// R10 counting: one identifier on more than one note file.
+finding("R10", "blocking", N, to_string(K)) :-
+  note_file(N, _), K = count : { note_file(N, _) }, K > 1.
+
+// R11 counting: one slug in more than one file.
+.decl slug_file(s: Slug, f: Path)
+slug_file(S, F) :- anchor(S, _, _, _, F, _).
+finding("R11", "blocking", S, to_string(K)) :-
+  slug_file(S, _), K = count : { slug_file(S, _) }, K > 1.
+
+// R12 counting: a critical checked invariant with fewer than two test anchors.
+finding("R12", "warning", I, to_string(K)) :-
+  invariant(I, "checked", "critical"), current(I),
+  K = count : { anchor(_, "tests", I, _, _, _) }, K < 2.
+
+// R13 claim against observation: a claim no observed fact backs.
+finding("R13", "blocking", cat(H, "/", C), cat(K, " ", X)) :-
+  claim(H, C, K, X), !backed(H, C).
+
+// R14 claim against observation: a claim an observed fact contradicts.
+finding("R14", "blocking", cat(H, "/", C), W) :- contradicted(H, C, W).
+
+// R15 tool policy: a temporal property checked with Apalache.
+finding("R15", "blocking", C, P) :- check(C, _, "apalache", _, _, _), check_property(C, P, "temporal").
+
+// R16 tool policy: a temporal property under fairness with no recorded assumption.
+finding("R16", "warning", C, P) :-
+  check(C, U, _, _, M, _), spec_fairness(U, M, _), check_property(C, P, "temporal"),
+  !assumption(C, "fairness", _).
+
+// R17 contradiction: a check expected to hold keeps a counterexample.
+finding("R17", "blocking", C, F) :- check_expect(C, "holding", _, _, _), kept_counterexample(C, F).
+
+// R18 contradiction: a note another note supersedes still says it is current.
+finding("R18", "warning", O, cat("status ", S, ", superseded by ", N)) :-
+  superseded(O, N), note(O, _, S, H), S != "superseded", H != "graveyard".
+
+// R19 three levels: a requirement resting on an invariant not established.
+finding("R19", "warning", R, I) :- req_weak(R, I), requirement(R, _), current(R).
+
+// R20 two levels: a done workstream that verifies an invariant not established.
+finding("R20", "warning", W, I) :-
+  note(W, "workstream", "done", _), fm_link(W, "verifies", I), invariant(I, _, _), !established(I).
+
+// ---------------------------------------------------------------- queries
+// G1 acceptance gate: accept with no blocking finding, else every blocking one.
+.decl blocking(rule: symbol, subject: symbol, detail: symbol)
+blocking(R, S, D) :- finding(R, "blocking", S, D).
+.decl gate(verdict: symbol, n: number)
+.output gate
+gate("accept", 0) :- !blocking(_, _, _).
+gate("reject", N) :- N = count : { blocking(_, _, _) }, N > 0.
+
+// M1 what is missing for one handoff to be accepted.
+.decl missing(h: Handoff, what: symbol, subject: symbol)
+.output missing
+missing(H, "claim not backed", C) :- claim(H, C, _, _), !backed(H, C).
+missing(H, "claim contradicted", C) :- contradicted(H, C, _).
+missing(H, "invariant not established", I) :- handoff_scope(H, "invariant", I), !established(I).
+missing(H, "check without a passing run", K) :- handoff_scope(H, "check", K), !passed(K).

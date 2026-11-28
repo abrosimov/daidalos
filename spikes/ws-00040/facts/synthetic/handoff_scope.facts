@@ -1,0 +1,7 @@
+H-1	invariant	INV-00015
+H-1	invariant	INV-00027
+H-1	invariant	INV-00035
+H-1	check	template:counter.mutex
+H-1	check	template:counter.proof
+H-2	invariant	INV-00002
+H-2	check	template:counter.mutex

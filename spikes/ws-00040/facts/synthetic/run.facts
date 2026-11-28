@@ -1,0 +1,3 @@
+run-1	template:counter.mutex	pass
+run-1	template:counter.mutex.no-lock	pass
+run-2	template:counter.proof	fail

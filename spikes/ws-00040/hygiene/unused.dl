@@ -1,0 +1,6 @@
+// A derived relation nothing reads, and a variable used once.
+.decl orphan(n: NoteId)
+orphan(N) :- note(N, _, S, _), S = "proposed".
+.decl lonely(n: NoteId)
+.output lonely
+lonely(N) :- note(N, T, _, _).

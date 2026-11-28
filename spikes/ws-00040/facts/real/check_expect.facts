@@ -1,0 +1,11 @@
+template:counter.apalache.mutex	holding	holds	none	none
+template:counter.apalache.mutex.no-lock	violation	invariant_violated	MutualExclusion	contrast
+template:counter.apalache.typecheck	holding	typechecks	none	none
+template:counter.apalache.write	holding	holds	none	none
+template:counter.done.reachable	violation	invariant_violated	NeverAllDone	witness
+template:counter.mutex	holding	holds	none	none
+template:counter.mutex.no-lock	violation	invariant_violated	MutualExclusion	contrast
+template:counter.mutex.simulate	holding	holds	none	none
+template:counter.parse	holding	parses	none	none
+template:counter.proof	holding	proved	none	none
+template:counter.translation	holding	current	none	none

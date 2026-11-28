@@ -1,0 +1,4 @@
+// (a) type: a slug used where a note id is expected.
+.decl bad_type(n: NoteId)
+.output bad_type
+bad_type(N) :- anchored_by(N, S), note(S, _, _, _).

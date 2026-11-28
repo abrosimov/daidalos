@@ -1,0 +1,5 @@
+// The same in Soufflé: the constraint is a relation that must stay empty.
+gate("accept", 0) :- note("INV-00035", _, _, _).
+.decl inconsistent(why: symbol)
+.output inconsistent
+inconsistent("the gate both accepts and rejects") :- gate("accept", _), gate("reject", _).

@@ -1,0 +1,171 @@
+Version: 2.5 (2.5)
+SWI-Prolog version 11.0.0 for x86_64-linux
+pyclingo version 5.8.0
+Mangle v0.7.0 (codeberg.org/TauCeti/mangle-go), embedded in mangle/main.go
+
+######## real: 3462 facts
+$ souffle_run $TOOLS/work.wGJmSL/facts.C4cI > real.souffle.txt
+exit 0, 0.07 s
+$ prolog_run $TOOLS/work.wGJmSL/facts.C4cI > real.prolog.txt
+exit 0, 0.09 s
+$ clingo_run $TOOLS/work.wGJmSL/facts.C4cI > real.clingo.txt
+# SAT models=1
+exit 0, 0.11 s
+$ mangle_run $TOOLS/work.wGJmSL/facts.C4cI > real.mangle.txt
+exit 0, 0.08 s
+souffle   44 rows, sorted md5 3019a027a8da
+prolog    44 rows, sorted md5 3019a027a8da
+clingo    44 rows, sorted md5 3019a027a8da
+mangle    44 rows, sorted md5 3019a027a8da
+# rows per rule (identical on every engine when the md5 above agree)
+      1 R03	warning
+      2 R04	warning
+      3 R06	blocking
+     10 R07	info
+      3 R09	info
+      1 R10	blocking
+      1 R11	blocking
+      8 R12	warning
+      7 R19	warning
+      7 R20	warning
+# every row, sorted
+finding	R03	warning	REQ-00025	pins-schema
+finding	R04	warning	REQ-00039	manifest-schema
+finding	R04	warning	SC-00051	manifest-sample-refuses-a-misspelt-key
+finding	R06	blocking	counterexample-policy-field-refused	SC-00015 -> SC-00052
+finding	R06	blocking	misspelt-manifest-key-refused	SC-00014 -> SC-00051
+finding	R06	blocking	validation-matches-the-directory-and-the-manifest	INV-00017 -> INV-00035
+finding	R07	info	REQ-00001	reached by no current decision
+finding	R07	info	REQ-00002	reached by no current decision
+finding	R07	info	REQ-00003	reached by no current decision
+finding	R07	info	REQ-00004	reached by no current decision
+finding	R07	info	REQ-00006	reached by no current decision
+finding	R07	info	REQ-00008	reached by no current decision
+finding	R07	info	REQ-00010	reached by no current decision
+finding	R07	info	REQ-00011	reached by no current decision
+finding	R07	info	REQ-00027	reached by no current decision
+finding	R07	info	REQ-00034	reached by no current decision
+finding	R09	info	critical	11/11/100
+finding	R09	info	high	13/16/81
+finding	R09	info	medium	3/4/75
+finding	R10	blocking	D-074	2
+finding	R11	blocking	first-pins	2
+finding	R12	warning	INV-00001	1
+finding	R12	warning	INV-00003	1
+finding	R12	warning	INV-00004	1
+finding	R12	warning	INV-00005	1
+finding	R12	warning	INV-00006	1
+finding	R12	warning	INV-00022	1
+finding	R12	warning	INV-00026	1
+finding	R12	warning	INV-00032	1
+finding	R19	warning	REQ-00012	INV-00010
+finding	R19	warning	REQ-00013	INV-00010
+finding	R19	warning	REQ-00017	INV-00017
+finding	R19	warning	REQ-00023	INV-00017
+finding	R19	warning	REQ-00024	INV-00010
+finding	R19	warning	REQ-00026	INV-00009
+finding	R19	warning	REQ-00027	INV-00020
+finding	R20	warning	WS-00002	INV-00020
+finding	R20	warning	WS-00003	INV-00020
+finding	R20	warning	WS-00010	INV-00017
+finding	R20	warning	WS-00012	INV-00017
+finding	R20	warning	WS-00018	INV-00020
+finding	R20	warning	WS-00026	INV-00010
+finding	R20	warning	WS-00026	INV-00020
+gate	reject	5
+
+######## real+synthetic: 3511 facts
+$ souffle_run $TOOLS/work.wGJmSL/facts.u7Cu > real+synthetic.souffle.txt
+exit 0, 0.07 s
+$ prolog_run $TOOLS/work.wGJmSL/facts.u7Cu > real+synthetic.prolog.txt
+exit 0, 0.09 s
+$ clingo_run $TOOLS/work.wGJmSL/facts.u7Cu > real+synthetic.clingo.txt
+# SAT models=1
+exit 0, 0.13 s
+$ mangle_run $TOOLS/work.wGJmSL/facts.u7Cu > real+synthetic.mangle.txt
+exit 0, 0.08 s
+souffle   63 rows, sorted md5 289d75ac8b17
+prolog    63 rows, sorted md5 289d75ac8b17
+clingo    63 rows, sorted md5 289d75ac8b17
+mangle    63 rows, sorted md5 289d75ac8b17
+# rows per rule (identical on every engine when the md5 above agree)
+      1 R02	blocking
+      1 R03	warning
+      2 R04	warning
+      3 R06	blocking
+     10 R07	info
+      3 R09	info
+      1 R10	blocking
+      1 R11	blocking
+      8 R12	warning
+      4 R13	blocking
+      2 R14	blocking
+      1 R15	blocking
+      2 R16	warning
+      1 R17	blocking
+      7 R19	warning
+      7 R20	warning
+# every row, sorted
+finding	R02	blocking	synthetic/liveness:flaw.found	synthetic/liveness/counterexamples/flaw.found.json
+finding	R03	warning	REQ-00025	pins-schema
+finding	R04	warning	REQ-00039	manifest-schema
+finding	R04	warning	SC-00051	manifest-sample-refuses-a-misspelt-key
+finding	R06	blocking	counterexample-policy-field-refused	SC-00015 -> SC-00052
+finding	R06	blocking	misspelt-manifest-key-refused	SC-00014 -> SC-00051
+finding	R06	blocking	validation-matches-the-directory-and-the-manifest	INV-00017 -> INV-00035
+finding	R07	info	REQ-00001	reached by no current decision
+finding	R07	info	REQ-00002	reached by no current decision
+finding	R07	info	REQ-00003	reached by no current decision
+finding	R07	info	REQ-00004	reached by no current decision
+finding	R07	info	REQ-00006	reached by no current decision
+finding	R07	info	REQ-00008	reached by no current decision
+finding	R07	info	REQ-00010	reached by no current decision
+finding	R07	info	REQ-00011	reached by no current decision
+finding	R07	info	REQ-00027	reached by no current decision
+finding	R07	info	REQ-00034	reached by no current decision
+finding	R09	info	critical	11/11/100
+finding	R09	info	high	13/16/81
+finding	R09	info	medium	3/4/75
+finding	R10	blocking	D-074	2
+finding	R11	blocking	first-pins	2
+finding	R12	warning	INV-00001	1
+finding	R12	warning	INV-00003	1
+finding	R12	warning	INV-00004	1
+finding	R12	warning	INV-00005	1
+finding	R12	warning	INV-00006	1
+finding	R12	warning	INV-00022	1
+finding	R12	warning	INV-00026	1
+finding	R12	warning	INV-00032	1
+finding	R13	blocking	H-1/C-2	invariant_checked INV-00035
+finding	R13	blocking	H-1/C-3	test_exists select-checks-by-id-pattern
+finding	R13	blocking	H-1/C-4	run_passed template:counter.proof
+finding	R13	blocking	H-1/C-6	run_passed template:counter.apalache.mutex
+finding	R14	blocking	H-1/C-2	observed status formal
+finding	R14	blocking	H-1/C-4	observed run failed: template:counter.proof
+finding	R15	blocking	synthetic/liveness:live.apalache	EventuallyDone
+finding	R16	warning	synthetic/liveness:live.apalache	EventuallyDone
+finding	R16	warning	synthetic/liveness:live.tlc	EventuallyDone
+finding	R17	blocking	synthetic/liveness:holds.but.kept	synthetic/liveness/counterexamples/holds.but.kept.json
+finding	R19	warning	REQ-00012	INV-00010
+finding	R19	warning	REQ-00013	INV-00010
+finding	R19	warning	REQ-00017	INV-00017
+finding	R19	warning	REQ-00023	INV-00017
+finding	R19	warning	REQ-00024	INV-00010
+finding	R19	warning	REQ-00026	INV-00009
+finding	R19	warning	REQ-00027	INV-00020
+finding	R20	warning	WS-00002	INV-00020
+finding	R20	warning	WS-00003	INV-00020
+finding	R20	warning	WS-00010	INV-00017
+finding	R20	warning	WS-00012	INV-00017
+finding	R20	warning	WS-00018	INV-00020
+finding	R20	warning	WS-00026	INV-00010
+finding	R20	warning	WS-00026	INV-00020
+gate	reject	14
+missing	H-1	check without a passing run	template:counter.proof
+missing	H-1	claim contradicted	C-2
+missing	H-1	claim contradicted	C-4
+missing	H-1	claim not backed	C-2
+missing	H-1	claim not backed	C-3
+missing	H-1	claim not backed	C-4
+missing	H-1	claim not backed	C-6
+missing	H-1	invariant not established	INV-00035

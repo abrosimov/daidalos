@@ -1,0 +1,11 @@
+template:counter.apalache.mutex	template	apalache	check	ApaCounterMin.tla	none
+template:counter.apalache.mutex.no-lock	template	apalache	check	ApaCounterMin.tla	none
+template:counter.apalache.typecheck	template	apalache	typecheck	ApaCounterMin.tla	none
+template:counter.apalache.write	template	apalache	test	ApaCounterMin.tla	none
+template:counter.done.reachable	template	tlc	exhaustive	Counter.tla	Counter_done.cfg
+template:counter.mutex	template	tlc	exhaustive	Counter.tla	Counter.cfg
+template:counter.mutex.no-lock	template	tlc	exhaustive	Counter.tla	Counter_nolock.cfg
+template:counter.mutex.simulate	template	tlc	simulate	Counter.tla	Counter_sim.cfg
+template:counter.parse	template	sany	parse	Counter.tla	none
+template:counter.proof	template	tlaps	prove	Counter_proof.tla	none
+template:counter.translation	template	pluscal	translation_current	Counter.tla	none

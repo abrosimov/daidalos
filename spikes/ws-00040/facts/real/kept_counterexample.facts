@@ -1,0 +1,3 @@
+template:counter.apalache.mutex.no-lock	template/counterexamples/counter.apalache.mutex.no-lock.json
+template:counter.done.reachable	template/counterexamples/counter.done.reachable.json
+template:counter.mutex.no-lock	template/counterexamples/counter.mutex.no-lock.json

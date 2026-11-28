@@ -1,0 +1,17 @@
+// Two rule packs that both define a helper named current, as components.
+.type NoteId <: symbol
+.decl note(id: NoteId, subtype: symbol, status: symbol, home: symbol)
+.input note
+.comp Lifecycle {
+  .decl current(n: NoteId)
+  current(N) :- note(N, _, S, _), S != "superseded".
+}
+.comp Placement {
+  .decl current(n: NoteId)
+  current(N) :- note(N, _, _, H), H != "graveyard".
+}
+.init lifecycle = Lifecycle
+.init placement = Placement
+.decl differ(n: NoteId)
+.output differ
+differ(N) :- placement.current(N), !lifecycle.current(N).
