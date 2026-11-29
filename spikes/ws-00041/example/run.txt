@@ -1,0 +1,46 @@
+== final
+gate	syn-ws-1	accept
+== r1_stale_run
+finding	cex.no-model-regression	blocking	template:counter.mutex.no-lock	no current run matched the approved counterexample
+finding	claim.unbacked	blocking	H3/1	check-holds
+finding	claim.unbacked	blocking	H5/1	cex-replayed
+gate	syn-ws-1	reject
+== r1_unevidenced
+finding	cex.no-model-regression	blocking	template:counter.mutex.no-lock	no current run matched the approved counterexample
+finding	claim.unbacked	blocking	H3/1	check-holds
+finding	claim.unbacked	blocking	H3/3	inv-checked
+finding	claim.unbacked	blocking	H5/1	cex-replayed
+finding	claim.unbacked	blocking	H5/2	test-passes
+finding	inv.checked-unevidenced	blocking	syn-inv-1	declared checked; no sound, current evidence
+gate	syn-ws-1	reject
+== r1_proposed_asm
+finding	inv.checked-provisional	warning	syn-inv-1	syn-asm-1
+gate	syn-ws-1	accept
+== r1_wrong_kind
+finding	claim.unbacked	blocking	H3/3	inv-checked
+finding	inv.checked-unevidenced	blocking	syn-inv-1	declared checked; no sound, current evidence
+gate	syn-ws-1	reject
+== r1_undecided
+finding	claim.unbacked	blocking	H5/2	test-passes
+gate	syn-ws-1	reject
+undecided	cex.no-model-regression	template:counter.mutex.no-lock	runs
+undecided	claim.unbacked	H3/1	runs
+undecided	claim.unbacked	H3/3	runs
+undecided	claim.unbacked	H5/1	runs
+undecided	inv.checked-unevidenced	syn-inv-1	runs
+== r2_old_replay
+finding	cex.no-code-regression	blocking	template:counter.mutex.no-lock	syn-inv-1
+finding	claim.unbacked	blocking	H5/1	cex-replayed
+gate	syn-ws-1	reject
+== r3_failed_run
+finding	claim.contradicted	blocking	H3/1	a current run of the check failed
+gate	syn-ws-1	reject
+== vocabulary check: rules.mg
+83 rules, 0 errors
+== mutant on Mangle (misspelt constant, test key joined with a note)
+gate	syn-ws-1	accept
+== vocabulary check: mutant
+constant 'savety' not in PropertyKind (inv_kind)
+variable I is InvNote and TestKey: inv_test_evidence(I, T) :- anchor(S, "tests", I), anchor_heading(S, "S
+variable I is NoteId and TestKey: inv_test_evidence(I, T) :- anchor(S, "tests", I), anchor_heading(S, "S
+83 rules, 3 errors

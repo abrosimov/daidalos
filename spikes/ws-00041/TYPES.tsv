@@ -1,0 +1,78 @@
+# Types of spikes/ws-00041/RELATIONS.tsv -- a proposal, not agreed.
+# class: key = an identity (opaque to rules: no rule builds, splits or names one); enum = closed list of constants; value = free value; super = a supertype that admits every key type below it.
+# parent: the type this one is a subtype of (a column of the parent type accepts it; two different subtypes never join), or -.
+# values: for enum, the constants, space-separated; for key, how the extractor forms it; for value, its form.
+# name	class	parent	values
+Subject	super	-	any key type; used only by outputs (finding, undecided, missing) and gate scope
+Detail	super	-	any value of any type; only the detail column of finding
+Repo	key	Subject	the repository's owner/name as its remote names it
+Commit	key	Subject	40 lowercase hex digits
+Path	key	Subject	repository-relative path, / as separator
+VaultPath	key	Path	Path of a note file under the vault root
+UnitPath	key	Path	Path of a unit directory (the manifest's identity, D-070)
+Sha256	value	-	64 lowercase hex digits
+NoteId	key	Subject	frontmatter note_id, verbatim (unique, survives renames and retention moves)
+InvNote	key	NoteId	note_id of a note with subtype invariant
+ReqNote	key	NoteId	note_id of a note with subtype requirement
+ScNote	key	NoteId	note_id of a note with subtype scenario
+WsNote	key	NoteId	note_id of a note with subtype workstream
+DecNote	key	NoteId	note_id of a note with subtype decision
+AsmNote	key	NoteId	note_id of a note with subtype assumption (proposed subtype)
+Handle	value	-	an aliases entry (INV-00017); a name, not an identity
+Slug	key	Subject	the anchor slug, verbatim (unique per repository by kadmos standards/code-anchors.md)
+CheckKey	key	Subject	<UnitPath>:<check id> (check ids are unique only within a manifest)
+ConstructKey	key	Subject	<UnitPath>:<construct name>
+DefKey	key	Subject	<module Path>#<definition name>, the module that defines it after EXTENDS/INSTANCE resolution
+RunId	key	Subject	sha256 of the run record's bytes (records are byte-identical per commit and image, INV-00018)
+TestKey	key	Subject	<runner>:<package>.<TestFunc>[/<subtest>], package as the runner names it (Go import path)
+TestRunId	key	Subject	sha256 of the stream's (package, test, action) triples, sorted, times dropped
+HandoffId	key	Subject	the agent invocation id (se_output metadata.invocation_id, a UUID)
+ClaimId	key	Subject	<HandoffId>/<n>, n the claim's position in the handoff from 1
+RuleId	key	Subject	<pack>.<name>, lowercase kebab parts
+PackName	key	-	lowercase kebab
+Text	value	-	free text; rules may compare it for equality only, and build it only in a finding's detail
+Int	value	-	a decimal integer, loaded as a number
+Bool	enum	-	true false
+FileKind	enum	-	go go-test testdata proto tla tla-config manifest kept-evidence vault-note ci config other
+Subtype	enum	-	invariant requirement scenario workstream decision open-question problem-card concept concept-detail entity-of-concern plan roadmap-item standard agent-artifact assumption
+NoteStatus	enum	-	unset wip proposed accepted superseded prose formal checked open resolved planned in-progress done active agreed withdrawn
+Retention	enum	-	active archived buried
+FrontmatterKey	enum	-	predicate severity status kind covers exercises implements verifies depends-on supersedes superseded-by anchored-by blocks resolved-by related agent property-kind response-bound holds-under decides assumption-kind
+LinkKey	enum	-	covers exercises implements verifies depends-on supersedes superseded-by blocks resolved-by serves related options-decided-in holds-under decides
+LinkKeyOrBody	enum	LinkKey	body
+InvSeverity	enum	-	critical high medium low
+PropertyKind	enum	-	safety bounded-response liveness
+AssumptionKind	enum	-	fairness fault-admitted fault-excluded bound
+Polarity	enum	-	restricts admits
+ReqKind	enum	-	functional quality
+AgentRole	enum	-	owner domain-expert domain-modeller architect formal-model-writer implementation-planner software-engineer-go software-engineer-python unit-test-writer integration-tests-writer-go code-reviewer
+AnchorRelation	enum	-	implements tests evidences
+ModelStatus	enum	-	active held
+Tool	enum	-	sany pluscal tlc apalache tlaps
+Mode	enum	-	parse translation-current exhaustive simulate coverage typecheck check test prove
+HoldingClass	enum	-	holds proved parses typechecks current
+ViolationClass	enum	-	invariant-violated property-violated deadlock assumption-violated assertion-violated
+ViolationKind	enum	-	contrast finding witness probe
+PropertyRole	enum	-	invariant temporal assertion assume theorem
+DefForm	enum	-	operator theorem lemma assume
+FormulaShape	enum	-	state-predicate action temporal-safety temporal-liveness fairness unclassified
+KeptState	enum	-	approved unreviewed
+Verdict	enum	-	pass fail inconclusive
+OutcomeClass	enum	-	holds proved parses typechecks current invariant-violated property-violated deadlock assumption-violated assertion-violated unread error
+KeptOutcome	enum	-	not-applicable matched differed missing rewritten recorded
+RunOrigin	enum	-	gate ci workspace
+TestRunner	enum	-	go pytest
+TestResult	enum	-	pass fail skip
+ClaimKind	enum	-	inv-stated inv-formalised inv-checked inv-implemented requirement-implemented assumption-proposed review-no-blocking check-holds check-violates-as-expected cex-kept cex-replayed test-exists test-passes defect-confirmed file-changed
+ClaimNoteKind	enum	ClaimKind	inv-stated inv-formalised inv-checked inv-implemented requirement-implemented assumption-proposed review-no-blocking
+ClaimCheckKind	enum	ClaimKind	check-holds check-violates-as-expected cex-kept cex-replayed
+ClaimTestKind	enum	ClaimKind	test-exists test-passes defect-confirmed
+ClaimPathKind	enum	ClaimKind	file-changed
+ClaimClass	enum	-	evidential artefactual attestation
+EvidenceType	enum	-	run testrun command
+Severity	enum	-	blocking warning pending info
+GateVerdict	enum	-	accept reject incomplete
+Family	enum	-	runs testruns handoffs
+Strength	enum	-	proof unbounded instance bounded example
+RegressionLevel	enum	-	model code
+SubjectType	enum	-	note check claim anchor test path handoff run unit
