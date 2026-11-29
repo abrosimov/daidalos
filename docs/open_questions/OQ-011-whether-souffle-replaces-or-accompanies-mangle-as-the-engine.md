@@ -32,7 +32,7 @@ The picture is the explanation `souffle -t explain` gave for one real
 finding of this repository, rule R06, an anchor that names a replaced
 invariant; the text is lines 3 to 9 of `spikes/ws-00040/q3.txt`, unchanged:
 
-![The derivation tree Soufflé printed for finding R06](../../spikes/ws-00040/souffle-explain-f1.png)
+![The derivation tree Soufflé printed for finding R06](attachments/souffle-explain-f1.png)
 
 - The tree is complete, but it is a drawing laid out across the page: the
   lines are up to 416 columns wide, and a reader or a program has to
