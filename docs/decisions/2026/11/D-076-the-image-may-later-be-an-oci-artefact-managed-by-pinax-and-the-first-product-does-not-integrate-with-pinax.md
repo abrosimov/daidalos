@@ -6,14 +6,14 @@ type: meta
 subtype: decision
 retention: active
 aliases:
-  - "D-074"
+  - "D-076"
 status: accepted
 supersedes: []
 superseded_by: []
 authorship: agent
 assistant: claude-opus-5-5
 ---
-# D-074: The image may later be an OCI artefact managed by pinax, and the first product does not integrate with pinax
+# D-076: The image may later be an OCI artefact managed by pinax, and the first product does not integrate with pinax
 
 ## Decision
 

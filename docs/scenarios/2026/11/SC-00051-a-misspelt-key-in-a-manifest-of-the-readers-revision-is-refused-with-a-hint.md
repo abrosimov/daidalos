@@ -16,7 +16,8 @@ status: proposed
 supersedes:
   - "[[SC-00014-a-misspelt-key-in-a-manifest-is-refused]]"
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "manifest-sample-refuses-a-misspelt-key"
 authorship: agent
 assistant: claude-opus-5-5
 ---

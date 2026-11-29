@@ -14,7 +14,6 @@ status: proposed
 supersedes: []
 superseded_by: []
 anchored_by:
-  - "pins-schema"
   - "first-pins"
   - "artefact-verification"
 authorship: agent
