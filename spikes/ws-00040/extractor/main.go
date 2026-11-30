@@ -298,7 +298,7 @@ func readAnchors(repo string, files []string, byPath map[string]string, f facts)
 				found = true
 			}
 		}
-		fh.Close()
+		_ = fh.Close()
 		if found {
 			f.add("code_file", p, fileKind(p))
 		}
