@@ -7,7 +7,7 @@ subtype: decision
 retention: active
 aliases:
   - "D-078"
-status: proposed
+status: accepted
 supersedes: []
 superseded_by: []
 authorship: agent
@@ -39,13 +39,13 @@ authorship: agent
   evaluator, and the Apalache release that Quint version expects. That
   Apalache moves only with Quint; while it equals the image's own Apalache
   pin the build keeps one copy and a link.
-- Proposed, for the owner to confirm: the Quint distribution is the
-  standalone binary of the release, not the npm tree, so that the image
-  gains no Node.
+- The Quint distribution kept in the image is the standalone binary of
+  the release, not the npm tree, so that the image gains no Node.
 
 ## Rationale
 
-The spike `spikes/ws-00039/` ran each of these offline. Quint's type check,
+The owner accepted this on 2026-11-30. The spike `spikes/ws-00039/` ran
+each of these offline. Quint's type check,
 tests and simulator answer in seconds, and `verify` works against a
 pre-installed Apalache. Liveness is where the tools disagree: with fairness
 Apalache stops with "Handling fairness is not supported yet!", without it
