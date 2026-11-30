@@ -26,11 +26,18 @@ authorship: agent
   directory is never an observation at the gate.
 - The handoff between agents will be a format that daidalos reads and
   writes: JSONC declared in protobuf. The format itself is decided later.
+- The vocabulary is declared in protobuf, as every format is
+  ([[D-069-every-format-is-declared-in-protobuf-and-a-file-whose-comments-must-survive-is-jwcc]]).
+  The tables of tab-separated values in the spikes are scaffolding for
+  comparing engines and are not a format of daidalos.
+- An agent writes the `status` of an invariant note and a rule judges it:
+  `checked` without evidence from CI or the gate is a finding. No rule
+  takes the `status` as a premise; rules rest on what is derived.
 
 Still open from
 [[OQ-010-which-engine-and-method-derive-findings-from-facts-about-the-artefacts]]:
-how the vocabulary is declared, the extractors, who moves an invariant to
-`checked`, and where the layer lives.
+the extractors and where the layer lives. How invariants are described is
+worked out separately.
 
 ## Rationale
 
@@ -51,14 +58,14 @@ the rules over the core are written.
   in the core by name only.
 - A gate that is not an agent has to be declared somewhere a rule can read.
 - The proposal stays as the source the core is cut from and later grows
-  from; the core as cut on 2026-11-30 is
-  `spikes/ws-00041/core-v0/RELATIONS.tsv`.
+  from. The core is the relations its table marks as carried today, with
+  the relations of runs; it is not yet declared in protobuf.
 - Rules that need claims, assumptions, test runs or replays wait.
 
 ## Evidence
 
 - `spikes/ws-00041/vocabulary-v1.md` and `RELATIONS.tsv` at commit
   `dde75b3`: of 62 observed relations, 30 carried today, 19 partly, 13 not.
-- `spikes/ws-00041/core-v0/RELATIONS.tsv`: 43 rows, cut mechanically from
-  the proposal's table by its `carried` column; not reviewed relation by
-  relation, and no extractor has produced these facts.
+- Cut by the `carried` column of that table the core is about forty
+  relations; it has not been reviewed relation by relation, and no
+  extractor has produced these facts.
