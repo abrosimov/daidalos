@@ -1,3 +1,0 @@
-template:counter.apalache.mutex	mutual-exclusion
-template:counter.mutex	mutual-exclusion
-template:counter.proof	mutual-exclusion

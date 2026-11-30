@@ -1,6 +1,0 @@
-synthetic/liveness:live.apalache	holding	holds	none	none
-synthetic/liveness:live.tlc	holding	holds	none	none
-synthetic/liveness:live.tlc.assumed	holding	holds	none	none
-synthetic/liveness:flaw.found	violation	invariant_violated	NoLostUpdate	finding
-synthetic/liveness:flaw.tested	violation	invariant_violated	NoLostUpdate	finding
-synthetic/liveness:holds.but.kept	holding	holds	none	none

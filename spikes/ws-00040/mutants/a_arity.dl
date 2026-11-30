@@ -1,4 +1,0 @@
-// (a) arity: anchor has six columns, the rule gives five.
-.decl bad_arity(s: Slug)
-.output bad_arity
-bad_arity(S) :- anchor(S, _, _, _, _).

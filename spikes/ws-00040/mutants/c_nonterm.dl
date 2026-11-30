@@ -1,5 +1,0 @@
-// (c) recursion that creates a new value at every step.
-.decl depth(n: NoteId, d: number)
-.output depth
-depth(N, 0) :- note(N, _, _, _).
-depth(N, D + 1) :- depth(N, D).

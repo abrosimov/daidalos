@@ -8,9 +8,11 @@ implies for daidalos. The concept lists "Quint and other languages" as a
 no-go; this spike only gathers facts for a decision record and decides
 nothing.
 
-The identifier WS-00039 is the next free number in `docs/workstreams/`; the
-workstream note itself is not written, and the spike is named after it only
-to follow the layout of `spikes/ws-000NN/`.
+The work stream is
+[WS-00039](../../docs/workstreams/2026/11/WS-00039-spike-quint-beside-the-pinned-tla-tools.md).
+Only this report is kept in the tree. The scripts `q1.sh` to `q7.sh`, the
+outputs `q1.txt` to `q7.txt`, the Quint model, the generated TLA+ and the
+trace files it cites are in this directory at commit `3a08f2a`.
 
 ## What is here
 

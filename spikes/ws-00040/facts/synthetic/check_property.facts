@@ -1,6 +1,0 @@
-synthetic/liveness:live.apalache	EventuallyDone	temporal
-synthetic/liveness:live.tlc	EventuallyDone	temporal
-synthetic/liveness:live.tlc.assumed	EventuallyDone	temporal
-synthetic/liveness:flaw.found	NoLostUpdate	invariant
-synthetic/liveness:flaw.tested	NoLostUpdate	invariant
-synthetic/liveness:holds.but.kept	TypeOK	invariant

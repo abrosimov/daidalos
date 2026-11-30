@@ -19,8 +19,11 @@ validated", and [`PROJECT_AGENTS.md`](../../docs/PROJECT_AGENTS.md)
 (Placement) states no home for `agent-artifact` notes, while
 [`AGENTS.md`](../../docs/AGENTS.md) forbids an additional content hierarchy
 the project does not define and validate. The proposal therefore lives
-beside the spike it continues, in the layout of `spikes/ws-000NN/`. No
-workstream note WS-00041 exists or is written.
+beside the spike it continues, in the layout of `spikes/ws-000NN/`. The work stream
+is [WS-00041](../../docs/workstreams/2026/11/WS-00041-spike-a-vocabulary-of-facts-about-the-artefacts.md).
+Only this proposal is kept in the tree; the relation and type tables and the
+worked example it cites are in this directory at commit `dde75b3`, and the
+files of `spikes/ws-00040/` at commit `80a5e70`.
 
 **Evidence base.** daidalos at commit `9c5f6d4` (this checkout);
 devbox-setup at `fba978e`, `roles/devbox/files/dot_ai/` and

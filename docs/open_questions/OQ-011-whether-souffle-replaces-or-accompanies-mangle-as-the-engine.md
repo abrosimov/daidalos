@@ -30,7 +30,7 @@ its output order is stable on one thread.
 linux/arm64, and its explanation of a finding is not usable as printed.
 The picture is the explanation `souffle -t explain` gave for one real
 finding of this repository, rule R06, an anchor that names a replaced
-invariant; the text is lines 3 to 9 of `spikes/ws-00040/q3.txt`, unchanged:
+invariant; the text is lines 3 to 9 of `spikes/ws-00040/q3.txt` at commit `80a5e70`, unchanged:
 
 ![The derivation tree Soufflé printed for finding R06](attachments/souffle-explain-f1.png)
 

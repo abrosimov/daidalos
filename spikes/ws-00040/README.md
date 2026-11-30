@@ -10,10 +10,12 @@ The spike states a first fact vocabulary, extracts facts from this
 repository, writes the same twenty rules for four engines and compares the
 engines by running them. It decides nothing; the decision is the owner's.
 
-The identifier WS-00040 is the next free number after the spike directory
-`ws-00039` (the highest workstream note is WS-00038); no note WS-00039 or
-WS-00040 exists or is written here, and the spike is named this
-way only to follow the layout of `spikes/ws-000NN/`.
+The work stream is
+[WS-00040](../../docs/workstreams/2026/11/WS-00040-spike-an-inference-engine-for-findings-over-facts.md).
+Only this report is kept in the tree. The extractor, the fact files, the
+rules per engine, the rule tests, the scripts `q1.sh` to `q9.sh` and the
+outputs `q1.txt` to `q9.txt` it cites are in this directory at commit
+`80a5e70`.
 
 ## What is here
 

@@ -26,7 +26,7 @@ Nothing is decided and no tool has been tried.
 the tools the image carries: TLC on a finite instance, which proves it for
 that instance only; a bounded-response property written by hand as an
 invariant over a step counter, which any safety check then covers; and a
-deductive proof in TLAPS. The spike in `spikes/ws-00039/` (question 4,
+deductive proof in TLAPS. The spike in `spikes/ws-00039/` at commit `3a08f2a` (question 4,
 `q4.txt`) showed that Apalache refuses fairness and reports no violation for
 a liveness property TLC shows violated, so it gives nothing here today.
 

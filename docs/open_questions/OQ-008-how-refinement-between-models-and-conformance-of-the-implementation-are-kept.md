@@ -33,7 +33,7 @@ worked out separately from the question of adding Quint. Nothing is decided.
 3. **Conformance.** Checking that the implementation and the model
    correspond to each other.
 
-**What is known so far.** One run only, in `spikes/ws-00039/` (question 7,
+**What is known so far.** One run only, in `spikes/ws-00039/` at commit `3a08f2a` (question 7,
 `q7.sh`, `q7.txt`, `refinement/`): a hand-written
 `INSTANCE AbsLock WITH …` over the TLA+ that `quint compile` generates
 holds for the locked counter and fails for the unlocked one, and renaming
