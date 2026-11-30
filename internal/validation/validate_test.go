@@ -26,6 +26,17 @@ func TestTheConformanceSampleWithTheFilesItNamesHasNoFinding(t *testing.T) {
 	require.Empty(t, validateFS(t, conformanceModel(t, nil)))
 }
 
+func TestAValidManifestIsReturnedWithTheBytesItWasReadFrom(t *testing.T) {
+	fsys := conformanceModel(t, nil)
+
+	m, text, findings, err := ValidManifest(Input{Mount: mounted(fsys), Dir: mountedModelDir, Registry: imageRegistry(t), Parser: &fakeParser{}})
+
+	require.NoError(t, err)
+	require.Empty(t, findings)
+	require.NotNil(t, m)
+	require.Equal(t, fsys[ManifestFile].Data, text)
+}
+
 func TestAnAbsentManifestIsOneR1Finding(t *testing.T) {
 	findings := validateFS(t, fstest.MapFS{"Counter.tla": &fstest.MapFile{Data: []byte("---- MODULE Counter ----\n====\n")}})
 

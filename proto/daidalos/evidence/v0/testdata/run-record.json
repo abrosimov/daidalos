@@ -89,7 +89,11 @@
       "kept": {
         "outcome": "KEPT_OUTCOME_MATCHED",
         "keptTraceSha256": "59d8bd160a4994f749294e7a21928785bacc1bb1aa8201ef52f2ac9201231aba",
-        "producedTraceSha256": "59d8bd160a4994f749294e7a21928785bacc1bb1aa8201ef52f2ac9201231aba"
+        "producedTraceSha256": "59d8bd160a4994f749294e7a21928785bacc1bb1aa8201ef52f2ac9201231aba",
+        "keptFile": {
+          "path": "counterexamples/counter.mutex.no-lock.json",
+          "sha256": "8b71c218c76bd3edbf1b28a2ff879a636bed9a4367ba6bc7bacc9d09314d9246"
+        }
       }
     },
     {
@@ -146,7 +150,11 @@
         ],
         "firstDifferingState": 3,
         "keptTraceSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "producedTraceSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        "producedTraceSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "keptFile": {
+          "path": "counterexamples/counter.witness.both-waiting.json",
+          "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
       }
     }
   ],
@@ -167,5 +175,23 @@
     "ignoredKey": [
       "checks[2].coverageGoal"
     ]
-  }
+  },
+  "source": [
+    {
+      "path": "Counter.cfg",
+      "sha256": "c006812ab04a534c2c5bbf521bc65ed8d9d6dd047611562c52dbb5a847d80822"
+    },
+    {
+      "path": "Counter.tla",
+      "sha256": "8dcaeba89ab5c6df6558279962f9bc938a2b9a0945b990948895d527ea49698d"
+    },
+    {
+      "path": "Counter_nolock.cfg",
+      "sha256": "6fb4eb30a9d50b3a6b76874b0d6a781f3a1bacb31a8ad4f64f47ee9b7b744b30"
+    },
+    {
+      "path": "daidalos.jsonc",
+      "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    }
+  ]
 }
