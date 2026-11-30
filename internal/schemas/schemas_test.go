@@ -134,7 +134,7 @@ var jsonSamples = []jsonSample{
 	{pkg: "evidence", name: "counterexample.json", message: func() proto.Message { return &evidencev0.Counterexample{} },
 		added: [][]string{{"revision"}, {"native"}}},
 	{pkg: "evidence", name: "run-record.json", message: func() proto.Message { return &evidencev0.RunRecord{} },
-		added: [][]string{{"manifestReading"}, {"source"}}},
+		added: [][]string{{"manifestReading"}}},
 	{pkg: "vector", name: "conformance.json", message: func() proto.Message { return &vectorv0.Vector{} },
 		added: [][]string{{"counterexampleTraceSha256"}}},
 }

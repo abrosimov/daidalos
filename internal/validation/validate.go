@@ -53,21 +53,20 @@ type ModuleParser interface {
 // references'. An error is a failure to read a file for a reason other than
 // its absence, or to run SANY, which no edit of the model would answer.
 func Validate(in Input) ([]Finding, error) {
-	_, _, findings, err := ValidManifest(in)
+	_, findings, err := ValidManifest(in)
 	return findings, err
 }
 
 // ValidManifest validates the model directory as Validate does and returns
-// its manifest, with the bytes of ManifestFile it was read from, when there
-// is no finding.
-func ValidManifest(in Input) (*modelv0.Manifest, []byte, []Finding, error) {
+// its manifest when there is no finding.
+func ValidManifest(in Input) (*modelv0.Manifest, []Finding, error) {
 	dir, err := fs.Sub(in.Mount, in.Dir)
 	if err != nil {
-		return nil, nil, nil, fmt.Errorf("opening the model directory %s: %w", in.Dir, err)
+		return nil, nil, fmt.Errorf("opening the model directory %s: %w", in.Dir, err)
 	}
 	m, data, findings, err := readManifest(dir)
 	if err != nil || m == nil {
-		return nil, nil, findings, err
+		return nil, findings, err
 	}
 	v := &validator{
 		in:             in,
@@ -85,40 +84,40 @@ func ValidManifest(in Input) (*modelv0.Manifest, []byte, []Finding, error) {
 	v.add(enumFindings(m.ProtoReflect(), "")...)
 	v.manifestFields()
 	if err := v.unitModules(); err != nil {
-		return nil, nil, nil, err
+		return nil, nil, err
 	}
 	v.constructDeclarations()
 	labels := v.checkIDs()
 	for i, c := range m.GetChecks() {
 		if err := v.check(c, labels[i]); err != nil {
-			return nil, nil, nil, err
+			return nil, nil, err
 		}
 	}
 	if err := v.pluscal(labels); err != nil {
-		return nil, nil, nil, err
+		return nil, nil, err
 	}
 	v.constructsEstablished()
 	if err := v.directoryListing(); err != nil {
-		return nil, nil, nil, err
+		return nil, nil, err
 	}
 	if err := v.modelModules(); err != nil {
-		return nil, nil, nil, err
+		return nil, nil, err
 	}
 	v.namedAssumptions(labels)
 	if err := v.parse(); err != nil {
-		return nil, nil, nil, err
+		return nil, nil, err
 	}
 	if err := v.anchors(); err != nil {
-		return nil, nil, nil, err
+		return nil, nil, err
 	}
 	v.noteReferences(labels)
 	if err := v.keptCounterexamples(); err != nil {
-		return nil, nil, nil, err
+		return nil, nil, err
 	}
 	if len(v.findings) > 0 {
-		return nil, nil, v.findings, nil
+		return nil, v.findings, nil
 	}
-	return m, data, nil, nil
+	return m, nil, nil
 }
 
 type validator struct {

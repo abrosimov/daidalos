@@ -39,8 +39,7 @@
 //
 // Added: the schema version, image version and platform, the model's name and
 // status, the selection, tool and mode per check, the exit status, the kept
-// comparison, the unestablished constructs, the run's success, and the
-// digests of the sources the run read.
+// comparison, the unestablished constructs and the run's success.
 //
 // The declared side of each check — tool, mode, expected outcome — and the
 // model's status are daidalos.model.v0's types, copied from the manifest the
@@ -83,31 +82,6 @@ message RunRecord {
   // How the manifest was read (D-072). Absent in a record written before the
   // field existed.
   ManifestReading manifest_reading = 11;
-  // Every source file the run read before it started a tool, with the sha256
-  // of its bytes as the run read them, sorted by path and distinct: the
-  // manifest as validation read it, and every file of the source snapshot
-  // the checks executed on (the unit's modules, the source dependencies and
-  // every configuration a check of the manifest names, selected or not).
-  // Paths are relative to the model directory, with `/` as separator; a
-  // source dependency's path starts with `../` as the manifest names it.
-  //
-  // Every check of a run executes on the same snapshot, with all of it on
-  // the tool's search path, so the list is the run's, and a check's sources
-  // are this list and the kept counterexample it read
-  // (`check.kept.kept_file`). It is an over-approximation: daidalos does not
-  // know which modules a tool actually loaded. The modules a check's module
-  // extends or instantiates are not parsed for this list, and whether the
-  // pinned Apalache reads a configuration the check does not name is not
-  // confirmed (D-065), so every file the tool could have read is named. A
-  // module of a registry library comes from the image and is covered by the
-  // tool's `sha256`, not by this list. A source a later checkout adds is
-  // absent here; telling it apart needs the set of paths, not only the
-  // digests of the paths listed.
-  //
-  // Empty only in a record written before the field existed: a run always
-  // reads its manifest.
-  // ariadne-kadmou[run-record-names-its-source-digests|implements|kadmos://oikos/decisions/2026/11/D-080-the-run-record-names-the-digest-of-every-source-of-its-snapshot-and-of-each-kept-counterexample-it-read.md]
-  repeated SourceFile source = 12;
 }
 
 // The reading of the manifest a judged run judged: both revisions, every
@@ -213,14 +187,6 @@ message KeptComparison {
   string kept_trace_sha256 = 4;
   // The `trace_sha256` of this run's counterexample, when it produced one.
   string produced_trace_sha256 = 5;
-  // The kept file this comparison read, with the sha256 of its bytes as the
-  // run read them: set for `MATCHED`, and for `DIFFERED`, also when the file
-  // was refused as not written by the tool, which `kept_trace_sha256` cannot
-  // name. Absent when the run read no kept file: `MISSING` states that the
-  // file at `counterexamples/<check id>.json` was absent, and `REWRITTEN` and
-  // `RECORDED` name a file the run wrote, not one it read. Absent also in a
-  // record written before the field existed.
-  SourceFile kept_file = 6;
 }
 
 // The result of the comparison with the kept counterexample.

@@ -170,14 +170,7 @@ func TestAHeldModelsChecksRunAndAreJudgedAsAnActiveModelsAndEveryResultReadsAsHe
 	a, h := readRecord(t, active), readRecord(t, held)
 	require.Equal(t, modelv0.ModelStatus_MODEL_STATUS_HELD, h.GetModelStatus())
 	h.ModelStatus = modelv0.ModelStatus_MODEL_STATUS_ACTIVE
-	require.Len(t, h.GetSource(), len(a.GetSource()))
-	for i, s := range h.GetSource() {
-		if s.GetPath() == "manifest.txtpb" {
-			require.NotEqual(t, a.GetSource()[i].GetSha256(), s.GetSha256(), "the two manifests differ in their status")
-			s.Sha256 = a.GetSource()[i].GetSha256()
-		}
-	}
-	require.True(t, proto.Equal(a, h), "the held record differs from the active one only in the model's status and the digest of the manifest that declares it")
+	require.True(t, proto.Equal(a, h), "the held record differs from the active one only in the model's status")
 }
 
 func TestAPatternThatSelectsNoCheckFailsTheRunAndRunsNothing(t *testing.T) {

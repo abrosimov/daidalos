@@ -2,9 +2,7 @@ package judging
 
 import (
 	"bytes"
-	"crypto/sha256"
 	"encoding/json"
-	"fmt"
 	"io/fs"
 	"maps"
 	"os"
@@ -31,7 +29,7 @@ const (
 func judgeDir(t *testing.T, dir string, m *modelv0.Manifest, captures map[string]replay, update bool, texts ...string) *evidencev0.RunRecord {
 	t.Helper()
 	tools := &fakeTools{t: t, captures: captures}
-	r, err := Run(Request{Model: Model{Name: "Counter", Manifest: m, ManifestText: templateManifestText(t), Mount: dir, Dir: "."}, Patterns: patterns(t, texts...),
+	r, err := Run(Request{Model: Model{Name: "Counter", Manifest: m, Mount: dir, Dir: "."}, Patterns: patterns(t, texts...),
 		Image: testImage(t), Start: tools.start, UpdateKept: update})
 	require.NoError(t, err)
 	return r
@@ -201,12 +199,6 @@ func TestAnExpectedViolationPassesOnlyAgainstAKeptCounterexampleThatIsStructural
 			require.Contains(t, c.GetReason(), tt.reason)
 			require.Equal(t, tt.fields, k.GetDifferingKeyField())
 			require.Equal(t, tt.firstDiffers, k.FirstDifferingState)
-			if tt.outcome == evidencev0.KeptOutcome_KEPT_OUTCOME_MISSING {
-				require.Nil(t, k.GetKeptFile(), "no kept file was read")
-			} else {
-				read := &evidencev0.SourceFile{Path: KeptPath(tt.id), Sha256: fmt.Sprintf("%x", sha256.Sum256(keptFile(t, dir, tt.id)))}
-				require.True(t, proto.Equal(read, k.GetKeptFile()), "the kept file the run read, refused or not: %v", k.GetKeptFile())
-			}
 			want := evidencev0.Verdict_VERDICT_FAIL
 			if tt.outcome == evidencev0.KeptOutcome_KEPT_OUTCOME_MATCHED {
 				want = evidencev0.Verdict_VERDICT_PASS
@@ -235,7 +227,6 @@ func TestTheUpdateRequestMakesADifferingOrMissingKeptCounterexamplePass(t *testi
 		require.Equal(t, evidencev0.Verdict_VERDICT_PASS, c.GetVerdict(), id)
 		require.Equal(t, reason, c.GetReason(), id)
 		require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_REWRITTEN, c.GetKept().GetOutcome(), id)
-		require.Nil(t, c.GetKept().GetKeptFile(), "%s: the run wrote the kept file and read none", id)
 	}
 
 	again := judgeDir(t, dir, templateManifest(t), templateCaptures, false, contrast, witness)

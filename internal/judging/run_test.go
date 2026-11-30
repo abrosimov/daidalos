@@ -1,10 +1,8 @@
 package judging
 
 import (
-	"crypto/sha256"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -149,7 +147,7 @@ func keptTemplateCopy(t *testing.T) string {
 	t.Helper()
 	dir := templateCopy(t)
 	tools := &fakeTools{t: t, captures: templateCaptures}
-	_, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), ManifestText: templateManifestText(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
+	_, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
 		Image: testImage(t), Start: tools.start, UpdateKept: true})
 	require.NoError(t, err)
 	require.NoError(t, os.RemoveAll(filepath.Join(dir, execution.ScratchDir)))
@@ -162,7 +160,7 @@ func judgeTemplate(t *testing.T, status modelv0.ModelStatus, captures map[string
 	m := templateManifest(t)
 	m.Status = status
 	tools := &fakeTools{t: t, captures: captures}
-	r := Request{Model: Model{Name: "Counter", Manifest: m, ManifestText: templateManifestText(t), Mount: dir, Dir: "."}, Patterns: patterns(t, texts...), Image: testImage(t), Start: tools.start}
+	r := Request{Model: Model{Name: "Counter", Manifest: m, Mount: dir, Dir: "."}, Patterns: patterns(t, texts...), Image: testImage(t), Start: tools.start}
 	record, err := Run(r)
 	return judgedTemplate{dir: dir, tools: tools, record: record, err: err, request: r}
 }
@@ -244,7 +242,6 @@ func TestTheRecordKeepsCountsAndTheKeptComparisonWithTheDigestsOfTLCTracesOnly(t
 	}, mutex.GetObserved()), "%v", mutex.GetObserved())
 	require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_NOT_APPLICABLE, mutex.GetKept().GetOutcome())
 	require.Empty(t, mutex.GetKept().GetProducedTraceSha256())
-	require.Nil(t, mutex.GetKept().GetKeptFile(), "nothing was compared, so no kept file was read")
 
 	for id, digestLength := range map[string]int{"counter.mutex.no-lock": 64, "counter.apalache.mutex.no-lock": 0} {
 		contrast := resultOf(t, r, id)
@@ -252,8 +249,6 @@ func TestTheRecordKeepsCountsAndTheKeptComparisonWithTheDigestsOfTLCTracesOnly(t
 		require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_MATCHED, contrast.GetKept().GetOutcome(), id)
 		require.Len(t, contrast.GetKept().GetProducedTraceSha256(), digestLength, "%s: only a TLC trace is reproducible", id)
 		require.Len(t, contrast.GetKept().GetKeptTraceSha256(), 64, id)
-		require.Equal(t, KeptPath(id), contrast.GetKept().GetKeptFile().GetPath(), id)
-		require.Len(t, contrast.GetKept().GetKeptFile().GetSha256(), 64, id)
 	}
 	tlc := resultOf(t, r, "counter.mutex.no-lock").GetKept()
 	require.Equal(t, tlc.GetKeptTraceSha256(), tlc.GetProducedTraceSha256())
@@ -270,7 +265,7 @@ func TestTheChecksRunOnTheSnapshotAndAChangeToTheWorkingTreeDuringTheRunReachesN
 			require.NoError(t, os.WriteFile(filepath.Join(dir, "Counter.tla"), []byte("edited while the run runs\n"), 0o644))
 		}
 	}
-	record, err := Run(Request{Model: Model{Name: "Counter", Manifest: m, ManifestText: templateManifestText(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "counter.parse", "counter.translation"),
+	record, err := Run(Request{Model: Model{Name: "Counter", Manifest: m, Mount: dir, Dir: "."}, Patterns: patterns(t, "counter.parse", "counter.translation"),
 		Image: testImage(t), Start: tools.start})
 	j.record = record
 
@@ -308,106 +303,6 @@ func TestASourceDependencyIsCopiedBesideTheModelAsTheMountLaysItOut(t *testing.T
 	require.Len(t, s.Modules, 2)
 }
 
-// templateSources is every source of the template a judged run reads: the
-// manifest and every file of its snapshot, sorted, with the digests of the
-// files in dir.
-func templateSources(t *testing.T, dir string) []*evidencev0.SourceFile {
-	t.Helper()
-	var sources []*evidencev0.SourceFile
-	for _, name := range []string{"ApaCounterMin.tla", "Counter.cfg", "Counter.tla", "Counter_done.cfg", "Counter_nolock.cfg", "Counter_proof.tla", "Counter_sim.cfg", "manifest.txtpb"} {
-		data, err := os.ReadFile(filepath.Join(dir, name))
-		require.NoError(t, err)
-		sources = append(sources, &evidencev0.SourceFile{Path: name, Sha256: fmt.Sprintf("%x", sha256.Sum256(data))})
-	}
-	return sources
-}
-
-func sourcesEqual(t *testing.T, want, got []*evidencev0.SourceFile) {
-	t.Helper()
-	require.True(t, proto.Equal(&evidencev0.RunRecord{Source: want}, &evidencev0.RunRecord{Source: got}), "want %v\ngot  %v", want, got)
-}
-
-func TestTheRecordNamesTheDigestOfTheManifestAndOfEveryFileOfTheSnapshotWhateverWasSelected(t *testing.T) {
-	for _, texts := range [][]string{{"*"}, {"counter.parse"}, {"counter.apalache.typecheck"}} {
-		j := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, templateCaptures, texts...)
-
-		require.NoError(t, j.err)
-		sourcesEqual(t, templateSources(t, filepath.Join(repositoryRoot, "template")), j.record.GetSource())
-	}
-}
-
-func TestAnEditOfOneSourceChangesItsDigestInTheRecordAndNoOther(t *testing.T) {
-	before := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, templateCaptures, "counter.parse")
-	require.NoError(t, before.err)
-	cfg := filepath.Join(before.dir, "Counter_sim.cfg")
-	data, err := os.ReadFile(cfg)
-	require.NoError(t, err)
-	require.NoError(t, os.WriteFile(cfg, append(data, "\\* edited\n"...), 0o644))
-
-	after, err := Run(before.request)
-
-	require.NoError(t, err)
-	sourcesEqual(t, templateSources(t, before.dir), after.GetSource())
-	for i, s := range after.GetSource() {
-		if s.GetPath() == "Counter_sim.cfg" {
-			require.NotEqual(t, before.record.GetSource()[i].GetSha256(), s.GetSha256())
-			continue
-		}
-		require.True(t, proto.Equal(before.record.GetSource()[i], s), s.GetPath())
-	}
-}
-
-func TestTheRecordNamesTheManifestTheRunJudgedNotTheFileAsItIsLater(t *testing.T) {
-	j := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, templateCaptures, "counter.parse")
-	require.NoError(t, j.err)
-	r := j.request
-	r.Model.ManifestText = append(templateManifestText(t), "# edited after validation\n"...)
-	require.NoError(t, os.WriteFile(filepath.Join(j.dir, "manifest.txtpb"), []byte("rewritten on disk\n"), 0o644))
-
-	record, err := Run(r)
-
-	require.NoError(t, err)
-	got := record.GetSource()[len(record.GetSource())-1]
-	require.Equal(t, "manifest.txtpb", got.GetPath())
-	require.Equal(t, fmt.Sprintf("%x", sha256.Sum256(r.Model.ManifestText)), got.GetSha256())
-}
-
-func TestARunWithoutTheManifestsTextIsRefusedBeforeAnyToolStarts(t *testing.T) {
-	dir := templateCopy(t)
-	tools := &fakeTools{t: t, captures: templateCaptures}
-
-	record, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
-		Image: testImage(t), Start: tools.start})
-
-	require.ErrorContains(t, err, "no manifest text")
-	require.Nil(t, record)
-	require.Empty(t, tools.started)
-}
-
-func TestASourceDependencyIsNamedInTheRecordByItsPathRelativeToTheModel(t *testing.T) {
-	mount := t.TempDir()
-	model := filepath.Join(mount, "process_hosting")
-	require.NoError(t, os.MkdirAll(filepath.Join(model, "spec"), 0o755))
-	require.NoError(t, os.MkdirAll(filepath.Join(mount, "hosting_lifecycle"), 0o755))
-	hosting := []byte("---- MODULE Hosting ----\n====\n")
-	lifecycle := []byte("---- MODULE HostingLifecycle ----\n====\n")
-	require.NoError(t, os.WriteFile(filepath.Join(model, "spec", "Hosting.tla"), hosting, 0o644))
-	require.NoError(t, os.WriteFile(filepath.Join(mount, "hosting_lifecycle", "HostingLifecycle.tla"), lifecycle, 0o644))
-	m := &modelv0.Manifest{DependsOn: []string{"../hosting_lifecycle/HostingLifecycle.tla"}}
-	s, err := takeSnapshot(Model{Name: "Counter", Manifest: m, Mount: mount, Dir: "process_hosting"}, filepath.Join(model, ".build", "snapshot"))
-	require.NoError(t, err)
-	manifest := []byte("manifest\n")
-
-	sources := runSources(manifest, s)
-
-	digest := func(data []byte) string { return fmt.Sprintf("%x", sha256.Sum256(data)) }
-	sourcesEqual(t, []*evidencev0.SourceFile{
-		{Path: "../hosting_lifecycle/HostingLifecycle.tla", Sha256: digest(lifecycle)},
-		{Path: "manifest.txtpb", Sha256: digest(manifest)},
-		{Path: "spec/Hosting.tla", Sha256: digest(hosting)},
-	}, sources)
-}
-
 func TestASourceOutsideTheMountIsNeverRead(t *testing.T) {
 	mount := t.TempDir()
 	m := &modelv0.Manifest{DependsOn: []string{"../outside/Secret.tla"}}
@@ -422,7 +317,7 @@ func TestAJudgedRunWritesNothingOutsideTheScratchDirectory(t *testing.T) {
 	dir := keptTemplateCopy(t)
 	before := modelFiles(t, dir)
 
-	_, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), ManifestText: templateManifestText(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
+	_, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
 		Image: testImage(t), Start: (&fakeTools{t: t, captures: templateCaptures}).start})
 
 	require.NoError(t, err)
@@ -564,7 +459,7 @@ func TestAnInterruptedRunJudgesNothingMoreAndReturnsNoRecord(t *testing.T) {
 	interrupted := false
 	tools.before = func(Invocation) { interrupted = true }
 
-	record, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), ManifestText: templateManifestText(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
+	record, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
 		Image: testImage(t), Start: tools.start,
 		Interrupted: func() (syscall.Signal, bool) { return syscall.SIGTERM, interrupted }})
 

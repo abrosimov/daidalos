@@ -39,9 +39,7 @@ type workingModel struct {
 	mount    string
 	dir      string
 	manifest *modelv0.Manifest
-	// manifestText is the manifest's bytes as validation read them.
-	manifestText []byte
-	findings     []validation.Finding
+	findings []validation.Finding
 }
 
 // validateWorkingModel validates the working directory, as the owner of the
@@ -72,7 +70,7 @@ func validateWorkingModel(signals <-chan os.Signal) (workingModel, error) {
 	}
 	defer func() { _ = root.Close() }()
 	m := workingModel{workDir: wd, mount: mount, dir: filepath.ToSlash(modelDir)}
-	m.manifest, m.manifestText, m.findings, err = validation.ValidManifest(validation.Input{
+	m.manifest, m.findings, err = validation.ValidManifest(validation.Input{
 		Mount:    root.FS(),
 		Dir:      m.dir,
 		Registry: reg,
