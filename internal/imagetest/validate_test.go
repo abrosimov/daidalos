@@ -22,13 +22,23 @@ func validationFixture(t *testing.T, name string) string {
 	return filepath.Join(repositoryRoot(t), "internal", "validation", "testdata", name)
 }
 
-func sampleAsManifest(t *testing.T, sample string) string {
+// templateWithUnknownKey is a copy of the template whose manifest has old
+// replaced by replacement, which carries key, a key the manifest schema does
+// not declare; it returns the copy and the line and column at which the
+// reader reports key.
+func templateWithUnknownKey(t *testing.T, old, replacement, key string) (string, string) {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(repositoryRoot(t), "proto", "daidalos", "model", "v0", "testdata", sample))
+	model := modelCopy(t, templateDir(t))
+	path := filepath.Join(model, "manifest.txtpb")
+	data, err := os.ReadFile(path)
 	require.NoError(t, err)
-	dir := t.TempDir()
-	require.NoError(t, os.WriteFile(filepath.Join(dir, "manifest.txtpb"), data, 0o644))
-	return dir
+	require.Contains(t, string(data), old)
+	text := strings.Replace(string(data), old, replacement, 1)
+	require.NoError(t, os.WriteFile(path, []byte(text), 0o644))
+	at := strings.Index(text, replacement) + strings.Index(replacement, key)
+	line := strings.Count(text[:at], "\n") + 1
+	column := at - (strings.LastIndex(text[:at], "\n") + 1) + 1
+	return model, fmt.Sprintf("%d:%d", line, column)
 }
 
 // modelCopy copies the fixture directory, subdirectories included, to a
@@ -111,16 +121,20 @@ func reportLines(out string) []string {
 
 // ariadne-kadmou[misspelt-manifest-key-refused|tests|kadmos://oikos/scenarios/2026/11/SC-00014-a-misspelt-key-in-a-manifest-is-refused.md]
 func TestAMisspeltKeyInAManifestIsRefused(t *testing.T) {
-	out := validate(t, sampleAsManifest(t, "refused-misspelt-expect.txtpb"), 1)
+	model, position := templateWithUnknownKey(t, "  expect {\n", "  expected {\n", "expected")
 
-	require.Contains(t, out, "manifest.txtpb:19:3: R1: not a daidalos.model.v0.Manifest: unknown field: expected\n")
+	out := validate(t, model, 1)
+
+	require.Contains(t, out, "manifest.txtpb:"+position+": R1: not a daidalos.model.v0.Manifest: unknown field: expected\n")
 }
 
 // ariadne-kadmou[counterexample-policy-field-refused|tests|kadmos://oikos/scenarios/2026/11/SC-00015-a-manifest-that-declares-a-counterexample-policy-is-refused.md]
 func TestAManifestThatDeclaresACounterexamplePolicyIsRefused(t *testing.T) {
-	out := validate(t, sampleAsManifest(t, "refused-counterexamples-field.txtpb"), 1)
+	model, position := templateWithUnknownKey(t, "status: MODEL_STATUS_ACTIVE\n", "status: MODEL_STATUS_ACTIVE\ncounterexamples: DERIVED\n", "counterexamples")
 
-	require.Contains(t, out, "manifest.txtpb:9:1: R1: not a daidalos.model.v0.Manifest: unknown field: counterexamples\n")
+	out := validate(t, model, 1)
+
+	require.Contains(t, out, "manifest.txtpb:"+position+": R1: not a daidalos.model.v0.Manifest: unknown field: counterexamples\n")
 }
 
 // ariadne-kadmou[expected-violation-without-property-reported|tests|kadmos://oikos/scenarios/2026/11/SC-00018-an-expected-violation-without-a-property-is-reported.md]
@@ -169,7 +183,7 @@ func TestTwoListedModulesWithOneNameAreRefused(t *testing.T) {
 	out := validate(t, validationFixture(t, "two-modules-one-name"), 1)
 
 	require.Equal(t, []string{
-		"manifest.txtpb: INV-00021 module[probes/Graph.tla].path: spec/Graph.tla and probes/Graph.tla both carry the module name Graph; a module name resolves to exactly one source, so the tools cannot tell which one a reference means",
+		"spec/Graph.tla: INV-00021: probes/Graph.tla and spec/Graph.tla both carry the module name Graph; a module name resolves to exactly one source, so the tools cannot tell which one a reference means",
 	}, reportLines(out))
 }
 
@@ -184,12 +198,14 @@ func TestAHeldModelWithAnEvidencesAnchorIsReported(t *testing.T) {
 	require.NoError(t, err)
 	anchor := "# " + anchorMarker + "[counter-mutex-evidence|evidences|kadmos://oikos/concepts/counter/counter-mutual-exclusion.md]\n"
 	require.Contains(t, string(data), "# EVIDENCES ANCHOR\n")
-	require.NoError(t, os.WriteFile(manifest, []byte(strings.Replace(string(data), "# EVIDENCES ANCHOR\n", anchor, 1)), 0o644))
+	text := strings.Replace(string(data), "# EVIDENCES ANCHOR\n", anchor, 1)
+	require.NoError(t, os.WriteFile(manifest, []byte(text), 0o644))
+	anchorLine := strings.Count(text[:strings.Index(text, anchor)], "\n") + 1
 
 	out := validate(t, model, 1)
 
 	require.Equal(t, []string{
-		"manifest.txtpb:16: R31: the model is MODEL_STATUS_HELD and the anchor counter-mutex-evidence is an evidences link; a held model is a candidate, not a contract, so its results are no evidence: remove the anchor or make the model MODEL_STATUS_ACTIVE",
+		"manifest.txtpb:" + strconv.Itoa(anchorLine) + ": R31: the model is MODEL_STATUS_HELD and the anchor counter-mutex-evidence is an evidences link; a held model is a candidate, not a contract, so its results are no evidence: remove the anchor or make the model MODEL_STATUS_ACTIVE",
 	}, reportLines(out))
 }
 
@@ -209,7 +225,7 @@ func TestAModuleThatDoesNotParseIsReportedWithSANYsMessage(t *testing.T) {
 }
 
 // hostingModels lays out two sibling models: process_hosting, whose module
-// Hosting.tla extends the module of its source dependency
+// Hosting.tla extends the module of its dependency
 // ../hosting_lifecycle/HostingLifecycle.tla.
 func hostingModels(t *testing.T) string {
 	t.Helper()
@@ -220,8 +236,9 @@ func hostingModels(t *testing.T) string {
 	manifest := filepath.Join(model, "manifest.txtpb")
 	data, err := os.ReadFile(manifest)
 	require.NoError(t, err)
-	text := strings.Replace(string(data), "module {\n  path: \"Counter.tla\"\n}\n",
-		"source_dependencies: \"../hosting_lifecycle/HostingLifecycle.tla\"\n\nmodule {\n  path: \"Counter.tla\"\n}\nmodule {\n  path: \"Hosting.tla\"\n}\n", 1)
+	const status = "status: MODEL_STATUS_ACTIVE\n"
+	require.Contains(t, string(data), status)
+	text := strings.Replace(string(data), status, status+"depends_on: \"../hosting_lifecycle/HostingLifecycle.tla\"\n", 1)
 	require.NoError(t, os.WriteFile(manifest, []byte(text), 0o644))
 	require.NoError(t, os.WriteFile(filepath.Join(model, "Hosting.tla"), []byte("---- MODULE Hosting ----\nEXTENDS HostingLifecycle\n====\n"), 0o644))
 	require.NoError(t, os.MkdirAll(filepath.Join(parent, "hosting_lifecycle"), 0o755))
@@ -246,8 +263,8 @@ func TestASourceDependencyOutsideTheMountIsReportedByPath(t *testing.T) {
 
 	require.Equal(t, int(execution.ExitInvalidManifest), code, out)
 	require.Equal(t, []string{
-		"manifest.txtpb: R22 source_dependencies[../hosting_lifecycle/HostingLifecycle.tla]: ../hosting_lifecycle/HostingLifecycle.tla lies outside the mount; mount the directory that holds both models, such as their repository, and validate in the model directory",
-		"Hosting.tla:2: R20: EXTENDS HostingLifecycle resolves to no source: no listed module, source dependency, standard module or declared library is named HostingLifecycle",
+		"manifest.txtpb: R22 dependsOn[../hosting_lifecycle/HostingLifecycle.tla]: ../hosting_lifecycle/HostingLifecycle.tla lies outside the mount; mount the directory that holds both models, such as their repository, and validate in the model directory",
+		"Hosting.tla:2: R20: EXTENDS HostingLifecycle resolves to no source: no module of the unit, dependency or registry library is named HostingLifecycle",
 	}, reportLines(out))
 }
 

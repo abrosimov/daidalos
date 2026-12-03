@@ -18,7 +18,12 @@ import (
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 )
 
-const activeStatusLine = "Counter is an active model: the results of its checks are evidence."
+// The model is named after its directory (D-070), and the tests mount it at /model.
+const (
+	modelName        = "model"
+	activeStatusLine = modelName + " is an active model: the results of its checks are evidence."
+	heldStatusLine   = modelName + " is a held model: a candidate, so every result of its checks is held and none is evidence."
+)
 
 // templateModel is a copy of the template's files and kept counterexamples,
 // the status of its manifest replaced by status.
@@ -100,7 +105,7 @@ func TestTheListingOfAHeldModelReadsAsHeld(t *testing.T) {
 
 	require.Equal(t, 0, code, out)
 	status, checks := listed(t, out)
-	require.Equal(t, "Counter is a held model: a candidate, so every result of its checks is held and none is evidence.", status)
+	require.Equal(t, heldStatusLine, status)
 	require.Len(t, checks, 1)
 }
 
