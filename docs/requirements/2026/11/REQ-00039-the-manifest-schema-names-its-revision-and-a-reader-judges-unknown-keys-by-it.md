@@ -14,7 +14,8 @@ status: accepted
 supersedes:
   - "[[REQ-00029-the-manifest-schema-is-versioned-and-strict]]"
 superseded_by: []
-anchored_by: []
+anchored_by:
+  - "manifest-schema"
 authorship: agent
 assistant: claude-opus-5-5
 ---
