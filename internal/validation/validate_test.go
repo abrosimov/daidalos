@@ -17,11 +17,6 @@ func fixture(t *testing.T, name string) []Finding {
 	return validateWith(t, os.DirFS(filepath.Join("testdata", name)), ".", &fakeParser{})
 }
 
-func sampleAsManifest(t *testing.T, sample string) fstest.MapFS {
-	t.Helper()
-	return fstest.MapFS{ManifestFile: &fstest.MapFile{Data: readFile(t, schemaSample(t, sample))}}
-}
-
 func TestTheConformanceSampleWithTheFilesItNamesHasNoFinding(t *testing.T) {
 	require.Empty(t, validateFS(t, conformanceModel(t, nil)))
 }

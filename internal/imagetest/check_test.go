@@ -164,7 +164,7 @@ func TestAHeldModelsChecksRunAndAreJudgedAsAnActiveModelsAndEveryResultReadsAsHe
 
 	require.Equal(t, 0, activeCode, activeOut)
 	require.Equal(t, 0, heldCode, heldOut)
-	require.Contains(t, heldOut, "Counter is a held model: a candidate, so every result of its checks is held and none is evidence.\n")
+	require.Contains(t, heldOut, heldStatusLine+"\n")
 	require.Contains(t, heldOut, "counter.mutex          PASS (held)")
 	require.Contains(t, heldOut, "2 checks: 2 pass, 0 fail, 0 inconclusive, for a held model.")
 	a, h := readRecord(t, active), readRecord(t, held)

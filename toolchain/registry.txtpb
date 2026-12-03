@@ -26,7 +26,7 @@ library {
   name: "standard-modules"
   implicit: true
   pin: "tla2tools"
-  pin_build_id: "2026.11.26.020825"
+  pin_build_id: "2026.12.01.201816"
   location: "tla2tools.jar!/tla2sany/StandardModules"
   module { name: "Bags" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
   module { name: "FiniteSets" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
@@ -105,8 +105,8 @@ library {
   name: "apalache"
   implicit: false
   pin: "apalache"
-  pin_build_id: "v0.62.4"
-  location: "apalache-0.62.4/lib/apalache.jar!/tla2sany/StandardModules"
+  pin_build_id: "v0.63.0"
+  location: "apalache-0.63.0/lib/apalache.jar!/tla2sany/StandardModules"
   module { name: "Apalache" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
   module { name: "DummyForIntegrationTests" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
   module { name: "Option" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE] }
@@ -132,7 +132,7 @@ library {
   name: "tlaps"
   implicit: false
   pin: "tlapm"
-  pin_build_id: "45728972430"
+  pin_build_id: "47002474469"
   location: "tlapm/lib/tlapm/stdlib"
   module { name: "BagsTheorems" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
   module { name: "BagsTheorems_proofs" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
