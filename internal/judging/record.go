@@ -2,12 +2,15 @@ package judging
 
 // ariadne-kadmou[write-the-run-record|implements|kadmos://oikos/requirements/2026/10/REQ-00020-write-the-record-of-a-run.md]
 // ariadne-kadmou[record-carries-the-model-status|implements|kadmos://oikos/requirements/2026/10/REQ-00022-report-held-and-active-status.md]
+// ariadne-kadmou[write-the-run-records-source-digests|implements|kadmos://oikos/decisions/2026/11/D-080-the-run-record-names-the-digest-of-every-source-of-its-snapshot-and-of-each-kept-counterexample-it-read.md]
 
 import (
 	"bytes"
 	"cmp"
+	"crypto/sha256"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -19,6 +22,7 @@ import (
 	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
+	"github.com/abrosimov/daidalos/internal/validation"
 )
 
 // pinOf is the pin of the tool each manifest tool runs.
@@ -30,7 +34,7 @@ var pinOf = map[modelv0.Tool]string{
 	modelv0.Tool_TOOL_TLAPS:    "tlapm",
 }
 
-func assemble(r Request, checks []*modelv0.Check, results []*evidencev0.CheckResult) (*evidencev0.RunRecord, error) {
+func assemble(r Request, checks []*modelv0.Check, s *Snapshot, results []*evidencev0.CheckResult) (*evidencev0.RunRecord, error) {
 	m := r.Model.Manifest
 	tools, err := toolIdentities(r.Image, checks)
 	if err != nil {
@@ -49,13 +53,37 @@ func assemble(r Request, checks []*modelv0.Check, results []*evidencev0.CheckRes
 			All:        len(checks) == len(m.GetChecks()),
 			UpdateKept: r.UpdateKept,
 		},
-		Check: results,
+		Check:  results,
+		Source: runSources(r.Model.ManifestText, s),
 	}
 	if record.GetSelection().GetAll() {
 		record.UnestablishedConstruct = unestablished(m, results)
 	}
 	record.Succeeded = Succeeded(record)
 	return record, nil
+}
+
+// runSources is every source the run read before it started a tool, sorted
+// by path and distinct (D-080): the manifest as validation read it, and every
+// file of the snapshot the checks executed on. A snapshot file at the
+// manifest's path, which only a configuration named like it could be, is the
+// one the tools read and keeps its own digest.
+func runSources(manifest []byte, s *Snapshot) []*evidencev0.SourceFile {
+	files := maps.Clone(s.files)
+	if _, ok := files[validation.ManifestFile]; !ok {
+		files[validation.ManifestFile] = manifest
+	}
+	sources := make([]*evidencev0.SourceFile, 0, len(files))
+	for _, rel := range slices.Sorted(maps.Keys(files)) {
+		sources = append(sources, sourceFile(rel, files[rel]))
+	}
+	return sources
+}
+
+// sourceFile is a file by its path relative to the model directory, with the
+// lowercase hex sha256 of its bytes.
+func sourceFile(rel string, data []byte) *evidencev0.SourceFile {
+	return &evidencev0.SourceFile{Path: rel, Sha256: fmt.Sprintf("%x", sha256.Sum256(data))}
 }
 
 func toolIdentities(image Image, checks []*modelv0.Check) ([]*evidencev0.ToolIdentity, error) {

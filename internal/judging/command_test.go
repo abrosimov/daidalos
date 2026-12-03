@@ -16,11 +16,17 @@ import (
 
 func templateManifest(t *testing.T) *modelv0.Manifest {
 	t.Helper()
+	var m modelv0.Manifest
+	require.NoError(t, prototext.Unmarshal(templateManifestText(t), &m))
+	return &m
+}
+
+// templateManifestText is the template's manifest as validation reads it.
+func templateManifestText(t *testing.T) []byte {
+	t.Helper()
 	data, err := os.ReadFile(filepath.Join(repositoryRoot, "template", "manifest.txtpb"))
 	require.NoError(t, err)
-	var m modelv0.Manifest
-	require.NoError(t, prototext.Unmarshal(data, &m))
-	return &m
+	return data
 }
 
 func checkOf(t *testing.T, m *modelv0.Manifest, id string) *modelv0.Check {

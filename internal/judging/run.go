@@ -37,6 +37,9 @@ type Model struct {
 	// Name is the model's name, the unit directory's name (D-070).
 	Name     string
 	Manifest *modelv0.Manifest
+	// ManifestText is the bytes of the manifest file Manifest was read from,
+	// as validation read them; the record names their digest (D-080).
+	ManifestText []byte
 	// Mount is the absolute path of the mount; Dir the model directory inside
 	// it, slash-separated, "." for the mount itself.
 	Mount string
@@ -101,6 +104,9 @@ func Run(r Request) (*evidencev0.RunRecord, error) {
 	if len(checks) == 0 {
 		return nil, &selection.UnmatchedError{Patterns: patternTexts(r.Patterns)}
 	}
+	if len(r.Model.ManifestText) == 0 {
+		return nil, errors.New("the model carries no manifest text, so the record could not name the manifest's digest")
+	}
 	scratch := r.Model.scratch()
 	snapshot, err := takeSnapshot(r.Model, filepath.Join(scratch, snapshotDir))
 	if err != nil {
@@ -127,7 +133,7 @@ func Run(r Request) (*evidencev0.RunRecord, error) {
 		}
 		results = append(results, result)
 	}
-	return assemble(r, checks, results)
+	return assemble(r, checks, snapshot, results)
 }
 
 func (r Request) interrupted() (syscall.Signal, bool) {

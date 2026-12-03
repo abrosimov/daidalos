@@ -92,7 +92,7 @@ func (r Request) keep(files keptFiles, c *modelv0.Check, s *Snapshot, result *ev
 		result.Reason = "outcome matches; the kept counterexample was rewritten from this run"
 		return &evidencev0.KeptComparison{Outcome: evidencev0.KeptOutcome_KEPT_OUTCOME_REWRITTEN, ProducedTraceSha256: producedDigest}, nil
 	}
-	kept, err := files.read(c.GetId())
+	kept, keptFile, err := files.read(c.GetId())
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		result.Verdict = evidencev0.Verdict_VERDICT_FAIL
@@ -105,13 +105,14 @@ func (r Request) keep(files keptFiles, c *modelv0.Check, s *Snapshot, result *ev
 		}
 		result.Verdict = evidencev0.Verdict_VERDICT_FAIL
 		result.Reason = reasonKeptDiffers + ": " + refused.Error()
-		return &evidencev0.KeptComparison{Outcome: evidencev0.KeptOutcome_KEPT_OUTCOME_DIFFERED, ProducedTraceSha256: producedDigest}, nil
+		return &evidencev0.KeptComparison{Outcome: evidencev0.KeptOutcome_KEPT_OUTCOME_DIFFERED, ProducedTraceSha256: producedDigest, KeptFile: keptFile}, nil
 	}
 	comparison, differences, err := compareKept(c.GetTool(), kept, cx)
 	if err != nil {
 		return nil, fmt.Errorf("check %s: comparing with %s: %w", c.GetId(), KeptPath(c.GetId()), err)
 	}
 	comparison.ProducedTraceSha256 = producedDigest
+	comparison.KeptFile = keptFile
 	if comparison.GetOutcome() == evidencev0.KeptOutcome_KEPT_OUTCOME_DIFFERED {
 		result.Verdict = evidencev0.Verdict_VERDICT_FAIL
 		result.Reason = reasonKeptDiffers + ": " + strings.Join(differences, "; ")
@@ -327,28 +328,31 @@ func (e *refusedKeptError) Error() string {
 }
 
 // read reads a kept counterexample strictly, in any JSON layout (D-057), and
-// refuses one whose schema or digest is not the tool's.
-func (f keptFiles) read(checkID string) (*evidencev0.Counterexample, error) {
+// refuses one whose schema or digest is not the tool's. Once the file's bytes
+// were read it also returns the file with their digest (D-080), refused or
+// not.
+func (f keptFiles) read(checkID string) (*evidencev0.Counterexample, *evidencev0.SourceFile, error) {
 	rel := KeptPath(checkID)
 	data, err := f.root.ReadFile(rel)
 	if err != nil {
-		return nil, fmt.Errorf("check %s: reading %s: %w", checkID, rel, err)
+		return nil, nil, fmt.Errorf("check %s: reading %s: %w", checkID, rel, err)
 	}
+	file := sourceFile(rel, data)
 	var cx evidencev0.Counterexample
 	if err := protojson.Unmarshal(data, &cx); err != nil {
-		return nil, &refusedKeptError{path: rel, reason: "it does not read as daidalos.evidence.v0.Counterexample: " + err.Error()}
+		return nil, file, &refusedKeptError{path: rel, reason: "it does not read as daidalos.evidence.v0.Counterexample: " + err.Error()}
 	}
 	if want := string(evidencev0.File_daidalos_evidence_v0_counterexample_proto.Package()); cx.GetSchemaVersion() != want {
-		return nil, &refusedKeptError{path: rel, reason: fmt.Sprintf("its schema_version is %q, not %q", cx.GetSchemaVersion(), want)}
+		return nil, file, &refusedKeptError{path: rel, reason: fmt.Sprintf("its schema_version is %q, not %q", cx.GetSchemaVersion(), want)}
 	}
 	digest, err := canon.TraceSHA256(cx.GetTrace())
 	if err != nil {
-		return nil, &refusedKeptError{path: rel, reason: "its trace has no canonical form: " + err.Error()}
+		return nil, file, &refusedKeptError{path: rel, reason: "its trace has no canonical form: " + err.Error()}
 	}
 	if digest != cx.GetTraceSha256() {
-		return nil, &refusedKeptError{path: rel, reason: fmt.Sprintf("its trace_sha256 %s is not the digest %s of its trace", cx.GetTraceSha256(), digest)}
+		return nil, file, &refusedKeptError{path: rel, reason: fmt.Sprintf("its trace_sha256 %s is not the digest %s of its trace", cx.GetTraceSha256(), digest)}
 	}
-	return &cx, nil
+	return &cx, file, nil
 }
 
 // write writes a kept counterexample in the stable layout (D-057), creating
