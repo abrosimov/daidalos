@@ -1,6 +1,6 @@
 package judging
 
-// ariadne-kadmou[result-states-its-reach|implements|kadmos://oikos/decisions/2026/11/D-078-quint-is-carried-for-safety-and-liveness-is-checked-only-by-tlc-on-the-generated-module.md]
+// ariadne-kadmou[write-each-results-reach|implements|kadmos://oikos/requirements/2026/10/REQ-00020-write-the-record-of-a-run.md]
 
 import (
 	"fmt"
