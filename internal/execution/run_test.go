@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -27,13 +28,25 @@ const (
 	fakeToolMode = "DAIDALOS_FAKE_TOOL_MODE"
 )
 
-var runEnvironment = []string{"TMPDIR", "HOME", "ISABELLE_HOME_USER", JVMArgsVariable}
+var runEnvironment = []string{"TMPDIR", "HOME", "ISABELLE_HOME_USER", JVMArgsVariable, "QUINT_HOME"}
 
 func TestMain(m *testing.M) {
 	if mode, ok := os.LookupEnv(fakeToolMode); ok {
 		os.Exit(playFakeTool(mode))
 	}
+	if len(os.Args) == 3 && os.Args[1] == "server" && strings.HasPrefix(os.Args[2], "--port=") {
+		os.Exit(serveFake(strings.TrimPrefix(os.Args[2], "--port=")))
+	}
 	if code, ok := os.LookupEnv(fakeToolExit); ok {
+		for _, a := range os.Args[1:] {
+			if endpoint, ok := strings.CutPrefix(a, "--server-endpoint="); ok {
+				conn, err := net.Dial("tcp", endpoint)
+				if err != nil {
+					os.Exit(106)
+				}
+				_ = conn.Close()
+			}
+		}
 		for _, name := range runEnvironment {
 			fmt.Println(name + "=" + os.Getenv(name))
 		}
@@ -45,6 +58,22 @@ func TestMain(m *testing.M) {
 		os.Exit(n)
 	}
 	os.Exit(m.Run())
+}
+
+// serveFake plays the Apalache server: it accepts connections on the port
+// until it is killed.
+func serveFake(port string) int {
+	l, err := net.Listen("tcp", "127.0.0.1:"+port)
+	if err != nil {
+		return 107
+	}
+	for {
+		conn, err := l.Accept()
+		if err != nil {
+			return 108
+		}
+		_ = conn.Close()
+	}
 }
 
 func sha(data []byte) string {
@@ -80,7 +109,7 @@ func amd64Artefact(prefix, url, digest string) string {
 		prefix + "_ORIGIN_linux_amd64=release\n"
 }
 
-// fakeImage lays out the five pins as the image does, with the test binary in
+// fakeImage lays out the six pins as the image does, with the test binary in
 // place of each launcher, and returns the root.
 func fakeImage(t *testing.T) string {
 	t.Helper()
@@ -97,9 +126,17 @@ func fakeImage(t *testing.T) string {
 	unpackedPin(t, root, "tlapm", "tlapm")
 	linkFakeTool(t, filepath.Join(root, "tlapm", "tlapm", "bin", "tlapm"))
 	writeFile(t, filepath.Join(root, "tlapm", "tlapm", "lib", "z3"), z3)
+	// Quint's binary is checked against its pin, so it is a copy of the test binary.
+	self, err := os.Executable()
+	require.NoError(t, err)
+	quint, err := os.ReadFile(self)
+	require.NoError(t, err)
+	writeFile(t, filepath.Join(root, "quint", "quint-linux-amd64"), quint)
+	require.NoError(t, os.Chmod(filepath.Join(root, "quint", "quint-linux-amd64"), 0o755))
+	linkFakeTool(t, filepath.Join(root, "quint", "quint-home", "apalache-dist-0.62.4", "apalache", "bin", "apalache-mc"))
 
 	const digest = "0000000000000000000000000000000000000000000000000000000000000000"
-	set := "PINS=tla2tools apalache tlapm community-modules jdk\n" +
+	set := "PINS=tla2tools apalache tlapm community-modules jdk quint\n" +
 		amd64Artefact("TLA2TOOLS", "https://example.org/tla2tools.jar", sha(tla2tools)) +
 		amd64Artefact("APALACHE", "https://example.org/apalache-0.62.4.tgz", digest) +
 		amd64Artefact("TLAPM", "https://example.org/tlapm.tar.gz", digest) +
@@ -108,7 +145,11 @@ func fakeImage(t *testing.T) string {
 		"TLAPM_COMPONENT_Z3_SHA256=" + sha(z3) + "\n" +
 		"TLAPM_COMPONENT_ISABELLE_PATH=tlapm/lib/Isabelle\n" +
 		amd64Artefact("COMMUNITY_MODULES", "https://example.org/CommunityModules-deps.jar", sha(communityModules)) +
-		amd64Artefact("JDK", "https://example.org/jdk.tar.gz", digest)
+		amd64Artefact("JDK", "https://example.org/jdk.tar.gz", digest) +
+		amd64Artefact("QUINT", "https://example.org/quint-linux-amd64", sha(quint)) +
+		"QUINT_COMPONENTS=apalache\n" +
+		"QUINT_COMPONENT_APALACHE_PATH=quint-home/apalache-dist-0.62.4\n" +
+		amd64Artefact("QUINT_COMPONENT_APALACHE", "https://example.org/apalache.tgz", digest)
 	reg := &registryv0.LibraryRegistry{Library: []*registryv0.Library{
 		{Name: "standard-modules", Implicit: true, Pin: "tla2tools", Location: "tla2tools.jar!/tla2sany/StandardModules",
 			Module: []*registryv0.Module{{Name: "Naturals", Tool: []registryv0.Tool{registryv0.Tool_TOOL_SANY, registryv0.Tool_TOOL_TLC}}}},
@@ -216,6 +257,57 @@ func TestRunGivesSANYTheModulePathAloneWhenTheRegistryServesItNothingBeyondItsOw
 	require.NoError(t, err)
 	_, args := startedTool(t, stdout)
 	require.Equal(t, "-DTLA-Library=/model/spec", args[1])
+}
+
+func TestRunStartsQuintWithItsHomeAndReachesNoServerForACommandThatNeedsNone(t *testing.T) {
+	root := fakeImage(t)
+	runner, stdout := fakeRunner(t, root, "0")
+
+	code, err := runner.Run(Quint, []string{"run", "--invariant=Inv", "spec.qnt"})
+
+	require.NoError(t, err)
+	require.Equal(t, 0, code)
+	env, args := startedTool(t, stdout)
+	require.Equal(t, filepath.Join(root, "quint", "quint-home"), env["QUINT_HOME"])
+	require.Equal(t, []string{"run", "--invariant=Inv", "spec.qnt"}, args)
+}
+
+func TestRunStartsTheApalacheServerQuintVerifyReachesAndStopsItAfterwards(t *testing.T) {
+	root := fakeImage(t)
+	runner, stdout := fakeRunner(t, root, "0")
+
+	code, err := runner.Run(Quint, []string{"verify", "--invariant=Inv", "spec.qnt"})
+
+	// The fake Quint exits 106 when no server answers on the endpoint it is given.
+	require.NoError(t, err)
+	require.Equal(t, 0, code)
+	_, args := startedTool(t, stdout)
+	require.Len(t, args, 4)
+	require.Equal(t, "verify", args[0])
+	endpoint, ok := strings.CutPrefix(args[1], "--server-endpoint=localhost:")
+	require.True(t, ok, args[1])
+	_, err = net.Dial("tcp", "127.0.0.1:"+endpoint)
+	require.Error(t, err, "the server still accepts connections after the run")
+}
+
+func TestRunRefusesQuintVerifyOfATemporalPropertyWithTheUsageCodeAndStartsNothing(t *testing.T) {
+	for _, args := range [][]string{
+		{"verify", "--temporal", "Live", "spec.qnt"},
+		{"verify", "--temporal=Live", "spec.qnt"},
+		{"verify", "--backend=tlc", "spec.qnt"},
+		{"run", "--backend", "tlc", "spec.qnt"},
+	} {
+		root := fakeImage(t)
+		runner, stdout := fakeRunner(t, root, "0")
+
+		_, err := runner.Run(Quint, args)
+
+		var refused *RefusedError
+		require.ErrorAs(t, err, &refused, args)
+		require.Equal(t, ExitUsage, refused.Code)
+		require.ErrorContains(t, err, "D-078")
+		require.Empty(t, printed(t, stdout))
+	}
 }
 
 func TestRunStartsApalacheThroughItsLauncherWithATemporaryDirectoryUnderScratch(t *testing.T) {

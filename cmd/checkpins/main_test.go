@@ -31,7 +31,7 @@ func TestAnOfflineCheckOfTheRepositoryNamesItsPinsAndThoseMovedByHand(t *testing
 	out, errOut, err := runCheckpins("-root", filepath.Join("..", ".."))
 
 	require.NoError(t, err)
-	require.Equal(t, "checkpins: pins.env names 5 pins; moved by hand: tla2tools, tlapm\n", out)
+	require.Equal(t, "checkpins: pins.env names 6 pins; moved by hand: tla2tools, tlapm, quint\n", out)
 	require.Empty(t, errOut)
 }
 

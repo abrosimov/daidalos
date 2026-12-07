@@ -20,6 +20,7 @@ const (
 	pinCommunityModules = "community-modules"
 	pinApalache         = "apalache"
 	pinTlapm            = "tlapm"
+	pinQuint            = "quint"
 )
 
 var pinsOf = map[Verifier][]string{
@@ -28,6 +29,8 @@ var pinsOf = map[Verifier][]string{
 	PlusCal:  {pinJDK, pinTla2tools},
 	Apalache: {pinJDK, pinApalache},
 	TLAPS:    {pinTlapm},
+	// The JDK runs the Apalache server Quint reaches.
+	Quint: {pinJDK, pinQuint},
 }
 
 type PinMismatchError struct {

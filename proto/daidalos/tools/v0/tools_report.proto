@@ -84,4 +84,5 @@ enum Verifier {
   VERIFIER_PCAL = 3;
   VERIFIER_APALACHE = 4;
   VERIFIER_TLAPM = 5;
+  VERIFIER_QUINT = 6;
 }
