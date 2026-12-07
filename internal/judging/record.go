@@ -182,6 +182,15 @@ func WriteRecord(path string, r *evidencev0.RunRecord) error {
 	return nil
 }
 
+// reachText is the summary's REACH column: the kind and the extent, or a
+// dash when the tool did not finish by itself.
+func reachText(r *evidencev0.Reach) string {
+	if r == nil {
+		return "-"
+	}
+	return strings.ToLower(strings.TrimPrefix(r.GetKind().String(), "REACH_KIND_")) + ": " + r.GetExtent()
+}
+
 // WriteSummary renders the record for people: the model's status, one line
 // per check, and a line counting the verdicts and naming the record. Every
 // verdict of a held model reads as held (REQ-00022).
@@ -189,7 +198,7 @@ func WriteSummary(w io.Writer, r *evidencev0.RunRecord, recordPath string) error
 	var out bytes.Buffer
 	out.WriteString(listing.StatusLine(r.GetModel(), r.GetModelStatus()) + "\n\n")
 	table := tabwriter.NewWriter(&out, 0, 0, 2, ' ', 0)
-	_, _ = fmt.Fprintln(table, "ID\tVERDICT\tREASON")
+	_, _ = fmt.Fprintln(table, "ID\tVERDICT\tREACH\tREASON")
 	counts := map[evidencev0.Verdict]int{}
 	held := r.GetModelStatus() == modelv0.ModelStatus_MODEL_STATUS_HELD
 	for _, c := range r.GetCheck() {
@@ -198,7 +207,7 @@ func WriteSummary(w io.Writer, r *evidencev0.RunRecord, recordPath string) error
 		if held {
 			verdict += " (held)"
 		}
-		_, _ = fmt.Fprintf(table, "%s\t%s\t%s\n", c.GetId(), verdict, c.GetReason())
+		_, _ = fmt.Fprintf(table, "%s\t%s\t%s\t%s\n", c.GetId(), verdict, reachText(c.GetReach()), c.GetReason())
 	}
 	if err := table.Flush(); err != nil {
 		return fmt.Errorf("laying out the summary: %w", err)

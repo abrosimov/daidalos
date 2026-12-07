@@ -80,7 +80,7 @@ property that holds, or a named violation that must keep occurring.
 | `template` | copies the template model directory into the working directory, or into the directory given | `daidalos template counter` |
 | `validate` | checks the directory against its manifest and prints one line per finding; prints nothing when it finds nothing | `daidalos validate` |
 | `list` | lists the declared checks, each with its tool, mode and expected outcome | `daidalos list 'counter.mutex*'` |
-| `check` | runs the selected checks and judges each against its declared outcome, writing the record of the run to `.build/run-record.json` | `daidalos check '*'` |
+| `check` | runs the selected checks and judges each against its declared outcome, printing one line per check with its verdict, how far its result reaches (static, exhaustive, bounded, sampled or proved, with the bound) and the reason, and writing the record of the run to `.build/run-record.json` | `daidalos check '*'` |
 | `tools` | reports every pinned tool and library with its version and sha256, the image's version and platform, and the defaults each tool gets; `--json` for protobuf JSON | `daidalos tools --json` |
 
 A check pattern is a check id in which `*` stands for any run of id
