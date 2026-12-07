@@ -63,6 +63,9 @@ WS-00030 to WS-00038, TLAPS, Alloy, P and replay of Quint traces.
 - The unit tests, the image tests, `buf lint`, `buf breaking` and
   golangci-lint pass, apart from failures that predate the stream.
 - The image is built and tested for `linux/arm64`.
+- `journal.proto` stays in place while
+  [[D-081-the-journal-schema-is-removed-until-an-implementation-writes-one]]
+  is proposed.
 
 ## Notes for the executor
 
