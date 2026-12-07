@@ -1,6 +1,6 @@
 package judging
 
-// ariadne-kadmou[write-each-results-reach|implements|kadmos://oikos/requirements/2026/10/REQ-00020-write-the-record-of-a-run.md]
+// ariadne-kadmou[write-each-results-reach|implements|kadmos://oikos/decisions/2026/12/D-082-every-result-line-states-how-far-its-result-reaches.md]
 
 import (
 	"fmt"

@@ -10,7 +10,7 @@ import (
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 )
 
-// ariadne-kadmou[each-finished-result-states-its-reach|tests|kadmos://oikos/requirements/2026/10/REQ-00020-write-the-record-of-a-run.md]
+// ariadne-kadmou[each-finished-result-states-its-reach|tests|kadmos://oikos/decisions/2026/12/D-082-every-result-line-states-how-far-its-result-reaches.md]
 func TestEveryFinishedResultStatesHowFarItReaches(t *testing.T) {
 	exited := func(class evidencev0.OutcomeClass) *evidencev0.ObservedOutcome {
 		return &evidencev0.ObservedOutcome{Exit: &evidencev0.ExitStatus{Status: &evidencev0.ExitStatus_Code{}}, OutcomeClass: class}

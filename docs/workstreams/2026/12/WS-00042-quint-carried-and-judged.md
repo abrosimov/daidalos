@@ -74,5 +74,5 @@ WS-00030 to WS-00038, TLAPS, Alloy, P and replay of Quint traces.
   link.
 - The no-go "Quint and other languages" in [[formal-verifier]] is lifted for
   Quint by D-078; the concept's body has landed and is not edited.
-- [[REQ-00020-write-the-record-of-a-run]] does not name the reach the record
-  now carries; the code anchors on it say where it is written and tested.
+- The reach is proposed in
+  [[D-082-every-result-line-states-how-far-its-result-reaches]].

@@ -16,8 +16,6 @@ superseded_by: []
 anchored_by:
   - "run-record-schema"
   - "write-the-run-record"
-  - "write-each-results-reach"
-  - "each-finished-result-states-its-reach"
 authorship: agent
 assistant: claude-fable-5-1
 ---
