@@ -2,11 +2,14 @@ package main
 
 import (
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/abrosimov/daidalos/internal/pins"
 )
 
 // fixtureTree writes one fixture with one captured run, and the comparison
@@ -107,4 +110,45 @@ func TestCodeAndShellQuoteKeepTheTextReadable(t *testing.T) {
 	require.Equal(t, "`a \\| b`", code("a | b"))
 	require.Equal(t, "tlc -config M.cfg 'two words' '' 'it'\\''s'", shellQuote([]string{"tlc", "-config", "M.cfg", "two words", "", "it's"}))
 	require.True(t, strings.HasPrefix(code("`x"), "`` `x"))
+}
+
+func TestTheIndexStatesWhereTheImagesToolsDifferFromThePins(t *testing.T) {
+	parent := t.TempDir()
+	root := filepath.Join(parent, "fixtures")
+	require.NoError(t, os.CopyFS(root, os.DirFS(fixtureTree(t, comparisonJSON(t)))))
+	data, err := os.ReadFile(filepath.Join("..", "..", pins.FileName))
+	require.NoError(t, err)
+	writeFile(t, filepath.Join(parent, pins.FileName), string(data))
+	set, err := pins.Parse(data)
+	require.NoError(t, err)
+	quint, err := pins.Find(set, "quint")
+	require.NoError(t, err)
+	quintArtefact, err := pins.ArtefactFor(quint, pins.LinuxAMD64)
+	require.NoError(t, err)
+	writeFile(t, filepath.Join(root, toolsFile), `{"tool": [
+		{"name": "tla2tools", "version": "0", "sha256": "ab"},
+		{"name": "quint", "version": "`+quint.Version+`", "sha256": "`+quintArtefact.SHA256+`"}]}`)
+
+	ix, err := buildIndex(root)
+
+	require.NoError(t, err)
+	require.Empty(t, ix.problems)
+	text := ix.render()
+	require.Contains(t, text, "- The image was not built from `pins.env` as committed. Its tools report differs from it in:\n")
+	require.Contains(t, text, "  - `tla2tools` version `0`, pinned ")
+	require.Contains(t, text, "  - `tla2tools` sha256 `ab`, pinned ")
+	require.NotContains(t, text, "`quint`")
+}
+
+func TestTheIndexStatesThatTheImageMatchesThePinsWhenItDoes(t *testing.T) {
+	parent := t.TempDir()
+	root := filepath.Join(parent, "fixtures")
+	require.NoError(t, os.CopyFS(root, os.DirFS(fixtureTree(t, comparisonJSON(t)))))
+	writeFile(t, filepath.Join(parent, pins.FileName), "PINS=\n")
+	writeFile(t, filepath.Join(root, toolsFile), `{"tool": []}`)
+
+	ix, err := buildIndex(root)
+
+	require.NoError(t, err)
+	require.Contains(t, ix.render(), "- Every tool and component of the tools report has the version and sha256 that `pins.env` pins for the platform.\n")
 }

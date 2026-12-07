@@ -1,11 +1,16 @@
 package main
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"github.com/abrosimov/daidalos/internal/pins"
 )
 
 const (
@@ -132,11 +137,89 @@ func (c capture) check(e Evidence) error {
 }
 
 type index struct {
-	image       Image
+	image Image
+	// deviations are the tools of the tools report whose version or sha256
+	// differs from what pins.env pins for the image's platform; nil when the
+	// repository's pins.env is not beside the fixtures directory.
+	deviations  []string
+	pinsChecked bool
 	fixtures    []Fixture
 	captures    map[string]capture
 	comparisons []Comparison
 	problems    []string
+}
+
+// toolsReport is the part of tools.json the pins are compared with.
+type toolsReport struct {
+	Tool []struct {
+		Name      string `json:"name"`
+		Version   string `json:"version"`
+		SHA256    string `json:"sha256"`
+		Component []struct {
+			Name   string `json:"name"`
+			SHA256 string `json:"sha256"`
+		} `json:"component"`
+	} `json:"tool"`
+}
+
+// comparePins records every difference between the tools report and the
+// repository's pins.env, beside the fixtures directory, for the image's
+// platform. Without that pins.env it compares nothing.
+func (ix *index) comparePins(root string) error {
+	data, err := os.ReadFile(filepath.Join(root, "..", pins.FileName))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	set, err := pins.Parse(data)
+	if err != nil {
+		return err
+	}
+	platform, err := pins.ParsePlatform(ix.image.Platform)
+	if err != nil {
+		return err
+	}
+	raw, err := os.ReadFile(filepath.Join(root, toolsFile))
+	if err != nil {
+		return err
+	}
+	var report toolsReport
+	if err := json.Unmarshal(raw, &report); err != nil {
+		return err
+	}
+	ix.pinsChecked = true
+	for _, t := range report.Tool {
+		pin, err := pins.Find(set, t.Name)
+		if err != nil {
+			ix.deviations = append(ix.deviations, fmt.Sprintf("%s, which %s does not pin", code(t.Name), pins.FileName))
+			continue
+		}
+		if t.Version != pin.Version {
+			ix.deviations = append(ix.deviations, fmt.Sprintf("%s version %s, pinned %s", code(t.Name), code(t.Version), code(pin.Version)))
+		}
+		if a, err := pins.ArtefactFor(pin, platform); err == nil && t.SHA256 != a.SHA256 {
+			ix.deviations = append(ix.deviations, fmt.Sprintf("%s sha256 %s, pinned %s", code(t.Name), code(t.SHA256), code(a.SHA256)))
+		}
+		for _, tc := range t.Component {
+			for _, pc := range pin.Components {
+				if pc.Name != tc.Name || tc.SHA256 == "" {
+					continue
+				}
+				want := pc.SHA256
+				if want == "" {
+					if a, err := pins.ArtefactFor(&pins.Pin{Artefacts: pc.Artefacts}, platform); err == nil {
+						want = a.SHA256
+					}
+				}
+				if want != "" && want != tc.SHA256 {
+					ix.deviations = append(ix.deviations, fmt.Sprintf("%s component %s sha256 %s, pinned %s", code(t.Name), code(tc.Name), code(tc.SHA256), code(want)))
+				}
+			}
+		}
+	}
+	return nil
 }
 
 func captureKey(fixture, run string) string { return fixture + "/" + run }
@@ -158,6 +241,9 @@ func buildIndex(root string) (*index, error) {
 		ix.problem("%s: %v", imageFile, err)
 	} else if err := decodeStrict(data, &ix.image); err != nil {
 		ix.problem("%s: %v", imageFile, err)
+	}
+	if err := ix.comparePins(root); err != nil {
+		ix.problem("%s against %s: %v", toolsFile, pins.FileName, err)
 	}
 	for _, f := range fixtures {
 		for _, r := range f.Runs {
@@ -242,6 +328,19 @@ func (ix *index) render() string {
 	w("# Fixture index\n\n")
 	w("Written by `go run ./fixtures/capture index` from every `fixture.json`, the captures under `captured/` and `comparison.json`; edit those, not this file. The capture procedure is in [README.md](README.md).\n\n")
 	w("- Image: %s, id %s, platform %s; its tools report is [%s](%s).\n", code(ix.image.Name), code(ix.image.ID), code(ix.image.Platform), toolsFile, toolsFile)
+	if ix.image.Revision != "" {
+		w("- Built from commit %s, as its `org.opencontainers.image.revision` label states.\n", code(ix.image.Revision))
+	}
+	switch {
+	case !ix.pinsChecked:
+	case len(ix.deviations) == 0:
+		w("- Every tool and component of the tools report has the version and sha256 that `%s` pins for the platform.\n", pins.FileName)
+	default:
+		w("- The image was not built from `%s` as committed. Its tools report differs from it in:\n", pins.FileName)
+		for _, d := range ix.deviations {
+			w("  - %s\n", d)
+		}
+	}
 	w("- Pass-through form of every run: `docker run --rm --platform %s --network none -v <fixture copy>:/work -w /work %s <arguments>`, on a fresh copy of the fixture's model files. A run marked *raw* replaces the entrypoint with the tool itself, to show the tool without the injected defaults; it is evidence for the comparison, not a pass-through capture.\n", ix.image.Platform, ix.image.Name)
 	w("- Class is the observed class a reader must produce: a value of D-028's vocabulary, `UNREAD` where exit status and report disagree, `ERROR` for an outcome outside the vocabulary, or `TIMED_OUT` for a run stopped at its deadline (`e.timedOut`).\n\n")
 

@@ -57,11 +57,13 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 }
 
 func inspectImage(ctx context.Context, name, platform string) (Image, error) {
-	out, err := exec.CommandContext(ctx, "docker", "image", "inspect", "--format", "{{.Id}}", name).Output()
+	out, err := exec.CommandContext(ctx, "docker", "image", "inspect", "--format",
+		`{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}`, name).Output()
 	if err != nil {
 		return Image{}, fmt.Errorf("docker image inspect %s: %w", name, err)
 	}
-	return Image{Name: name, ID: strings.TrimSpace(string(out)), Platform: platform}, nil
+	id, revision, _ := strings.Cut(strings.TrimSpace(string(out)), " ")
+	return Image{Name: name, ID: id, Platform: platform, Revision: strings.TrimSpace(revision)}, nil
 }
 
 func captureAll(ctx context.Context, root string, img Image, workRoot string, only []string, stdout io.Writer) error {

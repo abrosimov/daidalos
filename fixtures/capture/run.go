@@ -46,6 +46,9 @@ type Image struct {
 	Name     string `json:"image"`
 	ID       string `json:"image_id"`
 	Platform string `json:"platform"`
+	// Revision is the image's org.opencontainers.image.revision label: the
+	// commit it was built from.
+	Revision string `json:"revision,omitempty"`
 }
 
 // Record is captured/<run>/run.json: how the run was started and what it

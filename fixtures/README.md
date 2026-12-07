@@ -19,8 +19,8 @@ note quotes from source with what the pinned build printed.
 | `<fixture>/captured/<run>/files/` | the files the run created or changed: TLC's `-dumpTrace json` output and `*_TTrace_*` files, Apalache's out-dir (`detailed.log`, `run.txt`, `violation*.tla`, `*.itf.json`, `*.json`, `MCviolation*.out`, `log0.smt`), a rewritten module |
 | `comparison.json` | one row per message or exit code the note quotes, its status and the evidence in the captures |
 | `tools.json` | `tools --json` of the image the captures came from |
-| `image.json` | the image's name, id and platform |
-| `index.md` | written by the capture program; never edited by hand |
+| `image.json` | the image's name, id and platform, and the commit its revision label names |
+| `index.md` | written by the capture program; never edited by hand. It lists every tool of `tools.json` whose version or sha256 differs from `../pins.env` for the platform, so a capture from an image built from other pins says so |
 | `capture/` | the capture program |
 
 The scratch a run leaves under `.build/home/`, `.build/tmp/`,
