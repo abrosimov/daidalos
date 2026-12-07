@@ -314,3 +314,11 @@ func TestParseVerifierAcceptsEveryVerifierAndNothingElse(t *testing.T) {
 	_, err := ParseVerifier("tlcc")
 	require.Error(t, err)
 }
+
+func TestOnlyQuintsCompileAndVerifyNeedTheApalacheServer(t *testing.T) {
+	require.True(t, NeedsServer(Quint, []string{"compile", "m.qnt"}))
+	require.True(t, NeedsServer(Quint, []string{"verify", "m.qnt"}))
+	require.False(t, NeedsServer(Quint, []string{"run", "m.qnt"}))
+	require.False(t, NeedsServer(Quint, []string{"--version"}))
+	require.False(t, NeedsServer(Apalache, []string{"check", "M.tla"}))
+}

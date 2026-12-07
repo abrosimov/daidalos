@@ -117,9 +117,11 @@ func (r *Runner) Execute(v Verifier, args []string) (Ended, error) {
 		environ = withEnv(environ, []string{JVMArgsVariable + "=" + jvmArgs})
 	}
 	getenv := func(name string) string { return lastValue(environ, name) }
-	port, err := freePort()
-	if err != nil {
-		return Ended{}, err
+	var port string
+	if NeedsServer(v, args) {
+		if port, err = freePort(); err != nil {
+			return Ended{}, err
+		}
 	}
 	inv, err := Build(Request{Verifier: v, Args: args, Getenv: getenv, Image: image, Scratch: scratch, ServerPort: port})
 	if err != nil {

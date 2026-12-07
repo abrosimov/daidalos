@@ -161,7 +161,7 @@ func Build(r Request) (Invocation, error) {
 		b.environment("QUINT_HOME", r.Image.QuintHome, reasonQuintHome)
 		var server *Server
 		// The tools report builds with no arguments and names every default.
-		if sub := subcommand(r.Args); sub == "compile" || sub == "verify" || r.Args == nil {
+		if NeedsServer(r.Verifier, r.Args) || r.Args == nil {
 			before := len(b.toolArgs)
 			b.joinedOption("--server-endpoint", "localhost:"+r.ServerPort, "", reasonServer)
 			if len(b.toolArgs) > before {
@@ -269,6 +269,13 @@ func (b *builder) invocation(path string, args []string) Invocation {
 		Args:       args,
 		Env:        b.env,
 	}
+}
+
+// NeedsServer says whether the command reaches the Apalache server daidalos
+// starts: Quint's compile and verify.
+func NeedsServer(v Verifier, args []string) bool {
+	sub := subcommand(args)
+	return v == Quint && (sub == "compile" || sub == "verify")
 }
 
 // subcommand is the first argument when it is not an option.
