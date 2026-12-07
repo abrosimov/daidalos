@@ -48,17 +48,13 @@ func TestTheRepositoryPinsFileNamesAnArtefactOfEveryPinForLinuxAmd64(t *testing.
 	}
 }
 
-func TestTheRepositoryPinsFileNamesEveryArtefactForLinuxArm64ButTlapm(t *testing.T) {
-	var missing []string
+func TestTheRepositoryPinsFileNamesAnArtefactOfEveryPinForLinuxArm64(t *testing.T) {
 	for _, p := range repositoryPins(t).Pins {
 		arm64, err := ArtefactFor(p, LinuxARM64)
-		if err != nil {
-			missing = append(missing, p.Name)
-			continue
-		}
+		require.NoError(t, err, p.Name)
 		amd64, err := ArtefactFor(p, LinuxAMD64)
 		require.NoError(t, err)
-		if p.Name == "jdk" || p.Name == "quint" {
+		if p.Name == "jdk" || p.Name == "quint" || p.Name == "tlapm" {
 			require.NotEqual(t, amd64.SHA256, arm64.SHA256, "%s is built per platform", p.Name)
 			continue
 		}
@@ -66,7 +62,6 @@ func TestTheRepositoryPinsFileNamesEveryArtefactForLinuxArm64ButTlapm(t *testing
 		require.Equal(t, amd64.MirrorURL, arm64.MirrorURL, "%s is platform-independent", p.Name)
 		require.Equal(t, amd64.SHA256, arm64.SHA256, "%s is platform-independent", p.Name)
 	}
-	require.Equal(t, []string{"tlapm"}, missing, "only tlapm waits for the fork's release (WS-00023)")
 }
 
 func TestTheRepositoryPinsFileNamesEveryComponentArtefactForBothPlatforms(t *testing.T) {
