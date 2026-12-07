@@ -2,15 +2,16 @@
   "fixture": "apalache-evaluation-failure",
   "run": "unsupported",
   "image": {
-    "image": "daidalos:dev",
-    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
-    "platform": "linux/amd64"
+    "image": "daidalos:fx",
+    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
+    "platform": "linux/amd64",
+    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
   },
   "docker": [
     "run",
     "--rm",
     "--name",
-    "daidalos-fixture-apalache-evaluation-failure-unsupported-980f65f2",
+    "daidalos-fixture-apalache-evaluation-failure-unsupported-15fd04be",
     "--platform",
     "linux/amd64",
     "--network",
@@ -19,28 +20,28 @@
     "<fixture copy>:/work",
     "-w",
     "/work",
-    "daidalos:dev",
+    "daidalos:fx",
     "apalache",
     "check",
     "--inv=CanStep",
     "--length=1",
     "ApaUnsupported.tla"
   ],
-  "started": "2026-11-17T06:02:48Z",
-  "wall_seconds": 4.7,
+  "started": "2026-12-07T20:08:56Z",
+  "wall_seconds": 2.5,
   "exit": 75,
   "timed_out": false,
   "changed_inputs": [],
   "removed_inputs": [],
   "copied": [
     {
-      "path": ".build/apalache-out/ApaUnsupported.tla/2026-11-17T06-02-51_2841766474632056345/detailed.log",
+      "path": ".build/apalache-out/ApaUnsupported.tla/2026-12-07T20-08-57_567802260941086647/detailed.log",
       "copy": "apalache-out/detailed.log",
-      "size": 5136,
-      "sha256": "8f639b3881f1bf8a22a9d480f8ff8acd26abb64b83c504a311c0d72dafe35eba"
+      "size": 5138,
+      "sha256": "c129b6e0f15b2207910dbb63150b05e8fa94664458ca31e717c0d1bf816c680e"
     },
     {
-      "path": ".build/apalache-out/ApaUnsupported.tla/2026-11-17T06-02-51_2841766474632056345/run.txt",
+      "path": ".build/apalache-out/ApaUnsupported.tla/2026-12-07T20-08-57_567802260941086647/run.txt",
       "copy": "apalache-out/run.txt",
       "size": 142,
       "sha256": "31938a07a9b63a7c66e7185049cd57ff843e34c85483479f82d7bb0f0741c6ca"

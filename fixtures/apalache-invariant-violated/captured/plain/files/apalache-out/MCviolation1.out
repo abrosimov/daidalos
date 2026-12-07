@@ -1,5 +1,5 @@
 @!@!@STARTMSG 2262:0 @!@!@
-Created by Apalache on Tue Nov 17 06:03:39 GMT 2026
+Created by Apalache on Mon Dec 07 20:09:39 GMT 2026
 @!@!@ENDMSG 2262 @!@!@
 @!@!@STARTMSG 2110:1 @!@!@
 Invariant is violated.
@@ -27,7 +27,7 @@ The behavior up to this point is:
 /\ counter = 0
 /\ done = SetAsFun({ <<"p1", 0>>, <<"p2", 0>> })
 /\ lock = FALSE
-/\ pc = SetAsFun({ <<"p1", "Acquire">>, <<"p2", "Loop">> })
+/\ pc = SetAsFun({ <<"p1", "Loop">>, <<"p2", "Acquire">> })
 /\ tmp = SetAsFun({ <<"p1", 0>>, <<"p2", 0>> })
 
 @!@!@ENDMSG 2217 @!@!@
@@ -38,8 +38,8 @@ The behavior up to this point is:
 /\ UseLock = FALSE
 /\ counter = 0
 /\ done = SetAsFun({ <<"p1", 0>>, <<"p2", 0>> })
-/\ lock = FALSE
-/\ pc = SetAsFun({ <<"p1", "Acquire">>, <<"p2", "Acquire">> })
+/\ lock = TRUE
+/\ pc = SetAsFun({ <<"p1", "Loop">>, <<"p2", "Read">> })
 /\ tmp = SetAsFun({ <<"p1", 0>>, <<"p2", 0>> })
 
 @!@!@ENDMSG 2217 @!@!@

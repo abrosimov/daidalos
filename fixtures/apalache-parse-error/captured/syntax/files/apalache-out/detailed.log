@@ -1,14 +1,14 @@
-2026-11-17T06:03:55,963 [main] INFO  a.f.a.t.Tool$ - # APALACHE version: 0.62.4 | build: 7954daf
-2026-11-17T06:03:55,981 [main] INFO  a.f.a.t.t.o.CheckCmd - Tuning: 
-2026-11-17T06:03:56,527 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
-2026-11-17T06:03:56,655 [main] ERROR a.f.a.t.p.i.SanyParserPassImpl - Parsing error: Syntax errors:
+2026-12-07T20:09:50,089 [main] INFO  a.f.a.t.Tool$ - # APALACHE version: 0.63.0 | build: 67b8ec6
+2026-12-07T20:09:50,100 [main] INFO  a.f.a.t.t.o.CheckCmd - Tuning: 
+2026-12-07T20:09:50,325 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
+2026-12-07T20:09:50,386 [main] ERROR a.f.a.t.p.i.SanyParserPassImpl - Parsing error: Syntax errors:
 
 *** Errors: 1
 
 In module ApaBroken
 
 Could not parse module ApaBroken from file /work/ApaBroken.tla
-2026-11-17T06:03:56,824 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [FAIL]
-2026-11-17T06:03:56,834 [main] INFO  a.f.a.t.Tool$ - Checker has found an error
-2026-11-17T06:03:56,838 [main] INFO  a.f.a.t.Tool$ - It took me 0 days  0 hours  0 min  0 sec
-2026-11-17T06:03:56,838 [main] INFO  a.f.a.t.Tool$ - Total time: 0.867 sec
+2026-12-07T20:09:50,412 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [FAIL]
+2026-12-07T20:09:50,413 [main] INFO  a.f.a.t.Tool$ - Checker has found an error
+2026-12-07T20:09:50,413 [main] INFO  a.f.a.t.Tool$ - It took me 0 days  0 hours  0 min  0 sec
+2026-12-07T20:09:50,414 [main] INFO  a.f.a.t.Tool$ - Total time: 0.320 sec

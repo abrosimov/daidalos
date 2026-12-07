@@ -1,184 +1,184 @@
-2026-11-17T06:04:49,930 [main] INFO  a.f.a.t.Tool$ - # APALACHE version: 0.62.4 | build: 7954daf
-2026-11-17T06:04:49,949 [main] INFO  a.f.a.t.t.o.TestCmd - Checker passOptions: filename=ApaCounterMin.tla, before=TestBefore, action=TestAction, after=TestAssertion
-2026-11-17T06:04:49,950 [main] INFO  a.f.a.t.t.o.TestCmd - Tuning: search.invariantFilter=1->.*:smt.randomSeed=400840206
-2026-11-17T06:04:50,456 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
-2026-11-17T06:04:51,359 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [OK]
-2026-11-17T06:04:51,362 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat
-2026-11-17T06:04:51,363 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Running Snowcat .::.
-2026-11-17T06:04:52,318 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Your types are purrfect!
-2026-11-17T06:04:52,320 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > All expressions are typed
-2026-11-17T06:04:52,323 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat [OK]
-2026-11-17T06:04:52,324 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass
-2026-11-17T06:04:52,330 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the initialization predicate to TestBefore
-2026-11-17T06:04:52,331 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the transition predicate to TestAction
-2026-11-17T06:04:52,334 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the constant initialization predicate to CInit
-2026-11-17T06:04:52,335 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set an invariant to TestAssertion
-2026-11-17T06:04:52,357 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass [OK]
-2026-11-17T06:04:52,358 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass
-2026-11-17T06:04:52,358 [main] INFO  a.f.a.t.p.p.DesugarerPassImpl -   > Desugaring...
-2026-11-17T06:04:52,618 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass [OK]
-2026-11-17T06:04:52,619 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass
-2026-11-17T06:04:52,624 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInit, CInitPrimed, TestAction, TestAssertion, TestBefore, TestBeforePrimed
-2026-11-17T06:04:52,806 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass [OK]
-2026-11-17T06:04:52,807 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass
-2026-11-17T06:04:52,807 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > Rewriting temporal operators...
-2026-11-17T06:04:52,807 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > No temporal property specified, nothing to encode
-2026-11-17T06:04:52,808 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass [OK]
-2026-11-17T06:04:52,808 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass
-2026-11-17T06:04:52,810 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInit, CInitPrimed, TestAction, TestAssertion, TestBefore, TestBeforePrimed
-2026-11-17T06:04:52,834 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass [OK]
-2026-11-17T06:04:52,835 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass
-2026-11-17T06:04:52,842 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing CInitPrimed for CInit'
-2026-11-17T06:04:52,855 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing TestBeforePrimed for TestBefore'
-2026-11-17T06:04:52,858 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass [OK]
-2026-11-17T06:04:52,859 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #8: VCGen
-2026-11-17T06:04:52,863 [main] INFO  a.f.a.t.b.p.VCGenPassImpl -   > Producing verification conditions from the invariant TestAssertion
-2026-11-17T06:04:52,876 [main] INFO  a.f.a.t.b.VCGenerator -   > VCGen produced 2 verification condition(s)
-2026-11-17T06:04:52,887 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #8: VCGen [OK]
-2026-11-17T06:04:52,888 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass
-2026-11-17T06:04:52,888 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Before preprocessing: unique renaming
-2026-11-17T06:04:52,894 [main] INFO  a.f.a.t.p.p.PreproPassImpl -  > Applying standard transformations:
-2026-11-17T06:04:52,895 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > PrimePropagation
-2026-11-17T06:04:52,899 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Desugarer
-2026-11-17T06:04:52,923 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > UniqueRenamer
-2026-11-17T06:04:52,935 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Normalizer
-2026-11-17T06:04:52,942 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > SetMembershipSimplifier
-2026-11-17T06:04:52,950 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Keramelizer
-2026-11-17T06:04:52,963 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > After preprocessing: UniqueRenamer
-2026-11-17T06:04:52,979 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass [OK]
-2026-11-17T06:04:52,980 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #10: TransitionFinderPass
-2026-11-17T06:04:53,033 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found 1 initializing transitions
-2026-11-17T06:04:53,071 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found 6 transitions
-2026-11-17T06:04:53,072 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found constant initializer CInit
-2026-11-17T06:04:53,076 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Applying unique renaming
-2026-11-17T06:04:53,085 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #10: TransitionFinderPass [OK]
-2026-11-17T06:04:53,086 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #11: OptimizationPass
-2026-11-17T06:04:53,090 [main] INFO  a.f.a.t.p.p.OptPassImpl -  > Applying optimizations:
-2026-11-17T06:04:53,092 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ConstSimplifier
-2026-11-17T06:04:53,101 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ExprOptimizer
-2026-11-17T06:04:53,104 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > SetMembershipSimplifier
-2026-11-17T06:04:53,106 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ConstSimplifier
-2026-11-17T06:04:53,111 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #11: OptimizationPass [OK]
-2026-11-17T06:04:53,112 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #12: AnalysisPass
-2026-11-17T06:04:53,116 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -  > Marking skolemizable existentials and sets to be expanded...
-2026-11-17T06:04:53,117 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Skolemization
-2026-11-17T06:04:53,118 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Expansion
-2026-11-17T06:04:53,132 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Remove unused let-in defs
-2026-11-17T06:04:53,135 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -  > Running analyzers...
-2026-11-17T06:04:53,139 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Introduced expression grades
-2026-11-17T06:04:53,139 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #12: AnalysisPass [OK]
-2026-11-17T06:04:53,140 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #13: BoundedChecker
-2026-11-17T06:04:53,160 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 0
-2026-11-17T06:04:53,930 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Initializing CONSTANTS
-2026-11-17T06:04:54,011 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 25 entries
-2026-11-17T06:04:54,021 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #0, transition #0
-2026-11-17T06:04:54,022 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
-2026-11-17T06:04:54,127 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 99 entries
-2026-11-17T06:04:54,131 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 1
-2026-11-17T06:04:54,155 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 0
-2026-11-17T06:04:54,167 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 0: picking a transition out of 1 transition(s)
-2026-11-17T06:04:54,171 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 0: checking for deadlocks
-2026-11-17T06:04:54,231 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #0
-2026-11-17T06:04:54,232 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
-2026-11-17T06:04:54,283 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 138 entries
-2026-11-17T06:04:54,284 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 2 action invariants
-2026-11-17T06:04:54,284 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 0
-2026-11-17T06:04:54,285 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 139 entries
-2026-11-17T06:04:54,309 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 0 holds.
-2026-11-17T06:04:54,309 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 2
-2026-11-17T06:04:54,368 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 1
-2026-11-17T06:04:54,374 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 1
-2026-11-17T06:04:54,375 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 139 entries
-2026-11-17T06:04:54,381 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 1 holds.
-2026-11-17T06:04:54,382 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 3
-2026-11-17T06:04:54,405 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 2
-2026-11-17T06:04:54,407 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 4
-2026-11-17T06:04:54,463 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 3
-2026-11-17T06:04:54,464 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #1
-2026-11-17T06:04:54,464 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
-2026-11-17T06:04:54,526 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 206 entries
-2026-11-17T06:04:54,527 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 2 action invariants
-2026-11-17T06:04:54,527 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 0
-2026-11-17T06:04:54,527 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 207 entries
-2026-11-17T06:04:54,534 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 0 holds.
-2026-11-17T06:04:54,535 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 5
-2026-11-17T06:04:54,559 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 4
-2026-11-17T06:04:54,561 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 1
-2026-11-17T06:04:54,561 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 207 entries
-2026-11-17T06:04:54,565 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 1 holds.
-2026-11-17T06:04:54,565 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 6
-2026-11-17T06:04:54,588 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 5
-2026-11-17T06:04:54,590 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 7
-2026-11-17T06:04:54,613 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 6
-2026-11-17T06:04:54,614 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #2
-2026-11-17T06:04:54,614 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
-2026-11-17T06:04:54,646 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 274 entries
-2026-11-17T06:04:54,647 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 2 action invariants
-2026-11-17T06:04:54,647 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 0
-2026-11-17T06:04:54,647 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 275 entries
-2026-11-17T06:04:54,650 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 0 holds.
-2026-11-17T06:04:54,651 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 8
-2026-11-17T06:04:54,667 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 7
-2026-11-17T06:04:54,668 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 1
-2026-11-17T06:04:54,669 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 275 entries
-2026-11-17T06:04:54,672 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 1 holds.
-2026-11-17T06:04:54,673 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 9
-2026-11-17T06:04:54,693 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 8
-2026-11-17T06:04:54,694 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 10
-2026-11-17T06:04:54,719 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 9
-2026-11-17T06:04:54,720 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #3
-2026-11-17T06:04:54,721 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
-2026-11-17T06:04:54,743 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 330 entries
-2026-11-17T06:04:54,743 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 2 action invariants
-2026-11-17T06:04:54,743 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 0
-2026-11-17T06:04:54,744 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 331 entries
-2026-11-17T06:04:54,746 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 0 holds.
-2026-11-17T06:04:54,746 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 11
-2026-11-17T06:04:54,765 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 10
-2026-11-17T06:04:54,766 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 1
-2026-11-17T06:04:54,767 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 331 entries
-2026-11-17T06:04:54,769 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 1 holds.
-2026-11-17T06:04:54,769 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 12
-2026-11-17T06:04:54,794 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 11
-2026-11-17T06:04:54,797 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 13
-2026-11-17T06:04:54,820 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 12
-2026-11-17T06:04:54,821 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #4
-2026-11-17T06:04:54,822 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
-2026-11-17T06:04:54,851 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 409 entries
-2026-11-17T06:04:54,852 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 2 action invariants
-2026-11-17T06:04:54,852 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 0
-2026-11-17T06:04:54,853 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 410 entries
-2026-11-17T06:04:54,875 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 0 holds.
-2026-11-17T06:04:54,875 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 14
-2026-11-17T06:04:54,904 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 13
-2026-11-17T06:04:54,905 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 1
-2026-11-17T06:04:54,905 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 410 entries
-2026-11-17T06:04:54,911 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 1 holds.
-2026-11-17T06:04:54,912 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 15
-2026-11-17T06:04:54,933 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 14
-2026-11-17T06:04:54,935 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 16
-2026-11-17T06:04:54,954 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 15
-2026-11-17T06:04:54,955 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #5
-2026-11-17T06:04:54,955 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
-2026-11-17T06:04:55,002 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 512 entries
-2026-11-17T06:04:55,003 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 2 action invariants
-2026-11-17T06:04:55,003 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 0
-2026-11-17T06:04:55,004 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 513 entries
-2026-11-17T06:04:55,017 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 0 holds.
-2026-11-17T06:04:55,017 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 17
-2026-11-17T06:04:55,053 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 16
-2026-11-17T06:04:55,055 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 1
-2026-11-17T06:04:55,055 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 513 entries
-2026-11-17T06:04:55,058 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 1 holds.
-2026-11-17T06:04:55,058 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 18
-2026-11-17T06:04:55,088 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 17
-2026-11-17T06:04:55,090 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 19
-2026-11-17T06:04:55,113 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 18
-2026-11-17T06:04:55,114 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 1: picking a transition out of 6 transition(s)
-2026-11-17T06:04:55,235 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: checking for deadlocks
-2026-11-17T06:04:55,249 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 19
-2026-11-17T06:04:55,251 [main] INFO  a.f.a.t.b.p.BoundedCheckerPassImpl - The outcome is: NoError
-2026-11-17T06:04:55,251 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #13: BoundedChecker [OK]
-2026-11-17T06:04:55,252 [main] INFO  a.f.a.t.Tool$ - No example found
-2026-11-17T06:04:55,254 [main] INFO  a.f.a.t.Tool$ - It took me 0 days  0 hours  0 min  5 sec
-2026-11-17T06:04:55,255 [main] INFO  a.f.a.t.Tool$ - Total time: 5.315 sec
+2026-12-07T20:10:13,505 [main] INFO  a.f.a.t.Tool$ - # APALACHE version: 0.63.0 | build: 67b8ec6
+2026-12-07T20:10:13,515 [main] INFO  a.f.a.t.t.o.TestCmd - Checker passOptions: filename=ApaCounterMin.tla, before=TestBefore, action=TestAction, after=TestAssertion
+2026-12-07T20:10:13,516 [main] INFO  a.f.a.t.t.o.TestCmd - Tuning: search.invariantFilter=1->.*:smt.randomSeed=1377883567
+2026-12-07T20:10:13,755 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
+2026-12-07T20:10:14,200 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [OK]
+2026-12-07T20:10:14,200 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat
+2026-12-07T20:10:14,201 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Running Snowcat .::.
+2026-12-07T20:10:14,499 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Your types are purrfect!
+2026-12-07T20:10:14,500 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > All expressions are typed
+2026-12-07T20:10:14,500 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat [OK]
+2026-12-07T20:10:14,501 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass
+2026-12-07T20:10:14,505 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the initialization predicate to TestBefore
+2026-12-07T20:10:14,506 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the transition predicate to TestAction
+2026-12-07T20:10:14,506 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the constant initialization predicate to CInit
+2026-12-07T20:10:14,507 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set an invariant to TestAssertion
+2026-12-07T20:10:14,512 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass [OK]
+2026-12-07T20:10:14,512 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass
+2026-12-07T20:10:14,512 [main] INFO  a.f.a.t.p.p.DesugarerPassImpl -   > Desugaring...
+2026-12-07T20:10:14,719 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass [OK]
+2026-12-07T20:10:14,719 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass
+2026-12-07T20:10:14,720 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInit, CInitPrimed, TestAction, TestAssertion, TestBefore, TestBeforePrimed
+2026-12-07T20:10:14,773 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass [OK]
+2026-12-07T20:10:14,773 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass
+2026-12-07T20:10:14,773 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > Rewriting temporal operators...
+2026-12-07T20:10:14,773 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > No temporal property specified, nothing to encode
+2026-12-07T20:10:14,774 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass [OK]
+2026-12-07T20:10:14,774 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass
+2026-12-07T20:10:14,774 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInit, CInitPrimed, TestAction, TestAssertion, TestBefore, TestBeforePrimed
+2026-12-07T20:10:14,779 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass [OK]
+2026-12-07T20:10:14,779 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass
+2026-12-07T20:10:14,781 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing CInitPrimed for CInit'
+2026-12-07T20:10:14,787 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing TestBeforePrimed for TestBefore'
+2026-12-07T20:10:14,787 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass [OK]
+2026-12-07T20:10:14,787 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #8: VCGen
+2026-12-07T20:10:14,788 [main] INFO  a.f.a.t.b.p.VCGenPassImpl -   > Producing verification conditions from the invariant TestAssertion
+2026-12-07T20:10:14,794 [main] INFO  a.f.a.t.b.VCGenerator -   > VCGen produced 2 verification condition(s)
+2026-12-07T20:10:14,796 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #8: VCGen [OK]
+2026-12-07T20:10:14,797 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass
+2026-12-07T20:10:14,797 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Before preprocessing: unique renaming
+2026-12-07T20:10:14,803 [main] INFO  a.f.a.t.p.p.PreproPassImpl -  > Applying standard transformations:
+2026-12-07T20:10:14,804 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > PrimePropagation
+2026-12-07T20:10:14,806 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Desugarer
+2026-12-07T20:10:14,809 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > UniqueRenamer
+2026-12-07T20:10:14,812 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Normalizer
+2026-12-07T20:10:14,815 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > SetMembershipSimplifier
+2026-12-07T20:10:14,818 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Keramelizer
+2026-12-07T20:10:14,822 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > After preprocessing: UniqueRenamer
+2026-12-07T20:10:14,827 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass [OK]
+2026-12-07T20:10:14,827 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #10: TransitionFinderPass
+2026-12-07T20:10:14,853 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found 1 initializing transitions
+2026-12-07T20:10:14,869 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found 6 transitions
+2026-12-07T20:10:14,870 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found constant initializer CInit
+2026-12-07T20:10:14,873 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Applying unique renaming
+2026-12-07T20:10:14,875 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #10: TransitionFinderPass [OK]
+2026-12-07T20:10:14,875 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #11: OptimizationPass
+2026-12-07T20:10:14,879 [main] INFO  a.f.a.t.p.p.OptPassImpl -  > Applying optimizations:
+2026-12-07T20:10:14,880 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ConstSimplifier
+2026-12-07T20:10:14,885 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ExprOptimizer
+2026-12-07T20:10:14,886 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > SetMembershipSimplifier
+2026-12-07T20:10:14,887 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ConstSimplifier
+2026-12-07T20:10:14,890 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #11: OptimizationPass [OK]
+2026-12-07T20:10:14,890 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #12: AnalysisPass
+2026-12-07T20:10:14,893 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -  > Marking skolemizable existentials and sets to be expanded...
+2026-12-07T20:10:14,893 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Skolemization
+2026-12-07T20:10:14,894 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Expansion
+2026-12-07T20:10:14,896 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Remove unused let-in defs
+2026-12-07T20:10:14,898 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -  > Running analyzers...
+2026-12-07T20:10:14,900 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Introduced expression grades
+2026-12-07T20:10:14,901 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #12: AnalysisPass [OK]
+2026-12-07T20:10:14,901 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #13: BoundedChecker
+2026-12-07T20:10:14,916 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 0
+2026-12-07T20:10:15,273 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Initializing CONSTANTS
+2026-12-07T20:10:15,321 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 25 entries
+2026-12-07T20:10:15,325 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #0, transition #0
+2026-12-07T20:10:15,325 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-12-07T20:10:15,381 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 99 entries
+2026-12-07T20:10:15,383 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 1
+2026-12-07T20:10:15,401 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 0
+2026-12-07T20:10:15,403 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 0: picking a transition out of 1 transition(s)
+2026-12-07T20:10:15,404 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 0: checking for deadlocks
+2026-12-07T20:10:15,408 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #0
+2026-12-07T20:10:15,409 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-12-07T20:10:15,434 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 138 entries
+2026-12-07T20:10:15,434 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 2 action invariants
+2026-12-07T20:10:15,435 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 0
+2026-12-07T20:10:15,436 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 139 entries
+2026-12-07T20:10:15,441 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 0 holds.
+2026-12-07T20:10:15,441 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 2
+2026-12-07T20:10:15,460 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 1
+2026-12-07T20:10:15,461 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 1
+2026-12-07T20:10:15,461 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 139 entries
+2026-12-07T20:10:15,465 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 1 holds.
+2026-12-07T20:10:15,465 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 3
+2026-12-07T20:10:15,483 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 2
+2026-12-07T20:10:15,484 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 4
+2026-12-07T20:10:15,500 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 3
+2026-12-07T20:10:15,501 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #1
+2026-12-07T20:10:15,501 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-12-07T20:10:15,539 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 206 entries
+2026-12-07T20:10:15,539 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 2 action invariants
+2026-12-07T20:10:15,539 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 0
+2026-12-07T20:10:15,540 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 207 entries
+2026-12-07T20:10:15,543 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 0 holds.
+2026-12-07T20:10:15,543 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 5
+2026-12-07T20:10:15,567 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 4
+2026-12-07T20:10:15,569 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 1
+2026-12-07T20:10:15,569 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 207 entries
+2026-12-07T20:10:15,573 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 1 holds.
+2026-12-07T20:10:15,573 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 6
+2026-12-07T20:10:15,594 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 5
+2026-12-07T20:10:15,595 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 7
+2026-12-07T20:10:15,614 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 6
+2026-12-07T20:10:15,614 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #2
+2026-12-07T20:10:15,615 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-12-07T20:10:15,630 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 274 entries
+2026-12-07T20:10:15,630 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 2 action invariants
+2026-12-07T20:10:15,630 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 0
+2026-12-07T20:10:15,630 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 275 entries
+2026-12-07T20:10:15,631 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 0 holds.
+2026-12-07T20:10:15,632 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 8
+2026-12-07T20:10:15,648 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 7
+2026-12-07T20:10:15,649 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 1
+2026-12-07T20:10:15,649 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 275 entries
+2026-12-07T20:10:15,651 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 1 holds.
+2026-12-07T20:10:15,651 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 9
+2026-12-07T20:10:15,668 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 8
+2026-12-07T20:10:15,669 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 10
+2026-12-07T20:10:15,686 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 9
+2026-12-07T20:10:15,686 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #3
+2026-12-07T20:10:15,686 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-12-07T20:10:15,698 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 330 entries
+2026-12-07T20:10:15,698 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 2 action invariants
+2026-12-07T20:10:15,698 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 0
+2026-12-07T20:10:15,698 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 331 entries
+2026-12-07T20:10:15,699 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 0 holds.
+2026-12-07T20:10:15,700 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 11
+2026-12-07T20:10:15,720 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 10
+2026-12-07T20:10:15,721 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 1
+2026-12-07T20:10:15,721 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 331 entries
+2026-12-07T20:10:15,723 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 1 holds.
+2026-12-07T20:10:15,723 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 12
+2026-12-07T20:10:15,742 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 11
+2026-12-07T20:10:15,743 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 13
+2026-12-07T20:10:15,762 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 12
+2026-12-07T20:10:15,763 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #4
+2026-12-07T20:10:15,763 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-12-07T20:10:15,776 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 409 entries
+2026-12-07T20:10:15,776 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 2 action invariants
+2026-12-07T20:10:15,776 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 0
+2026-12-07T20:10:15,777 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 410 entries
+2026-12-07T20:10:15,781 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 0 holds.
+2026-12-07T20:10:15,781 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 14
+2026-12-07T20:10:15,811 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 13
+2026-12-07T20:10:15,812 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 1
+2026-12-07T20:10:15,813 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 410 entries
+2026-12-07T20:10:15,818 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 1 holds.
+2026-12-07T20:10:15,818 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 15
+2026-12-07T20:10:15,843 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 14
+2026-12-07T20:10:15,844 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 16
+2026-12-07T20:10:15,869 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 15
+2026-12-07T20:10:15,870 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #1, transition #5
+2026-12-07T20:10:15,870 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-12-07T20:10:15,888 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 512 entries
+2026-12-07T20:10:15,888 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 2 action invariants
+2026-12-07T20:10:15,889 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 0
+2026-12-07T20:10:15,889 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 513 entries
+2026-12-07T20:10:15,895 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 0 holds.
+2026-12-07T20:10:15,896 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 17
+2026-12-07T20:10:15,927 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 16
+2026-12-07T20:10:15,929 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking action invariant 1
+2026-12-07T20:10:15,929 [main] DEBUG a.f.a.t.b.t.OfflineExecutionContext - Offline snapshot has 513 entries
+2026-12-07T20:10:15,930 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: action invariant 1 holds.
+2026-12-07T20:10:15,930 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 18
+2026-12-07T20:10:15,959 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 17
+2026-12-07T20:10:15,960 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 19
+2026-12-07T20:10:15,987 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 18
+2026-12-07T20:10:15,989 [main] INFO  a.f.a.t.b.t.TransitionExecutorImpl - Step 1: picking a transition out of 6 transition(s)
+2026-12-07T20:10:16,020 [main] INFO  a.f.a.t.b.SeqModelChecker - Step 1: checking for deadlocks
+2026-12-07T20:10:16,027 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Disposing Z3 solver context 19
+2026-12-07T20:10:16,029 [main] INFO  a.f.a.t.b.p.BoundedCheckerPassImpl - The outcome is: NoError
+2026-12-07T20:10:16,029 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #13: BoundedChecker [OK]
+2026-12-07T20:10:16,029 [main] INFO  a.f.a.t.Tool$ - No example found
+2026-12-07T20:10:16,030 [main] INFO  a.f.a.t.Tool$ - It took me 0 days  0 hours  0 min  2 sec
+2026-12-07T20:10:16,030 [main] INFO  a.f.a.t.Tool$ - Total time: 2.521 sec

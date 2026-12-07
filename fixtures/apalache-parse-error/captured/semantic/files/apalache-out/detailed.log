@@ -1,14 +1,14 @@
-2026-11-17T06:03:59,457 [main] INFO  a.f.a.t.Tool$ - # APALACHE version: 0.62.4 | build: 7954daf
-2026-11-17T06:03:59,476 [main] INFO  a.f.a.t.t.o.CheckCmd - Tuning: 
-2026-11-17T06:03:59,961 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
-2026-11-17T06:04:00,131 [main] ERROR a.f.a.t.p.i.SanyParserPassImpl - Parsing error: Semantic errors:
+2026-12-07T20:09:51,425 [main] INFO  a.f.a.t.Tool$ - # APALACHE version: 0.63.0 | build: 67b8ec6
+2026-12-07T20:09:51,433 [main] INFO  a.f.a.t.t.o.CheckCmd - Tuning: 
+2026-12-07T20:09:51,648 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
+2026-12-07T20:09:51,730 [main] ERROR a.f.a.t.p.i.SanyParserPassImpl - Parsing error: Semantic errors:
 
 *** Errors: 1
 
 line 10, col 14 to line 10, col 14 of module ApaUndefined
 
 Unknown operator: `y'.
-2026-11-17T06:04:00,337 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [FAIL]
-2026-11-17T06:04:00,346 [main] INFO  a.f.a.t.Tool$ - Checker has found an error
-2026-11-17T06:04:00,348 [main] INFO  a.f.a.t.Tool$ - It took me 0 days  0 hours  0 min  0 sec
-2026-11-17T06:04:00,349 [main] INFO  a.f.a.t.Tool$ - Total time: 0.884 sec
+2026-12-07T20:09:51,764 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [FAIL]
+2026-12-07T20:09:51,765 [main] INFO  a.f.a.t.Tool$ - Checker has found an error
+2026-12-07T20:09:51,766 [main] INFO  a.f.a.t.Tool$ - It took me 0 days  0 hours  0 min  0 sec
+2026-12-07T20:09:51,766 [main] INFO  a.f.a.t.Tool$ - Total time: 0.337 sec

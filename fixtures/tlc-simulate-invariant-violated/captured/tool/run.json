@@ -2,15 +2,16 @@
   "fixture": "tlc-simulate-invariant-violated",
   "run": "tool",
   "image": {
-    "image": "daidalos:dev",
-    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
-    "platform": "linux/amd64"
+    "image": "daidalos:fx",
+    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
+    "platform": "linux/amd64",
+    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
   },
   "docker": [
     "run",
     "--rm",
     "--name",
-    "daidalos-fixture-tlc-simulate-invariant-violated-tool-8c51eae2",
+    "daidalos-fixture-tlc-simulate-invariant-violated-tool-b204439b",
     "--platform",
     "linux/amd64",
     "--network",
@@ -19,7 +20,7 @@
     "<fixture copy>:/work",
     "-w",
     "/work",
-    "daidalos:dev",
+    "daidalos:fx",
     "tlc",
     "-tool",
     "-dumpTrace",
@@ -37,8 +38,8 @@
     "Counter_nolock.cfg",
     "Counter.tla"
   ],
-  "started": "2026-11-17T06:09:35Z",
-  "wall_seconds": 2.3,
+  "started": "2026-12-07T20:14:08Z",
+  "wall_seconds": 1,
   "exit": 12,
   "timed_out": false,
   "changed_inputs": [],

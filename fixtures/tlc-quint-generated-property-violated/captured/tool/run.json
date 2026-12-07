@@ -2,15 +2,16 @@
   "fixture": "tlc-quint-generated-property-violated",
   "run": "tool",
   "image": {
-    "image": "daidalos:q2",
-    "image_id": "sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f",
-    "platform": "linux/amd64"
+    "image": "daidalos:fx",
+    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
+    "platform": "linux/amd64",
+    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
   },
   "docker": [
     "run",
     "--rm",
     "--name",
-    "daidalos-fixture-tlc-quint-generated-property-violated-tool-07a9a5ca",
+    "daidalos-fixture-tlc-quint-generated-property-violated-tool-c6c7a138",
     "--platform",
     "linux/amd64",
     "--network",
@@ -19,7 +20,7 @@
     "<fixture copy>:/work",
     "-w",
     "/work",
-    "daidalos:q2",
+    "daidalos:fx",
     "tlc",
     "-tool",
     "-workers",
@@ -32,8 +33,8 @@
     "counterLock_unfair.cfg",
     "counterLock.tla"
   ],
-  "started": "2026-12-07T19:03:35Z",
-  "wall_seconds": 1.1,
+  "started": "2026-12-07T20:14:03Z",
+  "wall_seconds": 1.2,
   "exit": 13,
   "timed_out": false,
   "changed_inputs": [],
@@ -41,32 +42,32 @@
   "copied": [],
   "not_copied": [
     {
-      "path": ".build/states/tlc-1393849282/26-12-07-19-03-36.112/counterLock-0.st",
+      "path": ".build/states/tlc-2394990914/26-12-07-20-14-03.777/counterLock-0.st",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": ".build/states/tlc-1393849282/26-12-07-19-03-36.112/counterLock.st",
+      "path": ".build/states/tlc-2394990914/26-12-07-20-14-03.777/counterLock.st",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": ".build/states/tlc-1393849282/26-12-07-19-03-36.112/counterLock_0.fp",
+      "path": ".build/states/tlc-2394990914/26-12-07-20-14-03.777/counterLock_0.fp",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": ".build/states/tlc-1393849282/26-12-07-19-03-36.112/counterLock_1.fp",
+      "path": ".build/states/tlc-2394990914/26-12-07-20-14-03.777/counterLock_1.fp",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": ".build/states/tlc-1393849282/26-12-07-19-03-36.112/nodes_0",
+      "path": ".build/states/tlc-2394990914/26-12-07-20-14-03.777/nodes_0",
       "size": 4488,
       "sha256": "053e3f8a152b89e947311dcc8e1e8987a3b16ae31d410f8a1f2eb9079a5df824"
     },
     {
-      "path": ".build/states/tlc-1393849282/26-12-07-19-03-36.112/ptrs_0",
+      "path": ".build/states/tlc-2394990914/26-12-07-20-14-03.777/ptrs_0",
       "size": 2112,
       "sha256": "9402cd0986a4ef31c2f2eb9c70f8291c4706aba72d81a7fd54e5aa1c01d3c6dc"
     }

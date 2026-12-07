@@ -122,5 +122,5 @@ InvariantViolation ==
     /\ ~__NeverThree_init
 
 ================================================================================
-(* Created by Apalache on Tue Nov 17 06:04:20 GMT 2026 *)
+(* Created by Apalache on Mon Dec 07 20:10:00 GMT 2026 *)
 (* https://github.com/apalache-mc/apalache *)

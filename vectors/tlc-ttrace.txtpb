@@ -18,14 +18,14 @@
 # - A `trace` read from the binary file by IODeserialize is refused.
 schema_version: "daidalos.conformance.v0"
 converter: CONVERTER_TLC_TTRACE
-image_id: "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8"
+image_id: "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7"
 vector {
   name: "tlc-invariant-violated.spec-te"
   note: "The template's contrast from -generateSpecTE: the five records of `trace` in module Counter_TETrace, no actions (the module names none), the constants of the CONFIG section as parameters, and p1, p2 typed as model values by Counter_TEConstants."
   document {
     role: DOCUMENT_ROLE_TRACE
     origin: ORIGIN_CAPTURED
-    path: "fixtures/tlc-invariant-violated/captured/spec-te/files/Counter_TTrace_1794895724.tla"
+    path: "fixtures/tlc-invariant-violated/captured/spec-te/files/Counter_TTrace_1796674420.tla"
   }
   converted {
     trace {
@@ -491,7 +491,7 @@ vector {
   document {
     role: DOCUMENT_ROLE_TRACE
     origin: ORIGIN_CAPTURED
-    path: "fixtures/tlc-invariant-violated/captured/raw-no-defaults/files/Counter_TTrace_1794895726.tla"
+    path: "fixtures/tlc-invariant-violated/captured/raw-no-defaults/files/Counter_TTrace_1796674421.tla"
   }
   converted {
     trace {
@@ -957,7 +957,7 @@ vector {
   document {
     role: DOCUMENT_ROLE_TRACE
     origin: ORIGIN_CAPTURED
-    path: "fixtures/tlc-property-violated-temporal/captured/spec-te/files/Counter_TTrace_1794895761.tla"
+    path: "fixtures/tlc-property-violated-temporal/captured/spec-te/files/Counter_TTrace_1796674436.tla"
   }
   converted {
     trace {
@@ -1124,7 +1124,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Loop"
+                  string_value: "Acquire"
                 }
               }
               entry {
@@ -1132,7 +1132,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
             }
@@ -1196,7 +1196,7 @@ vector {
         variable {
           key: "lock"
           value {
-            bool_value: false
+            bool_value: true
           }
         }
         variable {
@@ -1208,7 +1208,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Read"
                 }
               }
               entry {
@@ -1216,7 +1216,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
             }
@@ -1292,7 +1292,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Write"
                 }
               }
               entry {
@@ -1300,7 +1300,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Read"
+                  string_value: "Loop"
                 }
               }
             }
@@ -1335,7 +1335,7 @@ vector {
         variable {
           key: "counter"
           value {
-            int_value: 0
+            int_value: 1
           }
         }
         variable {
@@ -1347,7 +1347,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -1364,7 +1364,7 @@ vector {
         variable {
           key: "lock"
           value {
-            bool_value: true
+            bool_value: false
           }
         }
         variable {
@@ -1376,7 +1376,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               entry {
@@ -1384,7 +1384,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Write"
+                  string_value: "Loop"
                 }
               }
             }
@@ -1431,7 +1431,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -1439,7 +1439,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -1460,7 +1460,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               entry {
@@ -1468,7 +1468,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Loop"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -1515,7 +1515,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -1523,7 +1523,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -1532,7 +1532,7 @@ vector {
         variable {
           key: "lock"
           value {
-            bool_value: false
+            bool_value: true
           }
         }
         variable {
@@ -1544,7 +1544,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               entry {
@@ -1552,7 +1552,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Read"
                 }
               }
             }
@@ -1599,7 +1599,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -1607,7 +1607,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -1628,7 +1628,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               entry {
@@ -1636,7 +1636,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Read"
+                  string_value: "Write"
                 }
               }
             }
@@ -1659,7 +1659,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
             }
@@ -1671,7 +1671,7 @@ vector {
         variable {
           key: "counter"
           value {
-            int_value: 1
+            int_value: 2
           }
         }
         variable {
@@ -1683,7 +1683,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -1700,7 +1700,7 @@ vector {
         variable {
           key: "lock"
           value {
-            bool_value: true
+            bool_value: false
           }
         }
         variable {
@@ -1712,7 +1712,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               entry {
@@ -1720,7 +1720,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Write"
+                  string_value: "Loop"
                 }
               }
             }
@@ -1767,7 +1767,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -1775,7 +1775,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -1851,7 +1851,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -1859,7 +1859,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -1868,7 +1868,7 @@ vector {
         variable {
           key: "lock"
           value {
-            bool_value: true
+            bool_value: false
           }
         }
         variable {
@@ -1880,7 +1880,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Read"
+                  string_value: "Acquire"
                 }
               }
               entry {
@@ -1888,7 +1888,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Loop"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -1935,7 +1935,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -1943,7 +1943,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -1964,7 +1964,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Write"
+                  string_value: "Acquire"
                 }
               }
               entry {
@@ -1972,7 +1972,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Loop"
+                  string_value: "Read"
                 }
               }
             }
@@ -1987,7 +1987,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 2
+                  int_value: 0
                 }
               }
               entry {
@@ -2007,7 +2007,7 @@ vector {
         variable {
           key: "counter"
           value {
-            int_value: 3
+            int_value: 2
           }
         }
         variable {
@@ -2027,7 +2027,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -2036,7 +2036,7 @@ vector {
         variable {
           key: "lock"
           value {
-            bool_value: false
+            bool_value: true
           }
         }
         variable {
@@ -2048,7 +2048,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Loop"
+                  string_value: "Acquire"
                 }
               }
               entry {
@@ -2056,7 +2056,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Loop"
+                  string_value: "Write"
                 }
               }
             }
@@ -2071,7 +2071,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 2
+                  int_value: 0
                 }
               }
               entry {
@@ -2079,7 +2079,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -2132,90 +2132,6 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Loop"
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  string_value: "Done"
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "tmp"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  int_value: 2
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  int_value: 1
-                }
-              }
-            }
-          }
-        }
-      }
-      state {
-        index: 15
-        variable {
-          key: "counter"
-          value {
-            int_value: 3
-          }
-        }
-        variable {
-          key: "done"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  int_value: 1
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  int_value: 2
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "lock"
-          value {
-            bool_value: false
-          }
-        }
-        variable {
-          key: "pc"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
                   string_value: "Acquire"
                 }
               }
@@ -2224,7 +2140,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Loop"
                 }
               }
             }
@@ -2239,7 +2155,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 2
+                  int_value: 0
                 }
               }
               entry {
@@ -2247,7 +2163,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -2255,7 +2171,7 @@ vector {
         }
       }
       state {
-        index: 16
+        index: 15
         variable {
           key: "counter"
           value {
@@ -2308,7 +2224,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Loop"
                 }
               }
             }
@@ -2323,7 +2239,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 2
+                  int_value: 0
                 }
               }
               entry {
@@ -2331,7 +2247,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -2339,7 +2255,7 @@ vector {
         }
       }
       state {
-        index: 17
+        index: 16
         variable {
           key: "counter"
           value {
@@ -2392,7 +2308,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Loop"
                 }
               }
             }
@@ -2415,7 +2331,91 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 17
+        variable {
+          key: "counter"
+          value {
+            int_value: 4
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 3
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
                 }
               }
             }
@@ -2499,7 +2499,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -2517,7 +2517,7 @@ vector {
     role: DOCUMENT_ROLE_TRACE
     origin: ORIGIN_CONSTRUCTED
     path: "vectors/constructed/tlc-ttrace/int-outside-int64/Counter_TTrace_1794895724.tla"
-    derived_from: "fixtures/tlc-invariant-violated/captured/spec-te/files/Counter_TTrace_1794895724.tla"
+    derived_from: "fixtures/tlc-invariant-violated/captured/spec-te/files/Counter_TTrace_1796674420.tla"
     construction: "`counter |-> 0` in the second record of `trace` replaced by -9223372036854775809 and in the fifth by 18446744073709551616, and `counter = (0)` in `_inv` by `counter = (18446744073709551616)` to match."
   }
   converted {
@@ -2986,7 +2986,7 @@ vector {
     role: DOCUMENT_ROLE_TRACE
     origin: ORIGIN_CONSTRUCTED
     path: "vectors/constructed/tlc-ttrace/binary-trace/Counter_TTrace_1794895724.tla"
-    derived_from: "fixtures/tlc-invariant-violated/captured/spec-te/files/Counter_TTrace_1794895724.tla"
+    derived_from: "fixtures/tlc-invariant-violated/captured/spec-te/files/Counter_TTrace_1796674420.tla"
     construction: "The text module Counter_TETrace removed and the commented IODeserialize variant TLC writes beside it uncommented."
   }
   refused {

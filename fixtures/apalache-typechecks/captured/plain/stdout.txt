@@ -1,15 +1,15 @@
 # Usage statistics is OFF. We care about your privacy.
 # If you want to help our project, consider enabling statistics with config --enable-stats=true.
 
-Output directory: /work/.build/apalache-out/ApaCounterMin.tla/2026-11-17T06-05-36_7535609902654984702
-# APALACHE version: 0.62.4 | build: 7954daf                       I@06:05:36.074
-Type checking ApaCounterMin.tla                                   I@06:05:36.083
-PASS #0: SanyParser                                               I@06:05:36.519
-PASS #1: TypeCheckerSnowcat                                       I@06:05:37.411
- > Running Snowcat .::.                                           I@06:05:37.412
- > Your types are purrfect!                                       I@06:05:38.343
- > All expressions are typed                                      I@06:05:38.345
-Type checker [OK]                                                 I@06:05:38.349
-It took me 0 days  0 hours  0 min  2 sec                          I@06:05:38.351
-Total time: 2.269 sec                                             I@06:05:38.352
+Output directory: /work/.build/apalache-out/ApaCounterMin.tla/2026-12-07T20-10-50_8828049318730746124
+# APALACHE version: 0.63.0 | build: 67b8ec6                       I@20:10:50.419
+Type checking ApaCounterMin.tla                                   I@20:10:50.423
+PASS #0: SanyParser                                               I@20:10:50.598
+PASS #1: TypeCheckerSnowcat                                       I@20:10:50.996
+ > Running Snowcat .::.                                           I@20:10:50.996
+ > Your types are purrfect!                                       I@20:10:51.352
+ > All expressions are typed                                      I@20:10:51.352
+Type checker [OK]                                                 I@20:10:51.353
+It took me 0 days  0 hours  0 min  0 sec                          I@20:10:51.354
+Total time: 0.931 sec                                             I@20:10:51.354
 EXITCODE: OK

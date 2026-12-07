@@ -1,46 +1,46 @@
 # Usage statistics is OFF. We care about your privacy.
 # If you want to help our project, consider enabling statistics with config --enable-stats=true.
 
-Output directory: /work/.build/apalache-out/ApaUnsupported.tla/2026-11-17T06-02-51_2841766474632056345
-# APALACHE version: 0.62.4 | build: 7954daf                       I@06:02:51.108
-Tuning:                                                           I@06:02:51.127
-PASS #0: SanyParser                                               I@06:02:51.629
-PASS #1: TypeCheckerSnowcat                                       I@06:02:52.227
- > Running Snowcat .::.                                           I@06:02:52.228
- > Your types are purrfect!                                       I@06:02:52.499
- > All expressions are typed                                      I@06:02:52.500
-PASS #2: ConfigurationPass                                        I@06:02:52.501
-  > Set the initialization predicate to Init                      I@06:02:52.509
-  > Set the transition predicate to Next                          I@06:02:52.510
-  > Set an invariant to CanStep                                   I@06:02:52.511
-PASS #3: DesugarerPass                                            I@06:02:52.529
-  > Desugaring...                                                 I@06:02:52.529
-PASS #4: InlinePass                                               I@06:02:52.542
-Leaving only relevant operators: CInitPrimed, CanStep, Init, InitPrimed, Next I@06:02:52.544
-PASS #5: TemporalPass                                             I@06:02:52.628
-  > Rewriting temporal operators...                               I@06:02:52.629
-  > No temporal property specified, nothing to encode             I@06:02:52.629
-PASS #6: InlinePass                                               I@06:02:52.630
-Leaving only relevant operators: CInitPrimed, CanStep, Init, InitPrimed, Next I@06:02:52.630
-PASS #7: PrimingPass                                              I@06:02:52.635
-  > Introducing InitPrimed for Init'                              I@06:02:52.641
-PASS #8: VCGen                                                    I@06:02:52.950
-  > Producing verification conditions from the invariant CanStep  I@06:02:52.952
-  > VCGen produced 1 verification condition(s)                    I@06:02:52.964
-PASS #9: PreprocessingPass                                        I@06:02:52.986
-  > Before preprocessing: unique renaming                         I@06:02:52.986
- > Applying standard transformations:                             I@06:02:52.993
-  > PrimePropagation                                              I@06:02:52.995
-  > Desugarer                                                     I@06:02:52.998
-  > UniqueRenamer                                                 I@06:02:53.001
-  > Normalizer                                                    I@06:02:53.009
-  > SetMembershipSimplifier                                       I@06:02:53.015
-  > Keramelizer                                                   I@06:02:53.018
-  > After preprocessing: UniqueRenamer                            I@06:02:53.022
-ApaUnsupported.tla:14:12-14:23: unsupported expression: ENABLED ((x < 2) ∧ (x' = (x + 1))) E@06:02:53.068
-ApaUnsupported.tla:14:12-14:23: unsupported expression: ENABLED ((x < 2) ∧ (x' = (x + 1))) E@06:02:53.072
-ApaUnsupported.tla:14:12-14:23: unsupported expression: ENABLED ((x < 2) ∧ (x' = (x + 1))) E@06:02:53.077
-Checker has found an error                                        I@06:02:53.114
-It took me 0 days  0 hours  0 min  2 sec                          I@06:02:53.116
-Total time: 2.2 sec                                               I@06:02:53.117
+Output directory: /work/.build/apalache-out/ApaUnsupported.tla/2026-12-07T20-08-57_567802260941086647
+# APALACHE version: 0.63.0 | build: 67b8ec6                       I@20:08:57.917
+Tuning:                                                           I@20:08:57.928
+PASS #0: SanyParser                                               I@20:08:58.215
+PASS #1: TypeCheckerSnowcat                                       I@20:08:58.491
+ > Running Snowcat .::.                                           I@20:08:58.491
+ > Your types are purrfect!                                       I@20:08:58.635
+ > All expressions are typed                                      I@20:08:58.635
+PASS #2: ConfigurationPass                                        I@20:08:58.636
+  > Set the initialization predicate to Init                      I@20:08:58.639
+  > Set the transition predicate to Next                          I@20:08:58.640
+  > Set an invariant to CanStep                                   I@20:08:58.641
+PASS #3: DesugarerPass                                            I@20:08:58.645
+  > Desugaring...                                                 I@20:08:58.646
+PASS #4: InlinePass                                               I@20:08:58.665
+Leaving only relevant operators: CInitPrimed, CanStep, Init, InitPrimed, Next I@20:08:58.666
+PASS #5: TemporalPass                                             I@20:08:58.735
+  > Rewriting temporal operators...                               I@20:08:58.735
+  > No temporal property specified, nothing to encode             I@20:08:58.735
+PASS #6: InlinePass                                               I@20:08:58.736
+Leaving only relevant operators: CInitPrimed, CanStep, Init, InitPrimed, Next I@20:08:58.736
+PASS #7: PrimingPass                                              I@20:08:58.741
+  > Introducing InitPrimed for Init'                              I@20:08:58.747
+PASS #8: VCGen                                                    I@20:08:59.004
+  > Producing verification conditions from the invariant CanStep  I@20:08:59.005
+  > VCGen produced 1 verification condition(s)                    I@20:08:59.010
+PASS #9: PreprocessingPass                                        I@20:08:59.018
+  > Before preprocessing: unique renaming                         I@20:08:59.018
+ > Applying standard transformations:                             I@20:08:59.026
+  > PrimePropagation                                              I@20:08:59.027
+  > Desugarer                                                     I@20:08:59.029
+  > UniqueRenamer                                                 I@20:08:59.030
+  > Normalizer                                                    I@20:08:59.032
+  > SetMembershipSimplifier                                       I@20:08:59.034
+  > Keramelizer                                                   I@20:08:59.037
+  > After preprocessing: UniqueRenamer                            I@20:08:59.039
+ApaUnsupported.tla:14:12-14:23: unsupported expression: ENABLED ((x < 2) ∧ (x' = (x + 1))) E@20:08:59.049
+ApaUnsupported.tla:14:12-14:23: unsupported expression: ENABLED ((x < 2) ∧ (x' = (x + 1))) E@20:08:59.050
+ApaUnsupported.tla:14:12-14:23: unsupported expression: ENABLED ((x < 2) ∧ (x' = (x + 1))) E@20:08:59.051
+Checker has found an error                                        I@20:08:59.081
+It took me 0 days  0 hours  0 min  1 sec                          I@20:08:59.085
+Total time: 1.161 sec                                             I@20:08:59.086
 EXITCODE: ERROR (75)

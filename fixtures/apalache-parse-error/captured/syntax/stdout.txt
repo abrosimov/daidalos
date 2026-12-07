@@ -1,18 +1,18 @@
 # Usage statistics is OFF. We care about your privacy.
 # If you want to help our project, consider enabling statistics with config --enable-stats=true.
 
-Output directory: /work/.build/apalache-out/ApaBroken.tla/2026-11-17T06-03-55_10620076779039775118
-# APALACHE version: 0.62.4 | build: 7954daf                       I@06:03:55.963
-Tuning:                                                           I@06:03:55.981
-PASS #0: SanyParser                                               I@06:03:56.527
+Output directory: /work/.build/apalache-out/ApaBroken.tla/2026-12-07T20-09-50_8508880025317270962
+# APALACHE version: 0.63.0 | build: 67b8ec6                       I@20:09:50.089
+Tuning:                                                           I@20:09:50.100
+PASS #0: SanyParser                                               I@20:09:50.325
 Parsing error: Syntax errors:
 
 *** Errors: 1
 
 In module ApaBroken
 
-Could not parse module ApaBroken from file /work/ApaBroken.tla E@06:03:56.655
-Checker has found an error                                        I@06:03:56.834
-It took me 0 days  0 hours  0 min  0 sec                          I@06:03:56.838
-Total time: 0.867 sec                                             I@06:03:56.838
+Could not parse module ApaBroken from file /work/ApaBroken.tla E@20:09:50.386
+Checker has found an error                                        I@20:09:50.413
+It took me 0 days  0 hours  0 min  0 sec                          I@20:09:50.413
+Total time: 0.320 sec                                             I@20:09:50.414
 EXITCODE: ERROR (255)

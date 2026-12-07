@@ -2,15 +2,16 @@
   "fixture": "apalache-typecheck-error",
   "run": "missing-annotation",
   "image": {
-    "image": "daidalos:dev",
-    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
-    "platform": "linux/amd64"
+    "image": "daidalos:fx",
+    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
+    "platform": "linux/amd64",
+    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
   },
   "docker": [
     "run",
     "--rm",
     "--name",
-    "daidalos-fixture-apalache-typecheck-error-missing-annotation-09fecd73",
+    "daidalos-fixture-apalache-typecheck-error-missing-annotation-9ec2ab6c",
     "--platform",
     "linux/amd64",
     "--network",
@@ -19,26 +20,26 @@
     "<fixture copy>:/work",
     "-w",
     "/work",
-    "daidalos:dev",
+    "daidalos:fx",
     "apalache",
     "typecheck",
     "Counter.tla"
   ],
-  "started": "2026-11-17T06:05:29Z",
-  "wall_seconds": 3.9,
+  "started": "2026-12-07T20:10:47Z",
+  "wall_seconds": 1.5,
   "exit": 255,
   "timed_out": false,
   "changed_inputs": [],
   "removed_inputs": [],
   "copied": [
     {
-      "path": ".build/apalache-out/Counter.tla/2026-11-17T06-05-32_959298141509901277/detailed.log",
+      "path": ".build/apalache-out/Counter.tla/2026-12-07T20-10-48_3077322247968104251/detailed.log",
       "copy": "apalache-out/detailed.log",
       "size": 3502,
-      "sha256": "f9d6b494cd421cb848596e34cd9e95f3c1db4b90148d3aff52c5465b9c15fd62"
+      "sha256": "bdfd41d61dda5ca77c55946c5b5e6a1f01c5f3930d2f9d547d3da2ced0acc064"
     },
     {
-      "path": ".build/apalache-out/Counter.tla/2026-11-17T06-05-32_959298141509901277/run.txt",
+      "path": ".build/apalache-out/Counter.tla/2026-12-07T20-10-48_3077322247968104251/run.txt",
       "copy": "apalache-out/run.txt",
       "size": 114,
       "sha256": "11028674671a5aa0abc57867598b18b677838043190a367df919973e1ef5f406"

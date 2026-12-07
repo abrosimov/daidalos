@@ -1,25 +1,25 @@
 @!@!@STARTMSG 2262:0 @!@!@
-TLC2 Version 2026.11.15.002146 (rev: bc1b506)
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
 @!@!@ENDMSG 2262 @!@!@
 @!@!@STARTMSG 2401:3 @!@!@
 Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
 @!@!@ENDMSG 2401 @!@!@
 @!@!@STARTMSG 2187:0 @!@!@
-Running breadth-first search Model-Checking with fp 23 and seed 2590416781468650999 with 1 worker on 10 cores with 2736MB heap and 64MB offheap memory [pid: 13] (Linux 7.0.14-linuxkit amd64, Eclipse Adoptium 25.0.5 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 86 and seed -2167600963579932138 with 1 worker on 4 cores with 4022MB heap and 64MB offheap memory [pid: 13] (Linux 6.18.44-fc-v1300 amd64, Eclipse Adoptium 25.0.5 64bit, MSBDiskFPSet, DiskStateQueue).
 @!@!@ENDMSG 2187 @!@!@
 @!@!@STARTMSG 2220:0 @!@!@
 Starting SANY...
 @!@!@ENDMSG 2220 @!@!@
 Parsing file /work/MCCounter.tla
 Parsing file /work/Counter.tla
-Parsing file /work/.build/tmp/tlc-1209637419/tlc-15327629108448452609/_JsonTrace.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/_JsonTrace.tla)
-Parsing file /work/.build/tmp/tlc-1209637419/tlc-15327629108448452609/Naturals.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /work/.build/tmp/tlc-1209637419/tlc-15327629108448452609/TLC.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
-Parsing file /work/.build/tmp/tlc-1209637419/tlc-15327629108448452609/TLCExt.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
-Parsing file /work/.build/tmp/tlc-1209637419/tlc-15327629108448452609/Json.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Json.tla)
-Parsing file /work/.build/tmp/tlc-1209637419/tlc-15327629108448452609/Sequences.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /work/.build/tmp/tlc-1209637419/tlc-15327629108448452609/FiniteSets.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /work/.build/tmp/tlc-1209637419/tlc-15327629108448452609/Integers.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file /work/.build/tmp/tlc-928916455/tlc-11745417216241493831/_JsonTrace.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/_JsonTrace.tla)
+Parsing file /work/.build/tmp/tlc-928916455/tlc-11745417216241493831/Naturals.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /work/.build/tmp/tlc-928916455/tlc-11745417216241493831/TLC.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /work/.build/tmp/tlc-928916455/tlc-11745417216241493831/TLCExt.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Parsing file /work/.build/tmp/tlc-928916455/tlc-11745417216241493831/Json.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Json.tla)
+Parsing file /work/.build/tmp/tlc-928916455/tlc-11745417216241493831/Sequences.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /work/.build/tmp/tlc-928916455/tlc-11745417216241493831/FiniteSets.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /work/.build/tmp/tlc-928916455/tlc-11745417216241493831/Integers.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
 Semantic processing of module Naturals
 Semantic processing of module Counter
 Semantic processing of module Sequences
@@ -39,13 +39,13 @@ Linting of module MCCounter
 SANY finished.
 @!@!@ENDMSG 2219 @!@!@
 @!@!@STARTMSG 2185:0 @!@!@
-Starting... (2026-11-17 06:09:09)
+Starting... (2026-12-07 20:13:52)
 @!@!@ENDMSG 2185 @!@!@
 @!@!@STARTMSG 2189:0 @!@!@
 Computing initial states...
 @!@!@ENDMSG 2189 @!@!@
 @!@!@STARTMSG 2190:0 @!@!@
-Finished computing initial states: 1 distinct state generated at 2026-11-17 06:09:10.
+Finished computing initial states: 1 distinct state generated at 2026-12-07 20:13:52.
 @!@!@ENDMSG 2190 @!@!@
 @!@!@STARTMSG 2112:1 @!@!@
 Action property CounterNeverDecreases is violated.
@@ -172,7 +172,7 @@ The behavior up to this point is:
 @!@!@ENDMSG 2217 @!@!@
 "CounterExample written: trace.json"
 @!@!@STARTMSG 2200:0 @!@!@
-Progress(13) at 2026-11-17 06:09:10: 217 states generated (7,491 s/min), 146 distinct states found (5,040 ds/min), 34 states left on queue.
+Progress(13) at 2026-12-07 20:13:52: 217 states generated (17,618 s/min), 146 distinct states found (11,853 ds/min), 34 states left on queue.
 @!@!@ENDMSG 2200 @!@!@
 @!@!@STARTMSG 2199:0 @!@!@
 217 states generated, 146 distinct states found, 34 states left on queue.
@@ -181,5 +181,5 @@ Progress(13) at 2026-11-17 06:09:10: 217 states generated (7,491 s/min), 146 dis
 The depth of the complete state graph search is 13.
 @!@!@ENDMSG 2194 @!@!@
 @!@!@STARTMSG 2186:0 @!@!@
-Finished in 1741ms at (2026-11-17 06:09:10)
+Finished in 740ms at (2026-12-07 20:13:52)
 @!@!@ENDMSG 2186 @!@!@

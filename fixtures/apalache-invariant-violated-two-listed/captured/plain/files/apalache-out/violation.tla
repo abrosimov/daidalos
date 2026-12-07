@@ -42,5 +42,5 @@ State2 ==
 InvariantViolation == lock
 
 ================================================================================
-(* Created by Apalache on Tue Nov 17 06:05:55 GMT 2026 *)
+(* Created by Apalache on Mon Dec 07 20:09:46 GMT 2026 *)
 (* https://github.com/apalache-mc/apalache *)

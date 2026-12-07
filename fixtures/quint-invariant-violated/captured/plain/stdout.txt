@@ -1,2 +1,2 @@
-[violation] Found an issue (2920ms).
+[violation] Found an issue (2899ms).
   ❌ MutualExclusion

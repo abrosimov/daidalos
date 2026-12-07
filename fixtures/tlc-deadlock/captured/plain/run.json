@@ -2,15 +2,16 @@
   "fixture": "tlc-deadlock",
   "run": "plain",
   "image": {
-    "image": "daidalos:dev",
-    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
-    "platform": "linux/amd64"
+    "image": "daidalos:fx",
+    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
+    "platform": "linux/amd64",
+    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
   },
   "docker": [
     "run",
     "--rm",
     "--name",
-    "daidalos-fixture-tlc-deadlock-plain-7bc294dd",
+    "daidalos-fixture-tlc-deadlock-plain-49bded19",
     "--platform",
     "linux/amd64",
     "--network",
@@ -19,14 +20,14 @@
     "<fixture copy>:/work",
     "-w",
     "/work",
-    "daidalos:dev",
+    "daidalos:fx",
     "tlc",
     "-config",
     "Deadlock.cfg",
     "Deadlock.tla"
   ],
-  "started": "2026-11-17T06:08:11Z",
-  "wall_seconds": 2.2,
+  "started": "2026-12-07T20:13:27Z",
+  "wall_seconds": 0.8,
   "exit": 11,
   "timed_out": false,
   "changed_inputs": [],
@@ -34,22 +35,22 @@
   "copied": [],
   "not_copied": [
     {
-      "path": ".build/states/tlc-344185104/26-11-17-06-08-12.977/Deadlock-0.st",
+      "path": ".build/states/tlc-2933783676/26-12-07-20-13-27.926/Deadlock-0.st",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": ".build/states/tlc-344185104/26-11-17-06-08-12.977/Deadlock.st",
+      "path": ".build/states/tlc-2933783676/26-12-07-20-13-27.926/Deadlock.st",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": ".build/states/tlc-344185104/26-11-17-06-08-12.977/Deadlock_0.fp",
+      "path": ".build/states/tlc-2933783676/26-12-07-20-13-27.926/Deadlock_0.fp",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": ".build/states/tlc-344185104/26-11-17-06-08-12.977/Deadlock_1.fp",
+      "path": ".build/states/tlc-2933783676/26-12-07-20-13-27.926/Deadlock_1.fp",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }

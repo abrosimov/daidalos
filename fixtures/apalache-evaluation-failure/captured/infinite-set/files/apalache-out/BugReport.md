@@ -47,81 +47,81 @@ ChosenAboveTwo == x /= CHOOSE n \in Nat : n > 2
 <details>
 
 ```
-2026-11-17T06:02:55,783 [main] INFO  a.f.a.t.Tool\$ - # APALACHE version: 0.62.4 | build: 7954daf
-2026-11-17T06:02:55,802 [main] INFO  a.f.a.t.t.o.CheckCmd - Tuning: 
-2026-11-17T06:02:56,292 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
-2026-11-17T06:02:56,880 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [OK]
-2026-11-17T06:02:56,883 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat
-2026-11-17T06:02:56,883 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Running Snowcat .::.
-2026-11-17T06:02:57,155 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Your types are purrfect!
-2026-11-17T06:02:57,156 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > All expressions are typed
-2026-11-17T06:02:57,157 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat [OK]
-2026-11-17T06:02:57,159 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass
-2026-11-17T06:02:57,169 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the initialization predicate to Init
-2026-11-17T06:02:57,171 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the transition predicate to Next
-2026-11-17T06:02:57,173 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set an invariant to ChosenAboveTwo
-2026-11-17T06:02:57,182 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass [OK]
-2026-11-17T06:02:57,183 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass
-2026-11-17T06:02:57,183 [main] INFO  a.f.a.t.p.p.DesugarerPassImpl -   > Desugaring...
-2026-11-17T06:02:57,190 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass [OK]
-2026-11-17T06:02:57,190 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass
-2026-11-17T06:02:57,193 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInitPrimed, ChosenAboveTwo, Init, InitPrimed, Next
-2026-11-17T06:02:57,271 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass [OK]
-2026-11-17T06:02:57,272 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass
-2026-11-17T06:02:57,272 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > Rewriting temporal operators...
-2026-11-17T06:02:57,272 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > No temporal property specified, nothing to encode
-2026-11-17T06:02:57,273 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass [OK]
-2026-11-17T06:02:57,273 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass
-2026-11-17T06:02:57,274 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInitPrimed, ChosenAboveTwo, Init, InitPrimed, Next
-2026-11-17T06:02:57,280 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass [OK]
-2026-11-17T06:02:57,281 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass
-2026-11-17T06:02:57,284 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing InitPrimed for Init'
-2026-11-17T06:02:57,575 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass [OK]
-2026-11-17T06:02:57,577 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #8: VCGen
-2026-11-17T06:02:57,579 [main] INFO  a.f.a.t.b.p.VCGenPassImpl -   > Producing verification conditions from the invariant ChosenAboveTwo
-2026-11-17T06:02:57,592 [main] INFO  a.f.a.t.b.VCGenerator -   > VCGen produced 1 verification condition(s)
-2026-11-17T06:02:57,611 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #8: VCGen [OK]
-2026-11-17T06:02:57,611 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass
-2026-11-17T06:02:57,612 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Before preprocessing: unique renaming
-2026-11-17T06:02:57,619 [main] INFO  a.f.a.t.p.p.PreproPassImpl -  > Applying standard transformations:
-2026-11-17T06:02:57,620 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > PrimePropagation
-2026-11-17T06:02:57,624 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Desugarer
-2026-11-17T06:02:57,628 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > UniqueRenamer
-2026-11-17T06:02:57,640 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Normalizer
-2026-11-17T06:02:57,644 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > SetMembershipSimplifier
-2026-11-17T06:02:57,647 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Keramelizer
-2026-11-17T06:02:57,651 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > After preprocessing: UniqueRenamer
-2026-11-17T06:02:57,659 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass [OK]
-2026-11-17T06:02:57,659 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #10: TransitionFinderPass
-2026-11-17T06:02:57,691 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found 1 initializing transitions
-2026-11-17T06:02:57,695 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found 1 transitions
-2026-11-17T06:02:57,696 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > No constant initializer
-2026-11-17T06:02:57,698 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Applying unique renaming
-2026-11-17T06:02:57,708 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #10: TransitionFinderPass [OK]
-2026-11-17T06:02:57,708 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #11: OptimizationPass
-2026-11-17T06:02:57,713 [main] INFO  a.f.a.t.p.p.OptPassImpl -  > Applying optimizations:
-2026-11-17T06:02:57,718 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ConstSimplifier
-2026-11-17T06:02:57,725 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ExprOptimizer
-2026-11-17T06:02:57,726 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > SetMembershipSimplifier
-2026-11-17T06:02:57,728 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ConstSimplifier
-2026-11-17T06:02:57,729 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #11: OptimizationPass [OK]
-2026-11-17T06:02:57,729 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #12: AnalysisPass
-2026-11-17T06:02:57,732 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -  > Marking skolemizable existentials and sets to be expanded...
-2026-11-17T06:02:57,733 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Skolemization
-2026-11-17T06:02:57,734 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Expansion
-2026-11-17T06:02:57,737 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Remove unused let-in defs
-2026-11-17T06:02:57,739 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -  > Running analyzers...
-2026-11-17T06:02:57,746 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Introduced expression grades
-2026-11-17T06:02:57,746 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #12: AnalysisPass [OK]
-2026-11-17T06:02:57,746 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #13: BoundedChecker
-2026-11-17T06:02:57,843 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 0
-2026-11-17T06:02:58,470 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #0, transition #0
-2026-11-17T06:02:58,471 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
-2026-11-17T06:02:58,728 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0. Is it enabled?
-2026-11-17T06:02:58,750 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0 is enabled
-2026-11-17T06:02:58,752 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 1 state invariants
-2026-11-17T06:02:58,759 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking state invariant 0
-2026-11-17T06:02:58,773 [main] ERROR a.f.a.t.Tool\$ - Unhandled exception
+2026-12-07T20:09:00,308 [main] INFO  a.f.a.t.Tool\$ - # APALACHE version: 0.63.0 | build: 67b8ec6
+2026-12-07T20:09:00,316 [main] INFO  a.f.a.t.t.o.CheckCmd - Tuning: 
+2026-12-07T20:09:00,535 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
+2026-12-07T20:09:00,769 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [OK]
+2026-12-07T20:09:00,770 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat
+2026-12-07T20:09:00,771 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Running Snowcat .::.
+2026-12-07T20:09:00,979 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Your types are purrfect!
+2026-12-07T20:09:00,980 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > All expressions are typed
+2026-12-07T20:09:00,980 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat [OK]
+2026-12-07T20:09:00,980 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass
+2026-12-07T20:09:00,983 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the initialization predicate to Init
+2026-12-07T20:09:00,984 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the transition predicate to Next
+2026-12-07T20:09:00,985 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set an invariant to ChosenAboveTwo
+2026-12-07T20:09:00,989 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass [OK]
+2026-12-07T20:09:00,989 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass
+2026-12-07T20:09:00,989 [main] INFO  a.f.a.t.p.p.DesugarerPassImpl -   > Desugaring...
+2026-12-07T20:09:00,995 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass [OK]
+2026-12-07T20:09:00,995 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass
+2026-12-07T20:09:00,996 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInitPrimed, ChosenAboveTwo, Init, InitPrimed, Next
+2026-12-07T20:09:01,029 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass [OK]
+2026-12-07T20:09:01,029 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass
+2026-12-07T20:09:01,029 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > Rewriting temporal operators...
+2026-12-07T20:09:01,029 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > No temporal property specified, nothing to encode
+2026-12-07T20:09:01,029 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass [OK]
+2026-12-07T20:09:01,029 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass
+2026-12-07T20:09:01,030 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInitPrimed, ChosenAboveTwo, Init, InitPrimed, Next
+2026-12-07T20:09:01,032 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass [OK]
+2026-12-07T20:09:01,032 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass
+2026-12-07T20:09:01,035 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing InitPrimed for Init'
+2026-12-07T20:09:01,363 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass [OK]
+2026-12-07T20:09:01,363 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #8: VCGen
+2026-12-07T20:09:01,364 [main] INFO  a.f.a.t.b.p.VCGenPassImpl -   > Producing verification conditions from the invariant ChosenAboveTwo
+2026-12-07T20:09:01,374 [main] INFO  a.f.a.t.b.VCGenerator -   > VCGen produced 1 verification condition(s)
+2026-12-07T20:09:01,384 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #8: VCGen [OK]
+2026-12-07T20:09:01,384 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass
+2026-12-07T20:09:01,385 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Before preprocessing: unique renaming
+2026-12-07T20:09:01,392 [main] INFO  a.f.a.t.p.p.PreproPassImpl -  > Applying standard transformations:
+2026-12-07T20:09:01,393 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > PrimePropagation
+2026-12-07T20:09:01,394 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Desugarer
+2026-12-07T20:09:01,395 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > UniqueRenamer
+2026-12-07T20:09:01,397 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Normalizer
+2026-12-07T20:09:01,399 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > SetMembershipSimplifier
+2026-12-07T20:09:01,402 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Keramelizer
+2026-12-07T20:09:01,403 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > After preprocessing: UniqueRenamer
+2026-12-07T20:09:01,406 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass [OK]
+2026-12-07T20:09:01,406 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #10: TransitionFinderPass
+2026-12-07T20:09:01,425 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found 1 initializing transitions
+2026-12-07T20:09:01,428 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Found 1 transitions
+2026-12-07T20:09:01,429 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > No constant initializer
+2026-12-07T20:09:01,430 [main] INFO  a.f.a.t.p.a.TransitionPassImpl -   > Applying unique renaming
+2026-12-07T20:09:01,432 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #10: TransitionFinderPass [OK]
+2026-12-07T20:09:01,433 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #11: OptimizationPass
+2026-12-07T20:09:01,437 [main] INFO  a.f.a.t.p.p.OptPassImpl -  > Applying optimizations:
+2026-12-07T20:09:01,438 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ConstSimplifier
+2026-12-07T20:09:01,441 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ExprOptimizer
+2026-12-07T20:09:01,442 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > SetMembershipSimplifier
+2026-12-07T20:09:01,443 [main] INFO  a.f.a.t.p.p.OptPassImpl -   > ConstSimplifier
+2026-12-07T20:09:01,444 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #11: OptimizationPass [OK]
+2026-12-07T20:09:01,444 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #12: AnalysisPass
+2026-12-07T20:09:01,447 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -  > Marking skolemizable existentials and sets to be expanded...
+2026-12-07T20:09:01,448 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Skolemization
+2026-12-07T20:09:01,449 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Expansion
+2026-12-07T20:09:01,450 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Remove unused let-in defs
+2026-12-07T20:09:01,452 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -  > Running analyzers...
+2026-12-07T20:09:01,455 [main] INFO  a.f.a.t.b.p.AnalysisPassImpl -   > Introduced expression grades
+2026-12-07T20:09:01,455 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #12: AnalysisPass [OK]
+2026-12-07T20:09:01,455 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #13: BoundedChecker
+2026-12-07T20:09:01,498 [main] DEBUG a.f.a.t.b.s.Z3SolverContext - Creating Z3 solver context 0
+2026-12-07T20:09:01,906 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Step #0, transition #0
+2026-12-07T20:09:01,906 [main] DEBUG a.f.a.t.b.t.TransitionExecutorImpl - Translating to SMT
+2026-12-07T20:09:02,007 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0. Is it enabled?
+2026-12-07T20:09:02,011 [main] DEBUG a.f.a.t.b.SeqModelChecker - Step 0: Transition #0 is enabled
+2026-12-07T20:09:02,011 [main] INFO  a.f.a.t.b.SeqModelChecker - State 0: Checking 1 state invariants
+2026-12-07T20:09:02,014 [main] DEBUG a.f.a.t.b.SeqModelChecker - State 0: Checking state invariant 0
+2026-12-07T20:09:02,022 [main] ERROR a.f.a.t.Tool\$ - Unhandled exception
 scala.NotImplementedError: A set filter over InfSet[CellTFrom(Int)] is not implemented
 	at at.forsyte.apalache.tla.bmcmt.rules.SetFilterRule.apply(SetFilterRule.scala:32)
 	at at.forsyte.apalache.tla.bmcmt.SymbStateRewriterImpl.rewriteOnce(SymbStateRewriterImpl.scala:357)
@@ -187,7 +187,7 @@ scala.NotImplementedError: A set filter over InfSet[CellTFrom(Int)] is not imple
 
 ## System information
 
-- Apalache version: `0.62.4 build 7954daf`
+- Apalache version: `0.63.0 build 67b8ec6`
 - OS: `Linux`
 - JDK version: `25.0.5`
 

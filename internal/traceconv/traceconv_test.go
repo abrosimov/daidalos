@@ -125,7 +125,7 @@ func TestADumpTraceNumberThatIsNotAnIntegerIsRefused(t *testing.T) {
 	require.ErrorContains(t, err, "not an integer")
 }
 
-const ttracePath = "tlc-invariant-violated/captured/spec-te/files/Counter_TTrace_1794895724.tla"
+const ttracePath = "tlc-invariant-violated/captured/spec-te/files/Counter_TTrace_1796674420.tla"
 
 func TestATTraceValueNamingAnUndeclaredIdentifierIsRefused(t *testing.T) {
 	doc := strings.Replace(string(fixture(t, ttracePath)), "CONSTANTS p1, p2", "CONSTANTS p1", 1)

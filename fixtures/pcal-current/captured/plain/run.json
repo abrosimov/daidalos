@@ -2,15 +2,16 @@
   "fixture": "pcal-current",
   "run": "plain",
   "image": {
-    "image": "daidalos:dev",
-    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
-    "platform": "linux/amd64"
+    "image": "daidalos:fx",
+    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
+    "platform": "linux/amd64",
+    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
   },
   "docker": [
     "run",
     "--rm",
     "--name",
-    "daidalos-fixture-pcal-current-plain-1717005b",
+    "daidalos-fixture-pcal-current-plain-956c8a7a",
     "--platform",
     "linux/amd64",
     "--network",
@@ -19,12 +20,12 @@
     "<fixture copy>:/work",
     "-w",
     "/work",
-    "daidalos:dev",
+    "daidalos:fx",
     "pcal",
     "Counter.tla"
   ],
-  "started": "2026-11-17T06:06:56Z",
-  "wall_seconds": 1.1,
+  "started": "2026-12-07T20:10:51Z",
+  "wall_seconds": 0.4,
   "exit": 0,
   "timed_out": false,
   "changed_inputs": [],

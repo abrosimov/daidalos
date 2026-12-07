@@ -1,10 +1,10 @@
-2026-11-17T06:05:32,174 [main] INFO  a.f.a.t.Tool$ - # APALACHE version: 0.62.4 | build: 7954daf
-2026-11-17T06:05:32,185 [main] INFO  a.f.a.t.t.o.TypeCheckCmd - Type checking Counter.tla
-2026-11-17T06:05:32,602 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
-2026-11-17T06:05:33,354 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [OK]
-2026-11-17T06:05:33,357 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat
-2026-11-17T06:05:33,358 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Running Snowcat .::.
-2026-11-17T06:05:33,439 [main] DEBUG a.f.a.i.p.PassChainExecutor - Adapted exception intercepted: 
+2026-12-07T20:10:48,858 [main] INFO  a.f.a.t.Tool$ - # APALACHE version: 0.63.0 | build: 67b8ec6
+2026-12-07T20:10:48,864 [main] INFO  a.f.a.t.t.o.TypeCheckCmd - Type checking Counter.tla
+2026-12-07T20:10:49,073 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
+2026-12-07T20:10:49,350 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [OK]
+2026-12-07T20:10:49,351 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat
+2026-12-07T20:10:49,351 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Running Snowcat .::.
+2026-12-07T20:10:49,403 [main] DEBUG a.f.a.i.p.PassChainExecutor - Adapted exception intercepted: 
 at.forsyte.apalache.tla.typecheck.TypingInputException: Expected a type annotation for VARIABLE tmp
 	at at.forsyte.apalache.tla.typecheck.etc.ToEtcExpr.apply(ToEtcExpr.scala:38)
 	at at.forsyte.apalache.tla.typecheck.TypeCheckerTool.$anonfun$check$1(TypeCheckerTool.scala:47)
@@ -37,6 +37,6 @@ at.forsyte.apalache.tla.typecheck.TypingInputException: Expected a type annotati
 	at at.forsyte.apalache.tla.Tool$.run(Tool.scala:102)
 	at at.forsyte.apalache.tla.Tool$.main(Tool.scala:38)
 	at at.forsyte.apalache.tla.Tool.main(Tool.scala)
-2026-11-17T06:05:33,442 [main] ERROR a.f.a.t.Tool$ - Typing input error: Expected a type annotation for VARIABLE tmp
-2026-11-17T06:05:33,444 [main] INFO  a.f.a.t.Tool$ - It took me 0 days  0 hours  0 min  1 sec
-2026-11-17T06:05:33,444 [main] INFO  a.f.a.t.Tool$ - Total time: 1.261 sec
+2026-12-07T20:10:49,404 [main] ERROR a.f.a.t.Tool$ - Typing input error: Expected a type annotation for VARIABLE tmp
+2026-12-07T20:10:49,405 [main] INFO  a.f.a.t.Tool$ - It took me 0 days  0 hours  0 min  0 sec
+2026-12-07T20:10:49,405 [main] INFO  a.f.a.t.Tool$ - Total time: 0.543 sec

@@ -1,394 +1,409 @@
 # Usage statistics is OFF. We care about your privacy.
 # If you want to help our project, consider enabling statistics with config --enable-stats=true.
 
-Output directory: /work/.build/apalache-out/ApaCounterMin.tla/2026-11-17T06-04-23_14993450122598261531
-# APALACHE version: 0.62.4 | build: 7954daf                       I@06:04:23.296
-Tuning: search.simulation=true:search.simulation.maxRun=5         I@06:04:23.314
-PASS #0: SanyParser                                               I@06:04:23.811
-PASS #1: TypeCheckerSnowcat                                       I@06:04:24.713
- > Running Snowcat .::.                                           I@06:04:24.714
- > Your types are purrfect!                                       I@06:04:25.653
- > All expressions are typed                                      I@06:04:25.655
-PASS #2: ConfigurationPass                                        I@06:04:25.660
-  > Set the initialization predicate to Init                      I@06:04:25.668
-  > Set the transition predicate to Next                          I@06:04:25.669
-  > Set the constant initialization predicate to CInit            I@06:04:25.670
-  > Set an invariant to MutualExclusion                           I@06:04:25.671
-PASS #3: DesugarerPass                                            I@06:04:25.697
-  > Desugaring...                                                 I@06:04:25.697
-PASS #4: InlinePass                                               I@06:04:25.962
-Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, MutualExclusion, Next I@06:04:25.965
-PASS #5: TemporalPass                                             I@06:04:26.129
-  > Rewriting temporal operators...                               I@06:04:26.130
-  > No temporal property specified, nothing to encode             I@06:04:26.130
-PASS #6: InlinePass                                               I@06:04:26.131
-Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, MutualExclusion, Next I@06:04:26.131
-PASS #7: PrimingPass                                              I@06:04:26.152
-  > Introducing CInitPrimed for CInit'                            I@06:04:26.155
-  > Introducing InitPrimed for Init'                              I@06:04:26.173
-PASS #8: VCGen                                                    I@06:04:26.175
-  > Producing verification conditions from the invariant MutualExclusion I@06:04:26.176
-  > VCGen produced 1 verification condition(s)                    I@06:04:26.184
-PASS #9: PreprocessingPass                                        I@06:04:26.198
-  > Before preprocessing: unique renaming                         I@06:04:26.199
- > Applying standard transformations:                             I@06:04:26.207
-  > PrimePropagation                                              I@06:04:26.208
-  > Desugarer                                                     I@06:04:26.212
-  > UniqueRenamer                                                 I@06:04:26.236
-  > Normalizer                                                    I@06:04:26.246
-  > SetMembershipSimplifier                                       I@06:04:26.252
-  > Keramelizer                                                   I@06:04:26.259
-  > After preprocessing: UniqueRenamer                            I@06:04:26.270
-PASS #10: TransitionFinderPass                                    I@06:04:26.285
-  > Found 1 initializing transitions                              I@06:04:26.330
-  > Found 6 transitions                                           I@06:04:26.365
-  > Found constant initializer CInit                              I@06:04:26.367
-  > Applying unique renaming                                      I@06:04:26.371
-PASS #11: OptimizationPass                                        I@06:04:26.383
- > Applying optimizations:                                        I@06:04:26.388
-  > ConstSimplifier                                               I@06:04:26.389
-  > ExprOptimizer                                                 I@06:04:26.396
-  > SetMembershipSimplifier                                       I@06:04:26.399
-  > ConstSimplifier                                               I@06:04:26.403
-PASS #12: AnalysisPass                                            I@06:04:26.410
- > Marking skolemizable existentials and sets to be expanded...   I@06:04:26.412
-  > Skolemization                                                 I@06:04:26.413
-  > Expansion                                                     I@06:04:26.414
-  > Remove unused let-in defs                                     I@06:04:26.426
- > Running analyzers...                                           I@06:04:26.429
-  > Introduced expression grades                                  I@06:04:26.433
-PASS #13: BoundedChecker                                          I@06:04:26.435
-State 0: Checking 1 state invariants                              I@06:04:27.418
-State 0: state invariant 0 holds.                                 I@06:04:27.506
-Step 0: randomly picked transition #0                             I@06:04:27.519
-Step 0: picking a transition out of 1 transition(s)               I@06:04:27.520
-Step 1: Transition #0 is disabled                                 I@06:04:27.547
-Step 1: Transition #2 is disabled                                 I@06:04:27.659
-Step 1: Transition #4 is disabled                                 I@06:04:27.703
-Step 1: Transition #5 is disabled                                 I@06:04:27.749
-State 1: Checking 1 state invariants                              I@06:04:27.817
-State 1: state invariant 0 holds.                                 I@06:04:27.849
-Step 1: randomly picked transition #1                             I@06:04:27.852
-Step 1: picking a transition out of 1 transition(s)               I@06:04:27.852
-Step 2: Transition #5 is disabled                                 I@06:04:27.901
-State 2: Checking 1 state invariants                              I@06:04:27.930
-State 2: state invariant 0 holds.                                 I@06:04:27.956
-Step 2: randomly picked transition #1                             I@06:04:27.957
-Step 2: picking a transition out of 1 transition(s)               I@06:04:27.958
-Step 3: Transition #2 is disabled                                 I@06:04:27.996
-Step 3: Transition #4 is disabled                                 I@06:04:28.043
-Step 3: Transition #5 is disabled                                 I@06:04:28.087
-State 3: Checking 1 state invariants                              I@06:04:28.114
-State 3: state invariant 0 holds.                                 I@06:04:28.132
-Step 3: randomly picked transition #3                             I@06:04:28.133
-Step 3: picking a transition out of 1 transition(s)               I@06:04:28.135
-State 4: Checking 1 state invariants                              I@06:04:28.171
-State 4: state invariant 0 holds.                                 I@06:04:28.188
-Step 4: randomly picked transition #4                             I@06:04:28.192
-Step 4: picking a transition out of 1 transition(s)               I@06:04:28.192
-Step 5: Transition #4 is disabled                                 I@06:04:28.212
-Step 5: Transition #0 is disabled                                 I@06:04:28.225
-Step 5: Transition #2 is disabled                                 I@06:04:28.251
-Step 5: Transition #1 is disabled                                 I@06:04:28.276
-Step 5: Transition #3 is disabled                                 I@06:04:28.296
-State 5: Checking 1 state invariants                              I@06:04:28.325
-State 5: state invariant 0 holds.                                 I@06:04:28.344
-Step 5: randomly picked transition #5                             I@06:04:28.345
-Step 5: picking a transition out of 1 transition(s)               I@06:04:28.346
-State 6: Checking 1 state invariants                              I@06:04:28.374
-State 6: state invariant 0 holds.                                 I@06:04:28.394
-Step 6: randomly picked transition #1                             I@06:04:28.395
-Step 6: picking a transition out of 1 transition(s)               I@06:04:28.396
-Step 7: Transition #0 is disabled                                 I@06:04:28.483
-State 7: Checking 1 state invariants                              I@06:04:28.505
-State 7: state invariant 0 holds.                                 I@06:04:28.521
-Step 7: randomly picked transition #3                             I@06:04:28.522
-Step 7: picking a transition out of 1 transition(s)               I@06:04:28.522
-Step 8: Transition #3 is disabled                                 I@06:04:28.533
-State 8: Checking 1 state invariants                              I@06:04:28.549
-State 8: state invariant 0 holds.                                 I@06:04:28.567
-Step 8: randomly picked transition #4                             I@06:04:28.568
-Step 8: picking a transition out of 1 transition(s)               I@06:04:28.569
-Step 9: Transition #1 is disabled                                 I@06:04:28.588
-Step 9: Transition #3 is disabled                                 I@06:04:28.607
-State 9: Checking 1 state invariants                              I@06:04:28.631
-State 9: state invariant 0 holds.                                 I@06:04:28.641
-Step 9: randomly picked transition #5                             I@06:04:28.642
-Step 9: picking a transition out of 1 transition(s)               I@06:04:28.643
-State 10: Checking 1 state invariants                             I@06:04:28.670
-State 10: state invariant 0 holds.                                I@06:04:28.727
-Step 10: randomly picked transition #1                            I@06:04:28.728
-Step 10: picking a transition out of 1 transition(s)              I@06:04:28.728
-----------------------------                                      I@06:04:28.731
-Symbolic runs left: 4                                             I@06:04:28.732
-State 0: Checking 1 state invariants                              I@06:04:28.743
-State 0: state invariant 0 holds.                                 I@06:04:28.760
-Step 0: randomly picked transition #0                             I@06:04:28.760
-Step 0: picking a transition out of 1 transition(s)               I@06:04:28.761
-Step 1: Transition #5 is disabled                                 I@06:04:28.777
-Step 1: Transition #2 is disabled                                 I@06:04:28.792
-Step 1: Transition #0 is disabled                                 I@06:04:28.809
-Step 1: Transition #3 is disabled                                 I@06:04:28.826
-Step 1: Transition #4 is disabled                                 I@06:04:28.842
-State 1: Checking 1 state invariants                              I@06:04:28.857
-State 1: state invariant 0 holds.                                 I@06:04:28.864
-Step 1: randomly picked transition #1                             I@06:04:28.864
-Step 1: picking a transition out of 1 transition(s)               I@06:04:28.864
-Step 2: Transition #0 is disabled                                 I@06:04:28.871
-Step 2: Transition #5 is disabled                                 I@06:04:28.888
-Step 2: Transition #4 is disabled                                 I@06:04:28.900
-State 2: Checking 1 state invariants                              I@06:04:28.915
-State 2: state invariant 0 holds.                                 I@06:04:28.926
-Step 2: randomly picked transition #1                             I@06:04:28.928
-Step 2: picking a transition out of 1 transition(s)               I@06:04:28.928
-State 3: Checking 1 state invariants                              I@06:04:28.942
-State 3: state invariant 0 holds.                                 I@06:04:28.951
-Step 3: randomly picked transition #3                             I@06:04:28.952
-Step 3: picking a transition out of 1 transition(s)               I@06:04:28.952
-Step 4: Transition #5 is disabled                                 I@06:04:28.974
-State 4: Checking 1 state invariants                              I@06:04:28.986
-State 4: state invariant 0 holds.                                 I@06:04:28.995
-Step 4: randomly picked transition #4                             I@06:04:28.996
-Step 4: picking a transition out of 1 transition(s)               I@06:04:28.996
-Step 5: Transition #2 is disabled                                 I@06:04:29.012
-State 5: Checking 1 state invariants                              I@06:04:29.026
-State 5: state invariant 0 holds.                                 I@06:04:29.067
-Step 5: randomly picked transition #5                             I@06:04:29.067
-Step 5: picking a transition out of 1 transition(s)               I@06:04:29.067
-State 6: Checking 1 state invariants                              I@06:04:29.080
-State 6: state invariant 0 holds.                                 I@06:04:29.087
-Step 6: randomly picked transition #1                             I@06:04:29.088
-Step 6: picking a transition out of 1 transition(s)               I@06:04:29.088
-Step 7: Transition #5 is disabled                                 I@06:04:29.102
-Step 7: Transition #0 is disabled                                 I@06:04:29.112
-Step 7: Transition #4 is disabled                                 I@06:04:29.127
-Step 7: Transition #1 is disabled                                 I@06:04:29.206
-Step 7: Transition #2 is disabled                                 I@06:04:29.223
-State 7: Checking 1 state invariants                              I@06:04:29.234
-State 7: state invariant 0 holds.                                 I@06:04:29.242
-Step 7: randomly picked transition #3                             I@06:04:29.242
-Step 7: picking a transition out of 1 transition(s)               I@06:04:29.243
-State 8: Checking 1 state invariants                              I@06:04:29.266
-State 8: state invariant 0 holds.                                 I@06:04:29.276
-Step 8: randomly picked transition #4                             I@06:04:29.278
-Step 8: picking a transition out of 1 transition(s)               I@06:04:29.278
-Step 9: Transition #3 is disabled                                 I@06:04:29.287
-Step 9: Transition #4 is disabled                                 I@06:04:29.301
-Step 9: Transition #1 is disabled                                 I@06:04:29.312
-Step 9: Transition #0 is disabled                                 I@06:04:29.319
-State 9: Checking 1 state invariants                              I@06:04:29.335
-State 9: state invariant 0 holds.                                 I@06:04:29.342
-Step 9: randomly picked transition #5                             I@06:04:29.342
-Step 9: picking a transition out of 1 transition(s)               I@06:04:29.343
-Step 10: Transition #0 is disabled                                I@06:04:29.352
-State 10: Checking 1 state invariants                             I@06:04:29.361
-State 10: state invariant 0 holds.                                I@06:04:29.369
-Step 10: randomly picked transition #3                            I@06:04:29.370
-Step 10: picking a transition out of 1 transition(s)              I@06:04:29.370
-----------------------------                                      I@06:04:29.371
-Symbolic runs left: 3                                             I@06:04:29.371
-State 0: Checking 1 state invariants                              I@06:04:29.379
-State 0: state invariant 0 holds.                                 I@06:04:29.387
-Step 0: randomly picked transition #0                             I@06:04:29.388
-Step 0: picking a transition out of 1 transition(s)               I@06:04:29.389
-Step 1: Transition #2 is disabled                                 I@06:04:29.408
-Step 1: Transition #3 is disabled                                 I@06:04:29.413
-Step 1: Transition #5 is disabled                                 I@06:04:29.425
-Step 1: Transition #4 is disabled                                 I@06:04:29.434
-State 1: Checking 1 state invariants                              I@06:04:29.448
-State 1: state invariant 0 holds.                                 I@06:04:29.456
-Step 1: randomly picked transition #1                             I@06:04:29.456
-Step 1: picking a transition out of 1 transition(s)               I@06:04:29.456
-State 2: Checking 1 state invariants                              I@06:04:29.465
-State 2: state invariant 0 holds.                                 I@06:04:29.475
-Step 2: randomly picked transition #1                             I@06:04:29.476
-Step 2: picking a transition out of 1 transition(s)               I@06:04:29.477
-Step 3: Transition #1 is disabled                                 I@06:04:29.486
-Step 3: Transition #2 is disabled                                 I@06:04:29.499
-Step 3: Transition #0 is disabled                                 I@06:04:29.506
-Step 3: Transition #4 is disabled                                 I@06:04:29.516
-Step 3: Transition #5 is disabled                                 I@06:04:29.528
-State 3: Checking 1 state invariants                              I@06:04:29.534
-State 3: state invariant 0 holds.                                 I@06:04:29.540
-Step 3: randomly picked transition #3                             I@06:04:29.541
-Step 3: picking a transition out of 1 transition(s)               I@06:04:29.541
-Step 4: Transition #0 is disabled                                 I@06:04:29.549
-State 4: Checking 1 state invariants                              I@06:04:29.560
-State 4: state invariant 0 holds.                                 I@06:04:29.568
-Step 4: randomly picked transition #4                             I@06:04:29.568
-Step 4: picking a transition out of 1 transition(s)               I@06:04:29.568
-Step 5: Transition #4 is disabled                                 I@06:04:29.577
-State 5: Checking 1 state invariants                              I@06:04:29.592
-State 5: state invariant 0 holds.                                 I@06:04:29.598
-Step 5: randomly picked transition #5                             I@06:04:29.599
-Step 5: picking a transition out of 1 transition(s)               I@06:04:29.599
-Step 6: Transition #2 is disabled                                 I@06:04:29.610
-Step 6: Transition #0 is disabled                                 I@06:04:29.623
-State 6: Checking 1 state invariants                              I@06:04:29.644
-State 6: state invariant 0 holds.                                 I@06:04:29.651
-Step 6: randomly picked transition #1                             I@06:04:29.651
-Step 6: picking a transition out of 1 transition(s)               I@06:04:29.652
-Step 7: Transition #2 is disabled                                 I@06:04:29.660
-Step 7: Transition #0 is disabled                                 I@06:04:29.665
-State 7: Checking 1 state invariants                              I@06:04:29.670
-State 7: state invariant 0 holds.                                 I@06:04:29.676
-Step 7: randomly picked transition #3                             I@06:04:29.677
-Step 7: picking a transition out of 1 transition(s)               I@06:04:29.677
-Step 8: Transition #1 is disabled                                 I@06:04:29.685
-Step 8: Transition #5 is disabled                                 I@06:04:29.702
-Step 8: Transition #0 is disabled                                 I@06:04:29.709
-Step 8: Transition #2 is disabled                                 I@06:04:29.774
-Step 8: Transition #3 is disabled                                 I@06:04:29.783
-State 8: Checking 1 state invariants                              I@06:04:29.792
-State 8: state invariant 0 holds.                                 I@06:04:29.800
-Step 8: randomly picked transition #4                             I@06:04:29.800
-Step 8: picking a transition out of 1 transition(s)               I@06:04:29.801
-Step 9: Transition #1 is disabled                                 I@06:04:29.815
-Step 9: Transition #4 is disabled                                 I@06:04:29.826
-Step 9: Transition #2 is disabled                                 I@06:04:29.835
-Step 9: Transition #0 is disabled                                 I@06:04:29.841
-State 9: Checking 1 state invariants                              I@06:04:29.856
-State 9: state invariant 0 holds.                                 I@06:04:29.867
-Step 9: randomly picked transition #5                             I@06:04:29.868
-Step 9: picking a transition out of 1 transition(s)               I@06:04:29.868
-State 10: Checking 1 state invariants                             I@06:04:29.876
-State 10: state invariant 0 holds.                                I@06:04:29.883
-Step 10: randomly picked transition #2                            I@06:04:29.885
-Step 10: picking a transition out of 1 transition(s)              I@06:04:29.885
-----------------------------                                      I@06:04:29.886
-Symbolic runs left: 2                                             I@06:04:29.887
-State 0: Checking 1 state invariants                              I@06:04:29.892
-State 0: state invariant 0 holds.                                 I@06:04:29.900
-Step 0: randomly picked transition #0                             I@06:04:29.900
-Step 0: picking a transition out of 1 transition(s)               I@06:04:29.901
-Step 1: Transition #5 is disabled                                 I@06:04:29.909
-Step 1: Transition #2 is disabled                                 I@06:04:29.915
-Step 1: Transition #3 is disabled                                 I@06:04:29.920
-Step 1: Transition #4 is disabled                                 I@06:04:29.927
-Step 1: Transition #0 is disabled                                 I@06:04:29.931
-State 1: Checking 1 state invariants                              I@06:04:29.938
-State 1: state invariant 0 holds.                                 I@06:04:29.943
-Step 1: randomly picked transition #1                             I@06:04:29.943
-Step 1: picking a transition out of 1 transition(s)               I@06:04:29.943
-State 2: Checking 1 state invariants                              I@06:04:29.949
-State 2: state invariant 0 holds.                                 I@06:04:29.967
-Step 2: randomly picked transition #1                             I@06:04:29.967
-Step 2: picking a transition out of 1 transition(s)               I@06:04:29.968
-Step 3: Transition #5 is disabled                                 I@06:04:29.982
-Step 3: Transition #1 is disabled                                 I@06:04:29.992
-Step 3: Transition #2 is disabled                                 I@06:04:30.001
-State 3: Checking 1 state invariants                              I@06:04:30.009
-State 3: state invariant 0 holds.                                 I@06:04:30.014
-Step 3: randomly picked transition #3                             I@06:04:30.015
-Step 3: picking a transition out of 1 transition(s)               I@06:04:30.015
-Step 4: Transition #1 is disabled                                 I@06:04:30.021
-Step 4: Transition #0 is disabled                                 I@06:04:30.025
-Step 4: Transition #2 is disabled                                 I@06:04:30.031
-Step 4: Transition #3 is disabled                                 I@06:04:30.037
-State 4: Checking 1 state invariants                              I@06:04:30.047
-State 4: state invariant 0 holds.                                 I@06:04:30.052
-Step 4: randomly picked transition #4                             I@06:04:30.052
-Step 4: picking a transition out of 1 transition(s)               I@06:04:30.052
-Step 5: Transition #1 is disabled                                 I@06:04:30.066
-State 5: Checking 1 state invariants                              I@06:04:30.077
-State 5: state invariant 0 holds.                                 I@06:04:30.082
-Step 5: randomly picked transition #5                             I@06:04:30.082
-Step 5: picking a transition out of 1 transition(s)               I@06:04:30.082
-State 6: Checking 1 state invariants                              I@06:04:30.088
-State 6: state invariant 0 holds.                                 I@06:04:30.095
-Step 6: randomly picked transition #3                             I@06:04:30.095
-Step 6: picking a transition out of 1 transition(s)               I@06:04:30.096
-State 7: Checking 1 state invariants                              I@06:04:30.103
-State 7: state invariant 0 holds.                                 I@06:04:30.108
-Step 7: randomly picked transition #1                             I@06:04:30.108
-Step 7: picking a transition out of 1 transition(s)               I@06:04:30.109
-Step 8: Transition #2 is disabled                                 I@06:04:30.116
-Step 8: Transition #1 is disabled                                 I@06:04:30.126
-Step 8: Transition #3 is disabled                                 I@06:04:30.131
-State 8: Checking 1 state invariants                              I@06:04:30.144
-State 8: state invariant 0 holds.                                 I@06:04:30.154
-Step 8: randomly picked transition #4                             I@06:04:30.154
-Step 8: picking a transition out of 1 transition(s)               I@06:04:30.155
-Step 9: Transition #0 is disabled                                 I@06:04:30.160
-Step 9: Transition #2 is disabled                                 I@06:04:30.167
-Step 9: Transition #3 is disabled                                 I@06:04:30.173
-State 9: Checking 1 state invariants                              I@06:04:30.235
-State 9: state invariant 0 holds.                                 I@06:04:30.244
-Step 9: randomly picked transition #5                             I@06:04:30.245
-Step 9: picking a transition out of 1 transition(s)               I@06:04:30.245
-State 10: Checking 1 state invariants                             I@06:04:30.253
-State 10: state invariant 0 holds.                                I@06:04:30.260
-Step 10: randomly picked transition #3                            I@06:04:30.261
-Step 10: picking a transition out of 1 transition(s)              I@06:04:30.261
-----------------------------                                      I@06:04:30.262
-Symbolic runs left: 1                                             I@06:04:30.262
-State 0: Checking 1 state invariants                              I@06:04:30.270
-State 0: state invariant 0 holds.                                 I@06:04:30.276
-Step 0: randomly picked transition #0                             I@06:04:30.277
-Step 0: picking a transition out of 1 transition(s)               I@06:04:30.277
-Step 1: Transition #4 is disabled                                 I@06:04:30.289
-Step 1: Transition #0 is disabled                                 I@06:04:30.292
-Step 1: Transition #5 is disabled                                 I@06:04:30.300
-Step 1: Transition #3 is disabled                                 I@06:04:30.306
-State 1: Checking 1 state invariants                              I@06:04:30.312
-State 1: state invariant 0 holds.                                 I@06:04:30.318
-Step 1: randomly picked transition #1                             I@06:04:30.319
-Step 1: picking a transition out of 1 transition(s)               I@06:04:30.319
-Step 2: Transition #4 is disabled                                 I@06:04:30.328
-Step 2: Transition #5 is disabled                                 I@06:04:30.337
-State 2: Checking 1 state invariants                              I@06:04:30.342
-State 2: state invariant 0 holds.                                 I@06:04:30.346
-Step 2: randomly picked transition #1                             I@06:04:30.347
-Step 2: picking a transition out of 1 transition(s)               I@06:04:30.347
-Step 3: Transition #1 is disabled                                 I@06:04:30.354
-Step 3: Transition #5 is disabled                                 I@06:04:30.364
-State 3: Checking 1 state invariants                              I@06:04:30.370
-State 3: state invariant 0 holds.                                 I@06:04:30.376
-Step 3: randomly picked transition #3                             I@06:04:30.376
-Step 3: picking a transition out of 1 transition(s)               I@06:04:30.376
-Step 4: Transition #5 is disabled                                 I@06:04:30.392
-Step 4: Transition #3 is disabled                                 I@06:04:30.399
-Step 4: Transition #0 is disabled                                 I@06:04:30.402
-State 4: Checking 1 state invariants                              I@06:04:30.410
-State 4: state invariant 0 holds.                                 I@06:04:30.415
-Step 4: randomly picked transition #4                             I@06:04:30.415
-Step 4: picking a transition out of 1 transition(s)               I@06:04:30.416
-Step 5: Transition #2 is disabled                                 I@06:04:30.421
-Step 5: Transition #0 is disabled                                 I@06:04:30.426
-Step 5: Transition #3 is disabled                                 I@06:04:30.431
-Step 5: Transition #4 is disabled                                 I@06:04:30.439
-Step 5: Transition #1 is disabled                                 I@06:04:30.447
-State 5: Checking 1 state invariants                              I@06:04:30.455
-State 5: state invariant 0 holds.                                 I@06:04:30.460
-Step 5: randomly picked transition #5                             I@06:04:30.460
-Step 5: picking a transition out of 1 transition(s)               I@06:04:30.461
-State 6: Checking 1 state invariants                              I@06:04:30.467
-State 6: state invariant 0 holds.                                 I@06:04:30.472
-Step 6: randomly picked transition #1                             I@06:04:30.472
-Step 6: picking a transition out of 1 transition(s)               I@06:04:30.473
-State 7: Checking 1 state invariants                              I@06:04:30.478
-State 7: state invariant 0 holds.                                 I@06:04:30.487
-Step 7: randomly picked transition #3                             I@06:04:30.487
-Step 7: picking a transition out of 1 transition(s)               I@06:04:30.487
-Step 8: Transition #5 is disabled                                 I@06:04:30.505
-Step 8: Transition #2 is disabled                                 I@06:04:30.515
-State 8: Checking 1 state invariants                              I@06:04:30.521
-State 8: state invariant 0 holds.                                 I@06:04:30.530
-Step 8: randomly picked transition #4                             I@06:04:30.531
-Step 8: picking a transition out of 1 transition(s)               I@06:04:30.531
-Step 9: Transition #3 is disabled                                 I@06:04:30.538
-Step 9: Transition #2 is disabled                                 I@06:04:30.546
-Step 9: Transition #1 is disabled                                 I@06:04:30.555
-State 9: Checking 1 state invariants                              I@06:04:30.564
-State 9: state invariant 0 holds.                                 I@06:04:30.576
-Step 9: randomly picked transition #5                             I@06:04:30.577
-Step 9: picking a transition out of 1 transition(s)               I@06:04:30.577
-State 10: Checking 1 state invariants                             I@06:04:30.584
-State 10: state invariant 0 holds.                                I@06:04:30.595
-Step 10: randomly picked transition #3                            I@06:04:30.595
-Step 10: picking a transition out of 1 transition(s)              I@06:04:30.595
-The outcome is: NoError                                           I@06:04:30.615
-Checker reports no error up to computation length 10              I@06:04:30.617
-It took me 0 days  0 hours  0 min  7 sec                          I@06:04:30.620
-Total time: 7.317 sec                                             I@06:04:30.620
+Output directory: /work/.build/apalache-out/ApaCounterMin.tla/2026-12-07T20-10-01_4088048501572575671
+# APALACHE version: 0.63.0 | build: 67b8ec6                       I@20:10:01.356
+Tuning: search.simulation=true:search.simulation.maxRun=5         I@20:10:01.364
+PASS #0: SanyParser                                               I@20:10:01.597
+PASS #1: TypeCheckerSnowcat                                       I@20:10:01.990
+ > Running Snowcat .::.                                           I@20:10:01.990
+ > Your types are purrfect!                                       I@20:10:02.373
+ > All expressions are typed                                      I@20:10:02.374
+PASS #2: ConfigurationPass                                        I@20:10:02.374
+  > Set the initialization predicate to Init                      I@20:10:02.378
+  > Set the transition predicate to Next                          I@20:10:02.379
+  > Set the constant initialization predicate to CInit            I@20:10:02.379
+  > Set an invariant to MutualExclusion                           I@20:10:02.380
+PASS #3: DesugarerPass                                            I@20:10:02.385
+  > Desugaring...                                                 I@20:10:02.385
+PASS #4: InlinePass                                               I@20:10:02.607
+Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, MutualExclusion, Next I@20:10:02.608
+PASS #5: TemporalPass                                             I@20:10:02.661
+  > Rewriting temporal operators...                               I@20:10:02.661
+  > No temporal property specified, nothing to encode             I@20:10:02.661
+PASS #6: InlinePass                                               I@20:10:02.661
+Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, MutualExclusion, Next I@20:10:02.661
+PASS #7: PrimingPass                                              I@20:10:02.666
+  > Introducing CInitPrimed for CInit'                            I@20:10:02.668
+  > Introducing InitPrimed for Init'                              I@20:10:02.674
+PASS #8: VCGen                                                    I@20:10:02.675
+  > Producing verification conditions from the invariant MutualExclusion I@20:10:02.675
+  > VCGen produced 1 verification condition(s)                    I@20:10:02.680
+PASS #9: PreprocessingPass                                        I@20:10:02.683
+  > Before preprocessing: unique renaming                         I@20:10:02.683
+ > Applying standard transformations:                             I@20:10:02.690
+  > PrimePropagation                                              I@20:10:02.691
+  > Desugarer                                                     I@20:10:02.692
+  > UniqueRenamer                                                 I@20:10:02.695
+  > Normalizer                                                    I@20:10:02.700
+  > SetMembershipSimplifier                                       I@20:10:02.703
+  > Keramelizer                                                   I@20:10:02.706
+  > After preprocessing: UniqueRenamer                            I@20:10:02.709
+PASS #10: TransitionFinderPass                                    I@20:10:02.717
+  > Found 1 initializing transitions                              I@20:10:02.748
+  > Found 6 transitions                                           I@20:10:02.768
+  > Found constant initializer CInit                              I@20:10:02.768
+  > Applying unique renaming                                      I@20:10:02.772
+PASS #11: OptimizationPass                                        I@20:10:02.775
+ > Applying optimizations:                                        I@20:10:02.779
+  > ConstSimplifier                                               I@20:10:02.780
+  > ExprOptimizer                                                 I@20:10:02.785
+  > SetMembershipSimplifier                                       I@20:10:02.787
+  > ConstSimplifier                                               I@20:10:02.788
+PASS #12: AnalysisPass                                            I@20:10:02.792
+ > Marking skolemizable existentials and sets to be expanded...   I@20:10:02.794
+  > Skolemization                                                 I@20:10:02.794
+  > Expansion                                                     I@20:10:02.797
+  > Remove unused let-in defs                                     I@20:10:02.800
+ > Running analyzers...                                           I@20:10:02.802
+  > Introduced expression grades                                  I@20:10:02.804
+PASS #13: BoundedChecker                                          I@20:10:02.805
+State 0: Checking 1 state invariants                              I@20:10:03.227
+State 0: state invariant 0 holds.                                 I@20:10:03.272
+Step 0: randomly picked transition #0                             I@20:10:03.275
+Step 0: picking a transition out of 1 transition(s)               I@20:10:03.276
+State 1: Checking 1 state invariants                              I@20:10:03.305
+State 1: state invariant 0 holds.                                 I@20:10:03.328
+Step 1: randomly picked transition #1                             I@20:10:03.329
+Step 1: picking a transition out of 1 transition(s)               I@20:10:03.329
+Step 2: Transition #2 is disabled                                 I@20:10:03.350
+Step 2: Transition #4 is disabled                                 I@20:10:03.373
+State 2: Checking 1 state invariants                              I@20:10:03.391
+State 2: state invariant 0 holds.                                 I@20:10:03.404
+Step 2: randomly picked transition #1                             I@20:10:03.405
+Step 2: picking a transition out of 1 transition(s)               I@20:10:03.405
+Step 3: Transition #2 is disabled                                 I@20:10:03.421
+Step 3: Transition #4 is disabled                                 I@20:10:03.435
+Step 3: Transition #1 is disabled                                 I@20:10:03.451
+Step 3: Transition #0 is disabled                                 I@20:10:03.465
+Step 3: Transition #5 is disabled                                 I@20:10:03.495
+State 3: Checking 1 state invariants                              I@20:10:03.510
+State 3: state invariant 0 holds.                                 I@20:10:03.526
+Step 3: randomly picked transition #3                             I@20:10:03.527
+Step 3: picking a transition out of 1 transition(s)               I@20:10:03.527
+Step 4: Transition #3 is disabled                                 I@20:10:03.539
+Step 4: Transition #5 is disabled                                 I@20:10:03.668
+Step 4: Transition #0 is disabled                                 I@20:10:03.676
+Step 4: Transition #1 is disabled                                 I@20:10:03.689
+State 4: Checking 1 state invariants                              I@20:10:03.705
+State 4: state invariant 0 holds.                                 I@20:10:03.716
+Step 4: randomly picked transition #4                             I@20:10:03.717
+Step 4: picking a transition out of 1 transition(s)               I@20:10:03.717
+Step 5: Transition #1 is disabled                                 I@20:10:03.729
+Step 5: Transition #3 is disabled                                 I@20:10:03.738
+Step 5: Transition #0 is disabled                                 I@20:10:03.745
+State 5: Checking 1 state invariants                              I@20:10:03.759
+State 5: state invariant 0 holds.                                 I@20:10:03.769
+Step 5: randomly picked transition #5                             I@20:10:03.770
+Step 5: picking a transition out of 1 transition(s)               I@20:10:03.770
+Step 6: Transition #2 is disabled                                 I@20:10:03.781
+State 6: Checking 1 state invariants                              I@20:10:03.793
+State 6: state invariant 0 holds.                                 I@20:10:03.805
+Step 6: randomly picked transition #1                             I@20:10:03.805
+Step 6: picking a transition out of 1 transition(s)               I@20:10:03.805
+Step 7: Transition #5 is disabled                                 I@20:10:03.822
+Step 7: Transition #2 is disabled                                 I@20:10:03.834
+Step 7: Transition #4 is disabled                                 I@20:10:03.845
+State 7: Checking 1 state invariants                              I@20:10:03.854
+State 7: state invariant 0 holds.                                 I@20:10:03.862
+Step 7: randomly picked transition #3                             I@20:10:03.863
+Step 7: picking a transition out of 1 transition(s)               I@20:10:03.863
+Step 8: Transition #2 is disabled                                 I@20:10:03.875
+State 8: Checking 1 state invariants                              I@20:10:03.887
+State 8: state invariant 0 holds.                                 I@20:10:03.896
+Step 8: randomly picked transition #4                             I@20:10:03.897
+Step 8: picking a transition out of 1 transition(s)               I@20:10:03.897
+Step 9: Transition #2 is disabled                                 I@20:10:03.909
+Step 9: Transition #3 is disabled                                 I@20:10:03.918
+Step 9: Transition #0 is disabled                                 I@20:10:03.925
+Step 9: Transition #4 is disabled                                 I@20:10:03.939
+State 9: Checking 1 state invariants                              I@20:10:03.953
+State 9: state invariant 0 holds.                                 I@20:10:03.966
+Step 9: randomly picked transition #5                             I@20:10:03.967
+Step 9: picking a transition out of 1 transition(s)               I@20:10:03.967
+State 10: Checking 1 state invariants                             I@20:10:03.980
+State 10: state invariant 0 holds.                                I@20:10:03.990
+Step 10: randomly picked transition #2                            I@20:10:03.992
+Step 10: picking a transition out of 1 transition(s)              I@20:10:03.992
+----------------------------                                      I@20:10:03.994
+Symbolic runs left: 4                                             I@20:10:03.994
+State 0: Checking 1 state invariants                              I@20:10:03.998
+State 0: state invariant 0 holds.                                 I@20:10:04.006
+Step 0: randomly picked transition #0                             I@20:10:04.007
+Step 0: picking a transition out of 1 transition(s)               I@20:10:04.007
+Step 1: Transition #2 is disabled                                 I@20:10:04.016
+State 1: Checking 1 state invariants                              I@20:10:04.024
+State 1: state invariant 0 holds.                                 I@20:10:04.033
+Step 1: randomly picked transition #1                             I@20:10:04.033
+Step 1: picking a transition out of 1 transition(s)               I@20:10:04.033
+Step 2: Transition #2 is disabled                                 I@20:10:04.043
+Step 2: Transition #0 is disabled                                 I@20:10:04.050
+Step 2: Transition #4 is disabled                                 I@20:10:04.060
+Step 2: Transition #5 is disabled                                 I@20:10:04.072
+State 2: Checking 1 state invariants                              I@20:10:04.093
+State 2: state invariant 0 holds.                                 I@20:10:04.100
+Step 2: randomly picked transition #1                             I@20:10:04.101
+Step 2: picking a transition out of 1 transition(s)               I@20:10:04.101
+Step 3: Transition #2 is disabled                                 I@20:10:04.110
+State 3: Checking 1 state invariants                              I@20:10:04.117
+State 3: state invariant 0 holds.                                 I@20:10:04.126
+Step 3: randomly picked transition #3                             I@20:10:04.127
+Step 3: picking a transition out of 1 transition(s)               I@20:10:04.127
+Step 4: Transition #1 is disabled                                 I@20:10:04.137
+Step 4: Transition #5 is disabled                                 I@20:10:04.148
+Step 4: Transition #0 is disabled                                 I@20:10:04.153
+Step 4: Transition #2 is disabled                                 I@20:10:04.160
+State 4: Checking 1 state invariants                              I@20:10:04.168
+State 4: state invariant 0 holds.                                 I@20:10:04.175
+Step 4: randomly picked transition #4                             I@20:10:04.175
+Step 4: picking a transition out of 1 transition(s)               I@20:10:04.175
+Step 5: Transition #0 is disabled                                 I@20:10:04.181
+State 5: Checking 1 state invariants                              I@20:10:04.194
+State 5: state invariant 0 holds.                                 I@20:10:04.203
+Step 5: randomly picked transition #5                             I@20:10:04.204
+Step 5: picking a transition out of 1 transition(s)               I@20:10:04.204
+Step 6: Transition #0 is disabled                                 I@20:10:04.210
+Step 6: Transition #4 is disabled                                 I@20:10:04.224
+State 6: Checking 1 state invariants                              I@20:10:04.232
+State 6: state invariant 0 holds.                                 I@20:10:04.241
+Step 6: randomly picked transition #1                             I@20:10:04.242
+Step 6: picking a transition out of 1 transition(s)               I@20:10:04.242
+Step 7: Transition #1 is disabled                                 I@20:10:04.251
+Step 7: Transition #2 is disabled                                 I@20:10:04.261
+Step 7: Transition #5 is disabled                                 I@20:10:04.273
+Step 7: Transition #4 is disabled                                 I@20:10:04.282
+State 7: Checking 1 state invariants                              I@20:10:04.288
+State 7: state invariant 0 holds.                                 I@20:10:04.297
+Step 7: randomly picked transition #3                             I@20:10:04.298
+Step 7: picking a transition out of 1 transition(s)               I@20:10:04.298
+Step 8: Transition #1 is disabled                                 I@20:10:04.307
+Step 8: Transition #3 is disabled                                 I@20:10:04.314
+Step 8: Transition #2 is disabled                                 I@20:10:04.325
+Step 8: Transition #5 is disabled                                 I@20:10:04.336
+Step 8: Transition #0 is disabled                                 I@20:10:04.342
+State 8: Checking 1 state invariants                              I@20:10:04.353
+State 8: state invariant 0 holds.                                 I@20:10:04.361
+Step 8: randomly picked transition #4                             I@20:10:04.362
+Step 8: picking a transition out of 1 transition(s)               I@20:10:04.362
+Step 9: Transition #4 is disabled                                 I@20:10:04.371
+Step 9: Transition #0 is disabled                                 I@20:10:04.378
+State 9: Checking 1 state invariants                              I@20:10:04.393
+State 9: state invariant 0 holds.                                 I@20:10:04.402
+Step 9: randomly picked transition #5                             I@20:10:04.402
+Step 9: picking a transition out of 1 transition(s)               I@20:10:04.403
+State 10: Checking 1 state invariants                             I@20:10:04.412
+State 10: state invariant 0 holds.                                I@20:10:04.420
+Step 10: randomly picked transition #2                            I@20:10:04.421
+Step 10: picking a transition out of 1 transition(s)              I@20:10:04.421
+----------------------------                                      I@20:10:04.422
+Symbolic runs left: 3                                             I@20:10:04.422
+State 0: Checking 1 state invariants                              I@20:10:04.424
+State 0: state invariant 0 holds.                                 I@20:10:04.434
+Step 0: randomly picked transition #0                             I@20:10:04.435
+Step 0: picking a transition out of 1 transition(s)               I@20:10:04.435
+Step 1: Transition #5 is disabled                                 I@20:10:04.445
+Step 1: Transition #0 is disabled                                 I@20:10:04.465
+State 1: Checking 1 state invariants                              I@20:10:04.475
+State 1: state invariant 0 holds.                                 I@20:10:04.486
+Step 1: randomly picked transition #1                             I@20:10:04.486
+Step 1: picking a transition out of 1 transition(s)               I@20:10:04.486
+Step 2: Transition #4 is disabled                                 I@20:10:04.497
+Step 2: Transition #0 is disabled                                 I@20:10:04.503
+Step 2: Transition #2 is disabled                                 I@20:10:04.513
+State 2: Checking 1 state invariants                              I@20:10:04.522
+State 2: state invariant 0 holds.                                 I@20:10:04.531
+Step 2: randomly picked transition #1                             I@20:10:04.531
+Step 2: picking a transition out of 1 transition(s)               I@20:10:04.532
+Step 3: Transition #4 is disabled                                 I@20:10:04.542
+Step 3: Transition #2 is disabled                                 I@20:10:04.553
+Step 3: Transition #0 is disabled                                 I@20:10:04.559
+Step 3: Transition #5 is disabled                                 I@20:10:04.574
+Step 3: Transition #1 is disabled                                 I@20:10:04.583
+State 3: Checking 1 state invariants                              I@20:10:04.591
+State 3: state invariant 0 holds.                                 I@20:10:04.601
+Step 3: randomly picked transition #3                             I@20:10:04.601
+Step 3: picking a transition out of 1 transition(s)               I@20:10:04.601
+Step 4: Transition #0 is disabled                                 I@20:10:04.609
+State 4: Checking 1 state invariants                              I@20:10:04.618
+State 4: state invariant 0 holds.                                 I@20:10:04.628
+Step 4: randomly picked transition #4                             I@20:10:04.628
+Step 4: picking a transition out of 1 transition(s)               I@20:10:04.628
+Step 5: Transition #2 is disabled                                 I@20:10:04.638
+Step 5: Transition #4 is disabled                                 I@20:10:04.648
+Step 5: Transition #3 is disabled                                 I@20:10:04.656
+Step 5: Transition #0 is disabled                                 I@20:10:04.662
+Step 5: Transition #1 is disabled                                 I@20:10:04.672
+State 5: Checking 1 state invariants                              I@20:10:04.686
+State 5: state invariant 0 holds.                                 I@20:10:04.695
+Step 5: randomly picked transition #5                             I@20:10:04.696
+Step 5: picking a transition out of 1 transition(s)               I@20:10:04.696
+State 6: Checking 1 state invariants                              I@20:10:04.708
+State 6: state invariant 0 holds.                                 I@20:10:04.717
+Step 6: randomly picked transition #1                             I@20:10:04.717
+Step 6: picking a transition out of 1 transition(s)               I@20:10:04.717
+Step 7: Transition #1 is disabled                                 I@20:10:04.725
+Step 7: Transition #0 is disabled                                 I@20:10:04.730
+Step 7: Transition #4 is disabled                                 I@20:10:04.737
+Step 7: Transition #5 is disabled                                 I@20:10:04.747
+State 7: Checking 1 state invariants                              I@20:10:04.753
+State 7: state invariant 0 holds.                                 I@20:10:04.760
+Step 7: randomly picked transition #3                             I@20:10:04.760
+Step 7: picking a transition out of 1 transition(s)               I@20:10:04.760
+Step 8: Transition #2 is disabled                                 I@20:10:04.769
+Step 8: Transition #3 is disabled                                 I@20:10:04.774
+Step 8: Transition #5 is disabled                                 I@20:10:04.783
+Step 8: Transition #1 is disabled                                 I@20:10:04.791
+Step 8: Transition #0 is disabled                                 I@20:10:04.796
+State 8: Checking 1 state invariants                              I@20:10:04.804
+State 8: state invariant 0 holds.                                 I@20:10:04.811
+Step 8: randomly picked transition #4                             I@20:10:04.811
+Step 8: picking a transition out of 1 transition(s)               I@20:10:04.811
+Step 9: Transition #2 is disabled                                 I@20:10:04.821
+State 9: Checking 1 state invariants                              I@20:10:04.831
+State 9: state invariant 0 holds.                                 I@20:10:04.838
+Step 9: randomly picked transition #5                             I@20:10:04.839
+Step 9: picking a transition out of 1 transition(s)               I@20:10:04.839
+Step 10: Transition #0 is disabled                                I@20:10:04.845
+Step 10: Transition #4 is disabled                                I@20:10:04.855
+State 10: Checking 1 state invariants                             I@20:10:04.879
+State 10: state invariant 0 holds.                                I@20:10:04.890
+Step 10: randomly picked transition #1                            I@20:10:04.890
+Step 10: picking a transition out of 1 transition(s)              I@20:10:04.890
+----------------------------                                      I@20:10:04.891
+Symbolic runs left: 2                                             I@20:10:04.891
+State 0: Checking 1 state invariants                              I@20:10:04.893
+State 0: state invariant 0 holds.                                 I@20:10:04.899
+Step 0: randomly picked transition #0                             I@20:10:04.900
+Step 0: picking a transition out of 1 transition(s)               I@20:10:04.900
+State 1: Checking 1 state invariants                              I@20:10:04.906
+State 1: state invariant 0 holds.                                 I@20:10:04.912
+Step 1: randomly picked transition #1                             I@20:10:04.912
+Step 1: picking a transition out of 1 transition(s)               I@20:10:04.912
+State 2: Checking 1 state invariants                              I@20:10:04.918
+State 2: state invariant 0 holds.                                 I@20:10:04.924
+Step 2: randomly picked transition #3                             I@20:10:04.924
+Step 2: picking a transition out of 1 transition(s)               I@20:10:04.924
+State 3: Checking 1 state invariants                              I@20:10:04.930
+State 3: state invariant 0 holds.                                 I@20:10:04.935
+Step 3: randomly picked transition #1                             I@20:10:04.935
+Step 3: picking a transition out of 1 transition(s)               I@20:10:04.935
+Step 4: Transition #2 is disabled                                 I@20:10:04.942
+State 4: Checking 1 state invariants                              I@20:10:04.949
+State 4: state invariant 0 holds.                                 I@20:10:04.956
+Step 4: randomly picked transition #4                             I@20:10:04.957
+Step 4: picking a transition out of 1 transition(s)               I@20:10:04.957
+Step 5: Transition #2 is disabled                                 I@20:10:04.963
+Step 5: Transition #4 is disabled                                 I@20:10:04.971
+Step 5: Transition #3 is disabled                                 I@20:10:04.977
+State 5: Checking 1 state invariants                              I@20:10:04.986
+State 5: state invariant 0 holds.                                 I@20:10:04.995
+Step 5: randomly picked transition #5                             I@20:10:04.996
+Step 5: picking a transition out of 1 transition(s)               I@20:10:04.996
+Step 6: Transition #2 is disabled                                 I@20:10:05.004
+State 6: Checking 1 state invariants                              I@20:10:05.010
+State 6: state invariant 0 holds.                                 I@20:10:05.015
+Step 6: randomly picked transition #1                             I@20:10:05.016
+Step 6: picking a transition out of 1 transition(s)               I@20:10:05.016
+State 7: Checking 1 state invariants                              I@20:10:05.021
+State 7: state invariant 0 holds.                                 I@20:10:05.030
+Step 7: randomly picked transition #3                             I@20:10:05.030
+Step 7: picking a transition out of 1 transition(s)               I@20:10:05.030
+Step 8: Transition #3 is disabled                                 I@20:10:05.035
+Step 8: Transition #5 is disabled                                 I@20:10:05.045
+Step 8: Transition #0 is disabled                                 I@20:10:05.051
+State 8: Checking 1 state invariants                              I@20:10:05.057
+State 8: state invariant 0 holds.                                 I@20:10:05.063
+Step 8: randomly picked transition #4                             I@20:10:05.064
+Step 8: picking a transition out of 1 transition(s)               I@20:10:05.064
+Step 9: Transition #0 is disabled                                 I@20:10:05.069
+Step 9: Transition #2 is disabled                                 I@20:10:05.077
+Step 9: Transition #3 is disabled                                 I@20:10:05.082
+Step 9: Transition #4 is disabled                                 I@20:10:05.090
+Step 9: Transition #1 is disabled                                 I@20:10:05.098
+State 9: Checking 1 state invariants                              I@20:10:05.108
+State 9: state invariant 0 holds.                                 I@20:10:05.115
+Step 9: randomly picked transition #5                             I@20:10:05.115
+Step 9: picking a transition out of 1 transition(s)               I@20:10:05.115
+State 10: Checking 1 state invariants                             I@20:10:05.122
+State 10: state invariant 0 holds.                                I@20:10:05.131
+Step 10: randomly picked transition #2                            I@20:10:05.131
+Step 10: picking a transition out of 1 transition(s)              I@20:10:05.131
+----------------------------                                      I@20:10:05.132
+Symbolic runs left: 1                                             I@20:10:05.132
+State 0: Checking 1 state invariants                              I@20:10:05.133
+State 0: state invariant 0 holds.                                 I@20:10:05.138
+Step 0: randomly picked transition #0                             I@20:10:05.138
+Step 0: picking a transition out of 1 transition(s)               I@20:10:05.138
+Step 1: Transition #3 is disabled                                 I@20:10:05.143
+Step 1: Transition #2 is disabled                                 I@20:10:05.149
+Step 1: Transition #5 is disabled                                 I@20:10:05.156
+Step 1: Transition #0 is disabled                                 I@20:10:05.159
+Step 1: Transition #4 is disabled                                 I@20:10:05.165
+State 1: Checking 1 state invariants                              I@20:10:05.171
+State 1: state invariant 0 holds.                                 I@20:10:05.175
+Step 1: randomly picked transition #1                             I@20:10:05.176
+Step 1: picking a transition out of 1 transition(s)               I@20:10:05.176
+Step 2: Transition #0 is disabled                                 I@20:10:05.179
+Step 2: Transition #2 is disabled                                 I@20:10:05.185
+Step 2: Transition #4 is disabled                                 I@20:10:05.206
+Step 2: Transition #5 is disabled                                 I@20:10:05.214
+State 2: Checking 1 state invariants                              I@20:10:05.219
+State 2: state invariant 0 holds.                                 I@20:10:05.225
+Step 2: randomly picked transition #1                             I@20:10:05.225
+Step 2: picking a transition out of 1 transition(s)               I@20:10:05.225
+Step 3: Transition #1 is disabled                                 I@20:10:05.231
+Step 3: Transition #2 is disabled                                 I@20:10:05.237
+Step 3: Transition #5 is disabled                                 I@20:10:05.244
+Step 3: Transition #0 is disabled                                 I@20:10:05.248
+State 3: Checking 1 state invariants                              I@20:10:05.253
+State 3: state invariant 0 holds.                                 I@20:10:05.259
+Step 3: randomly picked transition #3                             I@20:10:05.259
+Step 3: picking a transition out of 1 transition(s)               I@20:10:05.259
+Step 4: Transition #1 is disabled                                 I@20:10:05.266
+Step 4: Transition #0 is disabled                                 I@20:10:05.270
+State 4: Checking 1 state invariants                              I@20:10:05.276
+State 4: state invariant 0 holds.                                 I@20:10:05.281
+Step 4: randomly picked transition #4                             I@20:10:05.281
+Step 4: picking a transition out of 1 transition(s)               I@20:10:05.282
+Step 5: Transition #2 is disabled                                 I@20:10:05.287
+Step 5: Transition #0 is disabled                                 I@20:10:05.291
+Step 5: Transition #3 is disabled                                 I@20:10:05.295
+Step 5: Transition #4 is disabled                                 I@20:10:05.301
+Step 5: Transition #1 is disabled                                 I@20:10:05.307
+State 5: Checking 1 state invariants                              I@20:10:05.315
+State 5: state invariant 0 holds.                                 I@20:10:05.321
+Step 5: randomly picked transition #5                             I@20:10:05.321
+Step 5: picking a transition out of 1 transition(s)               I@20:10:05.321
+Step 6: Transition #2 is disabled                                 I@20:10:05.331
+Step 6: Transition #4 is disabled                                 I@20:10:05.338
+State 6: Checking 1 state invariants                              I@20:10:05.343
+State 6: state invariant 0 holds.                                 I@20:10:05.349
+Step 6: randomly picked transition #3                             I@20:10:05.350
+Step 6: picking a transition out of 1 transition(s)               I@20:10:05.350
+Step 7: Transition #0 is disabled                                 I@20:10:05.355
+Step 7: Transition #2 is disabled                                 I@20:10:05.361
+Step 7: Transition #5 is disabled                                 I@20:10:05.370
+State 7: Checking 1 state invariants                              I@20:10:05.376
+State 7: state invariant 0 holds.                                 I@20:10:05.382
+Step 7: randomly picked transition #4                             I@20:10:05.382
+Step 7: picking a transition out of 1 transition(s)               I@20:10:05.382
+Step 8: Transition #4 is disabled                                 I@20:10:05.390
+Step 8: Transition #2 is disabled                                 I@20:10:05.397
+State 8: Checking 1 state invariants                              I@20:10:05.403
+State 8: state invariant 0 holds.                                 I@20:10:05.409
+Step 8: randomly picked transition #1                             I@20:10:05.409
+Step 8: picking a transition out of 1 transition(s)               I@20:10:05.409
+Step 9: Transition #0 is disabled                                 I@20:10:05.414
+State 9: Checking 1 state invariants                              I@20:10:05.427
+State 9: state invariant 0 holds.                                 I@20:10:05.433
+Step 9: randomly picked transition #5                             I@20:10:05.434
+Step 9: picking a transition out of 1 transition(s)               I@20:10:05.434
+State 10: Checking 1 state invariants                             I@20:10:05.440
+State 10: state invariant 0 holds.                                I@20:10:05.446
+Step 10: randomly picked transition #3                            I@20:10:05.447
+Step 10: picking a transition out of 1 transition(s)              I@20:10:05.447
+The outcome is: NoError                                           I@20:10:05.453
+Checker reports no error up to computation length 10              I@20:10:05.453
+It took me 0 days  0 hours  0 min  4 sec                          I@20:10:05.454
+Total time: 4.94 sec                                              I@20:10:05.454
 EXITCODE: OK

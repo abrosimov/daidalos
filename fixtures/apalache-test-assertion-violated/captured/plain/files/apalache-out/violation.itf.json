@@ -2,7 +2,7 @@
   "#meta": {
     "format": "ITF",
     "format-description": "https://apalache-mc.org/docs/adr/015adr-trace.html",
-    "description": "Created by Apalache on Tue Nov 17 06:04:46 GMT 2026",
+    "description": "Created by Apalache on Mon Dec 07 20:10:12 GMT 2026",
     "varTypes": {
       "counter": "Int",
       "done": "(Str -> Int)",

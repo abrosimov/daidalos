@@ -1,11 +1,11 @@
 @!@!@STARTMSG 2262:0 @!@!@
-TLC2 Version 2026.11.15.002146 (rev: bc1b506)
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
 @!@!@ENDMSG 2262 @!@!@
 @!@!@STARTMSG 2401:3 @!@!@
 Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
 @!@!@ENDMSG 2401 @!@!@
 @!@!@STARTMSG 2187:0 @!@!@
-Running breadth-first search Model-Checking with fp 19 and seed -8164175522831092461 with 1 worker on 10 cores with 2736MB heap and 64MB offheap memory [pid: 13] (Linux 7.0.14-linuxkit amd64, Eclipse Adoptium 25.0.5 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 109 and seed 2740031712949909253 with 1 worker on 4 cores with 4022MB heap and 64MB offheap memory [pid: 14] (Linux 6.18.44-fc-v1300 amd64, Eclipse Adoptium 25.0.5 64bit, MSBDiskFPSet, DiskStateQueue).
 @!@!@ENDMSG 2187 @!@!@
 @!@!@STARTMSG 2220:0 @!@!@
 Starting SANY...
@@ -39,11 +39,11 @@ Could not parse module Broken from file Broken.tla
 SANY finished.
 @!@!@ENDMSG 2219 @!@!@
 @!@!@STARTMSG 2185:0 @!@!@
-Starting... (2026-11-17 06:08:56)
+Starting... (2026-12-07 20:13:46)
 @!@!@ENDMSG 2185 @!@!@
 @!@!@STARTMSG 3002:1 @!@!@
 Parsing or semantic analysis failed.
 @!@!@ENDMSG 3002 @!@!@
 @!@!@STARTMSG 2186:0 @!@!@
-Finished in 598ms at (2026-11-17 06:08:56)
+Finished in 189ms at (2026-12-07 20:13:46)
 @!@!@ENDMSG 2186 @!@!@

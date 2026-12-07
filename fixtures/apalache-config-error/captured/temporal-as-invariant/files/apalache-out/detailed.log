@@ -1,38 +1,38 @@
-2026-11-17T06:02:39,698 [main] INFO  a.f.a.t.Tool$ - # APALACHE version: 0.62.4 | build: 7954daf
-2026-11-17T06:02:39,712 [main] INFO  a.f.a.t.t.o.CheckCmd - Tuning: 
-2026-11-17T06:02:40,193 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
-2026-11-17T06:02:41,127 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [OK]
-2026-11-17T06:02:41,129 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat
-2026-11-17T06:02:41,131 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Running Snowcat .::.
-2026-11-17T06:02:42,103 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Your types are purrfect!
-2026-11-17T06:02:42,105 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > All expressions are typed
-2026-11-17T06:02:42,108 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat [OK]
-2026-11-17T06:02:42,110 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass
-2026-11-17T06:02:42,118 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the initialization predicate to Init
-2026-11-17T06:02:42,119 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the transition predicate to Next
-2026-11-17T06:02:42,120 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the constant initialization predicate to CInit
-2026-11-17T06:02:42,121 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set an invariant to Termination
-2026-11-17T06:02:42,142 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass [OK]
-2026-11-17T06:02:42,143 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass
-2026-11-17T06:02:42,143 [main] INFO  a.f.a.t.p.p.DesugarerPassImpl -   > Desugaring...
-2026-11-17T06:02:42,415 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass [OK]
-2026-11-17T06:02:42,416 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass
-2026-11-17T06:02:42,420 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, Next, Termination
-2026-11-17T06:02:42,586 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass [OK]
-2026-11-17T06:02:42,588 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass
-2026-11-17T06:02:42,588 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > Rewriting temporal operators...
-2026-11-17T06:02:42,588 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > No temporal property specified, nothing to encode
-2026-11-17T06:02:42,589 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass [OK]
-2026-11-17T06:02:42,590 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass
-2026-11-17T06:02:42,593 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, Next, Termination
-2026-11-17T06:02:42,611 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass [OK]
-2026-11-17T06:02:42,612 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass
-2026-11-17T06:02:42,615 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing CInitPrimed for CInit'
-2026-11-17T06:02:42,635 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing InitPrimed for Init'
-2026-11-17T06:02:42,638 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass [OK]
-2026-11-17T06:02:42,638 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #8: VCGen
-2026-11-17T06:02:42,639 [main] INFO  a.f.a.t.b.p.VCGenPassImpl -   > Producing verification conditions from the invariant Termination
-2026-11-17T06:02:42,647 [main] DEBUG a.f.a.i.p.PassChainExecutor - Adapted exception intercepted: 
+2026-12-07T20:08:52,098 [main] INFO  a.f.a.t.Tool$ - # APALACHE version: 0.63.0 | build: 67b8ec6
+2026-12-07T20:08:52,108 [main] INFO  a.f.a.t.t.o.CheckCmd - Tuning: 
+2026-12-07T20:08:52,342 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
+2026-12-07T20:08:52,746 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [OK]
+2026-12-07T20:08:52,746 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat
+2026-12-07T20:08:52,747 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Running Snowcat .::.
+2026-12-07T20:08:53,217 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Your types are purrfect!
+2026-12-07T20:08:53,217 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > All expressions are typed
+2026-12-07T20:08:53,217 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat [OK]
+2026-12-07T20:08:53,217 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass
+2026-12-07T20:08:53,221 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the initialization predicate to Init
+2026-12-07T20:08:53,221 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the transition predicate to Next
+2026-12-07T20:08:53,222 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the constant initialization predicate to CInit
+2026-12-07T20:08:53,222 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set an invariant to Termination
+2026-12-07T20:08:53,226 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass [OK]
+2026-12-07T20:08:53,226 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass
+2026-12-07T20:08:53,227 [main] INFO  a.f.a.t.p.p.DesugarerPassImpl -   > Desugaring...
+2026-12-07T20:08:53,430 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass [OK]
+2026-12-07T20:08:53,430 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass
+2026-12-07T20:08:53,433 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, Next, Termination
+2026-12-07T20:08:53,486 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass [OK]
+2026-12-07T20:08:53,486 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass
+2026-12-07T20:08:53,486 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > Rewriting temporal operators...
+2026-12-07T20:08:53,486 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > No temporal property specified, nothing to encode
+2026-12-07T20:08:53,486 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass [OK]
+2026-12-07T20:08:53,486 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass
+2026-12-07T20:08:53,487 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInit, CInitPrimed, Init, InitPrimed, Next, Termination
+2026-12-07T20:08:53,492 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass [OK]
+2026-12-07T20:08:53,493 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass
+2026-12-07T20:08:53,495 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing CInitPrimed for CInit'
+2026-12-07T20:08:53,501 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing InitPrimed for Init'
+2026-12-07T20:08:53,501 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass [OK]
+2026-12-07T20:08:53,501 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #8: VCGen
+2026-12-07T20:08:53,502 [main] INFO  a.f.a.t.b.p.VCGenPassImpl -   > Producing verification conditions from the invariant Termination
+2026-12-07T20:08:53,509 [main] DEBUG a.f.a.i.p.PassChainExecutor - Adapted exception intercepted: 
 at.forsyte.apalache.tla.pp.TlaInputError: Expected a state invariant or an action invariant in Termination, found a temporal property (did you mean to use --temporal?)
 	at at.forsyte.apalache.tla.bmcmt.VCGenerator.genInv(VCGenerator.scala:53)
 	at at.forsyte.apalache.tla.bmcmt.passes.VCGenPassImpl.$anonfun$execute$1(VCGenPassImpl.scala:38)
@@ -66,6 +66,6 @@ at.forsyte.apalache.tla.pp.TlaInputError: Expected a state invariant or an actio
 	at at.forsyte.apalache.tla.Tool$.run(Tool.scala:102)
 	at at.forsyte.apalache.tla.Tool$.main(Tool.scala:38)
 	at at.forsyte.apalache.tla.Tool.main(Tool.scala)
-2026-11-17T06:02:42,683 [main] ERROR a.f.a.t.Tool$ - Counter.tla:93:16-93:57: Input error (see the manual): Expected a state invariant or an action invariant in Termination, found a temporal property (did you mean to use --temporal?)
-2026-11-17T06:02:42,687 [main] INFO  a.f.a.t.Tool$ - It took me 0 days  0 hours  0 min  2 sec
-2026-11-17T06:02:42,687 [main] INFO  a.f.a.t.Tool$ - Total time: 2.981 sec
+2026-12-07T20:08:53,524 [main] ERROR a.f.a.t.Tool$ - Counter.tla:93:16-93:57: Input error (see the manual): Expected a state invariant or an action invariant in Termination, found a temporal property (did you mean to use --temporal?)
+2026-12-07T20:08:53,525 [main] INFO  a.f.a.t.Tool$ - It took me 0 days  0 hours  0 min  1 sec
+2026-12-07T20:08:53,525 [main] INFO  a.f.a.t.Tool$ - Total time: 1.422 sec

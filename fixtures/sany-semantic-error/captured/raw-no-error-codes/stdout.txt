@@ -2,7 +2,7 @@
 ****** SANY2 Version 2.2 created 08 July 2020
 
 Parsing file /work/Undefined.tla
-Parsing file /tmp/tlc-12123715531108362316/Naturals.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-10034367299590967255/Naturals.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
 Semantic processing of module Naturals
 Semantic processing of module Undefined
 Semantic errors:

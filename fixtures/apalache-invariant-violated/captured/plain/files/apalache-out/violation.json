@@ -677,7 +677,7 @@
                                 "kind": "ValEx",
                                 "value": {
                                   "kind": "TlaStr",
-                                  "value": "Acquire"
+                                  "value": "Loop"
                                 }
                               }
                             ]
@@ -700,7 +700,7 @@
                                 "kind": "ValEx",
                                 "value": {
                                   "kind": "TlaStr",
-                                  "value": "Loop"
+                                  "value": "Acquire"
                                 }
                               }
                             ]
@@ -979,7 +979,7 @@
                     "kind": "ValEx",
                     "value": {
                       "kind": "TlaBool",
-                      "value": false
+                      "value": true
                     }
                   }
                 ]
@@ -1022,7 +1022,7 @@
                                 "kind": "ValEx",
                                 "value": {
                                   "kind": "TlaStr",
-                                  "value": "Acquire"
+                                  "value": "Loop"
                                 }
                               }
                             ]
@@ -1045,7 +1045,7 @@
                                 "kind": "ValEx",
                                 "value": {
                                   "kind": "TlaStr",
-                                  "value": "Acquire"
+                                  "value": "Read"
                                 }
                               }
                             ]

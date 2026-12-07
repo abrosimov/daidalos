@@ -1,16 +1,16 @@
 # Usage statistics is OFF. We care about your privacy.
 # If you want to help our project, consider enabling statistics with config --enable-stats=true.
 
-Output directory: /work/.build/apalache-out/ApaMistyped.tla/2026-11-17T06-05-28_13386705299397830172
-# APALACHE version: 0.62.4 | build: 7954daf                       I@06:05:28.311
-Type checking ApaMistyped.tla                                     I@06:05:28.321
-PASS #0: SanyParser                                               I@06:05:28.739
-PASS #1: TypeCheckerSnowcat                                       I@06:05:29.320
- > Running Snowcat .::.                                           I@06:05:29.321
-[ApaMistyped.tla:13:13-13:22]: Arguments to = should have the same type. For arguments x, "zero" with types Int, Str, in expression x = "zero" E@06:05:29.531
-[ApaMistyped.tla:13:1-13:22]: Error when computing the type of Mistyped E@06:05:29.536
- > Snowcat asks you to fix the types. Meow.                       I@06:05:29.538
-Type checker [FAILED]                                             I@06:05:29.563
-It took me 0 days  0 hours  0 min  1 sec                          I@06:05:29.564
-Total time: 1.245 sec                                             I@06:05:29.564
+Output directory: /work/.build/apalache-out/ApaMistyped.tla/2026-12-07T20-10-47_999317434110917779
+# APALACHE version: 0.63.0 | build: 67b8ec6                       I@20:10:47.268
+Type checking ApaMistyped.tla                                     I@20:10:47.273
+PASS #0: SanyParser                                               I@20:10:47.457
+PASS #1: TypeCheckerSnowcat                                       I@20:10:47.669
+ > Running Snowcat .::.                                           I@20:10:47.669
+[ApaMistyped.tla:13:13-13:22]: Arguments to = should have the same type. For arguments x, "zero" with types Int, Str, in expression x = "zero" E@20:10:47.793
+[ApaMistyped.tla:13:1-13:22]: Error when computing the type of Mistyped E@20:10:47.796
+ > Snowcat asks you to fix the types. Meow.                       I@20:10:47.797
+Type checker [FAILED]                                             I@20:10:47.831
+It took me 0 days  0 hours  0 min  0 sec                          I@20:10:47.832
+Total time: 0.560 sec                                             I@20:10:47.832
 EXITCODE: ERROR (120)

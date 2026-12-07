@@ -2,15 +2,16 @@
   "fixture": "apalache-holds",
   "run": "plain",
   "image": {
-    "image": "daidalos:dev",
-    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
-    "platform": "linux/amd64"
+    "image": "daidalos:fx",
+    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
+    "platform": "linux/amd64",
+    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
   },
   "docker": [
     "run",
     "--rm",
     "--name",
-    "daidalos-fixture-apalache-holds-plain-d4aaa42c",
+    "daidalos-fixture-apalache-holds-plain-a647ffd1",
     "--platform",
     "linux/amd64",
     "--network",
@@ -19,7 +20,7 @@
     "<fixture copy>:/work",
     "-w",
     "/work",
-    "daidalos:dev",
+    "daidalos:fx",
     "apalache",
     "check",
     "--cinit=CInit",
@@ -27,27 +28,27 @@
     "--length=18",
     "ApaCounterMin.tla"
   ],
-  "started": "2026-11-17T06:02:58Z",
-  "wall_seconds": 32,
+  "started": "2026-12-07T20:09:02Z",
+  "wall_seconds": 33.9,
   "exit": 0,
   "timed_out": false,
   "changed_inputs": [],
   "removed_inputs": [],
   "copied": [
     {
-      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-03-01_9259398715178113679/detailed.log",
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-12-07T20-09-03_4309982215078867544/detailed.log",
       "copy": "apalache-out/detailed.log",
       "size": 67668,
-      "sha256": "f92c5f63db74904ef53caf642a676e677dccfcbf1fbae6cd1e4dbd52cf495f7f"
+      "sha256": "54bc2fc959e69299499f2840dd737b36f04c8468ea7f72a9d087ccdc5afa23b8"
     },
     {
-      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-03-01_9259398715178113679/log0.smt",
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-12-07T20-09-03_4309982215078867544/log0.smt",
       "copy": "apalache-out/log0.smt",
       "size": 76,
       "sha256": "c0a6e962b48d940e2c94211ebf831179df3ab27bac218e2147423717c09ea517"
     },
     {
-      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-03-01_9259398715178113679/run.txt",
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-12-07T20-09-03_4309982215078867544/run.txt",
       "copy": "apalache-out/run.txt",
       "size": 164,
       "sha256": "eba5df6cea20df60f8320b3b3cf78cc67d4942f2c3201eeafe082183d5480eb2"

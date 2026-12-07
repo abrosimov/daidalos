@@ -31,5 +31,5 @@ State1 ==
 InvariantViolation == ~(counter' = counter + 2)
 
 ================================================================================
-(* Created by Apalache on Tue Nov 17 06:04:46 GMT 2026 *)
+(* Created by Apalache on Mon Dec 07 20:10:12 GMT 2026 *)
 (* https://github.com/apalache-mc/apalache *)

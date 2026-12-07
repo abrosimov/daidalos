@@ -2,15 +2,16 @@
   "fixture": "tlc-continue-unread",
   "run": "tool",
   "image": {
-    "image": "daidalos:dev",
-    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
-    "platform": "linux/amd64"
+    "image": "daidalos:fx",
+    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
+    "platform": "linux/amd64",
+    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
   },
   "docker": [
     "run",
     "--rm",
     "--name",
-    "daidalos-fixture-tlc-continue-unread-tool-e210c312",
+    "daidalos-fixture-tlc-continue-unread-tool-d3d3828f",
     "--platform",
     "linux/amd64",
     "--network",
@@ -19,7 +20,7 @@
     "<fixture copy>:/work",
     "-w",
     "/work",
-    "daidalos:dev",
+    "daidalos:fx",
     "tlc",
     "-tool",
     "-continue",
@@ -27,8 +28,8 @@
     "MCCounter.cfg",
     "MCCounter.tla"
   ],
-  "started": "2026-11-17T06:06:08Z",
-  "wall_seconds": 2.9,
+  "started": "2026-12-07T20:13:26Z",
+  "wall_seconds": 1.2,
   "exit": 0,
   "timed_out": false,
   "changed_inputs": [],

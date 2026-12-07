@@ -1,13 +1,13 @@
-TLC2 Version 2026.11.15.002146 (rev: bc1b506)
+TLC2 Version 2026.12.06.053005 (rev: ee917f6)
 Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
 (Use the -nowarning option to disable this warning.)
-Running breadth-first search Model-Checking with fp 55 and seed -249401655232317366 with 1 worker on 10 cores with 2736MB heap and 64MB offheap memory [pid: 13] (Linux 7.0.14-linuxkit amd64, Eclipse Adoptium 25.0.5 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 117 and seed -8592109084774825662 with 1 worker on 4 cores with 4022MB heap and 64MB offheap memory [pid: 16] (Linux 6.18.44-fc-v1300 amd64, Eclipse Adoptium 25.0.5 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file /work/Endless.tla
-Parsing file /work/.build/tmp/tlc-645853294/tlc-1487372431275823397/Naturals.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /work/.build/tmp/tlc-372104743/tlc-13224894270419758702/Naturals.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
 Semantic processing of module Naturals
 Semantic processing of module Endless
 Linting of module Endless
-Starting... (2026-11-17 06:09:38)
+Starting... (2026-12-07 20:14:09)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-11-17 06:09:39.
-Progress(4354994) at 2026-11-17 06:09:42: 4,354,994 states generated (4,354,994 s/min), 4,354,994 distinct states found (4,354,994 ds/min), 1 states left on queue.
+Finished computing initial states: 1 distinct state generated at 2026-12-07 20:14:09.
+Progress(3784057) at 2026-12-07 20:14:12: 3,784,048 states generated (3,784,048 s/min), 3,784,003 distinct states found (3,784,003 ds/min), 1 states left on queue.
