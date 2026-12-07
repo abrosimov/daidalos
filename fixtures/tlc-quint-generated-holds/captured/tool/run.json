@@ -1,0 +1,43 @@
+{
+  "fixture": "tlc-quint-generated-holds",
+  "run": "tool",
+  "image": {
+    "image": "daidalos:q2",
+    "image_id": "sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-tlc-quint-generated-holds-tool-fca4a40f",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:q2",
+    "tlc",
+    "-tool",
+    "-workers",
+    "1",
+    "-fp",
+    "1",
+    "-seed",
+    "1",
+    "-config",
+    "counterLock.cfg",
+    "counterLock.tla"
+  ],
+  "started": "2026-12-07T19:03:34Z",
+  "wall_seconds": 1.2,
+  "exit": 0,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [],
+  "not_copied": []
+}

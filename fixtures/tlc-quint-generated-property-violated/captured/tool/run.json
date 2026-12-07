@@ -1,0 +1,74 @@
+{
+  "fixture": "tlc-quint-generated-property-violated",
+  "run": "tool",
+  "image": {
+    "image": "daidalos:q2",
+    "image_id": "sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-tlc-quint-generated-property-violated-tool-07a9a5ca",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:q2",
+    "tlc",
+    "-tool",
+    "-workers",
+    "1",
+    "-fp",
+    "1",
+    "-seed",
+    "1",
+    "-config",
+    "counterLock_unfair.cfg",
+    "counterLock.tla"
+  ],
+  "started": "2026-12-07T19:03:35Z",
+  "wall_seconds": 1.1,
+  "exit": 13,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [],
+  "not_copied": [
+    {
+      "path": ".build/states/tlc-1393849282/26-12-07-19-03-36.112/counterLock-0.st",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".build/states/tlc-1393849282/26-12-07-19-03-36.112/counterLock.st",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".build/states/tlc-1393849282/26-12-07-19-03-36.112/counterLock_0.fp",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".build/states/tlc-1393849282/26-12-07-19-03-36.112/counterLock_1.fp",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".build/states/tlc-1393849282/26-12-07-19-03-36.112/nodes_0",
+      "size": 4488,
+      "sha256": "053e3f8a152b89e947311dcc8e1e8987a3b16ae31d410f8a1f2eb9079a5df824"
+    },
+    {
+      "path": ".build/states/tlc-1393849282/26-12-07-19-03-36.112/ptrs_0",
+      "size": 2112,
+      "sha256": "9402cd0986a4ef31c2f2eb9c70f8291c4706aba72d81a7fd54e5aa1c01d3c6dc"
+    }
+  ]
+}

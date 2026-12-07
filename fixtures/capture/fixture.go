@@ -32,6 +32,7 @@ var modes = map[string][]string{
 	"TLC":      {"EXHAUSTIVE", "SIMULATE"},
 	"APALACHE": {"TYPECHECK", "CHECK", "SIMULATE", "TEST"},
 	"TLAPS":    {"PROVE"},
+	"QUINT":    {"TYPECHECK", "TEST", "SIMULATE", "CHECK", "TRANSLATION_CURRENT"},
 }
 
 // classes are the observed classes of the glossary (the expected-outcome
@@ -74,6 +75,12 @@ type Run struct {
 }
 
 func (r Run) PassThrough() bool { return r.Entrypoint == "" }
+
+// Silent is a run whose success the tool reports by printing nothing: Quint's
+// typecheck. It names no key line, and its capture must be empty.
+func (r Run) Silent(f Fixture) bool {
+	return f.Tool == "QUINT" && f.Mode == "TYPECHECK" && r.Exit == 0
+}
 
 func decodeStrict(data []byte, v any) error {
 	dec := json.NewDecoder(bytes.NewReader(data))
@@ -143,7 +150,7 @@ func (f Fixture) validate() error {
 		if r.TimeoutSeconds < 0 || r.Exit < 0 || r.Exit > 255 {
 			fail("run %s: timeout or exit out of range", r.Name)
 		}
-		if len(r.KeyLines) == 0 {
+		if len(r.KeyLines) == 0 && !r.Silent(f) {
 			fail("run %s names no key line", r.Name)
 		}
 	}

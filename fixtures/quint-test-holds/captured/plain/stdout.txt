@@ -1,0 +1,6 @@
+
+  counterLock
+    ok twoIncrementsTest passed 100 test(s)
+    ok p1AloneTest passed 100 test(s)
+
+  2 passing (47ms)

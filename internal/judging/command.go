@@ -33,7 +33,13 @@ const (
 	translationDir  = "translation"
 	itfFile         = "violation.itf.json"
 	apalacheRunGlob = "*/*/" + itfFile
+	// quintTraceFile is the ITF trace quint run and quint verify write.
+	quintTraceFile = "trace.itf.json"
 )
+
+// quintVerbosity keeps Quint to its verdict and the names of what it found
+// violated; above it, Quint prints an example run and Apalache's log.
+const quintVerbosity = "1"
 
 func Timeout(c *modelv0.Check) uint32 {
 	if c.Timeout != nil {
@@ -93,6 +99,12 @@ func invocation(c *modelv0.Check, s *Snapshot, checkDir string) (Invocation, err
 		inv.Verifier, inv.Args = execution.Apalache, args
 	case modelv0.Tool_TOOL_TLAPS:
 		inv.Verifier, inv.Args = execution.TLAPS, []string{c.GetModule()}
+	case modelv0.Tool_TOOL_QUINT:
+		args, err := quintArgs(c, checkDir)
+		if err != nil {
+			return Invocation{}, err
+		}
+		inv.Verifier, inv.Args = execution.Quint, args
 	default:
 		return Invocation{}, fmt.Errorf("check %s: the tool %s has no judged run", c.GetId(), c.GetTool())
 	}
@@ -180,4 +192,69 @@ func apalacheArgs(c *modelv0.Check, checkDir string) ([]string, error) {
 		return append(args, outDir, c.GetModule()), nil
 	}
 	return nil, fmt.Errorf("check %s: Apalache has no mode %s", c.GetId(), c.GetMode())
+}
+
+// quintArgs runs one Quint subcommand per mode (D-078). The simulator runs
+// on one thread with the Rust evaluator, so that a seed gives one trace;
+// compile writes the generated module to standard output, which the reader
+// compares with the committed one.
+func quintArgs(c *modelv0.Check, checkDir string) ([]string, error) {
+	q := c.GetQuint()
+	if q == nil {
+		q = &modelv0.QuintOptions{}
+	}
+	named := func(option, value string) []string {
+		if value == "" {
+			return nil
+		}
+		return []string{option + "=" + value}
+	}
+	number := func(option string, set bool, value uint64) []string {
+		if !set {
+			return nil
+		}
+		return []string{option + "=" + strconv.FormatUint(value, 10)}
+	}
+	verbosity := "--verbosity=" + quintVerbosity
+	trace := "--out-itf=" + filepath.Join(checkDir, quintTraceFile)
+	invariants := func() []string {
+		if len(q.GetInvariant()) == 0 {
+			return nil
+		}
+		return append([]string{"--invariants"}, q.GetInvariant()...)
+	}
+	switch c.GetMode() {
+	case modelv0.Mode_MODE_TYPECHECK:
+		return []string{"typecheck", c.GetModule()}, nil
+	case modelv0.Mode_MODE_TEST:
+		args := []string{"test", c.GetModule()}
+		args = append(args, named("--main", q.GetMain())...)
+		args = append(args, named("--match", q.GetMatch())...)
+		args = append(args, number("--max-samples", q.MaxSamples != nil, uint64(q.GetMaxSamples()))...)
+		args = append(args, number("--seed", q.Seed != nil, q.GetSeed())...)
+		return append(args, verbosity), nil
+	case modelv0.Mode_MODE_SIMULATE, modelv0.Mode_MODE_CHECK:
+		args := []string{"verify", c.GetModule()}
+		if c.GetMode() == modelv0.Mode_MODE_SIMULATE {
+			args = []string{"run", c.GetModule(), "--backend=rust", "--n-threads=1"}
+		}
+		args = append(args, named("--main", q.GetMain())...)
+		args = append(args, named("--init", q.GetInit())...)
+		args = append(args, named("--step", q.GetStep())...)
+		args = append(args, number("--max-steps", q.MaxSteps != nil, uint64(q.GetMaxSteps()))...)
+		args = append(args, number("--max-samples", q.MaxSamples != nil, uint64(q.GetMaxSamples()))...)
+		args = append(args, number("--seed", q.Seed != nil, q.GetSeed())...)
+		args = append(args, verbosity, trace)
+		// --invariants takes every argument after it, so it comes last.
+		return append(args, invariants()...), nil
+	case modelv0.Mode_MODE_TRANSLATION_CURRENT:
+		args := []string{"compile", c.GetModule(), "--target=tlaplus"}
+		args = append(args, named("--main", q.GetMain())...)
+		args = append(args, named("--init", q.GetInit())...)
+		args = append(args, named("--step", q.GetStep())...)
+		args = append(args, named("--invariant", strings.Join(q.GetInvariant(), ","))...)
+		args = append(args, named("--temporal", strings.Join(q.GetTemporal(), ","))...)
+		return append(args, verbosity), nil
+	}
+	return nil, fmt.Errorf("check %s: Quint has no mode %s", c.GetId(), c.GetMode())
 }

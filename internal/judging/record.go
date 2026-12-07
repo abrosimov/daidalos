@@ -32,6 +32,7 @@ var pinOf = map[modelv0.Tool]string{
 	modelv0.Tool_TOOL_TLC:      "tla2tools",
 	modelv0.Tool_TOOL_APALACHE: "apalache",
 	modelv0.Tool_TOOL_TLAPS:    "tlapm",
+	modelv0.Tool_TOOL_QUINT:    "quint",
 }
 
 func assemble(r Request, checks []*modelv0.Check, s *Snapshot, results []*evidencev0.CheckResult) (*evidencev0.RunRecord, error) {

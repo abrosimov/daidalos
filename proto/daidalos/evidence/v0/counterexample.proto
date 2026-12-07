@@ -132,10 +132,13 @@ message RunOptions {
   optional uint32 fingerprint = 2;
   // Whether deadlock was checked in effect: from the TLC configuration's
   // `CHECK_DEADLOCK`, or the Apalache check's `apalache.deadlock` with its
-  // default applied.
+  // default applied; a Quint CHECK always checks deadlock, a Quint SIMULATE
+  // never does.
   optional bool check_deadlock = 3;
   // TLC SIMULATE: the check's `simulate`.
   daidalos.model.v0.SimulateOptions simulate = 4;
   // Apalache: the check's `apalache`.
   daidalos.model.v0.ApalacheOptions apalache = 5;
+  // Quint: the check's `quint` (D-078).
+  daidalos.model.v0.QuintOptions quint = 6;
 }

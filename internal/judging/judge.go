@@ -134,6 +134,9 @@ func observedPhrase(c *modelv0.Check, o *evidencev0.ObservedOutcome) string {
 // listedFor is what an Apalache check lists for the class, since Apalache
 // numbers a violated property instead of naming it (REQ-00031).
 func listedFor(c *modelv0.Check, class evidencev0.OutcomeClass) []string {
+	if c.GetTool() == modelv0.Tool_TOOL_QUINT {
+		return c.GetQuint().GetInvariant()
+	}
 	a := c.GetApalache()
 	if class == evidencev0.OutcomeClass_OUTCOME_CLASS_PROPERTY_VIOLATED && len(a.GetTemporal()) > 0 {
 		return a.GetTemporal()

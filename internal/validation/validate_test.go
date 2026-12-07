@@ -142,7 +142,7 @@ func TestAnEnumNumberTheSchemaDoesNotDeclareIsRefused(t *testing.T) {
 		checkOf(t, m, "counter.proof").Tool = modelv0.Tool(9)
 	}, nil))
 
-	require.Equal(t, []place{inManifest("R1", "checks[#16].tool")}, placesOf(findings))
+	require.Equal(t, []place{inManifest("R1", "checks[#26].tool")}, placesOf(findings))
 	require.Equal(t, "9 is not a value of daidalos.model.v0.Tool", findings[0].Message)
 }
 
@@ -248,12 +248,19 @@ func TestAnExpectedViolationNamesAPropertyItsRunChecks(t *testing.T) {
 			violation(m, "counter.termination.unfair").Violates = "MutualExclusion"
 		}, want: []place{inManifest("R7", "check[counter.termination.unfair].expect.violation.violates")}},
 		{name: "an Apalache invariant not in inv", change: func(m *modelv0.Manifest) {
-			c := checkOf(t, m, "counter.apalache.termination.unfair")
-			c.Expect.GetViolation().Class = modelv0.ViolationClass_VIOLATION_CLASS_INVARIANT_VIOLATED
-		}, want: []place{inManifest("R7", "check[counter.apalache.termination.unfair].expect.violation.violates")}},
-		{name: "an Apalache temporal property in neither list", change: func(m *modelv0.Manifest) {
-			violation(m, "counter.apalache.termination.unfair").Violates = "Progress"
-		}, want: []place{inManifest("R7", "check[counter.apalache.termination.unfair].expect.violation.violates")}},
+			violation(m, "counter.apalache.mutex.no-lock").Violates = "TypeOK"
+		}, want: []place{inManifest("R7", "check[counter.apalache.mutex.no-lock].expect.violation.violates")}},
+		{name: "a Quint invariant not in invariant", change: func(m *modelv0.Manifest) {
+			violation(m, "counter.quint.mutex.no-lock").Violates = "TypeOK"
+		}, want: []place{inManifest("R7", "check[counter.quint.mutex.no-lock].expect.violation.violates")},
+			message: "names TypeOK, which quint.invariant does not list, so the run cannot violate it; it lists MutualExclusion"},
+		{name: "a Quint test the module does not define", change: func(m *modelv0.Manifest) {
+			violation(m, "counter.quint.both-read").Violates = "noSuchTest"
+			checkOf(t, m, "counter.quint.both-read").Quint.Match = ""
+		}, want: []place{inManifest("R7", "check[counter.quint.both-read].expect.violation.violates")}},
+		{name: "a Quint test its match does not select", change: func(m *modelv0.Manifest) {
+			violation(m, "counter.quint.both-read").Violates = "p1AloneTest"
+		}, want: []place{inManifest("R7", "check[counter.quint.both-read].quint.match")}},
 		{name: "an Apalache test naming another operator than its assertion", change: func(m *modelv0.Manifest) {
 			violation(m, "counter.apalache.increment.twice").Violates = "CounterRaisedByOne"
 		}, want: []place{inManifest("R7", "check[counter.apalache.increment.twice].expect.violation.violates")}},
@@ -282,10 +289,6 @@ func TestAnExpectedViolationIsOneTheToolsReportCanIdentify(t *testing.T) {
 			c.Constructs = nil
 		}, want: []place{inManifest("R7", "check[counter.apalache.mutex].apalache.inv")},
 			message: "the check expects MutualExclusion violated and lists the invariants MutualExclusion and TypeOK; Apalache's report does not say which of them failed, so a check expecting a named violation lists only MutualExclusion"},
-		{name: "an Apalache temporal property among two", change: func(m *modelv0.Manifest) {
-			a := checkOf(t, m, "counter.apalache.termination.unfair").Apalache
-			a.Temporal = append(a.Temporal, "Progress")
-		}, want: []place{inManifest("R7", "check[counter.apalache.termination.unfair].apalache.temporal")}},
 		{name: "a TLC invariant among two, which TLC names", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.mutex.no-lock").Config = "Counter_two.cfg"
 		}, files: map[string]string{"Counter_two.cfg": "SPECIFICATION Spec\nINVARIANTS TypeOK MutualExclusion\n"},
@@ -302,19 +305,19 @@ func TestEveryDeclaredConstructIsEstablishedByAHoldingCheck(t *testing.T) {
 	}
 	runRuleCases(t, []ruleCase{
 		{name: "named only by a contrast", change: func(m *modelv0.Manifest) {
-			unname(m, "counter.mutex", "counter.apalache.mutex", "counter.proof")
+			unname(m, "counter.mutex", "counter.apalache.mutex", "counter.quint.simulate", "counter.quint.mutex", "counter.proof")
 			checkOf(t, m, "counter.mutex.no-lock").Constructs = []string{"mutual-exclusion"}
 		}, want: []place{inManifest("INV-00023", "constructs[mutual-exclusion]")}},
 		{name: "named by no check", change: func(m *modelv0.Manifest) {
-			unname(m, "counter.mutex", "counter.apalache.mutex", "counter.proof")
+			unname(m, "counter.mutex", "counter.apalache.mutex", "counter.quint.simulate", "counter.quint.mutex", "counter.proof")
 		}, want: []place{inManifest("INV-00023", "constructs[mutual-exclusion]")},
 			message: "no check expecting a holding outcome establishes mutual-exclusion; no check names it"},
 		{name: "declared twice and named by no check", change: func(m *modelv0.Manifest) {
-			unname(m, "counter.mutex", "counter.apalache.mutex", "counter.proof")
+			unname(m, "counter.mutex", "counter.apalache.mutex", "counter.quint.simulate", "counter.quint.mutex", "counter.proof")
 			m.Constructs = append(m.Constructs, &modelv0.Construct{Name: "mutual-exclusion", Claim: "again"})
 		}, want: []place{inManifest("R1", "constructs[mutual-exclusion].name"), inManifest("INV-00023", "constructs[mutual-exclusion]")}},
 		{name: "named by one holding check", change: func(m *modelv0.Manifest) {
-			unname(m, "counter.apalache.mutex", "counter.proof")
+			unname(m, "counter.apalache.mutex", "counter.quint.simulate", "counter.quint.mutex", "counter.proof")
 		}},
 		{name: "a check naming an undeclared construct", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.mutex").Constructs = append(checkOf(t, m, "counter.mutex").Constructs, "mutex")
@@ -354,11 +357,11 @@ func TestDeadlockCheckingIsOffOnlyWithAStatedReason(t *testing.T) {
 		}, files: map[string]string{"Counter_on.cfg": "SPECIFICATION Spec\nINVARIANT NotAllDone\nCHECK_DEADLOCK TRUE\n"},
 			remove: []string{"Counter_done.cfg"}, want: []place{inManifest("R10", "check[counter.done.reachable].deadlock_reason")}},
 		{name: "Apalache off with no reason", change: func(m *modelv0.Manifest) {
-			checkOf(t, m, "counter.apalache.termination.unfair").DeadlockReason = ""
-		}, want: []place{inManifest("R10", "check[counter.apalache.termination.unfair].deadlock_reason")}},
+			checkOf(t, m, "counter.apalache.mutex.no-lock").DeadlockReason = ""
+		}, want: []place{inManifest("R10", "check[counter.apalache.mutex.no-lock].deadlock_reason")}},
 		{name: "a reason for Apalache with deadlock checked", change: func(m *modelv0.Manifest) {
-			checkOf(t, m, "counter.apalache.termination.unfair").Apalache.Deadlock = nil
-		}, want: []place{inManifest("R10", "check[counter.apalache.termination.unfair].deadlock_reason")}},
+			checkOf(t, m, "counter.apalache.mutex.no-lock").Apalache.Deadlock = nil
+		}, want: []place{inManifest("R10", "check[counter.apalache.mutex.no-lock].deadlock_reason")}},
 		{name: "a deadlock expected with checking off", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.stuck").Config = "Counter_done.cfg"
 		}, remove: []string{"Counter_stuck.cfg"}, want: []place{inManifest("R10", "check[counter.stuck].expect.violation.class")}},
@@ -382,8 +385,8 @@ func TestACheckIsWellFormedForItsToolAndMode(t *testing.T) {
 			checkOf(t, m, "counter.parse").Expect = &modelv0.ExpectedOutcome{Outcome: &modelv0.ExpectedOutcome_Holding{Holding: modelv0.HoldingClass_HOLDING_CLASS_HOLDS}}
 		}, want: []place{inManifest("INV-00026", "check[counter.parse].expect.holding")}},
 		{name: "an Apalache assumption violation", change: func(m *modelv0.Manifest) {
-			checkOf(t, m, "counter.apalache.termination.unfair").Expect.GetViolation().Class = modelv0.ViolationClass_VIOLATION_CLASS_ASSUMPTION_VIOLATED
-		}, want: []place{inManifest("INV-00026", "check[counter.apalache.termination.unfair].expect.violation.class")}},
+			checkOf(t, m, "counter.apalache.mutex.no-lock").Expect.GetViolation().Class = modelv0.ViolationClass_VIOLATION_CLASS_ASSUMPTION_VIOLATED
+		}, want: []place{inManifest("INV-00026", "check[counter.apalache.mutex.no-lock].expect.violation.class")}},
 		{name: "a configuration on Apalache", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.typecheck").Config = "Counter.cfg"
 		}, want: []place{inManifest("INV-00026", "check[counter.typecheck].config")}},

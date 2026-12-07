@@ -16,8 +16,8 @@ import (
 )
 
 const (
-	fixtureCount = 49
-	runCount     = 94
+	fixtureCount = 62
+	runCount     = 107
 	timedOut     = "TIMED_OUT"
 )
 
@@ -114,6 +114,13 @@ func observe(t *testing.T, f fixture, runDir string, args []string, run outcome.
 		o, err = outcome.ReadApalache(stdout, run)
 	case "TLAPS":
 		o, err = outcome.ReadTLAPM(stdout, stderr, run)
+	case "QUINT":
+		// A compile is compared with the generated module committed beside the model.
+		var committed []byte
+		if paths, _ := filepath.Glob(filepath.Join(f.dir, "*.tla")); len(paths) == 1 {
+			committed = readCaptured(t, f.dir, filepath.Base(paths[0]))
+		}
+		o, err = outcome.ReadQuint(stdout, stderr, committed, run)
 	default:
 		t.Fatalf("fixture %s names no tool a reader reads", f.id)
 	}

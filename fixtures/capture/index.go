@@ -181,6 +181,9 @@ func buildIndex(root string) (*index, error) {
 					ix.problem("%s/%s: key line missing: %q", f.ID, r.Name, line)
 				}
 			}
+			if len(r.KeyLines) == 0 && strings.TrimSpace(c.output) != "" {
+				ix.problem("%s/%s: names no key line, so it must print nothing, and it printed %q", f.ID, r.Name, c.output)
+			}
 		}
 	}
 	for _, cmp := range comparisons {
@@ -279,8 +282,12 @@ func (ix *index) render() string {
 				wall = fmt.Sprintf("%.1f", c.record.WallSeconds)
 				files = fileList(c.record.Copied)
 			}
+			keyLine := "(prints nothing)"
+			if len(r.KeyLines) > 0 {
+				keyLine = code(r.KeyLines[0])
+			}
 			w("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n",
-				name, suite, tool, mode, cell(cls), r.Name, code(args), exit, wall, code(r.KeyLines[0]), files)
+				name, suite, tool, mode, cell(cls), r.Name, code(args), exit, wall, keyLine, files)
 		}
 	}
 	w("\n")

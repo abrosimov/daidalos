@@ -1,0 +1,50 @@
+{
+  "fixture": "quint-deadlock",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:q2",
+    "image_id": "sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-quint-deadlock-plain-0533261d",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:q2",
+    "quint",
+    "verify",
+    "counter.qnt",
+    "--main=counterLock",
+    "--init=init",
+    "--step=stepWithoutTermination",
+    "--max-steps=20",
+    "--verbosity=1",
+    "--out-itf=trace.itf.json",
+    "--invariants",
+    "TypeOK"
+  ],
+  "started": "2026-12-07T19:01:03Z",
+  "wall_seconds": 34.1,
+  "exit": 1,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": "trace.itf.json",
+      "copy": "trace.itf.json",
+      "size": 7079,
+      "sha256": "841f921eb55b91137ec0317b7e6b67940e4c8edfb2a484d07104e4718e190507"
+    }
+  ],
+  "not_copied": []
+}

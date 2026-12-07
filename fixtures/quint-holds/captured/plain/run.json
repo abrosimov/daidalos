@@ -1,0 +1,42 @@
+{
+  "fixture": "quint-holds",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:q2",
+    "image_id": "sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-quint-holds-plain-a7b4b9cc",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:q2",
+    "quint",
+    "verify",
+    "counter.qnt",
+    "--main=counterLock",
+    "--max-steps=18",
+    "--verbosity=1",
+    "--out-itf=trace.itf.json",
+    "--invariants",
+    "MutualExclusion",
+    "TypeOK"
+  ],
+  "started": "2026-12-07T19:01:38Z",
+  "wall_seconds": 34.3,
+  "exit": 0,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [],
+  "not_copied": []
+}

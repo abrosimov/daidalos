@@ -1,0 +1,17 @@
+{
+  "suite": "vocabulary",
+  "tool": "QUINT",
+  "mode": "TEST",
+  "class": "ASSERTION_VIOLATED",
+  "violates": ["bothReadTest"],
+  "outcome": "a test fails",
+  "purpose": "The template's check counter.quint.both-read: without the lock, the test that expects mutual exclusion after p1 and p2 both reach Read fails; Quint names it and exits 1.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["quint", "test", "counter.qnt", "--main=counterNoLock", "--match=bothReadTest", "--max-samples=1", "--seed=20261207", "--verbosity=1"],
+      "exit": 1,
+      "key_lines": ["bothReadTest failed after", "error: Tests failed"]
+    }
+  ]
+}

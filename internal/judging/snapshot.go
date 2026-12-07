@@ -51,11 +51,12 @@ func takeSnapshot(m Model, target string) (*Snapshot, error) {
 	defer func() { _ = into.Close() }()
 
 	s := &Snapshot{Dir: filepath.Join(target, filepath.FromSlash(m.Dir)), files: map[string][]byte{}}
-	listed, err := unitModules(mount, m.Dir)
+	listed, quint, err := unitModules(mount, m.Dir)
 	if err != nil {
 		return nil, err
 	}
 	modules, others := sourcesOf(m.Manifest, listed)
+	others = append(others, quint...)
 	for _, rel := range slices.Concat(modules, others) {
 		if _, done := s.files[rel]; done {
 			continue
@@ -84,13 +85,12 @@ func takeSnapshot(m Model, target string) (*Snapshot, error) {
 
 // unitModules is the unit's modules, every .tla file of its directory
 // outside the reserved and generated directories, by their path relative to
-// the manifest (D-072).
-func unitModules(mount *os.Root, dir string) ([]string, error) {
+// the manifest (D-072), and its Quint sources, every .qnt file (D-078).
+func unitModules(mount *os.Root, dir string) (modules, quint []string, err error) {
 	unit, err := fs.Sub(mount.FS(), dir)
 	if err != nil {
-		return nil, fmt.Errorf("opening the unit's directory %s: %w", dir, err)
+		return nil, nil, fmt.Errorf("opening the unit's directory %s: %w", dir, err)
 	}
-	var modules []string
 	err = fs.WalkDir(unit, ".", func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return fmt.Errorf("listing the unit's directory at %s: %w", p, err)
@@ -101,12 +101,18 @@ func unitModules(mount *os.Root, dir string) ([]string, error) {
 			}
 			return nil
 		}
-		if d.Type().IsRegular() && path.Ext(p) == ".tla" && !strings.Contains(d.Name(), "_TTrace_") {
+		if !d.Type().IsRegular() || strings.Contains(d.Name(), "_TTrace_") {
+			return nil
+		}
+		switch path.Ext(p) {
+		case ".tla":
 			modules = append(modules, p)
+		case ".qnt":
+			quint = append(quint, p)
 		}
 		return nil
 	})
-	return modules, err
+	return modules, quint, err
 }
 
 // skippedByModules is a directory no module is read from: what the tools

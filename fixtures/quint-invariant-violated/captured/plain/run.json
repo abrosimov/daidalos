@@ -1,0 +1,48 @@
+{
+  "fixture": "quint-invariant-violated",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:q2",
+    "image_id": "sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-quint-invariant-violated-plain-d45373aa",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:q2",
+    "quint",
+    "verify",
+    "counter.qnt",
+    "--main=counterNoLock",
+    "--max-steps=10",
+    "--verbosity=1",
+    "--out-itf=trace.itf.json",
+    "--invariants",
+    "MutualExclusion"
+  ],
+  "started": "2026-12-07T19:02:12Z",
+  "wall_seconds": 6.1,
+  "exit": 1,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": "trace.itf.json",
+      "copy": "trace.itf.json",
+      "size": 2332,
+      "sha256": "d47888a75a8d8bcb10874a2cbec52980f31db0a52fbb57845fcdd74dd29e3e0b"
+    }
+  ],
+  "not_copied": []
+}

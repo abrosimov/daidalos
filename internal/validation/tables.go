@@ -22,6 +22,7 @@ const (
 	optionSimulate       option = "simulate"
 	optionDumpDot        option = "dump_dot"
 	optionApalache       option = "apalache"
+	optionQuint          option = "quint"
 	optionDeadlockReason option = "deadlock_reason"
 	optionProject        option = "project"
 	optionWorkers        option = "workers"
@@ -29,7 +30,7 @@ const (
 	optionTimeout        option = "timeout"
 )
 
-var everyOption = []option{optionConfig, optionSimulate, optionDumpDot, optionApalache,
+var everyOption = []option{optionConfig, optionSimulate, optionDumpDot, optionApalache, optionQuint,
 	optionDeadlockReason, optionProject, optionWorkers, optionHeap, optionTimeout}
 
 type modeRules struct {
@@ -102,6 +103,104 @@ var modes = map[toolMode]modeRules{
 		holding: []modelv0.HoldingClass{modelv0.HoldingClass_HOLDING_CLASS_PROVED},
 		allowed: []option{optionTimeout},
 	},
+	// Quint (D-078). Its simulator does not look for a deadlock, and its
+	// verify has no switch to stop looking for one.
+	{modelv0.Tool_TOOL_QUINT, modelv0.Mode_MODE_TYPECHECK}: {
+		holding: []modelv0.HoldingClass{modelv0.HoldingClass_HOLDING_CLASS_TYPECHECKS},
+		allowed: []option{optionTimeout},
+	},
+	{modelv0.Tool_TOOL_QUINT, modelv0.Mode_MODE_TEST}: {
+		holding:   holds,
+		violation: []modelv0.ViolationClass{modelv0.ViolationClass_VIOLATION_CLASS_ASSERTION_VIOLATED},
+		allowed:   []option{optionQuint, optionTimeout},
+		required:  []option{optionQuint},
+	},
+	{modelv0.Tool_TOOL_QUINT, modelv0.Mode_MODE_SIMULATE}: {
+		holding:   holds,
+		violation: []modelv0.ViolationClass{modelv0.ViolationClass_VIOLATION_CLASS_INVARIANT_VIOLATED},
+		allowed:   []option{optionQuint, optionTimeout},
+		required:  []option{optionQuint},
+	},
+	{modelv0.Tool_TOOL_QUINT, modelv0.Mode_MODE_CHECK}: {
+		holding: holds,
+		violation: []modelv0.ViolationClass{
+			modelv0.ViolationClass_VIOLATION_CLASS_INVARIANT_VIOLATED,
+			modelv0.ViolationClass_VIOLATION_CLASS_DEADLOCK,
+		},
+		allowed:  []option{optionQuint, optionHeap, optionTimeout},
+		required: []option{optionQuint},
+	},
+	{modelv0.Tool_TOOL_QUINT, modelv0.Mode_MODE_TRANSLATION_CURRENT}: {
+		holding:  []modelv0.HoldingClass{modelv0.HoldingClass_HOLDING_CLASS_CURRENT},
+		allowed:  []option{optionQuint, optionHeap, optionTimeout},
+		required: []option{optionQuint},
+	},
+}
+
+type quintField string
+
+const (
+	quintMain       quintField = "main"
+	quintInit       quintField = "init"
+	quintStep       quintField = "step"
+	quintInvariant  quintField = "invariant"
+	quintTemporal   quintField = "temporal"
+	quintMaxSteps   quintField = "max_steps"
+	quintMaxSamples quintField = "max_samples"
+	quintSeed       quintField = "seed"
+	quintMatch      quintField = "match"
+	quintGenerated  quintField = "generated"
+)
+
+var everyQuintField = []quintField{quintMain, quintInit, quintStep, quintInvariant, quintTemporal,
+	quintMaxSteps, quintMaxSamples, quintSeed, quintMatch, quintGenerated}
+
+var quintFields = map[modelv0.Mode]struct {
+	allowed  []quintField
+	required []quintField
+}{
+	modelv0.Mode_MODE_TEST: {
+		allowed:  []quintField{quintMain, quintMatch, quintMaxSamples, quintSeed},
+		required: []quintField{quintMaxSamples, quintSeed},
+	},
+	modelv0.Mode_MODE_SIMULATE: {
+		allowed:  []quintField{quintMain, quintInit, quintStep, quintInvariant, quintMaxSteps, quintMaxSamples, quintSeed},
+		required: []quintField{quintInvariant, quintMaxSamples, quintSeed},
+	},
+	modelv0.Mode_MODE_CHECK: {
+		allowed:  []quintField{quintMain, quintInit, quintStep, quintInvariant, quintMaxSteps},
+		required: []quintField{quintInvariant},
+	},
+	modelv0.Mode_MODE_TRANSLATION_CURRENT: {
+		allowed:  []quintField{quintMain, quintInit, quintStep, quintInvariant, quintTemporal, quintGenerated},
+		required: []quintField{quintGenerated},
+	},
+}
+
+func quintPresent(q *modelv0.QuintOptions, f quintField) bool {
+	switch f {
+	case quintMain:
+		return q.GetMain() != ""
+	case quintInit:
+		return q.GetInit() != ""
+	case quintStep:
+		return q.GetStep() != ""
+	case quintInvariant:
+		return len(q.GetInvariant()) > 0
+	case quintTemporal:
+		return len(q.GetTemporal()) > 0
+	case quintMaxSteps:
+		return q.MaxSteps != nil
+	case quintMaxSamples:
+		return q.MaxSamples != nil
+	case quintSeed:
+		return q.Seed != nil
+	case quintMatch:
+		return q.GetMatch() != ""
+	case quintGenerated:
+		return q.GetGenerated() != ""
+	}
+	return false
 }
 
 type apalacheField string
@@ -123,8 +222,10 @@ const (
 var everyApalacheField = []apalacheField{apalacheInit, apalacheNext, apalacheCinit, apalacheInv,
 	apalacheTemporal, apalacheLength, apalacheMaxRun, apalacheDeadlock, apalacheBefore, apalacheAction, apalacheAssertion}
 
+// apalacheCheckFields leave out temporal: Apalache checks no temporal
+// property (D-078).
 var apalacheCheckFields = []apalacheField{apalacheInit, apalacheNext, apalacheCinit, apalacheInv,
-	apalacheTemporal, apalacheLength, apalacheDeadlock}
+	apalacheLength, apalacheDeadlock}
 
 var apalacheFields = map[modelv0.Mode]struct {
 	allowed  []apalacheField
@@ -176,6 +277,8 @@ func optionPresent(c *modelv0.Check, o option) bool {
 		return c.GetDumpDot()
 	case optionApalache:
 		return c.GetApalache() != nil
+	case optionQuint:
+		return c.GetQuint() != nil
 	case optionDeadlockReason:
 		return c.GetDeadlockReason() != ""
 	case optionProject:

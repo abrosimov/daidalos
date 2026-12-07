@@ -1,0 +1,16 @@
+{
+  "suite": "outside",
+  "tool": "QUINT",
+  "mode": "TRANSLATION_CURRENT",
+  "class": "ERROR",
+  "outcome": "stale generated module",
+  "purpose": "The template's counterLock.tla with Increments edited to 3 by hand: quint compile exits 0 and writes the module it generates, which differs from the committed one.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["quint", "compile", "counter.qnt", "--target=tlaplus", "--main=counterLock", "--invariant=MutualExclusion", "--temporal=FairTermination,Termination", "--verbosity=1"],
+      "exit": 0,
+      "key_lines": ["---- MODULE counterLock ----"]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "suite": "vocabulary",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "HOLDS",
+  "outcome": "no violation",
+  "purpose": "The template's check counter.quint.termination: TLC on counterLock.tla, the module quint compile generates from counter.qnt, which extends Apalache and Variants; with weak fairness of the step, FairTermination holds.",
+  "runs": [
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-workers", "1", "-fp", "1", "-seed", "1", "-config", "counterLock.cfg", "counterLock.tla"],
+      "exit": 0,
+      "key_lines": ["Model checking completed. No error has been found."]
+    }
+  ]
+}

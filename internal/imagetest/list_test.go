@@ -97,6 +97,9 @@ func TestAListingNamesTheModelStatus(t *testing.T) {
 	require.Equal(t, []string{
 		"counter.parse", "counter.translation", "counter.mutex", "counter.mutex.no-lock", "counter.done.reachable", "counter.mutex.simulate",
 		"counter.apalache.typecheck", "counter.apalache.mutex", "counter.apalache.mutex.no-lock", "counter.apalache.write", "counter.proof",
+		"counter.quint.typecheck", "counter.quint.tests", "counter.quint.both-read", "counter.quint.simulate", "counter.quint.mutex",
+		"counter.quint.mutex.no-lock", "counter.quint.done.reachable", "counter.quint.translation", "counter.quint.termination",
+		"counter.quint.termination.unfair",
 	}, ids)
 }
 

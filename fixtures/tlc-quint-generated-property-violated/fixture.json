@@ -1,0 +1,17 @@
+{
+  "suite": "vocabulary",
+  "tool": "TLC",
+  "mode": "EXHAUSTIVE",
+  "class": "PROPERTY_VIOLATED",
+  "violates": ["counterLock_counter_Termination"],
+  "outcome": "a temporal property is violated",
+  "purpose": "The template's check counter.quint.termination.unfair: TLC on the module generated from counter.qnt, without fairness, finds a behaviour that stutters before any process finishes.",
+  "runs": [
+    {
+      "name": "tool",
+      "args": ["tlc", "-tool", "-workers", "1", "-fp", "1", "-seed", "1", "-config", "counterLock_unfair.cfg", "counterLock.tla"],
+      "exit": 13,
+      "key_lines": ["Temporal property counterLock_counter_Termination was violated."]
+    }
+  ]
+}

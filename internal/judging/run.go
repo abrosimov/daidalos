@@ -3,6 +3,7 @@ package judging
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -266,6 +267,16 @@ func read(c *modelv0.Check, inv Invocation, ended execution.Ended, dir string, s
 		}
 	case modelv0.Tool_TOOL_TLAPS:
 		observed, err = outcome.ReadTLAPM(stdout, stderr, run)
+	case modelv0.Tool_TOOL_QUINT:
+		var generated []byte
+		if g := c.GetQuint().GetGenerated(); g != "" && c.GetMode() == modelv0.Mode_MODE_TRANSLATION_CURRENT {
+			if generated, err = s.file(g); err != nil {
+				break
+			}
+		}
+		if observed, err = outcome.ReadQuint(stdout, stderr, generated, run); err == nil && isViolation(observed.GetOutcomeClass()) {
+			trace, err = quintTrace(filepath.Join(dir, quintTraceFile))
+		}
 	default:
 		err = fmt.Errorf("the tool %s has no reader", c.GetTool())
 	}
@@ -322,6 +333,23 @@ func apalacheTrace(outDir string) (*tracev0.Trace, error) {
 	trace, err := traceconv.FromITF(data)
 	if err != nil {
 		return nil, fmt.Errorf("converting Apalache's trace: %w", err)
+	}
+	return trace, nil
+}
+
+// quintTrace converts the ITF trace quint run or quint verify wrote; a failed
+// test writes none, and its counterexample has an empty trace.
+func quintTrace(file string) (*tracev0.Trace, error) {
+	data, err := os.ReadFile(file)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("reading Quint's trace: %w", err)
+	}
+	trace, err := traceconv.FromITF(data)
+	if err != nil {
+		return nil, fmt.Errorf("converting Quint's trace: %w", err)
 	}
 	return trace, nil
 }

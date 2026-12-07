@@ -1,0 +1,40 @@
+{
+  "fixture": "quint-test-assertion-violated",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:q2",
+    "image_id": "sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f",
+    "platform": "linux/amd64"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-quint-test-assertion-violated-plain-6b057254",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:q2",
+    "quint",
+    "test",
+    "counter.qnt",
+    "--main=counterNoLock",
+    "--match=bothReadTest",
+    "--max-samples=1",
+    "--seed=20261207",
+    "--verbosity=1"
+  ],
+  "started": "2026-12-07T19:02:21Z",
+  "wall_seconds": 1.4,
+  "exit": 1,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [],
+  "not_copied": []
+}

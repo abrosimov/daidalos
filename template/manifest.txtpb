@@ -181,3 +181,180 @@ checks {
   claim: "With the lock, mutual exclusion holds in every reachable state of every instance."
   constructs: "mutual-exclusion"
 }
+
+# The Quint checks name counter.qnt, the algorithm written by hand in Quint
+# (D-078). Quint's own checks are safety only: the simulator and quint verify
+# on Apalache. Liveness is checked by TLC on counterLock.tla, the module quint
+# compile generates, which counter.quint.translation keeps current.
+checks {
+  id: "counter.quint.typecheck"
+  tool: TOOL_QUINT
+  mode: MODE_TYPECHECK
+  module: "counter.qnt"
+  expect {
+    holding: HOLDING_CLASS_TYPECHECKS
+  }
+  claim: "The Quint model parses and is well typed."
+}
+
+checks {
+  id: "counter.quint.tests"
+  tool: TOOL_QUINT
+  mode: MODE_TEST
+  module: "counter.qnt"
+  expect {
+    holding: HOLDING_CLASS_HOLDS
+  }
+  claim: "With the lock, a hundred random runs of five steps keep mutual exclusion, and p1 running alone finishes its two increments and frees the lock."
+  quint {
+    main: "counterLock"
+    max_samples: 100
+    seed: 20261207
+  }
+}
+
+checks {
+  id: "counter.quint.both-read"
+  tool: TOOL_QUINT
+  mode: MODE_TEST
+  module: "counter.qnt"
+  expect {
+    violation {
+      class: VIOLATION_CLASS_ASSERTION_VIOLATED
+      violates: "bothReadTest"
+      kind: KIND_CONTRAST
+    }
+  }
+  claim: "Without the lock, p1 and then p2 both reach Read, so the test that expects mutual exclusion fails."
+  quint {
+    main: "counterNoLock"
+    match: "bothReadTest"
+    max_samples: 1
+    seed: 20261207
+  }
+}
+
+checks {
+  id: "counter.quint.simulate"
+  tool: TOOL_QUINT
+  mode: MODE_SIMULATE
+  module: "counter.qnt"
+  expect {
+    holding: HOLDING_CLASS_HOLDS
+  }
+  claim: "With the lock, a thousand random runs of up to thirty steps show no violation of mutual exclusion; a simulation, not an exhaustive result, and the simulator does not look for a deadlock."
+  constructs: "mutual-exclusion"
+  quint {
+    main: "counterLock"
+    invariant: "MutualExclusion"
+    max_steps: 30
+    max_samples: 1000
+    seed: 20261207
+  }
+}
+
+checks {
+  id: "counter.quint.mutex"
+  tool: TOOL_QUINT
+  mode: MODE_CHECK
+  module: "counter.qnt"
+  expect {
+    holding: HOLDING_CLASS_HOLDS
+  }
+  claim: "With the lock, quint verify finds no violation of mutual exclusion or the type invariant, and no deadlock, in any behaviour of up to eighteen steps, which reaches every reachable state."
+  constructs: "mutual-exclusion"
+  quint {
+    main: "counterLock"
+    invariant: "MutualExclusion"
+    invariant: "TypeOK"
+    max_steps: 18
+  }
+}
+
+checks {
+  id: "counter.quint.mutex.no-lock"
+  tool: TOOL_QUINT
+  mode: MODE_CHECK
+  module: "counter.qnt"
+  expect {
+    violation {
+      class: VIOLATION_CLASS_INVARIANT_VIOLATED
+      violates: "MutualExclusion"
+      kind: KIND_CONTRAST
+    }
+  }
+  claim: "Without the lock, quint verify finds a behaviour of up to ten steps in which both processes enter the critical section."
+  quint {
+    main: "counterNoLock"
+    invariant: "MutualExclusion"
+    max_steps: 10
+  }
+}
+
+checks {
+  id: "counter.quint.done.reachable"
+  tool: TOOL_QUINT
+  mode: MODE_SIMULATE
+  module: "counter.qnt"
+  expect {
+    violation {
+      class: VIOLATION_CLASS_INVARIANT_VIOLATED
+      violates: "NeverAllDone"
+      kind: KIND_WITNESS
+    }
+  }
+  claim: "With the lock, the simulator finds a run in which every process finishes its increments, so the lock does not hold mutual exclusion by stopping the processes."
+  quint {
+    main: "counterLock"
+    invariant: "NeverAllDone"
+    max_steps: 30
+    max_samples: 100
+    seed: 20261207
+  }
+}
+
+checks {
+  id: "counter.quint.translation"
+  tool: TOOL_QUINT
+  mode: MODE_TRANSLATION_CURRENT
+  module: "counter.qnt"
+  expect {
+    holding: HOLDING_CLASS_CURRENT
+  }
+  claim: "The committed counterLock.tla is what quint compile generates from counter.qnt, so the TLC checks of liveness check the Quint model."
+  quint {
+    main: "counterLock"
+    invariant: "MutualExclusion"
+    temporal: "FairTermination"
+    temporal: "Termination"
+    generated: "counterLock.tla"
+  }
+}
+
+checks {
+  id: "counter.quint.termination"
+  tool: TOOL_TLC
+  mode: MODE_EXHAUSTIVE
+  module: "counterLock.tla"
+  config: "counterLock.cfg"
+  expect {
+    holding: HOLDING_CLASS_HOLDS
+  }
+  claim: "On the module generated from the Quint model, with weak fairness of the step, every process finishes in every behaviour of two processes making two increments each."
+}
+
+checks {
+  id: "counter.quint.termination.unfair"
+  tool: TOOL_TLC
+  mode: MODE_EXHAUSTIVE
+  module: "counterLock.tla"
+  config: "counterLock_unfair.cfg"
+  expect {
+    violation {
+      class: VIOLATION_CLASS_PROPERTY_VIOLATED
+      violates: "counterLock_counter_Termination"
+      kind: KIND_CONTRAST
+    }
+  }
+  claim: "On the same generated module without fairness, TLC finds a behaviour that stutters before any process finishes."
+}

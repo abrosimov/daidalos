@@ -1,6 +1,7 @@
 package validation
 
 import (
+	"path"
 	"regexp"
 	"slices"
 	"strings"
@@ -48,6 +49,7 @@ func (v *validator) check(c *modelv0.Check, label string) error {
 	s.simulateOptions()
 	s.resourceLimits()
 	s.apalacheOptions()
+	s.quintOptions()
 	s.projection(rules)
 
 	var cfg *Configuration
@@ -90,10 +92,13 @@ func (s checkScope) requiredFields() {
 	if c.GetMode() == modelv0.Mode_MODE_UNSPECIFIED {
 		s.report("R1", "mode", "required: what the tool is asked to do")
 	}
+	quint := c.GetTool() == modelv0.Tool_TOOL_QUINT
 	switch {
 	case c.GetModule() == "":
 		s.report("R1", "module", "required: the module the tool is pointed at")
-	case !s.v.modules[c.GetModule()] && pathProblem(c.GetModule()) == "":
+	case quint && !s.v.quintSources[c.GetModule()] && pathProblem(c.GetModule()) == "":
+		s.report("INV-00026", "module", "names %s, which is not a Quint source of the unit (a .qnt file beside the manifest)", c.GetModule())
+	case !quint && !s.v.modules[c.GetModule()] && pathProblem(c.GetModule()) == "":
 		s.report("INV-00026", "module", "names %s, which is not a module of the unit (a .tla file beside the manifest)", c.GetModule())
 	case pathProblem(c.GetModule()) != "":
 		s.report("R3", "module", "%s", pathProblem(c.GetModule()))
@@ -225,6 +230,10 @@ func (s checkScope) apalacheOptions() {
 		return
 	}
 	for _, f := range everyApalacheField {
+		if f == apalacheTemporal && apalachePresent(a, f) {
+			s.report("INV-00026", "apalache.temporal", "Apalache checks no temporal property (D-078); check it with TLC, in a TLC check whose configuration lists it under PROPERTY")
+			continue
+		}
 		if apalachePresent(a, f) && !slices.Contains(fields.allowed, f) {
 			s.report("INV-00026", "apalache."+string(f), "a check of %s carries no apalache.%s", toolModeName(s.c), f)
 		}
@@ -236,6 +245,66 @@ func (s checkScope) apalacheOptions() {
 	}
 	if a.MaxRun != nil && a.GetMaxRun() == 0 && slices.Contains(fields.allowed, apalacheMaxRun) {
 		s.report("INV-00026", "apalache.max_run", "at least 1")
+	}
+}
+
+func (s checkScope) quintOptions() {
+	q := s.c.GetQuint()
+	fields, ok := quintFields[s.c.GetMode()]
+	if q == nil || !ok || s.c.GetTool() != modelv0.Tool_TOOL_QUINT {
+		return
+	}
+	for _, f := range everyQuintField {
+		if !quintPresent(q, f) || slices.Contains(fields.allowed, f) {
+			continue
+		}
+		if f == quintTemporal {
+			s.report("INV-00026", "quint.temporal", "a temporal property is never checked with Apalache (D-078); a QUINT TRANSLATION_CURRENT check keeps it in the generated module, and a TLC check of that module checks it")
+			continue
+		}
+		s.report("INV-00026", "quint."+string(f), "a check of %s carries no quint.%s", toolModeName(s.c), f)
+	}
+	for _, f := range fields.required {
+		if quintPresent(q, f) {
+			continue
+		}
+		why := ""
+		switch f {
+		case quintSeed:
+			why = ": the seed, with no default, so that the run is reproducible (D-038)"
+		case quintMaxSamples:
+			why = ": with a seed, Quint makes one run unless told how many"
+		case quintInvariant:
+			why = ": the invariants the run checks, which Quint names when one is violated"
+		case quintGenerated:
+			why = ": the committed module quint compile must reproduce"
+		}
+		s.report("INV-00026", "quint."+string(f), "required for a check of %s%s", toolModeName(s.c), why)
+	}
+	if q.MaxSteps != nil && q.GetMaxSteps() == 0 {
+		s.report("INV-00026", "quint.max_steps", "at least 1")
+	}
+	if q.MaxSamples != nil && q.GetMaxSamples() == 0 {
+		s.report("INV-00026", "quint.max_samples", "at least 1")
+	}
+	if m := q.GetMatch(); m != "" {
+		if _, err := regexp.Compile(m); err != nil {
+			s.report("INV-00026", "quint.match", "%q is not a regular expression: %v", m, err)
+		}
+	}
+	if g := q.GetGenerated(); g != "" && slices.Contains(fields.allowed, quintGenerated) {
+		main := q.GetMain()
+		if main == "" {
+			main = strings.TrimSuffix(path.Base(s.c.GetModule()), ".qnt")
+		}
+		switch {
+		case pathProblem(g) != "":
+			s.report("R3", "quint.generated", "%s", pathProblem(g))
+		case !s.v.modules[g]:
+			s.report("INV-00026", "quint.generated", "names %s, which is not a module of the unit (a .tla file beside the manifest); quint compile --target tlaplus writes it", g)
+		case path.Base(g) != main+".tla":
+			s.report("INV-00026", "quint.generated", "names %s; quint compile names the module it generates after the main module, %s, so the file is %s.tla", g, main, main)
+		}
 	}
 }
 
@@ -302,6 +371,28 @@ func (s checkScope) violatedProperty(cfg *Configuration) {
 		s.tlcViolatedProperty(cfg, class, violates)
 	case modelv0.Tool_TOOL_APALACHE:
 		s.apalacheViolatedProperty(class, violates)
+	case modelv0.Tool_TOOL_QUINT:
+		s.quintViolatedProperty(class, violates)
+	}
+}
+
+// quintViolatedProperty applies R7 to Quint, which names the invariant it
+// found violated and the tests that failed.
+func (s checkScope) quintViolatedProperty(class modelv0.ViolationClass, violates string) {
+	q := s.c.GetQuint()
+	switch class {
+	case modelv0.ViolationClass_VIOLATION_CLASS_INVARIANT_VIOLATED:
+		if !slices.Contains(q.GetInvariant(), violates) {
+			s.report("R7", "expect.violation.violates", "names %s, which quint.invariant does not list, so the run cannot violate it; it lists %s", violates, listNames(q.GetInvariant()))
+		}
+	case modelv0.ViolationClass_VIOLATION_CLASS_ASSERTION_VIOLATED:
+		text, ok := s.v.quintText[s.c.GetModule()]
+		if ok && !regexp.MustCompile(`\brun\s+`+regexp.QuoteMeta(violates)+`\b`).Match(text) {
+			s.report("R7", "expect.violation.violates", "names %s, which %s does not define as a test (run %s = ...)", violates, s.c.GetModule(), violates)
+		}
+		if m, err := regexp.Compile(q.GetMatch()); err == nil && q.GetMatch() != "" && !m.MatchString(violates) {
+			s.report("R7", "quint.match", "%q does not select the test %s, so it never runs", q.GetMatch(), violates)
+		}
 	}
 }
 
@@ -313,6 +404,10 @@ func (s checkScope) whereNamed(class modelv0.ViolationClass) string {
 		return "a PROPERTY of " + s.c.GetConfig()
 	case class == modelv0.ViolationClass_VIOLATION_CLASS_ASSUMPTION_VIOLATED:
 		return "a named ASSUME of " + s.c.GetModule()
+	case s.c.GetTool() == modelv0.Tool_TOOL_QUINT && class == modelv0.ViolationClass_VIOLATION_CLASS_INVARIANT_VIOLATED:
+		return "an entry of quint.invariant"
+	case s.c.GetTool() == modelv0.Tool_TOOL_QUINT:
+		return "the test that must fail"
 	case s.c.GetMode() == modelv0.Mode_MODE_TEST:
 		return "the test's apalache.assertion"
 	case class == modelv0.ViolationClass_VIOLATION_CLASS_INVARIANT_VIOLATED:

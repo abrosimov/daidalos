@@ -28,17 +28,22 @@
 // cannot express the tables, so they live in the comments of Tool and Mode,
 // and the fields name the tables they appear in. "—" means "not allowed".
 //
-//   Tool      Mode                 config simulate dumpDot apalache deadlockReason project workers heap timeout
-//   SANY      PARSE                —      —        —       —        —              —       —       yes  yes
-//   PLUSCAL   TRANSLATION_CURRENT  —      —        —       —        —              —       —       yes  yes
-//   TLC       EXHAUSTIVE           must   —        yes     —        cfg            witness yes     yes  yes
-//   TLC       SIMULATE             must   must     —       —        cfg            witness =1      yes  yes
+//   Tool      Mode                 config simulate dumpDot apalache quint     deadlockReason project workers heap timeout
+//   SANY      PARSE                —      —        —       —        —         —              —       —       yes  yes
+//   PLUSCAL   TRANSLATION_CURRENT  —      —        —       —        —         —              —       —       yes  yes
+//   TLC       EXHAUSTIVE           must   —        yes     —        —         cfg            witness yes     yes  yes
+//   TLC       SIMULATE             must   must     —       —        —         cfg            witness =1      yes  yes
 //   TLC       COVERAGE             every COVERAGE check is refused: no outcome is admissible (D-048, OQ-005)
-//   APALACHE  TYPECHECK            —      —        —       —        —              —       —       yes  yes
-//   APALACHE  CHECK                —      —        —       check    apalache       witness —       yes  yes
-//   APALACHE  SIMULATE             —      —        —       simulate apalache       witness —       yes  yes
-//   APALACHE  TEST                 —      —        —       test     —              —       —       yes  yes
-//   TLAPS     PROVE                —      —        —       —        —              —       —       —    yes
+//   APALACHE  TYPECHECK            —      —        —       —        —         —              —       —       yes  yes
+//   APALACHE  CHECK                —      —        —       check    —         apalache       witness —       yes  yes
+//   APALACHE  SIMULATE             —      —        —       simulate —         apalache       witness —       yes  yes
+//   APALACHE  TEST                 —      —        —       test     —         —              —       —       yes  yes
+//   TLAPS     PROVE                —      —        —       —        —         —              —       —       —    yes
+//   QUINT     TYPECHECK            —      —        —       —        —         —              —       —       —    yes
+//   QUINT     TEST                 —      —        —       —        qtest     —              —       —       —    yes
+//   QUINT     SIMULATE             —      —        —       —        qsim      —              —       —       —    yes
+//   QUINT     CHECK                —      —        —       —        qcheck    —              —       —       yes  yes
+//   QUINT     TRANSLATION_CURRENT  —      —        —       —        qcompile  —              —       —       yes  yes
 //
 //   cfg       required exactly when the configuration sets CHECK_DEADLOCK FALSE (D-033)
 //   apalache  required exactly when `apalache.deadlock` is false (D-033)
@@ -49,6 +54,18 @@
 //   check     `apalache` fields init, next, cinit, inv, temporal, length, deadlock
 //   simulate  the `check` fields and maxRun
 //   test      `apalache` fields before, action, assertion (all three required) and cinit
+//   qtest     `quint` fields main, match, maxSamples and seed (the last two required)
+//   qsim      `quint` fields main, init, step, invariant (at least one), maxSteps,
+//             maxSamples and seed (the last two required)
+//   qcheck    `quint` fields main, init, step, invariant (at least one) and maxSteps
+//   qcompile  `quint` fields main, init, step, invariant, temporal and generated
+//             (required)
+//
+// Temporal properties. Apalache checks none (D-078): `apalache.temporal` and
+// `quint.temporal` outside TRANSLATION_CURRENT are refused. Liveness of a
+// Quint model is checked by TLC on the module `quint compile` generates,
+// committed beside the model and kept current by a QUINT TRANSLATION_CURRENT
+// check, with a TLC configuration written by hand.
 syntax = "proto3";
 
 package daidalos.model.v0;
@@ -185,9 +202,13 @@ message Check {
   optional uint32 timeout = 16;
   // The JVM's maximum heap for the run, in the form of `-Xmx` without the
   // flag (`4g`, `512m`). The JVM tools only — SANY, the PlusCal translator,
-  // TLC and Apalache; never TLAPS. Outranks the image's JVM options variable
-  // (REQ-00016). From apme's `heap`.
+  // TLC and Apalache, and the Apalache server a Quint CHECK or
+  // TRANSLATION_CURRENT reaches; never TLAPS. Outranks the image's JVM
+  // options variable (REQ-00016). From apme's `heap`.
   string heap = 17;
+  // The Quint settings. Every Quint mode but TYPECHECK, which carries none
+  // (D-078).
+  QuintOptions quint = 18;
 }
 
 // A tool the image runs for a check.
@@ -205,6 +226,14 @@ message Check {
 //   APALACHE  SIMULATE             HOLDS, INVARIANT_VIOLATED, PROPERTY_VIOLATED, DEADLOCK
 //   APALACHE  TEST                 HOLDS, ASSERTION_VIOLATED
 //   TLAPS     PROVE                PROVED
+//   QUINT     TYPECHECK            TYPECHECKS
+//   QUINT     TEST                 HOLDS, ASSERTION_VIOLATED
+//   QUINT     SIMULATE             HOLDS, INVARIANT_VIOLATED
+//   QUINT     CHECK                HOLDS, INVARIANT_VIOLATED, DEADLOCK
+//   QUINT     TRANSLATION_CURRENT  CURRENT
+//
+// Quint exits 1 both on a violation and on an error, so its outcome is read
+// from what it prints (D-078). Its simulator does not look for a deadlock.
 enum Tool {
   TOOL_UNSPECIFIED = 0;
   // The TLA+ parser and semantic analyser, run with `-error-codes`.
@@ -217,6 +246,10 @@ enum Tool {
   TOOL_APALACHE = 4;
   // The TLA+ proof system, run as tlapm with `--strict`.
   TOOL_TLAPS = 5;
+  // Quint, the standalone binary with its Rust evaluator for `test` and
+  // `run`, and Apalache for `verify` and `compile` (D-078). Its module is a
+  // `.qnt` file of the unit.
+  TOOL_QUINT = 6;
 }
 
 // What a tool is asked to do. Which tool offers which mode, and which
@@ -227,21 +260,25 @@ enum Mode {
   // analysis.
   MODE_PARSE = 1;
   // PlusCal: translating the committed module reproduces its committed
-  // translation (REQ-00037).
+  // translation (REQ-00037). Quint: `quint compile --target tlaplus`
+  // reproduces the committed generated module (D-078).
   MODE_TRANSLATION_CURRENT = 2;
   // TLC: breadth-first exploration of every reachable state.
   MODE_EXHAUSTIVE = 3;
-  // TLC or Apalache: random behaviours, seeded for TLC.
+  // TLC, Apalache or Quint: random behaviours, seeded for TLC and Quint
+  // (`quint run`).
   MODE_SIMULATE = 4;
   // TLC: action coverage. Declared so that the mode has its name, but it
   // admits no expected outcome, so validation refuses every check in it until
   // OQ-005 is answered (D-048); no exception list or flag ever goes with it.
   MODE_COVERAGE = 5;
-  // Apalache: the type checker.
+  // Apalache or Quint: the type checker.
   MODE_TYPECHECK = 6;
-  // Apalache: bounded symbolic model checking.
+  // Apalache, or Quint's `verify` on Apalache: bounded symbolic model
+  // checking.
   MODE_CHECK = 7;
-  // Apalache: the `test` command, one action from a prepared state.
+  // Apalache: the `test` command, one action from a prepared state. Quint:
+  // the module's `run` tests.
   MODE_TEST = 8;
   // TLAPS: every proof obligation of the module.
   MODE_PROVE = 9;
@@ -304,12 +341,13 @@ enum ViolationClass {
   // TLC exit 13 naming a temporal, action or initial-state property;
   // Apalache exit 12 with a temporal, action or trace-invariant violation.
   VIOLATION_CLASS_PROPERTY_VIOLATED = 2;
-  // TLC exit 11; Apalache exit 12 with a deadlock report.
+  // TLC exit 11; Apalache exit 12 with a deadlock report; Quint `verify`
+  // reporting `reached a deadlock`.
   VIOLATION_CLASS_DEADLOCK = 3;
   // TLC exit 10 with `Assumption X is false`. TLC only.
   VIOLATION_CLASS_ASSUMPTION_VIOLATED = 4;
   // TLC exit 14 (a PlusCal or TLA+ `Assert`); Apalache `test` exit 12 with
-  // its assertion reported violated.
+  // its assertion reported violated; a Quint test that failed, named.
   VIOLATION_CLASS_ASSERTION_VIOLATED = 5;
 }
 
@@ -361,9 +399,9 @@ message ApalacheOptions {
   // expecting a violation lists exactly the one it names, since Apalache's
   // report does not say which invariant failed (INV-00005).
   repeated string inv = 4;
-  // The temporal properties checked (`--temporal`), so that a check
-  // expecting PROPERTY_VIOLATED names a property its run checks (D-038,
-  // INV-00004). CHECK and SIMULATE.
+  // The temporal properties checked (`--temporal`). Refused in every mode:
+  // Apalache checks no temporal property (D-078); TLC does. The field stays
+  // so that a manifest naming one is told why.
   repeated string temporal = 5;
   // The maximal number of steps (`--length`). CHECK and SIMULATE.
   optional uint32 length = 6;
@@ -408,4 +446,42 @@ message Projection {
   // Variables left out of the vector's situation and steps. Neither
   // `eventVar` nor `observationVar` is listed.
   repeated string hide = 3;
+}
+
+// Quint settings, named as Quint's options name them. The header's tables
+// say which fields each Quint mode allows; every absent field means Quint's
+// own default, except where a table makes it required (D-078).
+message QuintOptions {
+  // The main module (`--main`); absent means the one named after the file.
+  string main = 1;
+  // The initialiser action (`--init`). SIMULATE, CHECK and
+  // TRANSLATION_CURRENT.
+  string init = 2;
+  // The step action (`--step`). SIMULATE, CHECK and TRANSLATION_CURRENT.
+  string step = 3;
+  // The invariants checked, as definition names (`--invariants`). SIMULATE
+  // and CHECK require at least one, so that a run checks what the check
+  // claims; Quint names the one it found violated. TRANSLATION_CURRENT passes
+  // them to `--invariant`, which decides what the generated module keeps.
+  repeated string invariant = 4;
+  // The temporal properties the generated module keeps (`--temporal`).
+  // TRANSLATION_CURRENT only: a temporal property is checked by TLC on that
+  // module, never by Apalache (D-078).
+  repeated string temporal = 5;
+  // The maximal number of steps of a trace (`--max-steps`). SIMULATE and
+  // CHECK.
+  optional uint32 max_steps = 6;
+  // The number of runs (`--max-samples`). TEST and SIMULATE, required:
+  // with a seed Quint's default is one.
+  optional uint32 max_samples = 7;
+  // The random seed (`--seed`). TEST and SIMULATE, required, with no
+  // default, as for TLC (D-038). Presence, not value, makes it given.
+  optional uint64 seed = 8;
+  // The tests run (`--match`), a regular expression over test names. TEST
+  // only; absent means every test of the main module.
+  string match = 9;
+  // The committed generated module the compilation must reproduce, a path
+  // relative to the manifest and one of the unit's modules, named after the
+  // main module. TRANSLATION_CURRENT only, and required there.
+  string generated = 10;
 }

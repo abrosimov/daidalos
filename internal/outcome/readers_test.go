@@ -239,3 +239,58 @@ func TestAnApalacheAssertionIsNamedFromARawRunsArguments(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []string{"TestAssertionByTwo"}, o.GetNamed())
 }
+
+func quintRun(code uint32, args ...string) Run {
+	r := exited(code)
+	r.Arguments = append([]string{"quint"}, args...)
+	return r
+}
+
+// Quint exits 1 on a violation and on an error alike, so the class is read
+// from what it prints and the exit status only confirms it (D-078).
+func TestQuintsOutcomeIsReadFromWhatItPrintsAndConfirmedByItsExitStatus(t *testing.T) {
+	cases := []struct {
+		name           string
+		stdout, stderr string
+		code           uint32
+		want           evidencev0.OutcomeClass
+		named          []string
+	}{
+		{"holds", "[ok] No violation found (10ms).\n", "", 0, evidencev0.OutcomeClass_OUTCOME_CLASS_HOLDS, nil},
+		{"holds with exit 1", "[ok] No violation found (10ms).\n", "", 1, evidencev0.OutcomeClass_OUTCOME_CLASS_UNREAD, nil},
+		{"a violation naming two invariants", "[violation] Found an issue (1ms).\n  ❌ B\n  ❌ A\n", "error: Invariant violated\n", 1,
+			evidencev0.OutcomeClass_OUTCOME_CLASS_INVARIANT_VIOLATED, []string{"A", "B"}},
+		{"a violation with exit 0", "[violation] Found an issue (1ms).\n  ❌ A\n", "", 0, evidencev0.OutcomeClass_OUTCOME_CLASS_UNREAD, nil},
+		{"a deadlock", "[violation] Found an issue (1ms).\n", "error: reached a deadlock\n", 1, evidencev0.OutcomeClass_OUTCOME_CLASS_DEADLOCK, nil},
+		{"an error with no verdict", "", "error: [QNT404] Name 'Inv' not found\n", 1, evidencev0.OutcomeClass_OUTCOME_CLASS_ERROR, nil},
+		{"nothing printed with exit 0", "", "", 0, evidencev0.OutcomeClass_OUTCOME_CLASS_UNREAD, nil},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			o, err := ReadQuint([]byte(c.stdout), []byte(c.stderr), nil, quintRun(c.code, "verify", "m.qnt"))
+
+			require.NoError(t, err)
+			require.Equal(t, c.want, o.GetOutcomeClass())
+			require.Equal(t, c.named, o.GetNamed())
+		})
+	}
+}
+
+func TestAQuintTestThatMatchesNoTestIsAnError(t *testing.T) {
+	o, err := ReadQuint(nil, []byte("error: no tests matched --match 'nope'\n"), nil, quintRun(1, "test", "m.qnt", "--match=nope"))
+
+	require.NoError(t, err)
+	require.Equal(t, evidencev0.OutcomeClass_OUTCOME_CLASS_ERROR, o.GetOutcomeClass())
+	require.Contains(t, o.GetMessage(), "no tests matched")
+}
+
+func TestAStaleGeneratedModuleIsAnErrorThatSaysSo(t *testing.T) {
+	committed := capturedFile(t, "quint-translation-stale/counterLock.tla")
+	stdout := capturedFile(t, "quint-translation-stale/captured/plain/stdout.txt")
+
+	o, err := ReadQuint(stdout, nil, committed, quintRun(0, "compile", "counter.qnt"))
+
+	require.NoError(t, err)
+	require.Equal(t, evidencev0.OutcomeClass_OUTCOME_CLASS_ERROR, o.GetOutcomeClass())
+	require.Equal(t, quintStale, o.GetMessage())
+}

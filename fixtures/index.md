@@ -8,7 +8,21 @@ Written by `go run ./fixtures/capture index` from every `fixture.json`, the capt
 
 ## Checks of the captures
 
-Every run is captured from the image above, exits as its `fixture.json` expects and prints every key line; every piece of evidence of the comparison is found in its capture.
+13 problems:
+
+- quint-deadlock/plain: captured from image sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f, not sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8
+- quint-holds/plain: captured from image sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f, not sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8
+- quint-invariant-violated/plain: captured from image sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f, not sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8
+- quint-simulate-holds/plain: captured from image sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f, not sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8
+- quint-simulate-invariant-violated/plain: captured from image sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f, not sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8
+- quint-test-assertion-violated/plain: captured from image sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f, not sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8
+- quint-test-holds/plain: captured from image sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f, not sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8
+- quint-translation-current/plain: captured from image sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f, not sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8
+- quint-translation-stale/plain: captured from image sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f, not sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8
+- quint-typecheck-error/plain: captured from image sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f, not sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8
+- quint-typechecks/plain: captured from image sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f, not sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8
+- tlc-quint-generated-holds/tool: captured from image sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f, not sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8
+- tlc-quint-generated-property-violated/tool: captured from image sha256:b722e338c6ff258f89cf993c560c59480d3e3a6db69f613dd3625022223dd89f, not sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8
 
 ## Fixtures
 
@@ -41,6 +55,17 @@ Every run is captured from the image above, exits as its `fixture.json` expects 
 |  |  |  |  |  | raw-no-defaults | `raw: --entrypoint /opt/daidalos/jdk/home/bin/java -cp /opt/daidalos/tla2tools/tla2tools.jar pcal.trans Counter.tla` | 0 | 1.1 | `Translation completed.` | `Counter.cfg`, `Counter.old` |
 | [pcal-stale](pcal-stale/) | outside | PLUSCAL | TRANSLATION_CURRENT | ERROR | plain | `pcal Counter.tla` | 0 | 1.2 | `Translation completed.` | `Counter.tla` |
 | [pcal-translation-error](pcal-translation-error/) | outside | PLUSCAL | TRANSLATION_CURRENT | ERROR | plain | `pcal BrokenAlgorithm.tla` | 255 | 1.1 | `Unrecoverable error:` |  |
+| [quint-deadlock](quint-deadlock/) | vocabulary | QUINT | CHECK | DEADLOCK | plain | `quint verify counter.qnt --main=counterLock --init=init --step=stepWithoutTermination --max-steps=20 --verbosity=1 --out-itf=trace.itf.json --invariants TypeOK` | 1 | 34.1 | `[violation] Found an issue` | `trace.itf.json` |
+| [quint-holds](quint-holds/) | vocabulary | QUINT | CHECK | HOLDS | plain | `quint verify counter.qnt --main=counterLock --max-steps=18 --verbosity=1 --out-itf=trace.itf.json --invariants MutualExclusion TypeOK` | 0 | 34.3 | `[ok] No violation found` |  |
+| [quint-invariant-violated](quint-invariant-violated/) | vocabulary | QUINT | CHECK | INVARIANT_VIOLATED MutualExclusion | plain | `quint verify counter.qnt --main=counterNoLock --max-steps=10 --verbosity=1 --out-itf=trace.itf.json --invariants MutualExclusion` | 1 | 6.1 | `[violation] Found an issue` | `trace.itf.json` |
+| [quint-simulate-holds](quint-simulate-holds/) | vocabulary | QUINT | SIMULATE | HOLDS | plain | `quint run counter.qnt --backend=rust --n-threads=1 --main=counterLock --max-steps=30 --max-samples=1000 --seed=20261207 --verbosity=1 --out-itf=trace.itf.json --invariants MutualExclusion` | 0 | 1.7 | `[ok] No violation found` | `trace.itf.json` |
+| [quint-simulate-invariant-violated](quint-simulate-invariant-violated/) | vocabulary | QUINT | SIMULATE | INVARIANT_VIOLATED NeverAllDone | plain | `quint run counter.qnt --backend=rust --n-threads=1 --main=counterLock --max-steps=30 --max-samples=100 --seed=20261207 --verbosity=1 --out-itf=trace.itf.json --invariants NeverAllDone` | 1 | 1.3 | `[violation] Found an issue` | `trace.itf.json` |
+| [quint-test-assertion-violated](quint-test-assertion-violated/) | vocabulary | QUINT | TEST | ASSERTION_VIOLATED bothReadTest | plain | `quint test counter.qnt --main=counterNoLock --match=bothReadTest --max-samples=1 --seed=20261207 --verbosity=1` | 1 | 1.4 | `bothReadTest failed after` |  |
+| [quint-test-holds](quint-test-holds/) | vocabulary | QUINT | TEST | HOLDS | plain | `quint test counter.qnt --main=counterLock --max-samples=100 --seed=20261207 --verbosity=1` | 0 | 1.3 | `ok twoIncrementsTest passed 100 test(s)` |  |
+| [quint-translation-current](quint-translation-current/) | vocabulary | QUINT | TRANSLATION_CURRENT | CURRENT | plain | `quint compile counter.qnt --target=tlaplus --main=counterLock --invariant=MutualExclusion --temporal=FairTermination,Termination --verbosity=1` | 0 | 4.2 | `---- MODULE counterLock ----` |  |
+| [quint-translation-stale](quint-translation-stale/) | outside | QUINT | TRANSLATION_CURRENT | ERROR | plain | `quint compile counter.qnt --target=tlaplus --main=counterLock --invariant=MutualExclusion --temporal=FairTermination,Termination --verbosity=1` | 0 | 4.5 | `---- MODULE counterLock ----` |  |
+| [quint-typecheck-error](quint-typecheck-error/) | outside | QUINT | TYPECHECK | ERROR | plain | `quint typecheck broken.qnt` | 1 | 0.9 | `Error [QNT000]: Couldn't unify int and str` |  |
+| [quint-typechecks](quint-typechecks/) | vocabulary | QUINT | TYPECHECK | TYPECHECKS | plain | `quint typecheck counter.qnt` | 0 | 1.5 | (prints nothing) |  |
 | [sany-parses](sany-parses/) | vocabulary | SANY | PARSE | PARSES | plain | `sany Counter.tla` | 0 | 1.4 | `Semantic processing of module Counter` |  |
 | [sany-semantic-error](sany-semantic-error/) | outside | SANY | PARSE | ERROR | plain | `sany Undefined.tla` | 4 | 1.2 | `Semantic errors:` |  |
 |  |  |  |  |  | raw-no-error-codes | `raw: --entrypoint /opt/daidalos/jdk/home/bin/java -cp /opt/daidalos/tla2tools/tla2tools.jar tla2sany.SANY Undefined.tla` | 0 | 1.1 | `Semantic errors:` |  |
@@ -102,6 +127,8 @@ Every run is captured from the image above, exits as its `fixture.json` expects 
 |  |  |  |  |  | tool | `tlc -tool -config MCCounter.cfg MCCounter.tla` | 13 | 2.4 | `Temporal property Termination was violated.` |  |
 | [tlc-property-violated-two-temporal-both-named](tlc-property-violated-two-temporal-both-named/) | vocabulary | TLC | EXHAUSTIVE | PROPERTY_VIOLATED EveryProcessFinishes, Termination | plain | `tlc -config MCCounter.cfg MCCounter.tla` | 13 | 2.4 | `Error: Temporal properties EveryProcessFinishes and Termination were violated.` |  |
 |  |  |  |  |  | tool | `tlc -tool -config MCCounter.cfg MCCounter.tla` | 13 | 2.4 | `Temporal properties EveryProcessFinishes and Termination were violated.` |  |
+| [tlc-quint-generated-holds](tlc-quint-generated-holds/) | vocabulary | TLC | EXHAUSTIVE | HOLDS | tool | `tlc -tool -workers 1 -fp 1 -seed 1 -config counterLock.cfg counterLock.tla` | 0 | 1.2 | `Model checking completed. No error has been found.` |  |
+| [tlc-quint-generated-property-violated](tlc-quint-generated-property-violated/) | vocabulary | TLC | EXHAUSTIVE | PROPERTY_VIOLATED counterLock_counter_Termination | tool | `tlc -tool -workers 1 -fp 1 -seed 1 -config counterLock_unfair.cfg counterLock.tla` | 13 | 1.1 | `Temporal property counterLock_counter_Termination was violated.` |  |
 | [tlc-simulate-holds](tlc-simulate-holds/) | vocabulary | TLC | SIMULATE | HOLDS | plain | `tlc -simulate num=1000 -depth 50 -seed 20261117 -workers 1 -config Counter_sim.cfg Counter.tla` | 0 | 2.5 | `1000 traces generated` |  |
 |  |  |  |  |  | tool | `tlc -tool -simulate num=1000 -depth 50 -seed 20261117 -workers 1 -config Counter_sim.cfg Counter.tla` | 0 | 2.5 | `Progress(1000) at` |  |
 | [tlc-simulate-invariant-violated](tlc-simulate-invariant-violated/) | vocabulary | TLC | SIMULATE | INVARIANT_VIOLATED MutualExclusion | plain | `tlc -simulate num=1000 -depth 50 -seed 20261117 -workers 1 -config Counter_nolock.cfg Counter.tla` | 12 | 2.0 | `Error: Invariant MutualExclusion is violated.` |  |

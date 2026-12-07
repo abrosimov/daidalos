@@ -1,0 +1,16 @@
+{
+  "suite": "vocabulary",
+  "tool": "QUINT",
+  "mode": "CHECK",
+  "class": "HOLDS",
+  "outcome": "no violation found",
+  "purpose": "The template's check counter.quint.mutex: quint verify on the Apalache server the entrypoint starts finds no violation of MutualExclusion or TypeOK and no deadlock in eighteen steps of counterLock.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["quint", "verify", "counter.qnt", "--main=counterLock", "--max-steps=18", "--verbosity=1", "--out-itf=trace.itf.json", "--invariants", "MutualExclusion", "TypeOK"],
+      "exit": 0,
+      "key_lines": ["[ok] No violation found"]
+    }
+  ]
+}

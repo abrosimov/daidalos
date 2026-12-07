@@ -60,7 +60,7 @@ type keptFiles struct {
 func (r Request) keep(files keptFiles, c *modelv0.Check, s *Snapshot, result *evidencev0.CheckResult, p produced) (*evidencev0.KeptComparison, error) {
 	producedDigest := p.digest
 	// Apalache's trace changes between runs of the same inputs; its digest would break INV-00018 (D-065).
-	if c.GetTool() == modelv0.Tool_TOOL_APALACHE {
+	if onApalache(c) {
 		producedDigest = ""
 	}
 	observed := result.GetObserved()
@@ -107,7 +107,7 @@ func (r Request) keep(files keptFiles, c *modelv0.Check, s *Snapshot, result *ev
 		result.Reason = reasonKeptDiffers + ": " + refused.Error()
 		return &evidencev0.KeptComparison{Outcome: evidencev0.KeptOutcome_KEPT_OUTCOME_DIFFERED, ProducedTraceSha256: producedDigest, KeptFile: keptFile}, nil
 	}
-	comparison, differences, err := compareKept(c.GetTool(), kept, cx)
+	comparison, differences, err := compareKept(onApalache(c), kept, cx)
 	if err != nil {
 		return nil, fmt.Errorf("check %s: comparing with %s: %w", c.GetId(), KeptPath(c.GetId()), err)
 	}
@@ -207,18 +207,33 @@ func runOptions(c *modelv0.Check, s *Snapshot) (*evidencev0.RunOptions, error) {
 			o.CheckDeadlock = proto.Bool(c.GetApalache().Deadlock == nil || c.GetApalache().GetDeadlock())
 		}
 		return o, nil
+	case modelv0.Tool_TOOL_QUINT:
+		o := &evidencev0.RunOptions{Quint: proto.CloneOf(c.GetQuint())}
+		switch c.GetMode() {
+		case modelv0.Mode_MODE_CHECK:
+			o.CheckDeadlock = proto.Bool(true)
+		case modelv0.Mode_MODE_SIMULATE:
+			o.CheckDeadlock = proto.Bool(false)
+		}
+		return o, nil
 	}
 	return &evidencev0.RunOptions{}, nil
 }
 
+// onApalache is a check whose trace Apalache finds: Apalache's own, and a
+// Quint CHECK, which runs quint verify on Apalache (D-078).
+func onApalache(c *modelv0.Check) bool {
+	return c.GetTool() == modelv0.Tool_TOOL_APALACHE || c.GetTool() == modelv0.Tool_TOOL_QUINT && c.GetMode() == modelv0.Mode_MODE_CHECK
+}
+
 // compareKept compares the kept counterexample with the produced one (INV-00034,
-// D-057): the regression keys field by field and the canonical traces. An
-// Apalache counterexample is compared by its observed class, named properties
-// and trace length only, since the pinned Apalache returns a different trace on
-// identical inputs (D-065). The differences are phrased for the reason.
-func compareKept(tool modelv0.Tool, kept, produced *evidencev0.Counterexample) (*evidencev0.KeptComparison, []string, error) {
+// D-057): the regression keys field by field and the canonical traces. A
+// counterexample Apalache found is compared by its observed class, named
+// properties and trace length only (keyOnly), since the pinned Apalache returns
+// a different trace on identical inputs (D-065). The differences are phrased
+// for the reason.
+func compareKept(keyOnly bool, kept, produced *evidencev0.Counterexample) (*evidencev0.KeptComparison, []string, error) {
 	k := &evidencev0.KeptComparison{Outcome: evidencev0.KeptOutcome_KEPT_OUTCOME_MATCHED, KeptTraceSha256: kept.GetTraceSha256()}
-	keyOnly := tool == modelv0.Tool_TOOL_APALACHE
 	kk, pk := kept.GetKey(), produced.GetKey()
 	var differences []string
 	differ := func(field evidencev0.RegressionKeyField, text string) {
