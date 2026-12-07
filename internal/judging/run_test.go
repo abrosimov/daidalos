@@ -596,3 +596,20 @@ func TestAnInterruptedRunJudgesNothingMoreAndReturnsNoRecord(t *testing.T) {
 	require.Nil(t, record)
 	require.Len(t, tools.started, 1)
 }
+
+// ariadne-kadmou[a-tlc-check-on-a-generated-module-runs-its-translation|tests|kadmos://oikos/decisions/2026/11/D-078-quint-is-carried-for-safety-and-liveness-is-checked-only-by-tlc-on-the-generated-module.md]
+func TestATLCCheckOnAGeneratedModuleSelectedAloneRunsWithItsTranslationCheck(t *testing.T) {
+	j := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, templateCaptures, "counter.quint.termination")
+
+	require.NoError(t, j.err)
+	require.Equal(t, map[string]string{"counter.quint.translation": "PASS", "counter.quint.termination": "PASS"}, verdicts(j.record))
+	require.Len(t, j.tools.started, 2)
+	require.Equal(t, "counter.quint.translation", j.tools.started[0].CheckID, "the translation runs first, in manifest order")
+}
+
+func TestAQuintCheckThatIsNotOnTLCAddsNoTranslationCheck(t *testing.T) {
+	j := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, templateCaptures, "counter.quint.mutex", "counter.mutex")
+
+	require.NoError(t, j.err)
+	require.Equal(t, map[string]string{"counter.quint.mutex": "PASS", "counter.mutex": "PASS"}, verdicts(j.record))
+}

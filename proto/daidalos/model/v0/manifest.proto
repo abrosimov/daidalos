@@ -482,6 +482,8 @@ message QuintOptions {
   string match = 9;
   // The committed generated module the compilation must reproduce, a path
   // relative to the manifest and one of the unit's modules, named after the
-  // main module. TRANSLATION_CURRENT only, and required there.
+  // main module. TRANSLATION_CURRENT only, and required there. A judged run
+  // that selects a TLC check on this module also runs this check, so that a
+  // TLC result on a stale module is never reported alone.
   string generated = 10;
 }
