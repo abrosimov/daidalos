@@ -163,6 +163,19 @@ func TestOfflineRunReportsThePinsMovedByHandAndAsksNoPublisher(t *testing.T) {
 	require.Equal(t, data, pinsFileIn(t, root))
 }
 
+// ariadne-kadmou[a-second-copy-of-the-same-apalache-is-refused|tests|kadmos://oikos/decisions/2026/11/D-078-quint-is-carried-for-safety-and-liveness-is-checked-only-by-tlc-on-the-generated-module.md]
+func TestAQuintApalacheComponentOfTheImagesApalacheVersionIsRefused(t *testing.T) {
+	root, data, set := repositoryCopy(t)
+	apalache, err := pins.Find(set, "apalache")
+	require.NoError(t, err)
+	same, _ := withValues(t, data, map[string]string{"QUINT_COMPONENT_APALACHE_VERSION": apalache.Version})
+	require.NoError(t, os.WriteFile(filepath.Join(root, pins.FileName), same, 0o644))
+
+	_, err = Run(context.Background(), Config{Root: root})
+
+	require.ErrorContains(t, err, "the quint pin's apalache component is "+apalache.Version+", the version of the apalache pin")
+}
+
 func TestOnlineRunWithEveryValueAsPublishedHasNoFindingAndAsksOnlyTheRenovatePinsPublishers(t *testing.T) {
 	root, data, set := repositoryCopy(t)
 	src := newFakeSource(set)

@@ -75,6 +75,26 @@ type published struct {
 	source  string
 }
 
+// oneApalacheCopy refuses a Quint pin whose Apalache component is the
+// version the image's own Apalache pin carries. D-078 keeps one copy and a
+// link then, which the build does not do yet, so it would carry the same
+// release twice.
+//
+// ariadne-kadmou[refuse-a-second-copy-of-the-same-apalache|implements|kadmos://oikos/decisions/2026/11/D-078-quint-is-carried-for-safety-and-liveness-is-checked-only-by-tlc-on-the-generated-module.md]
+func oneApalacheCopy(set *pins.Set) error {
+	quint, errQuint := pins.Find(set, "quint")
+	apalache, errApalache := pins.Find(set, "apalache")
+	if errQuint != nil || errApalache != nil {
+		return nil
+	}
+	for _, c := range quint.Components {
+		if c.Name == "apalache" && c.Version == apalache.Version {
+			return fmt.Errorf("the quint pin's apalache component is %s, the version of the apalache pin: D-078 keeps one copy and a link then, which the build does not do yet; link the copies in supply, or keep the versions apart", c.Version)
+		}
+	}
+	return nil
+}
+
 func Run(ctx context.Context, cfg Config) (*Result, error) {
 	path := filepath.Join(cfg.Root, pins.FileName)
 	data, err := os.ReadFile(path)
@@ -83,6 +103,9 @@ func Run(ctx context.Context, cfg Config) (*Result, error) {
 	}
 	set, err := pins.Parse(data)
 	if err != nil {
+		return nil, fmt.Errorf("pins file %s: %w", path, err)
+	}
+	if err := oneApalacheCopy(set); err != nil {
 		return nil, fmt.Errorf("pins file %s: %w", path, err)
 	}
 	result := &Result{Pins: len(set.Pins)}
