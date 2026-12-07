@@ -3,6 +3,7 @@ package layout
 import (
 	"fmt"
 	"net/url"
+	"os"
 	"path"
 	"path/filepath"
 	"strings"
@@ -60,6 +61,16 @@ func ArtefactFileName(rawURL string) (string, error) {
 		return "", fmt.Errorf("url %q names no file", rawURL)
 	}
 	return name, nil
+}
+
+// InstalledFileMode is the mode a downloaded file that is not an archive is
+// installed with: a jar is read, any other file, such as Quint's standalone
+// binary, is run.
+func InstalledFileMode(fileName string) os.FileMode {
+	if strings.HasSuffix(fileName, ".jar") {
+		return 0o644
+	}
+	return 0o755
 }
 
 func IsArchive(fileName string) bool {

@@ -92,11 +92,19 @@ func toolEntry(pin *pins.Pin, platform pins.Platform) (*toolsv0.ToolEntry, error
 		Banner: pin.Banner,
 	}
 	for _, c := range pin.Components {
+		sha := c.SHA256
+		if len(c.Artefacts) > 0 {
+			ca, err := pins.ComponentArtefactFor(pin, c, platform)
+			if err != nil {
+				return nil, err
+			}
+			sha = ca.SHA256
+		}
 		entry.Component = append(entry.Component, &toolsv0.Component{
 			Name:        c.Name,
 			Version:     c.Version,
 			Path:        c.Path,
-			Sha256:      c.SHA256,
+			Sha256:      sha,
 			Commit:      c.Commit,
 			Licence:     c.Licence,
 			LicenceText: licenceTexts(c.LicenceTexts),

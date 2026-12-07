@@ -38,7 +38,7 @@ func TestTheRepositoryPinsFileNamesItsPinsInTheOrderOfTheReports(t *testing.T) {
 		names = append(names, p.Name)
 	}
 
-	require.Equal(t, []string{"tla2tools", "apalache", "tlapm", "community-modules", "jdk"}, names)
+	require.Equal(t, []string{"tla2tools", "apalache", "tlapm", "community-modules", "jdk", "quint"}, names)
 }
 
 func TestTheRepositoryPinsFileNamesAnArtefactOfEveryPinForLinuxAmd64(t *testing.T) {
@@ -58,8 +58,8 @@ func TestTheRepositoryPinsFileNamesEveryArtefactForLinuxArm64ButTlapm(t *testing
 		}
 		amd64, err := ArtefactFor(p, LinuxAMD64)
 		require.NoError(t, err)
-		if p.Name == "jdk" {
-			require.NotEqual(t, amd64.SHA256, arm64.SHA256, "the JDK is built per platform")
+		if p.Name == "jdk" || p.Name == "quint" {
+			require.NotEqual(t, amd64.SHA256, arm64.SHA256, "%s is built per platform", p.Name)
 			continue
 		}
 		require.Equal(t, amd64.URL, arm64.URL, "%s is platform-independent", p.Name)
@@ -67,6 +67,23 @@ func TestTheRepositoryPinsFileNamesEveryArtefactForLinuxArm64ButTlapm(t *testing
 		require.Equal(t, amd64.SHA256, arm64.SHA256, "%s is platform-independent", p.Name)
 	}
 	require.Equal(t, []string{"tlapm"}, missing, "only tlapm waits for the fork's release (WS-00023)")
+}
+
+func TestTheRepositoryPinsFileNamesEveryComponentArtefactForBothPlatforms(t *testing.T) {
+	quint, err := Find(repositoryPins(t), "quint")
+	require.NoError(t, err)
+	var carried []string
+	for _, c := range quint.Components {
+		if len(c.Artefacts) == 0 {
+			continue
+		}
+		carried = append(carried, c.Name)
+		for _, platform := range []Platform{LinuxAMD64, LinuxARM64} {
+			_, err := ComponentArtefactFor(quint, c, platform)
+			require.NoError(t, err)
+		}
+	}
+	require.Equal(t, []string{"evaluator", "apalache"}, carried, "D-078: Quint carries its evaluator and its Apalache beside the binary")
 }
 
 func TestTheRepositoryPinsFileNamesTheBaseImageForBothPlatforms(t *testing.T) {

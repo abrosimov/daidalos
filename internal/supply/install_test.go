@@ -197,3 +197,41 @@ func TestInstallReportsAnUpstreamThatDoesNotServeTheArtefact(t *testing.T) {
 
 	require.ErrorContains(t, err, `pin "a": downloading `+up.srv.URL+"/releases/a.jar: 404 Not Found")
 }
+
+func TestInstallPlacesARunnableBinaryAndTheComponentsCarriedBesideIt(t *testing.T) {
+	binary := []byte("\x7fELF not really")
+	evaluator := tarGz(t, member{name: "quint_evaluator", typeflag: tar.TypeReg, body: "x", mode: 0o755})
+	up := serve(t, map[string][]byte{"/releases/quint-linux-amd64": binary, "/releases/evaluator.tar.gz": evaluator})
+	in, log := up.installer(t)
+	quint := up.pin("quint", "quint-linux-amd64", sum(binary))
+	quint.Components = []pins.Component{
+		{Name: "deno", Version: "2.9.8"},
+		{Name: "evaluator", Version: "0.8.0", Commit: "c-evaluator", Path: "quint-home/rust-evaluator-v0.8.0", Artefacts: []pins.Artefact{
+			{Platform: pins.LinuxAMD64, URL: up.srv.URL + "/releases/evaluator.tar.gz", SHA256: sum(evaluator)},
+		}},
+	}
+
+	require.NoError(t, in.Install(context.Background(), &pins.Set{Pins: []*pins.Pin{quint}}, pins.LinuxAMD64))
+
+	bin, err := os.Stat(filepath.Join(in.Dest, "quint", "quint-linux-amd64"))
+	require.NoError(t, err)
+	require.Equal(t, os.FileMode(0o755), bin.Mode().Perm())
+	ev, err := os.Stat(filepath.Join(in.Dest, "quint", "quint-home", "rust-evaluator-v0.8.0", "quint_evaluator"))
+	require.NoError(t, err)
+	require.Equal(t, os.FileMode(0o755), ev.Mode().Perm())
+	require.Contains(t, log.String(), "ArtefactVerified quint/evaluator 0.8.0 linux/amd64 sha256 "+sum(evaluator)+" build 0.8.0 commit c-evaluator from upstream "+up.srv.URL+"/releases/evaluator.tar.gz\n")
+}
+
+func TestInstallNamesAComponentWithoutAnArtefactForThePlatformBeforeAnyDownload(t *testing.T) {
+	up := serve(t, map[string][]byte{"/releases/a.jar": jar})
+	in, _ := up.installer(t)
+	a := up.pin("a", "a.jar", sum(jar))
+	a.Components = []pins.Component{{Name: "part", Version: "2", Path: "part", Artefacts: []pins.Artefact{
+		{Platform: pins.LinuxARM64, URL: up.srv.URL + "/releases/part.tgz", SHA256: sum(jar)},
+	}}}
+
+	err := in.Install(context.Background(), &pins.Set{Pins: []*pins.Pin{a}}, pins.LinuxAMD64)
+
+	require.EqualError(t, err, "ArtefactMissing a/part 2 linux/amd64: the pins file names no artefact of this pin for the platform, so the image cannot be built for it; nothing was downloaded")
+	require.Zero(t, up.hits.Load())
+}

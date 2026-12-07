@@ -242,7 +242,9 @@ func TestTheTextFormRendersEveryFieldTheJSONFormCarries(t *testing.T) {
 		require.Contains(t, text, "repository "+tool.GetBuild().GetRepository()+"\n")
 		for _, c := range tool.GetComponent() {
 			require.Contains(t, text, "component "+c.GetName()+"\n")
-			require.Contains(t, text, "path       "+c.GetPath()+"\n")
+			if c.GetPath() != "" {
+				require.Contains(t, text, "path       "+c.GetPath()+"\n")
+			}
 		}
 	}
 	for _, lib := range report.GetLibrary() {

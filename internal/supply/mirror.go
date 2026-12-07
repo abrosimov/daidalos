@@ -35,8 +35,11 @@ type MirrorRelease struct {
 	Files      []string
 }
 
+// mirrorRow is one pin's or component's artefact for one platform; label is
+// the pin's name, or <pin>/<component> for a component's own artefact.
 type mirrorRow struct {
-	pin      *pins.Pin
+	label    string
+	version  string
 	platform string
 }
 
@@ -70,10 +73,23 @@ func (p MirrorPreparer) Prepare(ctx context.Context, set *pins.Set) ([]MirrorRel
 func mirrorFiles(set *pins.Set) ([]*mirrorFile, error) {
 	var files []*mirrorFile
 	byName := map[string]*mirrorFile{}
+	type owned struct {
+		label, version string
+		artefacts      []pins.Artefact
+	}
+	var all []owned
 	for _, pin := range set.Pins {
-		for _, a := range pin.Artefacts {
+		all = append(all, owned{pin.Name, pin.Version, pin.Artefacts})
+		for _, c := range pin.Components {
+			if len(c.Artefacts) > 0 {
+				all = append(all, owned{pin.Name + "/" + c.Name, c.Version, c.Artefacts})
+			}
+		}
+	}
+	for _, o := range all {
+		for _, a := range o.artefacts {
 			platform := pins.PlatformName(a.Platform)
-			where := fmt.Sprintf("pin %q %s", pin.Name, platform)
+			where := fmt.Sprintf("pin %q %s", o.label, platform)
 			name, err := layout.ArtefactFileName(a.URL)
 			if err != nil {
 				return nil, fmt.Errorf("%s: %w", where, err)
@@ -96,9 +112,9 @@ func mirrorFiles(set *pins.Set) ([]*mirrorFile, error) {
 			} else if f.sha256 != a.SHA256 || f.release.Repository != release.Repository || f.release.Tag != release.Tag {
 				first := f.rows[0]
 				return nil, fmt.Errorf("%s and pin %q %s both name the mirror file %s, with different bytes or releases",
-					where, first.pin.Name, first.platform, name)
+					where, first.label, first.platform, name)
 			}
-			f.rows = append(f.rows, mirrorRow{pin: pin, platform: platform})
+			f.rows = append(f.rows, mirrorRow{label: o.label, version: o.version, platform: platform})
 		}
 	}
 	return files, nil
@@ -128,13 +144,13 @@ func (p MirrorPreparer) obtain(ctx context.Context, f *mirrorFile) error {
 	}
 	part, got, err := writeTemp(p.Dest, "."+f.name+"-*.part", fill)
 	if err != nil {
-		return fmt.Errorf("pin %q: %w", first.pin.Name, err)
+		return fmt.Errorf("pin %q: %w", first.label, err)
 	}
 	if got != f.sha256 {
 		_ = os.Remove(part)
 		return &ArtefactRejectedError{
-			Pin:      first.pin.Name,
-			Version:  first.pin.Version,
+			Pin:      first.label,
+			Version:  first.version,
 			Platform: first.platform,
 			URL:      from,
 			Want:     f.sha256,
@@ -143,14 +159,14 @@ func (p MirrorPreparer) obtain(ctx context.Context, f *mirrorFile) error {
 	}
 	if err := os.Chmod(part, 0o644); err != nil {
 		_ = os.Remove(part)
-		return fmt.Errorf("pin %q: %w", first.pin.Name, err)
+		return fmt.Errorf("pin %q: %w", first.label, err)
 	}
 	if err := os.Rename(part, filepath.Join(p.Dest, f.name)); err != nil {
 		_ = os.Remove(part)
-		return fmt.Errorf("pin %q: placing %s: %w", first.pin.Name, f.name, err)
+		return fmt.Errorf("pin %q: placing %s: %w", first.label, f.name, err)
 	}
 	if _, err := fmt.Fprintf(p.Log, "MirrorFileVerified %s sha256 %s pin %s %s from %s\n",
-		f.name, got, first.pin.Name, first.pin.Version, from); err != nil {
+		f.name, got, first.label, first.version, from); err != nil {
 		return fmt.Errorf("writing the log: %w", err)
 	}
 	return nil
@@ -173,7 +189,7 @@ func writeMirrorManifest(path string, files []*mirrorFile) error {
 	b.WriteString("file\tsha256\tpin\tversion\tplatform\n")
 	for _, f := range files {
 		for _, r := range f.rows {
-			fmt.Fprintf(&b, "%s\t%s\t%s\t%s\t%s\n", f.name, f.sha256, r.pin.Name, r.pin.Version, r.platform)
+			fmt.Fprintf(&b, "%s\t%s\t%s\t%s\t%s\n", f.name, f.sha256, r.label, r.version, r.platform)
 		}
 	}
 	if err := os.WriteFile(path, []byte(b.String()), 0o644); err != nil {

@@ -86,11 +86,18 @@ const (
 )
 
 type Component struct {
-	Name         string
-	Version      string
-	Path         string
-	SHA256       string
-	Commit       string
+	Name    string
+	Version string
+	// Path is the component's place in the pin's directory: the file inside
+	// the pin's artefact, or, for a component with artefacts of its own, the
+	// directory its download is placed or unpacked into.
+	Path   string
+	SHA256 string
+	Commit string
+	// Artefacts are the component's own downloads, at most one per platform,
+	// for a part the pin carries beside its artefact rather than inside it
+	// (D-078); empty for a part bundled inside the artefact.
+	Artefacts    []Artefact
 	Licence      string
 	LicenceTexts []LicenceText
 }
@@ -140,7 +147,7 @@ func Validate(set *Set) error {
 			return fmt.Errorf("pin %q appears twice", name)
 		}
 		seen[name] = true
-		if err := validateArtefacts(pin); err != nil {
+		if err := validateArtefacts(pin.Artefacts); err != nil {
 			return fmt.Errorf("pin %q: %w", name, err)
 		}
 		if err := validateLicenceTexts(pin.LicenceTexts); err != nil {
@@ -149,6 +156,12 @@ func Validate(set *Set) error {
 		for _, c := range pin.Components {
 			if err := validateLicenceTexts(c.LicenceTexts); err != nil {
 				return fmt.Errorf("pin %q component %q: %w", name, c.Name, err)
+			}
+			if err := validateArtefacts(c.Artefacts); err != nil {
+				return fmt.Errorf("pin %q component %q: %w", name, c.Name, err)
+			}
+			if len(c.Artefacts) > 0 && !isLocalPath(c.Path) {
+				return fmt.Errorf("pin %q component %q: path %q is not a relative path inside the pin's directory, where its artefact is placed", name, c.Name, c.Path)
 			}
 		}
 	}
@@ -208,9 +221,9 @@ func validateBaseImage(base *BaseImage) error {
 	return nil
 }
 
-func validateArtefacts(pin *Pin) error {
+func validateArtefacts(artefacts []Artefact) error {
 	seen := map[Platform]bool{}
-	for _, a := range pin.Artefacts {
+	for _, a := range artefacts {
 		if !knownPlatform(a.Platform) {
 			return fmt.Errorf("artefact with platform %v", a.Platform)
 		}
@@ -268,12 +281,27 @@ func PlatformName(platform Platform) string {
 }
 
 func ArtefactFor(pin *Pin, platform Platform) (Artefact, error) {
-	for _, a := range pin.Artefacts {
-		if a.Platform == platform {
-			return a, nil
-		}
+	if a, ok := artefactOf(pin.Artefacts, platform); ok {
+		return a, nil
 	}
 	return Artefact{}, fmt.Errorf("pin %q has no artefact for %s", pin.Name, PlatformName(platform))
+}
+
+// ComponentArtefactFor is the component's own download for the platform.
+func ComponentArtefactFor(pin *Pin, c Component, platform Platform) (Artefact, error) {
+	if a, ok := artefactOf(c.Artefacts, platform); ok {
+		return a, nil
+	}
+	return Artefact{}, fmt.Errorf("pin %q component %q has no artefact for %s", pin.Name, c.Name, PlatformName(platform))
+}
+
+func artefactOf(artefacts []Artefact, platform Platform) (Artefact, bool) {
+	for _, a := range artefacts {
+		if a.Platform == platform {
+			return a, true
+		}
+	}
+	return Artefact{}, false
 }
 
 // BaseImageFor is the reference Docker pulls the base image by on the

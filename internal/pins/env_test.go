@@ -446,3 +446,34 @@ func TestRewriteRefusesAFileThatAlreadyDoesNotParse(t *testing.T) {
 
 	require.ErrorIs(t, err, ErrDuplicateKey)
 }
+
+func TestParseReadsTheArtefactsOfAComponentCarriedBesideItsPin(t *testing.T) {
+	set := parse(t, "PINS=quint\nQUINT_COMPONENTS=evaluator\n"+
+		"QUINT_COMPONENT_EVALUATOR_VERSION=0.8.0\n"+
+		"QUINT_COMPONENT_EVALUATOR_PATH=quint-home/rust-evaluator-v0.8.0\n"+
+		"QUINT_COMPONENT_EVALUATOR_URL_linux_arm64=https://example.org/e-arm64.tar.gz\n"+
+		"QUINT_COMPONENT_EVALUATOR_SHA256_linux_arm64="+otherDigest+"\n"+
+		"QUINT_COMPONENT_EVALUATOR_ORIGIN_linux_arm64=release\n"+
+		"QUINT_COMPONENT_EVALUATOR_URL_linux_amd64=https://example.org/e-amd64.tar.gz\n"+
+		"QUINT_COMPONENT_EVALUATOR_MIRROR_URL_linux_amd64=https://github.com/o/r/releases/download/m/e-amd64.tar.gz\n"+
+		"QUINT_COMPONENT_EVALUATOR_SHA256_linux_amd64="+digest+"\n"+
+		"QUINT_COMPONENT_EVALUATOR_ORIGIN_linux_amd64=release\n")
+
+	c := set.Pins[0].Components[0]
+	require.Equal(t, []Artefact{
+		{Platform: LinuxAMD64, URL: "https://example.org/e-amd64.tar.gz", MirrorURL: "https://github.com/o/r/releases/download/m/e-amd64.tar.gz", SHA256: digest, Origin: OriginRelease},
+		{Platform: LinuxARM64, URL: "https://example.org/e-arm64.tar.gz", SHA256: otherDigest, Origin: OriginRelease},
+	}, c.Artefacts)
+	a, err := ComponentArtefactFor(set.Pins[0], c, LinuxARM64)
+	require.NoError(t, err)
+	require.Equal(t, otherDigest, a.SHA256)
+}
+
+func TestParseRefusesAComponentArtefactWithoutAPlaceInThePinsDirectory(t *testing.T) {
+	_, err := Parse([]byte("PINS=quint\nQUINT_COMPONENTS=evaluator\n" +
+		"QUINT_COMPONENT_EVALUATOR_URL_linux_amd64=https://example.org/e.tar.gz\n" +
+		"QUINT_COMPONENT_EVALUATOR_SHA256_linux_amd64=" + digest + "\n" +
+		"QUINT_COMPONENT_EVALUATOR_ORIGIN_linux_amd64=release\n"))
+
+	require.EqualError(t, err, `pin "quint" component "evaluator": path "" is not a relative path inside the pin's directory, where its artefact is placed`)
+}

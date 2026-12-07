@@ -158,7 +158,7 @@ func TestOfflineRunReportsThePinsMovedByHandAndAsksNoPublisher(t *testing.T) {
 	result, err := Run(context.Background(), Config{Root: root, Source: src})
 
 	require.NoError(t, err)
-	require.Equal(t, &Result{Pins: 5, ByHand: []string{"tla2tools", "tlapm"}}, result)
+	require.Equal(t, &Result{Pins: 6, ByHand: []string{"tla2tools", "tlapm", "quint"}}, result)
 	require.Empty(t, src.calls)
 	require.Equal(t, data, pinsFileIn(t, root))
 }
