@@ -51,6 +51,11 @@ In:
   and its column in the summary.
 - The template: `counter.qnt`, the generated `counterLock.tla` and its two
   TLC configurations, with ten checks.
+- A judged run that selects a TLC check on a generated module also runs the
+  translation check that names it.
+- `checkpins` refusing a Quint Apalache component of the image's Apalache
+  version, since the build does not link the two copies.
+- `cmd/quintnotices` and the third-party notices it writes.
 
 Out: the findings layer, the approval directories, the re-layout of
 WS-00030 to WS-00038, TLAPS, Alloy, P and replay of Quint traces.
@@ -78,7 +83,8 @@ WS-00030 to WS-00038, TLAPS, Alloy, P and replay of Quint traces.
 
 - The Apalache component is 0.62.4, the release Quint 0.35.0 expects; the
   image's own Apalache pin is 0.63.0, so the build keeps two copies and no
-  link.
+  link. When the versions become equal, `checkpins` refuses the pins file
+  until supply links the copies.
 - The no-go "Quint and other languages" in [[formal-verifier]] is lifted for
   Quint by D-078; the concept's body has landed and is not edited.
 - The reach is proposed in
