@@ -63,6 +63,13 @@ WS-00030 to WS-00038, TLAPS, Alloy, P and replay of Quint traces.
 - The unit tests, the image tests, `buf lint`, `buf breaking` and
   golangci-lint pass, apart from failures that predate the stream.
 - The image is built and tested for `linux/arm64`.
+- The third-party notices of Deno, of V8 and of the crates linked into the
+  Deno runtime are carried. Until then the image is not published: the v8
+  crate at the version Deno 2.9.8 locks ships without its licence files,
+  and which of V8's third-party code is linked depends on its build, so the
+  notices cannot be produced from the pinned inputs alone. The notices of
+  the npm packages the Quint binaries bundle and of the crates linked into
+  the evaluator are carried, written by `cmd/quintnotices`.
 - `journal.proto` stays in place while
   [[D-081-the-journal-schema-is-removed-until-an-implementation-writes-one]]
   is proposed.
