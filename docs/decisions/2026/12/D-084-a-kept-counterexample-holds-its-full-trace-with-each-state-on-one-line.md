@@ -49,6 +49,6 @@ difference between two kept files shows as the states that differ.
 
 - The owner's choice of 2026-12-18 in the minimisation round, relayed by the
   coordinator's brief.
-- The template's seven kept files, re-laid on 2026-12-18 by a program that
+- The template's six kept files, re-laid on 2026-12-18 by a program that
   changes the layout only: each reads back `proto.Equal` with the same
-  `trace_sha256`, and together they drop from 5140 to 764 lines.
+  `trace_sha256`, and together they drop from 5054 to 678 lines.
