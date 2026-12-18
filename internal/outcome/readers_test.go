@@ -1,6 +1,7 @@
 package outcome
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"testing"
@@ -285,8 +286,9 @@ func TestAQuintTestThatMatchesNoTestIsAnError(t *testing.T) {
 }
 
 func TestAStaleGeneratedModuleIsAnErrorThatSaysSo(t *testing.T) {
-	committed := capturedFile(t, "quint-translation-stale/counterLock.tla")
-	stdout := capturedFile(t, "quint-translation-stale/captured/plain/stdout.txt")
+	stdout := capturedFile(t, "quint-translation-current/captured/plain/stdout.txt")
+	committed := bytes.Replace(stdout, []byte("counterLock_counter_Increments == 2\n"), []byte("counterLock_counter_Increments == 3\n"), 1)
+	require.NotEqual(t, stdout, committed)
 
 	o, err := ReadQuint(stdout, nil, committed, quintRun(0, "compile", "counter.qnt"))
 

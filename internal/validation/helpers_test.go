@@ -63,8 +63,14 @@ func manifestText(t *testing.T, m *modelv0.Manifest) []byte {
 	return formatted
 }
 
+// templateFiles are the files of the conformance sample read from the
+// template, which keeps them current: the module quint compile generated and
+// its TLC configuration.
+var templateFiles = []string{"counterLock.tla", "counterLock.cfg"}
+
 // conformanceModel is the conformance sample's directory: the files of
-// testdata/conformance and the manifest m, or the sample itself when m is nil.
+// testdata/conformance and templateFiles, and the manifest m, or the sample
+// itself when m is nil.
 func conformanceModel(t *testing.T, m *modelv0.Manifest) fstest.MapFS {
 	t.Helper()
 	dir := filepath.Join("testdata", "conformance")
@@ -73,6 +79,9 @@ func conformanceModel(t *testing.T, m *modelv0.Manifest) fstest.MapFS {
 	fsys := fstest.MapFS{}
 	for _, e := range entries {
 		fsys[e.Name()] = &fstest.MapFile{Data: readFile(t, filepath.Join(dir, e.Name()))}
+	}
+	for _, name := range templateFiles {
+		fsys[name] = &fstest.MapFile{Data: readFile(t, filepath.Join("..", "..", "template", name))}
 	}
 	if m == nil {
 		m = conformanceManifest(t)

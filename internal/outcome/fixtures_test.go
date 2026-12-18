@@ -16,8 +16,8 @@ import (
 )
 
 const (
-	fixtureCount = 62
-	runCount     = 107
+	fixtureCount = 59
+	runCount     = 104
 	timedOut     = "TIMED_OUT"
 )
 

@@ -33,7 +33,9 @@ type replay struct {
 
 // templateCaptures are captures of the template's checks from the pinned
 // builds; counter.done.reachable has none of its own, so it plays the
-// contrast's with the invariant renamed.
+// contrast's with the invariant renamed, and the TLC checks of the module
+// generated from counter.qnt play those of Counter.tla, with the property
+// renamed for the violation.
 var templateCaptures = map[string]replay{
 	"counter.parse":                    {capture: "sany-parses/captured/plain"},
 	"counter.translation":              {capture: "pcal-current/captured/plain"},
@@ -54,8 +56,8 @@ var templateCaptures = map[string]replay{
 	"counter.quint.mutex.no-lock":      {capture: "quint-invariant-violated/captured/plain", itf: "files/trace.itf.json"},
 	"counter.quint.done.reachable":     {capture: "quint-simulate-invariant-violated/captured/plain", itf: "files/trace.itf.json"},
 	"counter.quint.translation":        {capture: "quint-translation-current/captured/plain"},
-	"counter.quint.termination":        {capture: "tlc-quint-generated-holds/captured/tool"},
-	"counter.quint.termination.unfair": {capture: "tlc-quint-generated-property-violated/captured/tool"},
+	"counter.quint.termination":        {capture: "tlc-holds/captured/tool"},
+	"counter.quint.termination.unfair": {capture: "tlc-property-violated-temporal/captured/tool", replace: []string{"Termination", "counterLock_counter_Termination"}},
 }
 
 type fakeTools struct {
