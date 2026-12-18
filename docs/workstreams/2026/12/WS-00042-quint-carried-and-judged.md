@@ -25,7 +25,8 @@ assistant: claude-opus-5-5
 
 A model directory that holds a Quint model declares its checks in the
 manifest and gets back, from one offline run of the image, the declared and
-the observed outcome of every check and the verdict. Contrast and witness checks work for Quint as for TLA+. Liveness of
+the observed outcome of every check and the verdict. Contrast and witness
+checks work for Quint as for TLA+. Liveness of
 a Quint model is checked by TLC on the committed module that
 `quint compile --target tlaplus` generates, as
 [[D-078-quint-is-carried-for-safety-and-liveness-is-checked-only-by-tlc-on-the-generated-module]]
@@ -49,7 +50,7 @@ In:
 - The run record carries each check's command, options and counts; how far
   a result reaches is written by the formal-model agent, not by daidalos.
 - The template: `counter.qnt`, the generated `counterLock.tla` and its two
-  TLC configurations, with ten checks.
+  TLC configurations, with eight checks.
 - A judged run that selects a TLC check on a generated module also runs the
   translation check that names it.
 - `checkpins` refusing a Quint Apalache component of the image's Apalache

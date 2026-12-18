@@ -410,10 +410,8 @@ func (s checkScope) whereNamed(class modelv0.ViolationClass) string {
 		return "the test that must fail"
 	case s.c.GetMode() == modelv0.Mode_MODE_TEST:
 		return "the test's apalache.assertion"
-	case class == modelv0.ViolationClass_VIOLATION_CLASS_INVARIANT_VIOLATED:
-		return "the one entry of apalache.inv"
 	}
-	return "the one entry of apalache.temporal"
+	return "the one entry of apalache.inv"
 }
 
 func (s checkScope) tlcViolatedProperty(cfg *Configuration, class modelv0.ViolationClass, violates string) {
@@ -444,42 +442,26 @@ func (s checkScope) apalacheViolatedProperty(class modelv0.ViolationClass, viola
 		}
 		return
 	}
-	inInv := slices.Contains(a.GetInv(), violates)
-	inTemporal := slices.Contains(a.GetTemporal(), violates)
-	switch class {
-	case modelv0.ViolationClass_VIOLATION_CLASS_INVARIANT_VIOLATED:
-		if !inInv {
-			s.report("R7", "expect.violation.violates", "names %s, which apalache.inv does not list, so the run cannot violate it; it lists %s", violates, listNames(a.GetInv()))
-			return
-		}
-		s.identifiable("inv", a.GetInv(), violates)
-	case modelv0.ViolationClass_VIOLATION_CLASS_PROPERTY_VIOLATED:
-		switch {
-		case inTemporal:
-			s.identifiable("temporal", a.GetTemporal(), violates)
-		case inInv:
-			s.identifiable("inv", a.GetInv(), violates)
-			if len(a.GetTemporal()) > 0 {
-				s.identifiable("temporal", a.GetTemporal(), violates)
-			}
-		default:
-			s.report("R7", "expect.violation.violates", "names %s, which neither apalache.temporal nor apalache.inv lists, so the run cannot violate it", violates)
-		}
+	// Apalache checks no temporal property (D-078), so a violated property,
+	// an action or trace invariant, is an entry of apalache.inv too.
+	if class != modelv0.ViolationClass_VIOLATION_CLASS_INVARIANT_VIOLATED && class != modelv0.ViolationClass_VIOLATION_CLASS_PROPERTY_VIOLATED {
+		return
 	}
+	if !slices.Contains(a.GetInv(), violates) {
+		s.report("R7", "expect.violation.violates", "names %s, which apalache.inv does not list, so the run cannot violate it; it lists %s", violates, listNames(a.GetInv()))
+		return
+	}
+	s.identifiable(a.GetInv(), violates)
 }
 
 // identifiable applies INV-00005: Apalache's report does not say which of
 // several properties of one class failed.
-func (s checkScope) identifiable(list string, listed []string, violates string) {
+func (s checkScope) identifiable(listed []string, violates string) {
 	if len(listed) == 1 && listed[0] == violates {
 		return
 	}
-	noun := "invariants"
-	if list == "temporal" {
-		noun = "temporal properties"
-	}
-	s.report("R7", "apalache."+list, "the check expects %s violated and lists the %s %s; Apalache's report does not say which of them failed, so a check expecting a named violation lists only %s",
-		violates, noun, listNames(listed), violates)
+	s.report("R7", "apalache.inv", "the check expects %s violated and lists the invariants %s; Apalache's report does not say which of them failed, so a check expecting a named violation lists only %s",
+		violates, listNames(listed), violates)
 }
 
 // deadlock applies R10 (INV-00025): deadlock checking is off exactly when the

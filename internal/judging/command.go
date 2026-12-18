@@ -179,7 +179,6 @@ func apalacheArgs(c *modelv0.Check, checkDir string) ([]string, error) {
 		args = append(args, named("--next", a.GetNext())...)
 		args = append(args, named("--cinit", a.GetCinit())...)
 		args = append(args, joined("--inv", a.GetInv())...)
-		args = append(args, joined("--temporal", a.GetTemporal())...)
 		if a.Length != nil {
 			args = append(args, "--length="+strconv.FormatUint(uint64(a.GetLength()), 10))
 		}

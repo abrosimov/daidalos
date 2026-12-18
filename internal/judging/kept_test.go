@@ -409,7 +409,7 @@ func TestEveryExpectedViolationWhateverItsKindKeepsItsCounterexampleAndNoHolding
 			kept = append(kept, e.Name())
 		}
 		require.Equal(t, []string{apalacheContrast + ".json", witness + ".json", contrast + ".json",
-			"counter.quint.both-read.json", "counter.quint.done.reachable.json", "counter.quint.mutex.no-lock.json", "counter.quint.termination.unfair.json"}, kept)
+			"counter.quint.done.reachable.json", "counter.quint.mutex.no-lock.json", "counter.quint.termination.unfair.json"}, kept)
 		for _, c := range r.GetCheck() {
 			if c.GetExpected().GetViolation() == nil {
 				require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_NOT_APPLICABLE, c.GetKept().GetOutcome(), c.GetId())

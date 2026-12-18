@@ -136,8 +136,6 @@ that a case is reachable, so a check that holds is not vacuous.
 | `counter.proof` | TLAPS proof of `Counter_proof.tla` | proved |
 | `counter.quint.typecheck` | Quint typecheck of `counter.qnt` | typechecks |
 | `counter.quint.tests` | Quint test, `counterLock`, 100 samples, seed 20261207 | holds |
-| `counter.quint.both-read` | Quint test, `counterNoLock`, `bothReadTest` | `bothReadTest` fails (contrast) |
-| `counter.quint.simulate` | Quint simulate, `counterLock`, `MutualExclusion`, 1000 runs of up to 30 steps, seed 20261207 | holds |
 | `counter.quint.mutex` | Quint check (`quint verify`), `counterLock`, `MutualExclusion` and `TypeOK`, 18 steps | holds |
 | `counter.quint.mutex.no-lock` | Quint check, `counterNoLock`, `MutualExclusion`, 10 steps | `MutualExclusion` violated (contrast) |
 | `counter.quint.done.reachable` | Quint simulate, `counterLock`, `NeverAllDone`, 100 runs of up to 30 steps, seed 20261207 | `NeverAllDone` violated (witness) |

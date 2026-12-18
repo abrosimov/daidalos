@@ -67,10 +67,6 @@ func TestEveryTemplateCheckRunsItsToolWithItsDeclaredModeModuleConfigurationAndO
 		{"counter.proof", execution.TLAPS, []string{"Counter_proof.tla"}},
 		{"counter.quint.typecheck", execution.Quint, []string{"typecheck", "counter.qnt"}},
 		{"counter.quint.tests", execution.Quint, []string{"test", "counter.qnt", "--main=counterLock", "--max-samples=100", "--seed=20261207", "--verbosity=1"}},
-		{"counter.quint.both-read", execution.Quint, []string{"test", "counter.qnt", "--main=counterNoLock", "--match=bothReadTest",
-			"--max-samples=1", "--seed=20261207", "--verbosity=1"}},
-		{"counter.quint.simulate", execution.Quint, []string{"run", "counter.qnt", "--backend=rust", "--n-threads=1", "--main=counterLock",
-			"--max-steps=30", "--max-samples=1000", "--seed=20261207", "--verbosity=1", "--out-itf=" + dir + "/trace.itf.json", "--invariants", "MutualExclusion"}},
 		{"counter.quint.mutex", execution.Quint, []string{"verify", "counter.qnt", "--main=counterLock", "--max-steps=18", "--verbosity=1",
 			"--out-itf=" + dir + "/trace.itf.json", "--invariants", "MutualExclusion", "TypeOK"}},
 		{"counter.quint.mutex.no-lock", execution.Quint, []string{"verify", "counter.qnt", "--main=counterNoLock", "--max-steps=10", "--verbosity=1",
@@ -136,12 +132,12 @@ func TestAnApalacheCheckPassesEveryOptionItDeclares(t *testing.T) {
 	c := &modelv0.Check{Id: "a", Tool: modelv0.Tool_TOOL_APALACHE, Mode: modelv0.Mode_MODE_SIMULATE, Module: "Apa.tla",
 		Expect: holding(modelv0.HoldingClass_HOLDING_CLASS_HOLDS), Heap: "2g",
 		Apalache: &modelv0.ApalacheOptions{Init: "Init2", Next: "Next2", Cinit: "CInit", Inv: []string{"A", "B"},
-			Temporal: []string{"Live"}, Length: proto.Uint32(7), MaxRun: proto.Uint32(3), Deadlock: proto.Bool(false)}}
+			Length: proto.Uint32(7), MaxRun: proto.Uint32(3), Deadlock: proto.Bool(false)}}
 
 	inv, err := invocation(c, &Snapshot{Dir: "/m"}, "/c")
 
 	require.NoError(t, err)
-	require.Equal(t, []string{"simulate", "--init=Init2", "--next=Next2", "--cinit=CInit", "--inv=A,B", "--temporal=Live",
+	require.Equal(t, []string{"simulate", "--init=Init2", "--next=Next2", "--cinit=CInit", "--inv=A,B",
 		"--length=7", "--max-run=3", "--no-deadlock", "--out-dir=/c/apalache-out", "Apa.tla"}, inv.Args)
 	require.Equal(t, "2g", inv.Heap)
 }

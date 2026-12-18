@@ -246,7 +246,7 @@ func TestAnUnexpectedViolationLeavesAnOrphanThatBlocksTheNextRun(t *testing.T) {
 	out, code := judgeWriting(t, model, []string{judging.KeptPath("counter.mutex")}, "*")
 
 	require.Equal(t, int(execution.ExitJudgedRunFailed), code, out)
-	require.Contains(t, out, "21 checks: 20 pass, 1 fail, 0 inconclusive. The record is .build/run-record.json.\n")
+	require.Contains(t, out, "19 checks: 18 pass, 1 fail, 0 inconclusive. The record is .build/run-record.json.\n")
 	r := readRecord(t, model)
 	c := resultFor(t, r, "counter.mutex")
 	require.Equal(t, evidencev0.Verdict_VERDICT_FAIL, c.GetVerdict())

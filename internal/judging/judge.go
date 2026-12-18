@@ -125,23 +125,19 @@ func observedPhrase(c *modelv0.Check, o *evidencev0.ObservedOutcome) string {
 	case !slices.Contains(namingClasses, class):
 		return phrase
 	}
-	if listed := listedFor(c, class); len(listed) > 1 {
+	if listed := listedFor(c); len(listed) > 1 {
 		return phrase + " of one of " + names(listed) + ", which the report does not name"
 	}
 	return phrase + " naming no property"
 }
 
-// listedFor is what an Apalache check lists for the class, since Apalache
+// listedFor is the invariants an Apalache or Quint check lists, since Apalache
 // numbers a violated property instead of naming it (REQ-00031).
-func listedFor(c *modelv0.Check, class evidencev0.OutcomeClass) []string {
+func listedFor(c *modelv0.Check) []string {
 	if c.GetTool() == modelv0.Tool_TOOL_QUINT {
 		return c.GetQuint().GetInvariant()
 	}
-	a := c.GetApalache()
-	if class == evidencev0.OutcomeClass_OUTCOME_CLASS_PROPERTY_VIOLATED && len(a.GetTemporal()) > 0 {
-		return a.GetTemporal()
-	}
-	return a.GetInv()
+	return c.GetApalache().GetInv()
 }
 
 func className(class evidencev0.OutcomeClass) string {

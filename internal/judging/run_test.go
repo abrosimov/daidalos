@@ -50,8 +50,6 @@ var templateCaptures = map[string]replay{
 	"counter.proof":                    {capture: "tlapm-proved/captured/plain"},
 	"counter.quint.typecheck":          {capture: "quint-typechecks/captured/plain"},
 	"counter.quint.tests":              {capture: "quint-test-holds/captured/plain"},
-	"counter.quint.both-read":          {capture: "quint-test-assertion-violated/captured/plain"},
-	"counter.quint.simulate":           {capture: "quint-simulate-holds/captured/plain"},
 	"counter.quint.mutex":              {capture: "quint-holds/captured/plain"},
 	"counter.quint.mutex.no-lock":      {capture: "quint-invariant-violated/captured/plain", itf: "files/trace.itf.json"},
 	"counter.quint.done.reachable":     {capture: "quint-simulate-invariant-violated/captured/plain", itf: "files/trace.itf.json"},
@@ -237,8 +235,8 @@ func TestEveryCheckOfTheTemplateJudgedOnItsCapturePassesAndTheRecordListsThemByI
 		"counter.apalache.mutex", "counter.apalache.mutex.no-lock", "counter.apalache.typecheck", "counter.apalache.write",
 		"counter.done.reachable", "counter.mutex", "counter.mutex.no-lock", "counter.mutex.simulate",
 		"counter.parse", "counter.proof",
-		"counter.quint.both-read", "counter.quint.done.reachable", "counter.quint.mutex", "counter.quint.mutex.no-lock",
-		"counter.quint.simulate", "counter.quint.termination", "counter.quint.termination.unfair", "counter.quint.tests",
+		"counter.quint.done.reachable", "counter.quint.mutex", "counter.quint.mutex.no-lock",
+		"counter.quint.termination", "counter.quint.termination.unfair", "counter.quint.tests",
 		"counter.quint.translation", "counter.quint.typecheck",
 		"counter.translation",
 	}, ids)
@@ -482,7 +480,7 @@ func TestAJudgedRunSucceedsOnlyWhenEverySelectedCheckPassesAndSomeCheckIsSelecte
 
 		require.False(t, r.GetSucceeded())
 		require.Equal(t, "expected a violation of MutualExclusion; none occurred", resultOf(t, r, "counter.mutex.no-lock").GetReason())
-		require.Len(t, r.GetCheck(), 21)
+		require.Len(t, r.GetCheck(), 19)
 	})
 	t.Run("one check is inconclusive", func(t *testing.T) {
 		r := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, timedOut, "counter.mutex").record
@@ -515,7 +513,7 @@ func TestAConstructNoPassingHoldingCheckEstablishesFailsARunOfEveryCheck(t *test
 	for id, r := range templateCaptures {
 		captures[id] = r
 	}
-	for _, id := range []string{"counter.mutex", "counter.apalache.mutex", "counter.quint.simulate", "counter.quint.mutex", "counter.proof"} {
+	for _, id := range []string{"counter.mutex", "counter.apalache.mutex", "counter.quint.mutex", "counter.proof"} {
 		captures[id] = replay{capture: "tlapm-obligation-failed/captured/plain"}
 	}
 

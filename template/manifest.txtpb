@@ -214,46 +214,6 @@ checks {
 }
 
 checks {
-  id: "counter.quint.both-read"
-  tool: TOOL_QUINT
-  mode: MODE_TEST
-  module: "counter.qnt"
-  expect {
-    violation {
-      class: VIOLATION_CLASS_ASSERTION_VIOLATED
-      violates: "bothReadTest"
-      kind: KIND_CONTRAST
-    }
-  }
-  claim: "Without the lock, p1 and then p2 both reach Read, so the test that expects mutual exclusion fails."
-  quint {
-    main: "counterNoLock"
-    match: "bothReadTest"
-    max_samples: 1
-    seed: 20261207
-  }
-}
-
-checks {
-  id: "counter.quint.simulate"
-  tool: TOOL_QUINT
-  mode: MODE_SIMULATE
-  module: "counter.qnt"
-  expect {
-    holding: HOLDING_CLASS_HOLDS
-  }
-  claim: "With the lock, a thousand random runs of up to thirty steps show no violation of mutual exclusion; a simulation, not an exhaustive result, and the simulator does not look for a deadlock."
-  constructs: "mutual-exclusion"
-  quint {
-    main: "counterLock"
-    invariant: "MutualExclusion"
-    max_steps: 30
-    max_samples: 1000
-    seed: 20261207
-  }
-}
-
-checks {
   id: "counter.quint.mutex"
   tool: TOOL_QUINT
   mode: MODE_CHECK
