@@ -294,6 +294,7 @@ func TestRunRefusesQuintVerifyOfATemporalPropertyWithTheUsageCodeAndStartsNothin
 	for _, args := range [][]string{
 		{"verify", "--temporal", "Live", "spec.qnt"},
 		{"verify", "--temporal=Live", "spec.qnt"},
+		{"--temporal=Live", "verify", "spec.qnt"},
 		{"verify", "--backend=tlc", "spec.qnt"},
 		{"run", "--backend", "tlc", "spec.qnt"},
 	} {

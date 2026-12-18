@@ -291,6 +291,12 @@ func subcommand(args []string) string {
 // end of file, exits 0 having checked nothing; and Quint's own TLC back end,
 // which runs a TLC of no identifiable build with deadlock checking off.
 func refusedQuint(args []string) error {
+	// Quint takes options before its subcommand too, so the subcommand is the
+	// first argument that is not an option.
+	sub := ""
+	if i := slices.IndexFunc(args, func(a string) bool { return !strings.HasPrefix(a, "-") }); i >= 0 {
+		sub = args[i]
+	}
 	for i, a := range args {
 		name, value, joined := strings.Cut(a, "=")
 		if !joined && i+1 < len(args) {
@@ -299,7 +305,7 @@ func refusedQuint(args []string) error {
 		switch {
 		case name == "--backend" && value == "tlc":
 			return &QuintRefusedError{Reason: "Quint's TLC back end is not used; compile the model with quint compile --target tlaplus, commit the module and check it with tlc (D-078)"}
-		case name == "--temporal" && subcommand(args) == "verify":
+		case name == "--temporal" && sub == "verify":
 			return &QuintRefusedError{Reason: "a temporal property is never checked with Apalache (D-078); compile the model with quint compile --target tlaplus --temporal and check the module with tlc"}
 		}
 	}
