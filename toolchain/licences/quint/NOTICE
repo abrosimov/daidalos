@@ -1,9 +1,12 @@
-The quint binary embeds the Deno runtime 2.9.8, which includes V8 150.4.0
-and its third-party components (ICU, abseil, highway, libc++, simdutf and
-others). Their licences are at:
+The quint binary embeds the Deno runtime 2.9.8, which includes V8 15.0.245.2
+(crate v8 150.4.0) and its third-party components (ICU, abseil, highway,
+libc++, simdutf and others). Their licences are at:
 
   https://github.com/denoland/deno/tree/v2.9.8
   https://github.com/denoland/rusty_v8/tree/5c15a6995c9bb4bacd3e341b59fff32c909c80bf
 
-The second is the commit the v8 150.4.0 crate's .cargo_vcs_info.json names;
-it marks the crate as built from a working tree with changes ("dirty": true).
+Deno's Rust dependencies are listed in its Cargo.lock at v2.9.8.
+
+The second address is the commit the v8 150.4.0 crate's .cargo_vcs_info.json
+names; it marks the crate as built from a working tree with changes
+("dirty": true).
