@@ -10,18 +10,22 @@ prevents this: a process takes the lock before it reads and gives it back
 when it writes.
 
 The model states one property, `MutualExclusion`: at most one process is ever
-between reading and writing (the critical section). It shows four things:
+between reading and writing (the critical section). The same algorithm is
+also written in Quint, in `counter.qnt`. The directory shows five things:
 
 - with the lock, `MutualExclusion` holds: TLC checks every reachable state
-  of a small instance, Apalache checks every behaviour of the same instance
-  up to its full length, TLC samples random behaviours of a larger instance,
-  and a TLAPS proof covers every instance;
-- without the lock, `MutualExclusion` fails: TLC and Apalache each find the
-  execution in which both processes enter the critical section;
+  of a small instance, Apalache and `quint verify` check every behaviour of
+  the same instance up to its full length, TLC samples random behaviours of
+  a larger instance, and a TLAPS proof covers every instance;
+- without the lock, `MutualExclusion` fails: TLC, Apalache and Quint each
+  find the execution in which both processes enter the critical section;
 - with the lock, every process can still finish its increments, so the lock
   does not keep processes apart by stopping them;
 - one step of the algorithm, tested on its own: while a process holds the
-  lock and is about to write, the next step is its write.
+  lock and is about to write, the next step is its write;
+- with weak fairness, every process finishes, and without it, one need not:
+  TLC checks both on `counterLock.tla`, the module `quint compile` generates
+  from `counter.qnt`.
 
 The directory is also a working example of a model directory: copy it and
 replace the algorithm with your own.
@@ -34,10 +38,10 @@ replace the algorithm with your own.
 - It does not claim that the counter ends at the right value: no property
   about the final count is stated, although the lost update is what
   `MutualExclusion` prevents.
-- It does not claim that processes always finish or that the lock is fair to
-  them: no liveness property is checked and no fairness is assumed. The
-  witness shows only that one behaviour exists in which every process
-  finishes.
+- It does not claim liveness of `Counter.tla`: liveness is checked only on
+  the module generated from `counter.qnt`, by TLC, and only under the weak
+  fairness of the step that `counterLock.cfg` states. The TLA+ witness shows
+  only that one behaviour exists in which every process finishes.
 - The TLC and Apalache results are for two processes making two increments
   each. The simulation samples three processes making three increments each
   and is not exhaustive. The proof is for any set of processes and any number
