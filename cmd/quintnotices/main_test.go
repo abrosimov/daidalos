@@ -62,6 +62,29 @@ func TestTheLinkedCratesAreTheNormalDependenciesWithoutProceduralMacros(t *testi
 	require.Equal(t, map[string]bool{"root": true, "lib": true, "deep": true}, linkedFrom(meta))
 }
 
+func TestTheLinkedCratesAreTheUnionOverTheTargets(t *testing.T) {
+	metaFor := func(only string) cargoMetadata {
+		var meta cargoMetadata
+		for _, id := range []string{"root", "common", only} {
+			meta.Packages = append(meta.Packages, cargoPackage{ID: id, Source: "registry", Targets: []cargoTarget{{Kind: []string{"lib"}}}})
+		}
+		meta.Resolve.Root = "root"
+		meta.Resolve.Nodes = []cargoNode{{ID: "root", Deps: []cargoDep{{Pkg: "common", DepKinds: []struct {
+			Kind *string `json:"kind"`
+		}{{}}}, {Pkg: only, DepKinds: []struct {
+			Kind *string `json:"kind"`
+		}{{}}}}}}
+		return meta
+	}
+
+	var ids []string
+	for _, p := range linkedPackages([]cargoMetadata{metaFor("x86-only"), metaFor("arm-only")}) {
+		ids = append(ids, p.ID)
+	}
+
+	require.Equal(t, []string{"arm-only", "common", "root", "x86-only"}, ids)
+}
+
 func TestThePackageIdentifiersOfABinaryAreReadFromItsFileSystemAndItsBundle(t *testing.T) {
 	data := []byte(`{"Dir":{"n":"@grpc+grpc-js@1.14.7","e":[]}} {"Dir":{"n":"chalk@4.1.2"}} __commonJS({"node_modules/.deno/minimatch@10.2.5/node_modules/x.js"`)
 	var ids []string

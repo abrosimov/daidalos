@@ -242,26 +242,20 @@ func crateNotices(manifest string) ([]notice, error) {
 	if err != nil {
 		return nil, err
 	}
-	linked := map[string]bool{}
-	var meta cargoMetadata
+	var metas []cargoMetadata
 	for _, target := range targets {
 		out, err := exec.Command("cargo", "metadata", "--format-version", "1", "--locked", "--manifest-path", manifest, "--filter-platform", target).Output()
 		if err != nil {
 			return nil, fmt.Errorf("cargo metadata for %s: %w", target, err)
 		}
-		meta = cargoMetadata{}
+		var meta cargoMetadata
 		if err := json.Unmarshal(out, &meta); err != nil {
 			return nil, err
 		}
-		for id := range linkedFrom(meta) {
-			linked[id] = true
-		}
+		metas = append(metas, meta)
 	}
 	var notices []notice
-	for _, p := range meta.Packages {
-		if !linked[p.ID] || p.Source == "" {
-			continue
-		}
+	for _, p := range linkedPackages(metas) {
 		sum, ok := checksums[p.Name+" "+p.Version]
 		if !ok {
 			return nil, fmt.Errorf("no checksum in Cargo.lock for %s %s", p.Name, p.Version)
@@ -285,6 +279,26 @@ func crateNotices(manifest string) ([]notice, error) {
 		notices = append(notices, notice{name: p.Name, version: p.Version, licence: licence, files: files})
 	}
 	return notices, nil
+}
+
+// linkedPackages are the registry packages linked for any of the targets'
+// metadata, in id order: a crate linked for one target only is linked into
+// that platform's binary.
+func linkedPackages(metas []cargoMetadata) []cargoPackage {
+	linked := map[string]cargoPackage{}
+	for _, meta := range metas {
+		reached := linkedFrom(meta)
+		for _, p := range meta.Packages {
+			if reached[p.ID] && p.Source != "" {
+				linked[p.ID] = p
+			}
+		}
+	}
+	var out []cargoPackage
+	for _, id := range slices.Sorted(maps.Keys(linked)) {
+		out = append(out, linked[id])
+	}
+	return out
 }
 
 // linkedFrom is every package the root reaches through normal dependencies,
