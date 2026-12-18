@@ -231,7 +231,6 @@ func (r Request) judge(c *modelv0.Check, s *Snapshot, dir string, files keptFile
 	}
 	observed, p := read(c, inv, ended, dir, s, committed)
 	result.Observed = observed
-	result.Reach = Reach(c, observed)
 	result.Verdict, result.Reason = Judge(c, observed)
 	if result.Kept, err = r.keep(files, c, s, result, p); err != nil {
 		return nil, err

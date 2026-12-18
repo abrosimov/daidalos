@@ -166,7 +166,7 @@ func TestALengthenedTraceFailsAgainstItsKeptCounterexample(t *testing.T) {
 	require.True(t, strings.HasPrefix(c.GetReason(), "kept counterexample differs: "), c.GetReason())
 	require.Contains(t, c.GetReason(), "trace length 6, kept 5")
 	require.Contains(t, c.GetReason(), "first differing state ")
-	require.Contains(t, out, templateContrast+"  FAIL     exhaustive: a violation found within the states of Counter_nolock.cfg explored before TLC stopped (18 distinct states, depth 6)  kept counterexample differs: ")
+	require.Contains(t, out, templateContrast+"  FAIL     kept counterexample differs: ")
 	k := c.GetKept()
 	require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_DIFFERED, k.GetOutcome())
 	require.Contains(t, k.GetDifferingKeyField(), evidencev0.RegressionKeyField_REGRESSION_KEY_FIELD_TRACE_LENGTH)

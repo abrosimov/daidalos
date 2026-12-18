@@ -159,38 +159,8 @@ message CheckResult {
   // `no state was distinguished`, `kept counterexample differs`).
   string reason = 7;
   KeptComparison kept = 8;
-  // How far the result reaches. Absent when the tool did not finish by
-  // itself: a timeout, or a tool that never started.
-  Reach reach = 9;
-}
-
-// How far a check's result reaches: what the run searched, sampled or
-// proved, from the check as declared, the tool's defaults where the check
-// leaves a bound out, and the state counts the tool reported. A violation is
-// found within this reach; a result that holds holds only within it.
-message Reach {
-  ReachKind kind = 1;
-  // The reach in one phrase, for people (`every behaviour of up to 18
-  // steps`, `1000 runs of up to 30 steps, seed 20261207; deadlock not
-  // checked`).
-  string extent = 2;
-}
-
-// The kinds of reach.
-enum ReachKind {
-  REACH_KIND_UNSPECIFIED = 0;
-  // No behaviour is explored: a parse, a typecheck, or the comparison of a
-  // translation.
-  REACH_KIND_STATIC = 1;
-  // Every reachable state of the instance the configuration fixes, or as many
-  // as the search explored before it stopped at a violation.
-  REACH_KIND_EXHAUSTIVE = 2;
-  // Every behaviour up to a number of steps, or every successor of one step.
-  REACH_KIND_BOUNDED = 3;
-  // A number of random runs; neither exhaustive nor bounded.
-  REACH_KIND_SAMPLED = 4;
-  // Every behaviour of every instance the proof's assumptions admit.
-  REACH_KIND_PROVED = 5;
+  reserved 9;
+  reserved "reach";
 }
 
 // What the tool reported, as the outcome reader read it from the exit status

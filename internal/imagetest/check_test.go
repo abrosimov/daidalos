@@ -104,7 +104,7 @@ func TestAContrastWhoseViolationDisappearsFails(t *testing.T) {
 	out, code := judge(t, model, "counter.mutex.no-lock")
 
 	require.Equal(t, int(execution.ExitJudgedRunFailed), code, out)
-	require.Contains(t, out, "counter.mutex.no-lock  FAIL     exhaustive: every reachable state of Counter_nolock.cfg (136 distinct states, depth 19)  expected a violation of MutualExclusion; none occurred\n")
+	require.Contains(t, out, "counter.mutex.no-lock  FAIL     expected a violation of MutualExclusion; none occurred\n")
 	require.Contains(t, out, "daidalos: error: the judged run failed: 1 of 1 checks did not pass\n")
 	c := onlyCheck(t, readRecord(t, model))
 	require.Equal(t, evidencev0.Verdict_VERDICT_FAIL, c.GetVerdict())
