@@ -6,7 +6,9 @@
 # `task image:build` builds it with the arguments `supply build-args` derives
 # from the pins: the base image, the version and the labels, so that this file
 # names no version. `--build-context pins=<dir>` builds it from the pins.env
-# in <dir> instead of the repository's pins.env.
+# in <dir> instead of the repository's pins.env. `--build-context notices=<dir>`
+# adds the third-party notices the release writes (cmd/quintnotices) to the
+# licence directory, at their paths under <dir>; without it there are none.
 # ariadne-kadmou[image-recipe|implements|kadmos://oikos/requirements/2026/10/REQ-00027-runs-without-network.md]
 
 ARG GO_IMAGE=golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28
@@ -15,6 +17,8 @@ ARG BASE_IMAGE
 
 FROM scratch AS pins
 COPY pins.env /pins.env
+
+FROM scratch AS notices
 
 FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS go
 WORKDIR /src
@@ -45,11 +49,12 @@ FROM supply AS install
 ARG TARGETPLATFORM
 COPY toolchain/registry.txtpb toolchain/apalache-empty-config.json /toolchain/
 COPY toolchain/licences /toolchain/licences
-RUN --mount=type=bind,from=pins,target=/pins \
+RUN --mount=type=bind,from=pins,target=/pins --mount=type=bind,from=notices,target=/notices \
     /out/build/supply install --pins /pins/pins.env --platform "$TARGETPLATFORM" --dest /opt/daidalos \
  && /out/build/supply observe-isabelle --pins /pins/pins.env --dest /opt/daidalos \
  && /out/build/supply library-path --registry /toolchain/registry.txtpb --dest /opt/daidalos \
  && /out/build/supply licences --pins /pins/pins.env --dest /opt/daidalos --repository /toolchain/licences \
+ && cp -R /notices/. /opt/daidalos/licenses/ \
  && cp /pins/pins.env /toolchain/registry.txtpb /toolchain/apalache-empty-config.json /opt/daidalos/
 
 FROM go AS entrypoint

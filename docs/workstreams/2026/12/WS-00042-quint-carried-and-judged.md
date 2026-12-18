@@ -55,7 +55,10 @@ In:
   translation check that names it.
 - `checkpins` refusing a Quint Apalache component of the image's Apalache
   version, since the build does not link the two copies.
-- `cmd/quintnotices` and the third-party notices it writes.
+- `cmd/quintnotices`, run by the release to write the third-party notices
+  of the npm packages the Quint binaries bundle and of the crates linked
+  into the evaluator into the image's licence directory and the GitHub
+  release; they are not kept in git.
 
 Out: the findings layer, the approval directories, the re-layout of
 WS-00030 to WS-00038, TLAPS, Alloy, P and replay of Quint traces.
@@ -68,13 +71,10 @@ WS-00030 to WS-00038, TLAPS, Alloy, P and replay of Quint traces.
 - The unit tests, the image tests, `buf lint`, `buf breaking` and
   golangci-lint pass, apart from failures that predate the stream.
 - The image is built and tested for `linux/arm64`.
-- The third-party notices of Deno, of V8 and of the crates linked into the
-  Deno runtime are carried. Until then the image is not published: the v8
-  crate at the version Deno 2.9.8 locks ships without its licence files,
-  and which of V8's third-party code is linked depends on its build, so the
-  notices cannot be produced from the pinned inputs alone. The notices of
-  the npm packages the Quint binaries bundle and of the crates linked into
-  the evaluator are carried, written by `cmd/quintnotices`.
+- The image carries, beside Deno's licence, a `NOTICE` that names where the
+  licences of Deno, V8 and V8's third-party components are, since the v8
+  crate ships none of their files; this does not block publication. A
+  released image carries the notices `cmd/quintnotices` writes.
 - `journal.proto` stays in place while
   [[D-081-the-journal-schema-is-removed-until-an-implementation-writes-one]]
   is proposed.
