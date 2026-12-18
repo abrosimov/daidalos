@@ -5,7 +5,7 @@
   "class": "ASSERTION_VIOLATED",
   "violates": ["bothReadTest"],
   "outcome": "a test fails",
-  "purpose": "The template's check counter.quint.both-read: without the lock, the test that expects mutual exclusion after p1 and p2 both reach Read fails; Quint names it and exits 1.",
+  "purpose": "The Quint test ASSERTION_VIOLATED class: without the lock, the test that expects mutual exclusion after p1 and p2 both reach Read fails; Quint names it and exits 1.",
   "runs": [
     {
       "name": "plain",
