@@ -81,6 +81,9 @@ WS-00030 to WS-00038, TLAPS, Alloy, P and replay of Quint traces.
 
 ## Notes for the executor
 
+- Kept counterexamples, Quint's included, are laid out as the proposed
+  [[D-084-a-kept-counterexample-holds-its-full-trace-with-each-state-on-one-line]]
+  states.
 - `quint compile` output is byte-stable at `--verbosity=1` with the
   external Apalache server, which also keeps its port and output directory
   private to the run.

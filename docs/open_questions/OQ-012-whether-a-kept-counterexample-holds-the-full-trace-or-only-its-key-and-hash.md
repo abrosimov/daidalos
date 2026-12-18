@@ -11,6 +11,8 @@ status: open
 supersedes: []
 blocks:
   - "[[WS-00034-approved-and-unreviewed-counterexamples-and-scenarios]]"
+related:
+  - "[[D-084-a-kept-counterexample-holds-its-full-trace-with-each-state-on-one-line]]"
 authorship: agent
 assistant: claude-opus-5-5
 ---
