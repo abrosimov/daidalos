@@ -45,16 +45,16 @@ In:
 - `daidalos.model.v0`: `TOOL_QUINT`, its five modes and `QuintOptions`;
   validation refusing a temporal property on Apalache, from Quint and from
   TLA+.
-- The Quint outcome reader and its fixtures, and fixtures of TLC on a
-  generated module.
+- The Quint outcome reader and its fixtures.
 - The run record carries each check's command, options and counts; how far
   a result reaches is written by the formal-model agent, not by daidalos.
 - The template: `counter.qnt`, the generated `counterLock.tla` and its two
   TLC configurations, with eight checks.
 - A judged run that selects a TLC check on a generated module also runs the
   translation check that names it.
-- `checkpins` refusing a Quint Apalache component of the image's Apalache
-  version, since the build does not link the two copies.
+- D-078's "one copy and a link", implemented as `checkpins` refusing a
+  Quint Apalache component of the image's Apalache version, since the build
+  does not link the two copies.
 - `cmd/quintnotices`, run by the release to write the third-party notices
   of the npm packages the Quint binaries bundle and of the crates linked
   into the evaluator into the image's licence directory and the GitHub
@@ -81,6 +81,9 @@ WS-00030 to WS-00038, TLAPS, Alloy, P and replay of Quint traces.
 
 ## Notes for the executor
 
+- `quint compile` output is byte-stable at `--verbosity=1` with the
+  external Apalache server, which also keeps its port and output directory
+  private to the run.
 - The Apalache component is 0.62.4, the release Quint 0.35.0 expects; the
   image's own Apalache pin is 0.63.0, so the build keeps two copies and no
   link. When the versions become equal, `checkpins` refuses the pins file
