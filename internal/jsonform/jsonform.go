@@ -41,12 +41,18 @@ func Canonical(m proto.Message) ([]byte, error) {
 // and one final newline, so that two writes of one message give one byte
 // sequence.
 func Stable(m proto.Message) ([]byte, error) {
+	return StableInline(m, "")
+}
+
+// StableInline is the stable layout, except that every message of the type
+// inline is written as its canonical JSON on one line.
+func StableInline(m proto.Message, inline protoreflect.FullName) ([]byte, error) {
 	n, err := encodeMessage(m.ProtoReflect())
 	if err != nil {
 		return nil, err
 	}
 	var out bytes.Buffer
-	n.writeStable(&out, 0)
+	n.writeStable(&out, 0, inline)
 	out.WriteByte('\n')
 	return out.Bytes(), nil
 }
@@ -78,6 +84,8 @@ type node struct {
 	keys    []string
 	members []*node
 	text    string
+	// message is the type of the message an object encodes, if any.
+	message protoreflect.FullName
 }
 
 func encodeMessage(m protoreflect.Message) (*node, error) {
@@ -85,7 +93,7 @@ func encodeMessage(m protoreflect.Message) (*node, error) {
 	if strings.HasPrefix(string(desc.FullName()), "google.protobuf.") {
 		return encodeWellKnown(m.Interface())
 	}
-	obj := &node{kind: kindObject}
+	obj := &node{kind: kindObject, message: desc.FullName()}
 	fields := desc.Fields()
 	ordered := make([]protoreflect.FieldDescriptor, 0, fields.Len())
 	for i := range fields.Len() {
@@ -289,7 +297,11 @@ func (n *node) writeCanonical(out *bytes.Buffer) {
 	}
 }
 
-func (n *node) writeStable(out *bytes.Buffer, depth int) {
+func (n *node) writeStable(out *bytes.Buffer, depth int, inline protoreflect.FullName) {
+	if inline != "" && n.message == inline {
+		n.writeCanonical(out)
+		return
+	}
 	switch n.kind {
 	case kindObject, kindArray:
 		open, closing := byte('{'), byte('}')
@@ -311,7 +323,7 @@ func (n *node) writeStable(out *bytes.Buffer, depth int) {
 				writeString(out, n.keys[i])
 				out.WriteString(": ")
 			}
-			m.writeStable(out, depth+1)
+			m.writeStable(out, depth+1, inline)
 		}
 		out.WriteByte('\n')
 		indent(out, depth)

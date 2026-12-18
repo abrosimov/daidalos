@@ -370,11 +370,17 @@ func (f keptFiles) read(checkID string) (*evidencev0.Counterexample, *evidencev0
 	return &cx, file, nil
 }
 
-// write writes a kept counterexample in the stable layout (D-057), creating
-// the directory of kept counterexamples.
+// keptLayout lays out a kept counterexample (D-057): the stable layout, with
+// each state of its trace as canonical JSON on one line.
+func keptLayout(cx *evidencev0.Counterexample) ([]byte, error) {
+	return jsonform.StableInline(cx, (&tracev0.State{}).ProtoReflect().Descriptor().FullName())
+}
+
+// write writes a kept counterexample in its layout, creating the directory of
+// kept counterexamples.
 func (f keptFiles) write(checkID string, cx *evidencev0.Counterexample) error {
 	rel := KeptPath(checkID)
-	data, err := jsonform.Stable(cx)
+	data, err := keptLayout(cx)
 	if err != nil {
 		return fmt.Errorf("check %s: laying out its counterexample: %w", checkID, err)
 	}

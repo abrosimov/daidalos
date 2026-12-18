@@ -80,9 +80,10 @@
 // record, a converted trace). The proto3 JSON mapping with the same choices
 // as the canonical JSON, fields in field-number order, map entries sorted by
 // key, indented by two spaces with `": "` after each key, and one newline at
-// the end. Two writes of the same message give the same bytes. A reader
-// accepts any whitespace and any key order: equality is the messages', never
-// the files'.
+// the end; in a kept counterexample each element of `trace.state` is instead
+// its canonical JSON on one line. Two writes of the same message give the
+// same bytes. A reader accepts any whitespace and any key order: equality is
+// the messages', never the files'.
 syntax = "proto3";
 
 package daidalos.trace.v0;

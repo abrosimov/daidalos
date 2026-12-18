@@ -88,3 +88,21 @@ func TestAWellKnownTypeTakesItsOwnJSONMapping(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, `{"wall":"2026-11-17T06:08:42Z"}`, string(out))
 }
+
+func TestTheInlineLayoutWritesEachMessageOfTheTypeAsItsCanonicalJSONOnOneLine(t *testing.T) {
+	var trace tracev0.Trace
+	require.NoError(t, protojson.Unmarshal(testdata(t, "trace", "conformance.json"), &trace))
+	require.NotEmpty(t, trace.GetState())
+
+	out, err := StableInline(&trace, (&tracev0.State{}).ProtoReflect().Descriptor().FullName())
+
+	require.NoError(t, err)
+	for _, state := range trace.GetState() {
+		line, err := Canonical(state)
+		require.NoError(t, err)
+		require.Contains(t, string(out), "\n    "+string(line))
+	}
+	var back tracev0.Trace
+	require.NoError(t, protojson.Unmarshal(out, &back))
+	require.True(t, proto.Equal(&trace, &back))
+}

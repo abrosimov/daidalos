@@ -280,9 +280,14 @@ func TestAKeptCounterexampleRecordsWhereItCameFromWhatWasDeclaredAndTheKey(t *te
 	written, err := canon.Written(cx.GetTrace())
 	require.NoError(t, err)
 	require.True(t, proto.Equal(written, cx.GetTrace()), "the trace is kept in written form")
-	stable, err := jsonform.Stable(cx)
+	laid, err := keptLayout(cx)
 	require.NoError(t, err)
-	require.Equal(t, string(stable), string(keptFile(t, dir, contrast)), "the file is in the stable layout")
+	require.Equal(t, string(laid), string(keptFile(t, dir, contrast)), "the file is in the kept layout")
+	for i, state := range cx.GetTrace().GetState() {
+		line, err := jsonform.Canonical(state)
+		require.NoError(t, err)
+		require.Contains(t, string(laid), "\n      "+string(line), "state %d is its canonical JSON on one line", i)
+	}
 
 	apalache := readKept(t, dir, apalacheContrast)
 	require.Equal(t, "apalache", apalache.GetProvenance().GetTool().GetName())

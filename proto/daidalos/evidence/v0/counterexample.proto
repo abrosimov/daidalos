@@ -1,7 +1,7 @@
 // The kept counterexample, `counterexamples/<check id>.json` in a model
 // directory: the regression key and the trace of one check that expects a
 // violation, written by the tool and by nothing else, in the stable layout of
-// daidalos.trace.v0. A judged run compares the counterexample it produced with
+// daidalos.trace.v0 with each trace state on one line. A judged run compares the counterexample it produced with
 // the kept one structurally and fails the check on a difference.
 // ariadne-kadmou[counterexample-schema|implements|kadmos://oikos/requirements/2026/11/REQ-00038-keep-every-expected-violations-counterexample-and-compare-it-structurally.md]
 //
