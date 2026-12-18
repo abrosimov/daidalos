@@ -274,29 +274,24 @@ func (b *builder) invocation(path string, args []string) Invocation {
 // NeedsServer says whether the command reaches the Apalache server daidalos
 // starts: Quint's compile and verify.
 func NeedsServer(v Verifier, args []string) bool {
-	sub := subcommand(args)
-	return v == Quint && (sub == "compile" || sub == "verify")
+	return v == Quint && (quintCommand(args, "compile") || quintCommand(args, "verify"))
 }
 
-// subcommand is the first argument when it is not an option.
-func subcommand(args []string) string {
-	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
-		return args[0]
-	}
-	return ""
+// quintCommand says whether any argument is the subcommand. Quint takes
+// options before its subcommand as well as after, and an option's value may
+// be the next argument, so no position is assumed; an argument that only
+// spells the subcommand's name, a module called verify say, counts too.
+func quintCommand(args []string, sub string) bool {
+	return slices.Contains(args, sub)
 }
 
 // refusedQuint refuses what D-078 rules out: a temporal property checked by
 // Apalache, before which Quint asks on its standard input and, with that at
 // end of file, exits 0 having checked nothing; and Quint's own TLC back end,
 // which runs a TLC of no identifiable build with deadlock checking off.
+// Either is refused in any form and wherever it stands.
 func refusedQuint(args []string) error {
-	// Quint takes options before its subcommand too, so the subcommand is the
-	// first argument that is not an option.
-	sub := ""
-	if i := slices.IndexFunc(args, func(a string) bool { return !strings.HasPrefix(a, "-") }); i >= 0 {
-		sub = args[i]
-	}
+	verify := quintCommand(args, "verify")
 	for i, a := range args {
 		name, value, joined := strings.Cut(a, "=")
 		if !joined && i+1 < len(args) {
@@ -305,7 +300,7 @@ func refusedQuint(args []string) error {
 		switch {
 		case name == "--backend" && value == "tlc":
 			return &QuintRefusedError{Reason: "Quint's TLC back end is not used; compile the model with quint compile --target tlaplus, commit the module and check it with tlc (D-078)"}
-		case name == "--temporal" && sub == "verify":
+		case name == "--temporal" && verify:
 			return &QuintRefusedError{Reason: "a temporal property is never checked with Apalache (D-078); compile the model with quint compile --target tlaplus --temporal and check the module with tlc"}
 		}
 	}

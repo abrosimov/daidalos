@@ -295,6 +295,8 @@ func TestRunRefusesQuintVerifyOfATemporalPropertyWithTheUsageCodeAndStartsNothin
 		{"verify", "--temporal", "Live", "spec.qnt"},
 		{"verify", "--temporal=Live", "spec.qnt"},
 		{"--temporal=Live", "verify", "spec.qnt"},
+		{"--temporal", "Live", "verify", "spec.qnt"},
+		{"--max-steps", "10", "verify", "--temporal=Live", "spec.qnt"},
 		{"verify", "--backend=tlc", "spec.qnt"},
 		{"run", "--backend", "tlc", "spec.qnt"},
 	} {

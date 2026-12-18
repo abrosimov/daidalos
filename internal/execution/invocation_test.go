@@ -319,6 +319,8 @@ func TestOnlyQuintsCompileAndVerifyNeedTheApalacheServer(t *testing.T) {
 	require.True(t, NeedsServer(Quint, []string{"compile", "m.qnt"}))
 	require.True(t, NeedsServer(Quint, []string{"verify", "m.qnt"}))
 	require.False(t, NeedsServer(Quint, []string{"run", "m.qnt"}))
+	require.True(t, NeedsServer(Quint, []string{"--verbosity=1", "verify", "m.qnt"}))
+	require.True(t, NeedsServer(Quint, []string{"--max-steps", "10", "verify", "m.qnt"}))
 	require.False(t, NeedsServer(Quint, []string{"--version"}))
 	require.False(t, NeedsServer(Apalache, []string{"check", "M.tla"}))
 }
