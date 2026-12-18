@@ -24,8 +24,12 @@ assistant: claude-opus-5-5
   [[D-071-evidence-is-kept-by-approval-state-in-approved-and-unreviewed]],
   the journal schema among the deliverables of M2 in
   [[D-049-the-first-product-is-delivered-in-four-stages-with-spikes-beside-them]]
-  and `daidalos.journal.v0` in the package list of
-  [[D-050-the-repository-is-called-daidalos]] no longer apply.
+  `daidalos.journal.v0` in the package list of
+  [[D-050-the-repository-is-called-daidalos]] and among the packages of
+  [[D-072-the-manifest-declares-only-what-the-files-cannot-tell-and-unknown-keys-are-judged-by-revision]],
+  the journal schema in the scope of
+  [[stage-02-the-standard]] and the journal gap of [[plan]] no longer
+  apply.
 - A journal schema is written again when an implementation's binding writes
   journals or daidalos gains a command that reads them, and it is laid out
   then from that writer or reader, under a decision of its own.
@@ -49,7 +53,12 @@ command scheduled within the current horizon.
 - On acceptance the predecessors' journal statements are recorded as
   withdrawn by this decision, and the removal is one commit: the `.proto`
   file, `internal/pb/daidalos/journal/v0` (generated, not tracked), and
-  the `journalv0.Clock` used in `internal/jsonform/jsonform_test.go`.
+  the `journalv0.Clock` used in `internal/jsonform/jsonform_test.go`. That
+  commit adds a direct test of `jsonform.Canonical(timestamppb.New(...))`,
+  so that the well-known timestamp keeps a test of its canonical form.
+- The Stage 02 scope and the plan's journal gap are recorded as withdrawn
+  by this decision with the predecessors' statements; their bodies have
+  landed and are not edited.
 - [[D-057-trace-equality-is-decided-over-a-canonical-form-and-the-evidence-package-takes-its-declared-vocabulary-from-the-manifest]],
   which is proposed, describes the journal's layout; it would need the same
   withdrawal if accepted.
