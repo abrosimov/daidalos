@@ -24,7 +24,9 @@ assistant: claude-opus-5-5
   and [[D-030-a-rolling-upstream-build-is-pinned-by-its-build-tag-and-commit]].
 - Both platforms' archives are pinned from one upstream build, so that the
   pin's build commit and banner hold for both
-  ([[REQ-00024-two-platforms-with-identical-tools]]).
+  ([[REQ-00024-two-platforms-with-identical-tools]]). On acceptance both are
+  re-pinned from the one pair upstream serves then, and both archives are
+  uploaded to the mirror.
 - The fork of
   [[D-043-tlaps-for-linux-arm64-is-built-from-a-fork-of-tlapm-and-the-changes-go-upstream]]
   is not made and no pull request is opened.
@@ -64,7 +66,14 @@ rolling build already).
   download (`_SHA256_<os>_<arch>` of
   [[D-078-quint-is-carried-for-safety-and-liveness-is-checked-only-by-tlc-on-the-generated-module]]).
 - The amd64 bytes pinned on 2026-12-03 are no longer served; upstream
-  replaced both Linux archives on 2026-12-05.
+  replaced both Linux archives on 2026-12-05, and again on 2026-12-18 from
+  commit `342a744`, as the coordinator's brief of that day reports; the
+  pins were not moved to that pair, because its build id, full commit and
+  component digests were not read in this session.
+- The row M4 of
+  [[D-049-the-first-product-is-delivered-in-four-stages-with-spikes-beside-them]]
+  names TLAPS for arm64 from the fork; if accepted, that delivery is
+  upstream's archive instead.
 
 ## Evidence
 
