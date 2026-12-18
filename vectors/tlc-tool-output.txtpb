@@ -27,7 +27,7 @@
 # - A reached deadline gives `timed_out` with no exit, class, counts or trace.
 schema_version: "daidalos.conformance.v0"
 converter: CONVERTER_TLC_TOOL_OUTPUT
-image_id: "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7"
+image_id: "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8"
 vector {
   name: "tlc-holds.tool"
   note: "A holding exhaustive check: the class from `No error has been found.` with exit 0, and the three counts of one worker."
@@ -2194,7 +2194,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Loop"
+                  string_value: "Acquire"
                 }
               }
               entry {
@@ -2202,7 +2202,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
             }
@@ -2288,7 +2288,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Loop"
+                  string_value: "Read"
                 }
               }
               entry {
@@ -2296,7 +2296,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Read"
+                  string_value: "Loop"
                 }
               }
             }
@@ -2328,100 +2328,6 @@ vector {
       }
       state {
         index: 4
-        action {
-          name: "Read"
-          location {
-            module: "Counter"
-            begin_line: 70
-            begin_column: 15
-            end_line: 73
-            end_column: 52
-          }
-        }
-        variable {
-          key: "counter"
-          value {
-            int_value: 0
-          }
-        }
-        variable {
-          key: "done"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  int_value: 0
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  int_value: 0
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "lock"
-          value {
-            bool_value: true
-          }
-        }
-        variable {
-          key: "pc"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  string_value: "Loop"
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  string_value: "Write"
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "tmp"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  int_value: 0
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  int_value: 0
-                }
-              }
-            }
-          }
-        }
-      }
-      state {
-        index: 5
         action {
           name: "Loop"
           location {
@@ -2476,7 +2382,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Read"
                 }
               }
               entry {
@@ -2484,7 +2390,101 @@ vector {
                   model_value: "p2"
                 }
                 value {
+                  string_value: "Acquire"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 5
+        action {
+          name: "Read"
+          location {
+            module: "Counter"
+            begin_line: 70
+            begin_column: 15
+            end_line: 73
+            end_column: 52
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 0
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
                   string_value: "Write"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
                 }
               }
             }
@@ -2541,7 +2541,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -2549,7 +2549,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -2570,7 +2570,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               entry {
@@ -2578,7 +2578,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Loop"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -2611,100 +2611,6 @@ vector {
       state {
         index: 7
         action {
-          name: "Loop"
-          location {
-            module: "Counter"
-            begin_line: 58
-            begin_column: 15
-            end_line: 62
-            end_column: 57
-          }
-        }
-        variable {
-          key: "counter"
-          value {
-            int_value: 1
-          }
-        }
-        variable {
-          key: "done"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  int_value: 0
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  int_value: 1
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "lock"
-          value {
-            bool_value: false
-          }
-        }
-        variable {
-          key: "pc"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  string_value: "Acquire"
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  string_value: "Acquire"
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "tmp"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  int_value: 0
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  int_value: 0
-                }
-              }
-            }
-          }
-        }
-      }
-      state {
-        index: 8
-        action {
           name: "Acquire"
           location {
             module: "Counter"
@@ -2729,7 +2635,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -2737,7 +2643,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -2758,7 +2664,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               entry {
@@ -2797,7 +2703,7 @@ vector {
         }
       }
       state {
-        index: 9
+        index: 8
         action {
           name: "Read"
           location {
@@ -2823,7 +2729,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -2831,7 +2737,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -2852,7 +2758,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               entry {
@@ -2891,7 +2797,7 @@ vector {
         }
       }
       state {
-        index: 10
+        index: 9
         action {
           name: "Write"
           location {
@@ -2917,7 +2823,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -2925,7 +2831,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -2946,7 +2852,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               entry {
@@ -2955,6 +2861,100 @@ vector {
                 }
                 value {
                   string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 10
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
                 }
               }
             }
@@ -3011,7 +3011,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -3019,7 +3019,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -3048,7 +3048,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -3105,7 +3105,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -3113,7 +3113,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -3134,7 +3134,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Read"
+                  string_value: "Acquire"
                 }
               }
               entry {
@@ -3142,7 +3142,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Read"
                 }
               }
             }
@@ -3199,7 +3199,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -3207,7 +3207,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -3228,7 +3228,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Write"
+                  string_value: "Acquire"
                 }
               }
               entry {
@@ -3236,7 +3236,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Write"
                 }
               }
             }
@@ -3251,7 +3251,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 2
+                  int_value: 0
                 }
               }
               entry {
@@ -3259,7 +3259,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -3322,100 +3322,6 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Loop"
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  string_value: "Done"
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "tmp"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  int_value: 2
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  int_value: 1
-                }
-              }
-            }
-          }
-        }
-      }
-      state {
-        index: 15
-        action {
-          name: "Loop"
-          location {
-            module: "Counter"
-            begin_line: 58
-            begin_column: 15
-            end_line: 62
-            end_column: 57
-          }
-        }
-        variable {
-          key: "counter"
-          value {
-            int_value: 3
-          }
-        }
-        variable {
-          key: "done"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  int_value: 1
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  int_value: 2
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "lock"
-          value {
-            bool_value: false
-          }
-        }
-        variable {
-          key: "pc"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
                   string_value: "Acquire"
                 }
               }
@@ -3424,7 +3330,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Loop"
                 }
               }
             }
@@ -3439,7 +3345,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 2
+                  int_value: 0
                 }
               }
               entry {
@@ -3447,7 +3353,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -3455,7 +3361,7 @@ vector {
         }
       }
       state {
-        index: 16
+        index: 15
         action {
           name: "Acquire"
           location {
@@ -3518,7 +3424,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Loop"
                 }
               }
             }
@@ -3533,7 +3439,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 2
+                  int_value: 0
                 }
               }
               entry {
@@ -3541,7 +3447,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -3549,7 +3455,7 @@ vector {
         }
       }
       state {
-        index: 17
+        index: 16
         action {
           name: "Read"
           location {
@@ -3612,7 +3518,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Loop"
                 }
               }
             }
@@ -3635,7 +3541,101 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 17
+        action {
+          name: "Write"
+          location {
+            module: "Counter"
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 4
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 3
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
                 }
               }
             }
@@ -3645,13 +3645,13 @@ vector {
       state {
         index: 18
         action {
-          name: "Write"
+          name: "Loop"
           location {
             module: "Counter"
-            begin_line: 75
-            begin_column: 16
-            end_line: 80
-            end_column: 28
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
           }
         }
         variable {
@@ -3729,7 +3729,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -3921,7 +3921,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               entry {
@@ -3929,7 +3929,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Loop"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -3961,100 +3961,6 @@ vector {
       }
       state {
         index: 3
-        action {
-          name: "Loop"
-          location {
-            module: "Counter"
-            begin_line: 58
-            begin_column: 15
-            end_line: 62
-            end_column: 57
-          }
-        }
-        variable {
-          key: "counter"
-          value {
-            int_value: 0
-          }
-        }
-        variable {
-          key: "done"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  int_value: 0
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  int_value: 0
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "lock"
-          value {
-            bool_value: false
-          }
-        }
-        variable {
-          key: "pc"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  string_value: "Acquire"
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  string_value: "Acquire"
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "tmp"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  int_value: 0
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  int_value: 0
-                }
-              }
-            }
-          }
-        }
-      }
-      state {
-        index: 4
         action {
           name: "Acquire"
           location {
@@ -4109,7 +4015,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               entry {
@@ -4148,7 +4054,7 @@ vector {
         }
       }
       state {
-        index: 5
+        index: 4
         action {
           name: "Read"
           location {
@@ -4203,7 +4109,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               entry {
@@ -4242,7 +4148,7 @@ vector {
         }
       }
       state {
-        index: 6
+        index: 5
         action {
           name: "Write"
           location {
@@ -4297,7 +4203,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               entry {
@@ -4306,6 +4212,100 @@ vector {
                 }
                 value {
                   string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 6
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Loop"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Acquire"
                 }
               }
             }
@@ -4485,7 +4485,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Read"
                 }
               }
               entry {
@@ -4493,7 +4493,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Read"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -4579,7 +4579,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Write"
                 }
               }
               entry {
@@ -4587,7 +4587,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Write"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -4602,7 +4602,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -4610,7 +4610,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -4644,7 +4644,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -4652,7 +4652,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -4673,7 +4673,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               entry {
@@ -4681,7 +4681,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Loop"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -4696,7 +4696,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -4704,7 +4704,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -4738,7 +4738,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -4746,7 +4746,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -4775,7 +4775,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -4790,7 +4790,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -4798,7 +4798,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -4832,7 +4832,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -4840,7 +4840,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -4869,7 +4869,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -4884,7 +4884,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -4892,7 +4892,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -4926,7 +4926,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               entry {
@@ -4934,7 +4934,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -4963,7 +4963,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -4986,7 +4986,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -5020,7 +5020,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
               entry {
@@ -5028,7 +5028,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -5057,7 +5057,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -5080,7 +5080,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -5114,7 +5114,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
               entry {
@@ -5122,7 +5122,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -5143,7 +5143,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Done"
                 }
               }
               entry {
@@ -5151,7 +5151,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -5174,7 +5174,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -5208,7 +5208,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
               entry {
@@ -5216,7 +5216,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -5237,7 +5237,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Read"
+                  string_value: "Done"
                 }
               }
               entry {
@@ -5245,7 +5245,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Read"
                 }
               }
             }
@@ -5268,7 +5268,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -5302,7 +5302,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
               entry {
@@ -5310,7 +5310,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -5331,7 +5331,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Write"
+                  string_value: "Done"
                 }
               }
               entry {
@@ -5339,7 +5339,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Write"
                 }
               }
             }
@@ -5354,7 +5354,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 3
+                  int_value: 2
                 }
               }
               entry {
@@ -5362,7 +5362,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 3
                 }
               }
             }
@@ -5425,7 +5425,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Loop"
+                  string_value: "Done"
                 }
               }
               entry {
@@ -5433,7 +5433,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Loop"
                 }
               }
             }
@@ -5448,7 +5448,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 3
+                  int_value: 2
                 }
               }
               entry {
@@ -5456,7 +5456,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 3
                 }
               }
             }
@@ -5838,7 +5838,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Read"
+                  string_value: "Acquire"
                 }
               }
               entry {
@@ -5846,7 +5846,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Read"
                 }
               }
             }
@@ -5932,7 +5932,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Write"
+                  string_value: "Acquire"
                 }
               }
               entry {
@@ -5940,7 +5940,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Write"
                 }
               }
             }
@@ -5997,7 +5997,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
               entry {
@@ -6005,7 +6005,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
             }
@@ -6026,7 +6026,101 @@ vector {
                   model_value: "p1"
                 }
                 value {
+                  string_value: "Acquire"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
                   string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 7
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 1
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Acquire"
                 }
               }
               entry {
@@ -6065,7 +6159,7 @@ vector {
         }
       }
       state {
-        index: 7
+        index: 8
         action {
           name: "Acquire"
           location {
@@ -6091,7 +6185,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
               entry {
@@ -6099,7 +6193,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
             }
@@ -6120,7 +6214,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Loop"
+                  string_value: "Acquire"
                 }
               }
               entry {
@@ -6159,7 +6253,7 @@ vector {
         }
       }
       state {
-        index: 8
+        index: 9
         action {
           name: "Read"
           location {
@@ -6185,7 +6279,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
               entry {
@@ -6193,7 +6287,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
             }
@@ -6214,7 +6308,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Loop"
+                  string_value: "Acquire"
                 }
               }
               entry {
@@ -6253,7 +6347,7 @@ vector {
         }
       }
       state {
-        index: 9
+        index: 10
         action {
           name: "Write"
           location {
@@ -6279,58 +6373,6 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 1
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  int_value: 1
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "lock"
-          value {
-            bool_value: false
-          }
-        }
-        variable {
-          key: "pc"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  string_value: "Loop"
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  string_value: "Loop"
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "tmp"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
                   int_value: 0
                 }
               }
@@ -6339,49 +6381,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
-                }
-              }
-            }
-          }
-        }
-      }
-      state {
-        index: 10
-        action {
-          name: "Loop"
-          location {
-            module: "Counter"
-            begin_line: 58
-            begin_column: 15
-            end_line: 62
-            end_column: 57
-          }
-        }
-        variable {
-          key: "counter"
-          value {
-            int_value: 2
-          }
-        }
-        variable {
-          key: "done"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  int_value: 1
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -6467,7 +6467,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
               entry {
@@ -6475,7 +6475,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -6537,6 +6537,100 @@ vector {
       state {
         index: 12
         action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: true
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  string_value: "Read"
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  string_value: "Done"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            function_value {
+              entry {
+                key {
+                  model_value: "p1"
+                }
+                value {
+                  int_value: 0
+                }
+              }
+              entry {
+                key {
+                  model_value: "p2"
+                }
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 13
+        action {
           name: "Read"
           location {
             module: "Counter"
@@ -6561,7 +6655,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
               entry {
@@ -6569,7 +6663,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -6598,101 +6692,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Loop"
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "tmp"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  int_value: 2
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  int_value: 1
-                }
-              }
-            }
-          }
-        }
-      }
-      state {
-        index: 13
-        action {
-          name: "Write"
-          location {
-            module: "Counter"
-            begin_line: 75
-            begin_column: 16
-            end_line: 80
-            end_column: 28
-          }
-        }
-        variable {
-          key: "counter"
-          value {
-            int_value: 3
-          }
-        }
-        variable {
-          key: "done"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  int_value: 2
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  int_value: 1
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "lock"
-          value {
-            bool_value: false
-          }
-        }
-        variable {
-          key: "pc"
-          value {
-            function_value {
-              entry {
-                key {
-                  model_value: "p1"
-                }
-                value {
-                  string_value: "Loop"
-                }
-              }
-              entry {
-                key {
-                  model_value: "p2"
-                }
-                value {
-                  string_value: "Loop"
+                  string_value: "Done"
                 }
               }
             }
@@ -6725,13 +6725,13 @@ vector {
       state {
         index: 14
         action {
-          name: "Loop"
+          name: "Write"
           location {
             module: "Counter"
-            begin_line: 58
-            begin_column: 15
-            end_line: 62
-            end_column: 57
+            begin_line: 75
+            begin_column: 16
+            end_line: 80
+            end_column: 28
           }
         }
         variable {
@@ -6749,7 +6749,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
               entry {
@@ -6757,7 +6757,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -6778,7 +6778,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Loop"
                 }
               }
               entry {
@@ -6786,7 +6786,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Loop"
+                  string_value: "Done"
                 }
               }
             }
@@ -6843,7 +6843,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
               entry {
@@ -6851,7 +6851,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -6872,7 +6872,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Acquire"
                 }
               }
               entry {
@@ -6880,7 +6880,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Acquire"
+                  string_value: "Done"
                 }
               }
             }
@@ -6937,7 +6937,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
               entry {
@@ -6945,7 +6945,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -6966,7 +6966,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Read"
                 }
               }
               entry {
@@ -6974,7 +6974,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Read"
+                  string_value: "Done"
                 }
               }
             }
@@ -7031,7 +7031,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
               entry {
@@ -7039,7 +7039,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -7060,7 +7060,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  string_value: "Done"
+                  string_value: "Write"
                 }
               }
               entry {
@@ -7068,7 +7068,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  string_value: "Write"
+                  string_value: "Done"
                 }
               }
             }
@@ -7083,7 +7083,7 @@ vector {
                   model_value: "p1"
                 }
                 value {
-                  int_value: 2
+                  int_value: 3
                 }
               }
               entry {
@@ -7091,7 +7091,7 @@ vector {
                   model_value: "p2"
                 }
                 value {
-                  int_value: 3
+                  int_value: 1
                 }
               }
             }

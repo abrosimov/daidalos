@@ -1,67 +1,67 @@
 # Usage statistics is OFF. We care about your privacy.
 # If you want to help our project, consider enabling statistics with config --enable-stats=true.
 
-Output directory: /work/.build/apalache-out/ApaDeadlock.tla/2026-12-07T20-08-54_5393627847784240254
-# APALACHE version: 0.63.0 | build: 67b8ec6                       I@20:08:54.646
-Tuning:                                                           I@20:08:54.656
-PASS #0: SanyParser                                               I@20:08:54.909
-PASS #1: TypeCheckerSnowcat                                       I@20:08:55.206
- > Running Snowcat .::.                                           I@20:08:55.207
- > Your types are purrfect!                                       I@20:08:55.373
- > All expressions are typed                                      I@20:08:55.374
-PASS #2: ConfigurationPass                                        I@20:08:55.375
-  > Set the initialization predicate to Init                      I@20:08:55.382
-  > Set the transition predicate to Next                          I@20:08:55.383
-PASS #3: DesugarerPass                                            I@20:08:55.389
-  > Desugaring...                                                 I@20:08:55.389
-PASS #4: InlinePass                                               I@20:08:55.396
-Leaving only relevant operators: CInitPrimed, Init, InitPrimed, Next I@20:08:55.397
-PASS #5: TemporalPass                                             I@20:08:55.446
-  > Rewriting temporal operators...                               I@20:08:55.446
-  > No temporal property specified, nothing to encode             I@20:08:55.446
-PASS #6: InlinePass                                               I@20:08:55.447
-Leaving only relevant operators: CInitPrimed, Init, InitPrimed, Next I@20:08:55.447
-PASS #7: PrimingPass                                              I@20:08:55.450
-  > Introducing InitPrimed for Init'                              I@20:08:55.455
-PASS #8: VCGen                                                    I@20:08:55.747
-  > No invariant given. Only deadlocks will be checked            I@20:08:55.747
-PASS #9: PreprocessingPass                                        I@20:08:55.749
-  > Before preprocessing: unique renaming                         I@20:08:55.749
- > Applying standard transformations:                             I@20:08:55.757
-  > PrimePropagation                                              I@20:08:55.759
-  > Desugarer                                                     I@20:08:55.760
-  > UniqueRenamer                                                 I@20:08:55.761
-  > Normalizer                                                    I@20:08:55.762
-  > SetMembershipSimplifier                                       I@20:08:55.764
-  > Keramelizer                                                   I@20:08:55.767
-  > After preprocessing: UniqueRenamer                            I@20:08:55.768
-PASS #10: TransitionFinderPass                                    I@20:08:55.770
-  > Found 1 initializing transitions                              I@20:08:55.794
-  > Found 1 transitions                                           I@20:08:55.798
-  > No constant initializer                                       I@20:08:55.800
-  > Applying unique renaming                                      I@20:08:55.802
-PASS #11: OptimizationPass                                        I@20:08:55.808
- > Applying optimizations:                                        I@20:08:55.815
-  > ConstSimplifier                                               I@20:08:55.817
-  > ExprOptimizer                                                 I@20:08:55.819
-  > SetMembershipSimplifier                                       I@20:08:55.820
-  > ConstSimplifier                                               I@20:08:55.820
-PASS #12: AnalysisPass                                            I@20:08:55.821
- > Marking skolemizable existentials and sets to be expanded...   I@20:08:55.824
-  > Skolemization                                                 I@20:08:55.825
-  > Expansion                                                     I@20:08:55.826
-  > Remove unused let-in defs                                     I@20:08:55.827
- > Running analyzers...                                           I@20:08:55.829
-  > Introduced expression grades                                  I@20:08:55.832
-PASS #13: BoundedChecker                                          I@20:08:55.833
-Step 0: picking a transition out of 1 transition(s)               I@20:08:56.348
-Step 1: picking a transition out of 1 transition(s)               I@20:08:56.370
-Step 2: picking a transition out of 1 transition(s)               I@20:08:56.376
-Step 3: Transition #0 is disabled                                 I@20:08:56.379
-Check the trace in: /work/.build/apalache-out/ApaDeadlock.tla/2026-12-07T20-08-54_5393627847784240254/violation0.tla, /work/.build/apalache-out/ApaDeadlock.tla/2026-12-07T20-08-54_5393627847784240254/MCviolation0.out, /work/.build/apalache-out/ApaDeadlock.tla/2026-12-07T20-08-54_5393627847784240254/violation0.json, /work/.build/apalache-out/ApaDeadlock.tla/2026-12-07T20-08-54_5393627847784240254/violation0.itf.json I@20:08:56.548
-Found a deadlock.                                                 E@20:08:56.549
-The outcome is: Deadlock                                          I@20:08:56.555
-Checker has found an error                                        I@20:08:56.588
-It took me 0 days  0 hours  0 min  1 sec                          I@20:08:56.589
-Total time: 1.938 sec                                             I@20:08:56.590
+Output directory: /work/.build/apalache-out/ApaDeadlock.tla/2026-11-17T06-02-45_16906890735747839603
+# APALACHE version: 0.62.4 | build: 7954daf                       I@06:02:45.266
+Tuning:                                                           I@06:02:45.283
+PASS #0: SanyParser                                               I@06:02:45.786
+PASS #1: TypeCheckerSnowcat                                       I@06:02:46.372
+ > Running Snowcat .::.                                           I@06:02:46.372
+ > Your types are purrfect!                                       I@06:02:46.590
+ > All expressions are typed                                      I@06:02:46.591
+PASS #2: ConfigurationPass                                        I@06:02:46.593
+  > Set the initialization predicate to Init                      I@06:02:46.597
+  > Set the transition predicate to Next                          I@06:02:46.599
+PASS #3: DesugarerPass                                            I@06:02:46.606
+  > Desugaring...                                                 I@06:02:46.607
+PASS #4: InlinePass                                               I@06:02:46.612
+Leaving only relevant operators: CInitPrimed, Init, InitPrimed, Next I@06:02:46.615
+PASS #5: TemporalPass                                             I@06:02:46.661
+  > Rewriting temporal operators...                               I@06:02:46.662
+  > No temporal property specified, nothing to encode             I@06:02:46.662
+PASS #6: InlinePass                                               I@06:02:46.663
+Leaving only relevant operators: CInitPrimed, Init, InitPrimed, Next I@06:02:46.664
+PASS #7: PrimingPass                                              I@06:02:46.670
+  > Introducing InitPrimed for Init'                              I@06:02:46.674
+PASS #8: VCGen                                                    I@06:02:46.972
+  > No invariant given. Only deadlocks will be checked            I@06:02:46.973
+PASS #9: PreprocessingPass                                        I@06:02:46.981
+  > Before preprocessing: unique renaming                         I@06:02:46.981
+ > Applying standard transformations:                             I@06:02:46.990
+  > PrimePropagation                                              I@06:02:46.991
+  > Desugarer                                                     I@06:02:46.995
+  > UniqueRenamer                                                 I@06:02:46.999
+  > Normalizer                                                    I@06:02:47.004
+  > SetMembershipSimplifier                                       I@06:02:47.007
+  > Keramelizer                                                   I@06:02:47.011
+  > After preprocessing: UniqueRenamer                            I@06:02:47.012
+PASS #10: TransitionFinderPass                                    I@06:02:47.018
+  > Found 1 initializing transitions                              I@06:02:47.040
+  > Found 1 transitions                                           I@06:02:47.044
+  > No constant initializer                                       I@06:02:47.045
+  > Applying unique renaming                                      I@06:02:47.047
+PASS #11: OptimizationPass                                        I@06:02:47.051
+ > Applying optimizations:                                        I@06:02:47.058
+  > ConstSimplifier                                               I@06:02:47.060
+  > ExprOptimizer                                                 I@06:02:47.062
+  > SetMembershipSimplifier                                       I@06:02:47.064
+  > ConstSimplifier                                               I@06:02:47.065
+PASS #12: AnalysisPass                                            I@06:02:47.068
+ > Marking skolemizable existentials and sets to be expanded...   I@06:02:47.071
+  > Skolemization                                                 I@06:02:47.073
+  > Expansion                                                     I@06:02:47.076
+  > Remove unused let-in defs                                     I@06:02:47.078
+ > Running analyzers...                                           I@06:02:47.081
+  > Introduced expression grades                                  I@06:02:47.085
+PASS #13: BoundedChecker                                          I@06:02:47.086
+Step 0: picking a transition out of 1 transition(s)               I@06:02:48.101
+Step 1: picking a transition out of 1 transition(s)               I@06:02:48.152
+Step 2: picking a transition out of 1 transition(s)               I@06:02:48.161
+Step 3: Transition #0 is disabled                                 I@06:02:48.166
+Check the trace in: /work/.build/apalache-out/ApaDeadlock.tla/2026-11-17T06-02-45_16906890735747839603/violation0.tla, /work/.build/apalache-out/ApaDeadlock.tla/2026-11-17T06-02-45_16906890735747839603/MCviolation0.out, /work/.build/apalache-out/ApaDeadlock.tla/2026-11-17T06-02-45_16906890735747839603/violation0.json, /work/.build/apalache-out/ApaDeadlock.tla/2026-11-17T06-02-45_16906890735747839603/violation0.itf.json I@06:02:48.410
+Found a deadlock.                                                 E@06:02:48.411
+The outcome is: Deadlock                                          I@06:02:48.426
+Checker has found an error                                        I@06:02:48.451
+It took me 0 days  0 hours  0 min  3 sec                          I@06:02:48.453
+Total time: 3.181 sec                                             I@06:02:48.453
 EXITCODE: ERROR (12)

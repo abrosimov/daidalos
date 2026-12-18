@@ -2,16 +2,15 @@
   "fixture": "tlapm-timeout",
   "run": "plain",
   "image": {
-    "image": "daidalos:fx",
-    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
-    "platform": "linux/amd64",
-    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
   },
   "docker": [
     "run",
     "--rm",
     "--name",
-    "daidalos-fixture-tlapm-timeout-plain-5064248a",
+    "daidalos-fixture-tlapm-timeout-plain-ac6d5139",
     "--platform",
     "linux/amd64",
     "--network",
@@ -20,14 +19,14 @@
     "<fixture copy>:/work",
     "-w",
     "/work",
-    "daidalos:fx",
+    "daidalos:dev",
     "tlapm",
     "--stretch",
     "100",
     "Slow.tla"
   ],
-  "started": "2026-12-07T20:12:48Z",
-  "wall_seconds": 30.1,
+  "started": "2026-11-17T06:07:25Z",
+  "wall_seconds": 30.2,
   "exit": 3,
   "timed_out": true,
   "stopped_after_seconds": 30,
@@ -43,20 +42,20 @@
     {
       "path": ".tlacache/Slow.tlaps/fingerprints",
       "size": 625,
-      "sha256": "c7e07220ed6f4ec69359420e9f31f93371de3991fabaa2f97a58d39bfd7bc391"
+      "sha256": "625adc7a46ac6fb8f1eb0c19b4f3fa0663dd635c50f186eac9d6cc1c533fecbc"
     },
     {
-      "path": ".tlacache/Slow.tlaps/fingerprints.history/2026-12-07_20_12_49/Slow.tla",
+      "path": ".tlacache/Slow.tlaps/fingerprints.history/2026-11-17_06_07_26/Slow.tla",
       "size": 309,
       "sha256": "01de973cfdb35d3053c63e5eb67cc4341f3b0cbce00b196ec4bd7faf56af1abe"
     },
     {
-      "path": ".tlacache/Slow.tlaps/tlapm_4910b8.smt",
+      "path": ".tlacache/Slow.tlaps/tlapm_c7f52a.smt",
       "size": 6102,
-      "sha256": "9bd1ae83de1177e23912777f68cad516effe6cc65e13e5c52edbb5fa8d2f3adf"
+      "sha256": "db84ff942b96bfecd3ec2bd9343c4019dd7d734826479e648193292aa7178140"
     },
     {
-      "path": ".tlacache/Slow.tlaps/tlapm_4910b8.smt.out",
+      "path": ".tlacache/Slow.tlaps/tlapm_c7f52a.smt.out",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }

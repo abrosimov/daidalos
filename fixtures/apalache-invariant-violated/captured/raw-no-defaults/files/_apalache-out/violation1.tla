@@ -68,5 +68,5 @@ InvariantViolation ==
         /\ ~(p_2 = q_2)))))
 
 ================================================================================
-(* Created by Apalache on Mon Dec 07 20:09:43 GMT 2026 *)
+(* Created by Apalache on Tue Nov 17 06:03:47 GMT 2026 *)
 (* https://github.com/apalache-mc/apalache *)

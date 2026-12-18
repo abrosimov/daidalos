@@ -31,15 +31,20 @@ func readVectorSet(t *testing.T, path string) *conformancev0.VectorSet {
 	return &set
 }
 
-func imageID(t *testing.T) string {
+// imageIDs are the ids of the images fixtures/image.json lists.
+func imageIDs(t *testing.T) []string {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join(repositoryRoot, "fixtures", "image.json"))
 	require.NoError(t, err)
-	var image struct {
+	var images []struct {
 		ImageID string `json:"image_id"`
 	}
-	require.NoError(t, json.Unmarshal(data, &image))
-	return image.ImageID
+	require.NoError(t, json.Unmarshal(data, &images))
+	ids := make([]string, len(images))
+	for i, image := range images {
+		ids[i] = image.ImageID
+	}
+	return ids
 }
 
 // ariadne-kadmou[converter-vectors-pass|tests|kadmos://oikos/scenarios/2026/11/SC-00016-a-trace-value-outside-int64-keeps-its-value.md]
@@ -47,7 +52,7 @@ func TestEveryConverterPassesEveryVectorOfItsSet(t *testing.T) {
 	paths, err := filepath.Glob(filepath.Join(repositoryRoot, "vectors", "*.txtpb"))
 	require.NoError(t, err)
 	require.Len(t, paths, 6, "one vector set per pinned converter (D-064)")
-	image := imageID(t)
+	images := imageIDs(t)
 
 	total := 0
 	for _, path := range paths {
@@ -55,7 +60,7 @@ func TestEveryConverterPassesEveryVectorOfItsSet(t *testing.T) {
 		total += len(set.GetVector())
 		t.Run(filepath.Base(path), func(t *testing.T) {
 			require.Equal(t, "daidalos.conformance.v0", set.GetSchemaVersion())
-			require.Equal(t, image, set.GetImageId(), "the captures came from the image fixtures/image.json names")
+			require.Contains(t, images, set.GetImageId(), "the captures came from an image fixtures/image.json lists")
 			seen := map[string]bool{}
 			for _, v := range set.GetVector() {
 				require.False(t, seen[v.GetName()], "vector %s is named twice", v.GetName())

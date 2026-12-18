@@ -2,16 +2,15 @@
   "fixture": "tlc-invariant-violated",
   "run": "spec-te",
   "image": {
-    "image": "daidalos:fx",
-    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
-    "platform": "linux/amd64",
-    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
   },
   "docker": [
     "run",
     "--rm",
     "--name",
-    "daidalos-fixture-tlc-invariant-violated-spec-te-f2506f14",
+    "daidalos-fixture-tlc-invariant-violated-spec-te-b72208d1",
     "--platform",
     "linux/amd64",
     "--network",
@@ -20,51 +19,51 @@
     "<fixture copy>:/work",
     "-w",
     "/work",
-    "daidalos:fx",
+    "daidalos:dev",
     "tlc",
     "-generateSpecTE",
     "-config",
     "Counter_nolock.cfg",
     "Counter.tla"
   ],
-  "started": "2026-12-07T20:13:40Z",
-  "wall_seconds": 1,
+  "started": "2026-11-17T06:08:43Z",
+  "wall_seconds": 2.6,
   "exit": 12,
   "timed_out": false,
   "changed_inputs": [],
   "removed_inputs": [],
   "copied": [
     {
-      "path": "Counter_TTrace_1796674420.bin",
-      "copy": "Counter_TTrace_1796674420.bin",
+      "path": "Counter_TTrace_1794895724.bin",
+      "copy": "Counter_TTrace_1794895724.bin",
       "size": 499,
       "sha256": "fdd1ad460ca1a3fb7ef890a08836d89a6fec0c6953953e247cc11c4d9e44895f"
     },
     {
-      "path": "Counter_TTrace_1796674420.tla",
-      "copy": "Counter_TTrace_1796674420.tla",
+      "path": "Counter_TTrace_1794895724.tla",
+      "copy": "Counter_TTrace_1794895724.tla",
       "size": 5261,
-      "sha256": "bcf60c20cd6b682b153743e4d9f2c8bd7adbdc281f25894c1bb47224d5b9d02d"
+      "sha256": "30007b005737a9cc797e90cec625b4ffc0fc9a80354dfe464493c9e250785a5c"
     }
   ],
   "not_copied": [
     {
-      "path": ".build/states/tlc-3115902816/26-12-07-20-13-40.275/Counter-0.st",
+      "path": ".build/states/tlc-1506700878/26-11-17-06-08-44.437/Counter-0.st",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": ".build/states/tlc-3115902816/26-12-07-20-13-40.275/Counter.st",
+      "path": ".build/states/tlc-1506700878/26-11-17-06-08-44.437/Counter.st",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": ".build/states/tlc-3115902816/26-12-07-20-13-40.275/Counter_0.fp",
+      "path": ".build/states/tlc-1506700878/26-11-17-06-08-44.437/Counter_0.fp",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": ".build/states/tlc-3115902816/26-12-07-20-13-40.275/Counter_1.fp",
+      "path": ".build/states/tlc-1506700878/26-11-17-06-08-44.437/Counter_1.fp",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }

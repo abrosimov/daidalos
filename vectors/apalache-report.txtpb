@@ -22,7 +22,7 @@
 #   working directory removed from absolute paths.
 schema_version: "daidalos.conformance.v0"
 converter: CONVERTER_APALACHE_REPORT
-image_id: "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7"
+image_id: "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8"
 vector {
   name: "apalache-holds.plain"
   note: "A bounded check that holds: `The outcome is: NoError` with exit 0."

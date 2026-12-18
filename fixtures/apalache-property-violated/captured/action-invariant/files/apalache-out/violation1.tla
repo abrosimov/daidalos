@@ -15,5 +15,5 @@ State1 == x = 1
 InvariantViolation == ~(x' = x)
 
 ================================================================================
-(* Created by Apalache on Mon Dec 07 20:09:54 GMT 2026 *)
+(* Created by Apalache on Tue Nov 17 06:04:06 GMT 2026 *)
 (* https://github.com/apalache-mc/apalache *)

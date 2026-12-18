@@ -2,16 +2,15 @@
   "fixture": "apalache-config-error",
   "run": "undefined-invariant",
   "image": {
-    "image": "daidalos:fx",
-    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
-    "platform": "linux/amd64",
-    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
   },
   "docker": [
     "run",
     "--rm",
     "--name",
-    "daidalos-fixture-apalache-config-error-undefined-invariant-8f664f75",
+    "daidalos-fixture-apalache-config-error-undefined-invariant-d9e3172a",
     "--platform",
     "linux/amd64",
     "--network",
@@ -20,7 +19,7 @@
     "<fixture copy>:/work",
     "-w",
     "/work",
-    "daidalos:fx",
+    "daidalos:dev",
     "apalache",
     "check",
     "--cinit=CInit",
@@ -28,21 +27,21 @@
     "--length=1",
     "ApaCounterMin.tla"
   ],
-  "started": "2026-12-07T20:08:48Z",
-  "wall_seconds": 2.1,
+  "started": "2026-11-17T06:02:31Z",
+  "wall_seconds": 5.3,
   "exit": 255,
   "timed_out": false,
   "changed_inputs": [],
   "removed_inputs": [],
   "copied": [
     {
-      "path": ".build/apalache-out/ApaCounterMin.tla/2026-12-07T20-08-49_16078767878935335938/detailed.log",
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-02-34_15867594701846409162/detailed.log",
       "copy": "apalache-out/detailed.log",
       "size": 4603,
-      "sha256": "449cbd2591b261cebe6b6e0aaa984f9c692b12e886417bac56968cfae0d2dbdc"
+      "sha256": "b25f8f31cf6d2db13ff7a7f5d67e70bed8df8295d69ea79c5ef489806ac4066c"
     },
     {
-      "path": ".build/apalache-out/ApaCounterMin.tla/2026-12-07T20-08-49_16078767878935335938/run.txt",
+      "path": ".build/apalache-out/ApaCounterMin.tla/2026-11-17T06-02-34_15867594701846409162/run.txt",
       "copy": "apalache-out/run.txt",
       "size": 163,
       "sha256": "327c746f6e5f5bd7a7ec9f1eea106f403f8f72a685d6d3a8c30d1a14e23a92c8"

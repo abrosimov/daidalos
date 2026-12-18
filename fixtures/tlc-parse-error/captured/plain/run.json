@@ -2,16 +2,15 @@
   "fixture": "tlc-parse-error",
   "run": "plain",
   "image": {
-    "image": "daidalos:fx",
-    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
-    "platform": "linux/amd64",
-    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
   },
   "docker": [
     "run",
     "--rm",
     "--name",
-    "daidalos-fixture-tlc-parse-error-plain-779b9286",
+    "daidalos-fixture-tlc-parse-error-plain-b0aa6da6",
     "--platform",
     "linux/amd64",
     "--network",
@@ -20,14 +19,14 @@
     "<fixture copy>:/work",
     "-w",
     "/work",
-    "daidalos:fx",
+    "daidalos:dev",
     "tlc",
     "-config",
     "Broken.cfg",
     "Broken.tla"
   ],
-  "started": "2026-12-07T20:13:45Z",
-  "wall_seconds": 0.5,
+  "started": "2026-11-17T06:08:53Z",
+  "wall_seconds": 1.4,
   "exit": 150,
   "timed_out": false,
   "changed_inputs": [],

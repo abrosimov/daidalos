@@ -18,7 +18,7 @@
 #   auxiliaries of Apalache's temporal encoding.
 schema_version: "daidalos.conformance.v0"
 converter: CONVERTER_APALACHE_ITF
-image_id: "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7"
+image_id: "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8"
 vector {
   name: "apalache-invariant-violated.plain"
   note: "The template's Apalache contrast: `params` become the trace's parameters with the first state's values, `vars` its variables; `#bigint` integers, a `#set` of strings, `#map`s over strings that become records; `varTypes` and `description` go to meta; ITF's 0-based index becomes the position from 1."
@@ -51,7 +51,7 @@ vector {
           key: "tmp"
           value: "(Str -> Int)"
         }
-        description: "Created by Apalache on Mon Dec 07 20:09:39 GMT 2026"
+        description: "Created by Apalache on Tue Nov 17 06:03:39 GMT 2026"
       }
       param {
         key: "Increments"
@@ -195,13 +195,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  string_value: "Loop"
+                  string_value: "Acquire"
                 }
               }
               field {
                 key: "p2"
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
             }
@@ -257,7 +257,7 @@ vector {
         variable {
           key: "lock"
           value {
-            bool_value: true
+            bool_value: false
           }
         }
         variable {
@@ -267,13 +267,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  string_value: "Loop"
+                  string_value: "Acquire"
                 }
               }
               field {
                 key: "p2"
                 value {
-                  string_value: "Read"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -462,7 +462,7 @@ vector {
           key: "x"
           value: "Int"
         }
-        description: "Created by Apalache on Mon Dec 07 20:08:56 GMT 2026"
+        description: "Created by Apalache on Tue Nov 17 06:02:48 GMT 2026"
       }
       variable: "x"
       state {
@@ -511,7 +511,7 @@ vector {
           key: "x"
           value: "Int"
         }
-        description: "Created by Apalache on Mon Dec 07 20:09:54 GMT 2026"
+        description: "Created by Apalache on Tue Nov 17 06:04:06 GMT 2026"
       }
       variable: "x"
       state {
@@ -579,7 +579,7 @@ vector {
           key: "x"
           value: "Int"
         }
-        description: "Created by Apalache on Mon Dec 07 20:10:00 GMT 2026"
+        description: "Created by Apalache on Tue Nov 17 06:04:20 GMT 2026"
       }
       variable: "__InLoop"
       variable: "__NeverThree_init"
@@ -850,7 +850,7 @@ vector {
 }
 vector {
   name: "apalache-simulate-invariant-violated.plain"
-  note: "A simulation's violation: six states."
+  note: "A simulation's violation: five states."
   document {
     role: DOCUMENT_ROLE_TRACE
     origin: ORIGIN_CAPTURED
@@ -880,7 +880,7 @@ vector {
           key: "tmp"
           value: "(Str -> Int)"
         }
-        description: "Created by Apalache on Mon Dec 07 20:10:08 GMT 2026"
+        description: "Created by Apalache on Tue Nov 17 06:04:38 GMT 2026"
       }
       param {
         key: "Increments"
@@ -1024,13 +1024,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  string_value: "Loop"
+                  string_value: "Acquire"
                 }
               }
               field {
                 key: "p2"
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
             }
@@ -1240,85 +1240,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  string_value: "Acquire"
-                }
-              }
-              field {
-                key: "p2"
-                value {
-                  string_value: "Write"
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "tmp"
-          value {
-            record_value {
-              field {
-                key: "p1"
-                value {
-                  int_value: 0
-                }
-              }
-              field {
-                key: "p2"
-                value {
-                  int_value: 0
-                }
-              }
-            }
-          }
-        }
-      }
-      state {
-        index: 6
-        variable {
-          key: "counter"
-          value {
-            int_value: 0
-          }
-        }
-        variable {
-          key: "done"
-          value {
-            record_value {
-              field {
-                key: "p1"
-                value {
-                  int_value: 0
-                }
-              }
-              field {
-                key: "p2"
-                value {
-                  int_value: 0
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "lock"
-          value {
-            bool_value: true
-          }
-        }
-        variable {
-          key: "pc"
-          value {
-            record_value {
-              field {
-                key: "p1"
-                value {
                   string_value: "Read"
                 }
               }
               field {
                 key: "p2"
                 value {
-                  string_value: "Write"
+                  string_value: "Read"
                 }
               }
             }
@@ -1379,7 +1307,7 @@ vector {
           key: "tmp"
           value: "(Str -> Int)"
         }
-        description: "Created by Apalache on Mon Dec 07 20:10:12 GMT 2026"
+        description: "Created by Apalache on Tue Nov 17 06:04:47 GMT 2026"
       }
       param {
         key: "Increments"

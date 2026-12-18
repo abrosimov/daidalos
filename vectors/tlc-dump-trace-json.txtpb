@@ -19,7 +19,7 @@
 #   equal the -tool trace of the same run when the model has model values, sets or functions.
 schema_version: "daidalos.conformance.v0"
 converter: CONVERTER_TLC_DUMP_TRACE_JSON
-image_id: "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7"
+image_id: "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8"
 vector {
   name: "tlc-invariant-violated.tool"
   note: "The template's contrast: five states, each later one with the action, its location and `self` from `context`. TLC's JSON writes the model values p1 and p2 as strings, so the process maps become records over strings and `self` a string."
@@ -1834,7 +1834,7 @@ vector {
           param {
             key: "self"
             value {
-              string_value: "p2"
+              string_value: "p1"
             }
           }
         }
@@ -1876,13 +1876,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  string_value: "Loop"
+                  string_value: "Acquire"
                 }
               }
               field {
                 key: "p2"
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
             }
@@ -1922,7 +1922,7 @@ vector {
           param {
             key: "self"
             value {
-              string_value: "p2"
+              string_value: "p1"
             }
           }
         }
@@ -1964,13 +1964,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  string_value: "Loop"
+                  string_value: "Read"
                 }
               }
               field {
                 key: "p2"
                 value {
-                  string_value: "Read"
+                  string_value: "Loop"
                 }
               }
             }
@@ -1999,13 +1999,13 @@ vector {
       state {
         index: 4
         action {
-          name: "Read"
+          name: "Loop"
           location {
             module: "Counter"
-            begin_line: 70
+            begin_line: 58
             begin_column: 15
-            end_line: 73
-            end_column: 52
+            end_line: 62
+            end_column: 57
           }
           param {
             key: "self"
@@ -2052,13 +2052,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  string_value: "Loop"
+                  string_value: "Read"
                 }
               }
               field {
                 key: "p2"
                 value {
-                  string_value: "Write"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -2087,13 +2087,13 @@ vector {
       state {
         index: 5
         action {
-          name: "Loop"
+          name: "Read"
           location {
             module: "Counter"
-            begin_line: 58
+            begin_line: 70
             begin_column: 15
-            end_line: 62
-            end_column: 57
+            end_line: 73
+            end_column: 52
           }
           param {
             key: "self"
@@ -2140,13 +2140,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  string_value: "Acquire"
+                  string_value: "Write"
                 }
               }
               field {
                 key: "p2"
                 value {
-                  string_value: "Write"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -2186,7 +2186,7 @@ vector {
           param {
             key: "self"
             value {
-              string_value: "p2"
+              string_value: "p1"
             }
           }
         }
@@ -2203,13 +2203,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               field {
                 key: "p2"
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -2228,13 +2228,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               field {
                 key: "p2"
                 value {
-                  string_value: "Loop"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -2262,94 +2262,6 @@ vector {
       }
       state {
         index: 7
-        action {
-          name: "Loop"
-          location {
-            module: "Counter"
-            begin_line: 58
-            begin_column: 15
-            end_line: 62
-            end_column: 57
-          }
-          param {
-            key: "self"
-            value {
-              string_value: "p2"
-            }
-          }
-        }
-        variable {
-          key: "counter"
-          value {
-            int_value: 1
-          }
-        }
-        variable {
-          key: "done"
-          value {
-            record_value {
-              field {
-                key: "p1"
-                value {
-                  int_value: 0
-                }
-              }
-              field {
-                key: "p2"
-                value {
-                  int_value: 1
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "lock"
-          value {
-            bool_value: false
-          }
-        }
-        variable {
-          key: "pc"
-          value {
-            record_value {
-              field {
-                key: "p1"
-                value {
-                  string_value: "Acquire"
-                }
-              }
-              field {
-                key: "p2"
-                value {
-                  string_value: "Acquire"
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "tmp"
-          value {
-            record_value {
-              field {
-                key: "p1"
-                value {
-                  int_value: 0
-                }
-              }
-              field {
-                key: "p2"
-                value {
-                  int_value: 0
-                }
-              }
-            }
-          }
-        }
-      }
-      state {
-        index: 8
         action {
           name: "Acquire"
           location {
@@ -2379,13 +2291,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               field {
                 key: "p2"
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -2404,7 +2316,7 @@ vector {
               field {
                 key: "p1"
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               field {
@@ -2437,7 +2349,7 @@ vector {
         }
       }
       state {
-        index: 9
+        index: 8
         action {
           name: "Read"
           location {
@@ -2467,13 +2379,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               field {
                 key: "p2"
                 value {
-                  int_value: 1
+                  int_value: 0
                 }
               }
             }
@@ -2492,7 +2404,7 @@ vector {
               field {
                 key: "p1"
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               field {
@@ -2525,7 +2437,7 @@ vector {
         }
       }
       state {
-        index: 10
+        index: 9
         action {
           name: "Write"
           location {
@@ -2555,13 +2467,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               field {
                 key: "p2"
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -2580,13 +2492,101 @@ vector {
               field {
                 key: "p1"
                 value {
-                  string_value: "Acquire"
+                  string_value: "Loop"
                 }
               }
               field {
                 key: "p2"
                 value {
                   string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 0
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 10
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 2
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 1
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 1
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Acquire"
                 }
               }
             }
@@ -2626,7 +2626,7 @@ vector {
           param {
             key: "self"
             value {
-              string_value: "p2"
+              string_value: "p1"
             }
           }
         }
@@ -2643,13 +2643,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               field {
                 key: "p2"
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -2674,7 +2674,7 @@ vector {
               field {
                 key: "p2"
                 value {
-                  string_value: "Done"
+                  string_value: "Acquire"
                 }
               }
             }
@@ -2714,7 +2714,7 @@ vector {
           param {
             key: "self"
             value {
-              string_value: "p1"
+              string_value: "p2"
             }
           }
         }
@@ -2731,13 +2731,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               field {
                 key: "p2"
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -2756,13 +2756,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  string_value: "Read"
+                  string_value: "Acquire"
                 }
               }
               field {
                 key: "p2"
                 value {
-                  string_value: "Done"
+                  string_value: "Read"
                 }
               }
             }
@@ -2802,7 +2802,7 @@ vector {
           param {
             key: "self"
             value {
-              string_value: "p1"
+              string_value: "p2"
             }
           }
         }
@@ -2819,13 +2819,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  int_value: 0
+                  int_value: 1
                 }
               }
               field {
                 key: "p2"
                 value {
-                  int_value: 2
+                  int_value: 1
                 }
               }
             }
@@ -2844,13 +2844,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  string_value: "Write"
+                  string_value: "Acquire"
                 }
               }
               field {
                 key: "p2"
                 value {
-                  string_value: "Done"
+                  string_value: "Write"
                 }
               }
             }
@@ -2863,13 +2863,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  int_value: 2
+                  int_value: 0
                 }
               }
               field {
                 key: "p2"
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -2890,95 +2890,7 @@ vector {
           param {
             key: "self"
             value {
-              string_value: "p1"
-            }
-          }
-        }
-        variable {
-          key: "counter"
-          value {
-            int_value: 3
-          }
-        }
-        variable {
-          key: "done"
-          value {
-            record_value {
-              field {
-                key: "p1"
-                value {
-                  int_value: 1
-                }
-              }
-              field {
-                key: "p2"
-                value {
-                  int_value: 2
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "lock"
-          value {
-            bool_value: false
-          }
-        }
-        variable {
-          key: "pc"
-          value {
-            record_value {
-              field {
-                key: "p1"
-                value {
-                  string_value: "Loop"
-                }
-              }
-              field {
-                key: "p2"
-                value {
-                  string_value: "Done"
-                }
-              }
-            }
-          }
-        }
-        variable {
-          key: "tmp"
-          value {
-            record_value {
-              field {
-                key: "p1"
-                value {
-                  int_value: 2
-                }
-              }
-              field {
-                key: "p2"
-                value {
-                  int_value: 1
-                }
-              }
-            }
-          }
-        }
-      }
-      state {
-        index: 15
-        action {
-          name: "Loop"
-          location {
-            module: "Counter"
-            begin_line: 58
-            begin_column: 15
-            end_line: 62
-            end_column: 57
-          }
-          param {
-            key: "self"
-            value {
-              string_value: "p1"
+              string_value: "p2"
             }
           }
         }
@@ -3026,7 +2938,7 @@ vector {
               field {
                 key: "p2"
                 value {
-                  string_value: "Done"
+                  string_value: "Loop"
                 }
               }
             }
@@ -3039,13 +2951,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  int_value: 2
+                  int_value: 0
                 }
               }
               field {
                 key: "p2"
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -3053,7 +2965,7 @@ vector {
         }
       }
       state {
-        index: 16
+        index: 15
         action {
           name: "Acquire"
           location {
@@ -3114,7 +3026,7 @@ vector {
               field {
                 key: "p2"
                 value {
-                  string_value: "Done"
+                  string_value: "Loop"
                 }
               }
             }
@@ -3127,13 +3039,13 @@ vector {
               field {
                 key: "p1"
                 value {
-                  int_value: 2
+                  int_value: 0
                 }
               }
               field {
                 key: "p2"
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -3141,7 +3053,7 @@ vector {
         }
       }
       state {
-        index: 17
+        index: 16
         action {
           name: "Read"
           location {
@@ -3202,7 +3114,7 @@ vector {
               field {
                 key: "p2"
                 value {
-                  string_value: "Done"
+                  string_value: "Loop"
                 }
               }
             }
@@ -3221,7 +3133,7 @@ vector {
               field {
                 key: "p2"
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }
@@ -3229,7 +3141,7 @@ vector {
         }
       }
       state {
-        index: 18
+        index: 17
         action {
           name: "Write"
           location {
@@ -3243,6 +3155,94 @@ vector {
             key: "self"
             value {
               string_value: "p1"
+            }
+          }
+        }
+        variable {
+          key: "counter"
+          value {
+            int_value: 4
+          }
+        }
+        variable {
+          key: "done"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 2
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "lock"
+          value {
+            bool_value: false
+          }
+        }
+        variable {
+          key: "pc"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  string_value: "Loop"
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  string_value: "Loop"
+                }
+              }
+            }
+          }
+        }
+        variable {
+          key: "tmp"
+          value {
+            record_value {
+              field {
+                key: "p1"
+                value {
+                  int_value: 3
+                }
+              }
+              field {
+                key: "p2"
+                value {
+                  int_value: 2
+                }
+              }
+            }
+          }
+        }
+      }
+      state {
+        index: 18
+        action {
+          name: "Loop"
+          location {
+            module: "Counter"
+            begin_line: 58
+            begin_column: 15
+            end_line: 62
+            end_column: 57
+          }
+          param {
+            key: "self"
+            value {
+              string_value: "p2"
             }
           }
         }
@@ -3309,7 +3309,7 @@ vector {
               field {
                 key: "p2"
                 value {
-                  int_value: 1
+                  int_value: 2
                 }
               }
             }

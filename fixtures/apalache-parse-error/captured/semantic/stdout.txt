@@ -1,18 +1,18 @@
 # Usage statistics is OFF. We care about your privacy.
 # If you want to help our project, consider enabling statistics with config --enable-stats=true.
 
-Output directory: /work/.build/apalache-out/ApaUndefined.tla/2026-12-07T20-09-51_16396709059814331681
-# APALACHE version: 0.63.0 | build: 67b8ec6                       I@20:09:51.425
-Tuning:                                                           I@20:09:51.433
-PASS #0: SanyParser                                               I@20:09:51.648
+Output directory: /work/.build/apalache-out/ApaUndefined.tla/2026-11-17T06-03-59_14026788323767461017
+# APALACHE version: 0.62.4 | build: 7954daf                       I@06:03:59.457
+Tuning:                                                           I@06:03:59.476
+PASS #0: SanyParser                                               I@06:03:59.961
 Parsing error: Semantic errors:
 
 *** Errors: 1
 
 line 10, col 14 to line 10, col 14 of module ApaUndefined
 
-Unknown operator: `y'. E@20:09:51.730
-Checker has found an error                                        I@20:09:51.765
-It took me 0 days  0 hours  0 min  0 sec                          I@20:09:51.766
-Total time: 0.337 sec                                             I@20:09:51.766
+Unknown operator: `y'. E@06:04:00.131
+Checker has found an error                                        I@06:04:00.346
+It took me 0 days  0 hours  0 min  0 sec                          I@06:04:00.348
+Total time: 0.884 sec                                             I@06:04:00.349
 EXITCODE: ERROR (255)

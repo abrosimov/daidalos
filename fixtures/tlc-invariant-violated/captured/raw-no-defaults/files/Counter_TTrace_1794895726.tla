@@ -1,4 +1,4 @@
----- MODULE Counter_TTrace_1796674436 ----
+---- MODULE Counter_TTrace_1794895726 ----
 EXTENDS Sequences, TLCExt, Counter, Toolbox, Naturals, TLC, Counter_TEConstants
 
 _expression ==
@@ -11,17 +11,19 @@ _trace ==
     IN Counter_TETrace!trace
 ----
 
-_prop ==
-    ~<>[](
-        pc = ((p1 :> "Loop" @@ p2 :> "Done"))
+_inv ==
+    ~(
+        TLCGet("level") = Len(_TETrace)
         /\
-        tmp = ((p1 :> 3 @@ p2 :> 2))
+        pc = ((p1 :> "Read" @@ p2 :> "Read"))
         /\
-        lock = (FALSE)
+        tmp = ((p1 :> 0 @@ p2 :> 0))
         /\
-        counter = (4)
+        lock = (TRUE)
         /\
-        done = ((p1 :> 2 @@ p2 :> 2))
+        counter = (0)
+        /\
+        done = ((p1 :> 0 @@ p2 :> 0))
     )
 ----
 
@@ -53,7 +55,7 @@ _next ==
 \* to `JsonSerialize`. For example, a sub-sequence of _TETrace.
     \* ASSUME
     \*     LET J == INSTANCE Json
-    \*         IN J!JsonSerialize("Counter_TTrace_1796674436.json", _TETrace)
+    \*         IN J!JsonSerialize("Counter_TTrace_1794895726.json", _TETrace)
 
 =============================================================================
 
@@ -109,7 +111,7 @@ Parsing and semantic processing can take forever if the trace below is long.
 \*---- MODULE Counter_TETrace ----
 \*EXTENDS IOUtils, Counter, TLC, Counter_TEConstants
 \*
-\*trace == IODeserialize("Counter_TTrace_1796674436.bin", TRUE)
+\*trace == IODeserialize("Counter_TTrace_1794895726.bin", TRUE)
 \*
 \*=============================================================================
 \*
@@ -122,21 +124,8 @@ trace ==
     ([pc |-> (p1 :> "Loop" @@ p2 :> "Loop"),tmp |-> (p1 :> 0 @@ p2 :> 0),lock |-> FALSE,counter |-> 0,done |-> (p1 :> 0 @@ p2 :> 0)]),
     ([pc |-> (p1 :> "Acquire" @@ p2 :> "Loop"),tmp |-> (p1 :> 0 @@ p2 :> 0),lock |-> FALSE,counter |-> 0,done |-> (p1 :> 0 @@ p2 :> 0)]),
     ([pc |-> (p1 :> "Read" @@ p2 :> "Loop"),tmp |-> (p1 :> 0 @@ p2 :> 0),lock |-> TRUE,counter |-> 0,done |-> (p1 :> 0 @@ p2 :> 0)]),
-    ([pc |-> (p1 :> "Write" @@ p2 :> "Loop"),tmp |-> (p1 :> 0 @@ p2 :> 0),lock |-> TRUE,counter |-> 0,done |-> (p1 :> 0 @@ p2 :> 0)]),
-    ([pc |-> (p1 :> "Loop" @@ p2 :> "Loop"),tmp |-> (p1 :> 0 @@ p2 :> 0),lock |-> FALSE,counter |-> 1,done |-> (p1 :> 1 @@ p2 :> 0)]),
-    ([pc |-> (p1 :> "Loop" @@ p2 :> "Acquire"),tmp |-> (p1 :> 0 @@ p2 :> 0),lock |-> FALSE,counter |-> 1,done |-> (p1 :> 1 @@ p2 :> 0)]),
-    ([pc |-> (p1 :> "Loop" @@ p2 :> "Read"),tmp |-> (p1 :> 0 @@ p2 :> 0),lock |-> TRUE,counter |-> 1,done |-> (p1 :> 1 @@ p2 :> 0)]),
-    ([pc |-> (p1 :> "Loop" @@ p2 :> "Write"),tmp |-> (p1 :> 0 @@ p2 :> 1),lock |-> TRUE,counter |-> 1,done |-> (p1 :> 1 @@ p2 :> 0)]),
-    ([pc |-> (p1 :> "Loop" @@ p2 :> "Loop"),tmp |-> (p1 :> 0 @@ p2 :> 1),lock |-> FALSE,counter |-> 2,done |-> (p1 :> 1 @@ p2 :> 1)]),
-    ([pc |-> (p1 :> "Acquire" @@ p2 :> "Loop"),tmp |-> (p1 :> 0 @@ p2 :> 1),lock |-> FALSE,counter |-> 2,done |-> (p1 :> 1 @@ p2 :> 1)]),
-    ([pc |-> (p1 :> "Acquire" @@ p2 :> "Acquire"),tmp |-> (p1 :> 0 @@ p2 :> 1),lock |-> FALSE,counter |-> 2,done |-> (p1 :> 1 @@ p2 :> 1)]),
-    ([pc |-> (p1 :> "Acquire" @@ p2 :> "Read"),tmp |-> (p1 :> 0 @@ p2 :> 1),lock |-> TRUE,counter |-> 2,done |-> (p1 :> 1 @@ p2 :> 1)]),
-    ([pc |-> (p1 :> "Acquire" @@ p2 :> "Write"),tmp |-> (p1 :> 0 @@ p2 :> 2),lock |-> TRUE,counter |-> 2,done |-> (p1 :> 1 @@ p2 :> 1)]),
-    ([pc |-> (p1 :> "Acquire" @@ p2 :> "Loop"),tmp |-> (p1 :> 0 @@ p2 :> 2),lock |-> FALSE,counter |-> 3,done |-> (p1 :> 1 @@ p2 :> 2)]),
-    ([pc |-> (p1 :> "Read" @@ p2 :> "Loop"),tmp |-> (p1 :> 0 @@ p2 :> 2),lock |-> TRUE,counter |-> 3,done |-> (p1 :> 1 @@ p2 :> 2)]),
-    ([pc |-> (p1 :> "Write" @@ p2 :> "Loop"),tmp |-> (p1 :> 3 @@ p2 :> 2),lock |-> TRUE,counter |-> 3,done |-> (p1 :> 1 @@ p2 :> 2)]),
-    ([pc |-> (p1 :> "Loop" @@ p2 :> "Loop"),tmp |-> (p1 :> 3 @@ p2 :> 2),lock |-> FALSE,counter |-> 4,done |-> (p1 :> 2 @@ p2 :> 2)]),
-    ([pc |-> (p1 :> "Loop" @@ p2 :> "Done"),tmp |-> (p1 :> 3 @@ p2 :> 2),lock |-> FALSE,counter |-> 4,done |-> (p1 :> 2 @@ p2 :> 2)])
+    ([pc |-> (p1 :> "Read" @@ p2 :> "Acquire"),tmp |-> (p1 :> 0 @@ p2 :> 0),lock |-> TRUE,counter |-> 0,done |-> (p1 :> 0 @@ p2 :> 0)]),
+    ([pc |-> (p1 :> "Read" @@ p2 :> "Read"),tmp |-> (p1 :> 0 @@ p2 :> 0),lock |-> TRUE,counter |-> 0,done |-> (p1 :> 0 @@ p2 :> 0)])
     >>
 ----
 
@@ -150,16 +139,16 @@ CONSTANTS p1, p2
 
 =============================================================================
 
----- CONFIG Counter_TTrace_1796674436 ----
+---- CONFIG Counter_TTrace_1794895726 ----
 CONSTANTS
     Procs = { p1 , p2 }
     Increments = 2
-    UseLock = TRUE
+    UseLock = FALSE
     p2 = p2
     p1 = p1
 
-PROPERTY
-    _prop
+INVARIANT
+    _inv
 
 CHECK_DEADLOCK
     \* CHECK_DEADLOCK off because of PROPERTY or INVARIANT above.
@@ -177,4 +166,4 @@ CONSTANT
 ALIAS
     _expression
 =============================================================================
-\* Generated on Mon Dec 07 20:13:57 GMT 2026
+\* Generated on Tue Nov 17 06:08:48 GMT 2026

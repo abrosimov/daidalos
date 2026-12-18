@@ -2,16 +2,15 @@
   "fixture": "tlapm-no-obligation",
   "run": "plain",
   "image": {
-    "image": "daidalos:fx",
-    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
-    "platform": "linux/amd64",
-    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
   },
   "docker": [
     "run",
     "--rm",
     "--name",
-    "daidalos-fixture-tlapm-no-obligation-plain-4197bb4a",
+    "daidalos-fixture-tlapm-no-obligation-plain-fbe2016b",
     "--platform",
     "linux/amd64",
     "--network",
@@ -20,14 +19,14 @@
     "<fixture copy>:/work",
     "-w",
     "/work",
-    "daidalos:fx",
+    "daidalos:dev",
     "tlapm",
     "--line",
     "1",
     "Proved.tla"
   ],
-  "started": "2026-12-07T20:12:35Z",
-  "wall_seconds": 0.4,
+  "started": "2026-11-17T06:07:08Z",
+  "wall_seconds": 0.9,
   "exit": 12,
   "timed_out": false,
   "changed_inputs": [],
@@ -42,10 +41,10 @@
     {
       "path": ".tlacache/Proved.tlaps/fingerprints",
       "size": 569,
-      "sha256": "dfee50dacd8e64e652dad7d80bbc469380d811c62707d47895dbe9a125314097"
+      "sha256": "8f5010dc899d61a497c739dea3b6b2c0caaf9afc85e0087f931e4d9c75fffd78"
     },
     {
-      "path": ".tlacache/Proved.tlaps/fingerprints.history/2026-12-07_20_12_35/Proved.tla",
+      "path": ".tlacache/Proved.tlaps/fingerprints.history/2026-11-17_06_07_09/Proved.tla",
       "size": 152,
       "sha256": "91fc836f75431a91dccb7d97d397cb231b23380a5f1f4f31e1d4b9facc4a23ab"
     }

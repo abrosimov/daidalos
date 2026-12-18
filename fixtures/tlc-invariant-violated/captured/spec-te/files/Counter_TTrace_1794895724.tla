@@ -1,4 +1,4 @@
----- MODULE Counter_TTrace_1796674420 ----
+---- MODULE Counter_TTrace_1794895724 ----
 EXTENDS Sequences, TLCExt, Counter, Toolbox, Naturals, TLC, Counter_TEConstants
 
 _expression ==
@@ -55,7 +55,7 @@ _next ==
 \* to `JsonSerialize`. For example, a sub-sequence of _TETrace.
     \* ASSUME
     \*     LET J == INSTANCE Json
-    \*         IN J!JsonSerialize("Counter_TTrace_1796674420.json", _TETrace)
+    \*         IN J!JsonSerialize("Counter_TTrace_1794895724.json", _TETrace)
 
 =============================================================================
 
@@ -111,7 +111,7 @@ Parsing and semantic processing can take forever if the trace below is long.
 \*---- MODULE Counter_TETrace ----
 \*EXTENDS IOUtils, Counter, TLC, Counter_TEConstants
 \*
-\*trace == IODeserialize("Counter_TTrace_1796674420.bin", TRUE)
+\*trace == IODeserialize("Counter_TTrace_1794895724.bin", TRUE)
 \*
 \*=============================================================================
 \*
@@ -139,13 +139,13 @@ CONSTANTS p1, p2
 
 =============================================================================
 
----- CONFIG Counter_TTrace_1796674420 ----
+---- CONFIG Counter_TTrace_1794895724 ----
 CONSTANTS
     Procs = { p1 , p2 }
     Increments = 2
     UseLock = FALSE
-    p2 = p2
     p1 = p1
+    p2 = p2
 
 INVARIANT
     _inv
@@ -166,4 +166,4 @@ CONSTANT
 ALIAS
     _expression
 =============================================================================
-\* Generated on Mon Dec 07 20:13:40 GMT 2026
+\* Generated on Tue Nov 17 06:08:45 GMT 2026

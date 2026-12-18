@@ -18,5 +18,5 @@ State2 == x = 2
 InvariantViolation == TRUE
 
 ================================================================================
-(* Created by Apalache on Mon Dec 07 20:08:56 GMT 2026 *)
+(* Created by Apalache on Tue Nov 17 06:02:48 GMT 2026 *)
 (* https://github.com/apalache-mc/apalache *)

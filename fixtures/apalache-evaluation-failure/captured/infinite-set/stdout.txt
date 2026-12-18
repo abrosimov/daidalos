@@ -1,63 +1,63 @@
 # Usage statistics is OFF. We care about your privacy.
 # If you want to help our project, consider enabling statistics with config --enable-stats=true.
 
-Output directory: /work/.build/apalache-out/ApaUnsupported.tla/2026-12-07T20-09-00_18339028026594119278
-# APALACHE version: 0.63.0 | build: 67b8ec6                       I@20:09:00.308
-Tuning:                                                           I@20:09:00.316
-PASS #0: SanyParser                                               I@20:09:00.535
-PASS #1: TypeCheckerSnowcat                                       I@20:09:00.770
- > Running Snowcat .::.                                           I@20:09:00.771
- > Your types are purrfect!                                       I@20:09:00.979
- > All expressions are typed                                      I@20:09:00.980
-PASS #2: ConfigurationPass                                        I@20:09:00.980
-  > Set the initialization predicate to Init                      I@20:09:00.983
-  > Set the transition predicate to Next                          I@20:09:00.984
-  > Set an invariant to ChosenAboveTwo                            I@20:09:00.985
-PASS #3: DesugarerPass                                            I@20:09:00.989
-  > Desugaring...                                                 I@20:09:00.989
-PASS #4: InlinePass                                               I@20:09:00.995
-Leaving only relevant operators: CInitPrimed, ChosenAboveTwo, Init, InitPrimed, Next I@20:09:00.996
-PASS #5: TemporalPass                                             I@20:09:01.029
-  > Rewriting temporal operators...                               I@20:09:01.029
-  > No temporal property specified, nothing to encode             I@20:09:01.029
-PASS #6: InlinePass                                               I@20:09:01.029
-Leaving only relevant operators: CInitPrimed, ChosenAboveTwo, Init, InitPrimed, Next I@20:09:01.030
-PASS #7: PrimingPass                                              I@20:09:01.032
-  > Introducing InitPrimed for Init'                              I@20:09:01.035
-PASS #8: VCGen                                                    I@20:09:01.363
-  > Producing verification conditions from the invariant ChosenAboveTwo I@20:09:01.364
-  > VCGen produced 1 verification condition(s)                    I@20:09:01.374
-PASS #9: PreprocessingPass                                        I@20:09:01.384
-  > Before preprocessing: unique renaming                         I@20:09:01.385
- > Applying standard transformations:                             I@20:09:01.392
-  > PrimePropagation                                              I@20:09:01.393
-  > Desugarer                                                     I@20:09:01.394
-  > UniqueRenamer                                                 I@20:09:01.395
-  > Normalizer                                                    I@20:09:01.397
-  > SetMembershipSimplifier                                       I@20:09:01.399
-  > Keramelizer                                                   I@20:09:01.402
-  > After preprocessing: UniqueRenamer                            I@20:09:01.403
-PASS #10: TransitionFinderPass                                    I@20:09:01.406
-  > Found 1 initializing transitions                              I@20:09:01.425
-  > Found 1 transitions                                           I@20:09:01.428
-  > No constant initializer                                       I@20:09:01.429
-  > Applying unique renaming                                      I@20:09:01.430
-PASS #11: OptimizationPass                                        I@20:09:01.433
- > Applying optimizations:                                        I@20:09:01.437
-  > ConstSimplifier                                               I@20:09:01.438
-  > ExprOptimizer                                                 I@20:09:01.441
-  > SetMembershipSimplifier                                       I@20:09:01.442
-  > ConstSimplifier                                               I@20:09:01.443
-PASS #12: AnalysisPass                                            I@20:09:01.444
- > Marking skolemizable existentials and sets to be expanded...   I@20:09:01.447
-  > Skolemization                                                 I@20:09:01.448
-  > Expansion                                                     I@20:09:01.449
-  > Remove unused let-in defs                                     I@20:09:01.450
- > Running analyzers...                                           I@20:09:01.452
-  > Introduced expression grades                                  I@20:09:01.455
-PASS #13: BoundedChecker                                          I@20:09:01.455
-State 0: Checking 1 state invariants                              I@20:09:02.011
-Unhandled exception                                               E@20:09:02.022
+Output directory: /work/.build/apalache-out/ApaUnsupported.tla/2026-11-17T06-02-55_11935697061581165640
+# APALACHE version: 0.62.4 | build: 7954daf                       I@06:02:55.783
+Tuning:                                                           I@06:02:55.802
+PASS #0: SanyParser                                               I@06:02:56.292
+PASS #1: TypeCheckerSnowcat                                       I@06:02:56.883
+ > Running Snowcat .::.                                           I@06:02:56.883
+ > Your types are purrfect!                                       I@06:02:57.155
+ > All expressions are typed                                      I@06:02:57.156
+PASS #2: ConfigurationPass                                        I@06:02:57.159
+  > Set the initialization predicate to Init                      I@06:02:57.169
+  > Set the transition predicate to Next                          I@06:02:57.171
+  > Set an invariant to ChosenAboveTwo                            I@06:02:57.173
+PASS #3: DesugarerPass                                            I@06:02:57.183
+  > Desugaring...                                                 I@06:02:57.183
+PASS #4: InlinePass                                               I@06:02:57.190
+Leaving only relevant operators: CInitPrimed, ChosenAboveTwo, Init, InitPrimed, Next I@06:02:57.193
+PASS #5: TemporalPass                                             I@06:02:57.272
+  > Rewriting temporal operators...                               I@06:02:57.272
+  > No temporal property specified, nothing to encode             I@06:02:57.272
+PASS #6: InlinePass                                               I@06:02:57.273
+Leaving only relevant operators: CInitPrimed, ChosenAboveTwo, Init, InitPrimed, Next I@06:02:57.274
+PASS #7: PrimingPass                                              I@06:02:57.281
+  > Introducing InitPrimed for Init'                              I@06:02:57.284
+PASS #8: VCGen                                                    I@06:02:57.577
+  > Producing verification conditions from the invariant ChosenAboveTwo I@06:02:57.579
+  > VCGen produced 1 verification condition(s)                    I@06:02:57.592
+PASS #9: PreprocessingPass                                        I@06:02:57.611
+  > Before preprocessing: unique renaming                         I@06:02:57.612
+ > Applying standard transformations:                             I@06:02:57.619
+  > PrimePropagation                                              I@06:02:57.620
+  > Desugarer                                                     I@06:02:57.624
+  > UniqueRenamer                                                 I@06:02:57.628
+  > Normalizer                                                    I@06:02:57.640
+  > SetMembershipSimplifier                                       I@06:02:57.644
+  > Keramelizer                                                   I@06:02:57.647
+  > After preprocessing: UniqueRenamer                            I@06:02:57.651
+PASS #10: TransitionFinderPass                                    I@06:02:57.659
+  > Found 1 initializing transitions                              I@06:02:57.691
+  > Found 1 transitions                                           I@06:02:57.695
+  > No constant initializer                                       I@06:02:57.696
+  > Applying unique renaming                                      I@06:02:57.698
+PASS #11: OptimizationPass                                        I@06:02:57.708
+ > Applying optimizations:                                        I@06:02:57.713
+  > ConstSimplifier                                               I@06:02:57.718
+  > ExprOptimizer                                                 I@06:02:57.725
+  > SetMembershipSimplifier                                       I@06:02:57.726
+  > ConstSimplifier                                               I@06:02:57.728
+PASS #12: AnalysisPass                                            I@06:02:57.729
+ > Marking skolemizable existentials and sets to be expanded...   I@06:02:57.732
+  > Skolemization                                                 I@06:02:57.733
+  > Expansion                                                     I@06:02:57.734
+  > Remove unused let-in defs                                     I@06:02:57.737
+ > Running analyzers...                                           I@06:02:57.739
+  > Introduced expression grades                                  I@06:02:57.746
+PASS #13: BoundedChecker                                          I@06:02:57.746
+State 0: Checking 1 state invariants                              I@06:02:58.752
+Unhandled exception                                               E@06:02:58.773
 scala.NotImplementedError: A set filter over InfSet[CellTFrom(Int)] is not implemented
 	at at.forsyte.apalache.tla.bmcmt.rules.SetFilterRule.apply(SetFilterRule.scala:32)
 	at at.forsyte.apalache.tla.bmcmt.SymbStateRewriterImpl.rewriteOnce(SymbStateRewriterImpl.scala:357)
@@ -118,6 +118,6 @@ scala.NotImplementedError: A set filter over InfSet[CellTFrom(Int)] is not imple
 	at at.forsyte.apalache.tla.Tool$.run(Tool.scala:102)
 	at at.forsyte.apalache.tla.Tool$.main(Tool.scala:38)
 	at at.forsyte.apalache.tla.Tool.main(Tool.scala)
-It took me 0 days  0 hours  0 min  1 sec                          I@20:09:02.032
-Total time: 1.720 sec                                             I@20:09:02.032
+It took me 0 days  0 hours  0 min  3 sec                          I@06:02:58.808
+Total time: 3.17 sec                                              I@06:02:58.808
 EXITCODE: ERROR (255)

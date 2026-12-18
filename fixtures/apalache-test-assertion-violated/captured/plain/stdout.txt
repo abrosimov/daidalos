@@ -1,87 +1,87 @@
 # Usage statistics is OFF. We care about your privacy.
 # If you want to help our project, consider enabling statistics with config --enable-stats=true.
 
-Output directory: /work/.build/apalache-out/ApaCounterTest.tla/2026-12-07T20-10-09_2450245853494771404
-# APALACHE version: 0.63.0 | build: 67b8ec6                       I@20:10:09.743
-Checker passOptions: filename=ApaCounterTest.tla, before=TestBefore, action=TestAction, after=TestAssertionByTwo I@20:10:09.752
-Tuning: search.invariantFilter=1->.*:smt.randomSeed=1377879802    I@20:10:09.753
-PASS #0: SanyParser                                               I@20:10:09.987
-PASS #1: TypeCheckerSnowcat                                       I@20:10:10.397
- > Running Snowcat .::.                                           I@20:10:10.397
- > Your types are purrfect!                                       I@20:10:10.713
- > All expressions are typed                                      I@20:10:10.713
-PASS #2: ConfigurationPass                                        I@20:10:10.714
-  > Set the initialization predicate to TestBefore                I@20:10:10.719
-  > Set the transition predicate to TestAction                    I@20:10:10.720
-  > Set the constant initialization predicate to CInit            I@20:10:10.720
-  > Set an invariant to TestAssertionByTwo                        I@20:10:10.721
-PASS #3: DesugarerPass                                            I@20:10:10.725
-  > Desugaring...                                                 I@20:10:10.725
-PASS #4: InlinePass                                               I@20:10:10.947
-Leaving only relevant operators: CInit, CInitPrimed, TestAction, TestAssertionByTwo, TestBefore, TestBeforePrimed I@20:10:10.948
-PASS #5: TemporalPass                                             I@20:10:10.999
-  > Rewriting temporal operators...                               I@20:10:10.999
-  > No temporal property specified, nothing to encode             I@20:10:10.999
-PASS #6: InlinePass                                               I@20:10:10.999
-Leaving only relevant operators: CInit, CInitPrimed, TestAction, TestAssertionByTwo, TestBefore, TestBeforePrimed I@20:10:11.000
-PASS #7: PrimingPass                                              I@20:10:11.004
-  > Introducing CInitPrimed for CInit'                            I@20:10:11.006
-  > Introducing TestBeforePrimed for TestBefore'                  I@20:10:11.015
-PASS #8: VCGen                                                    I@20:10:11.016
-  > Producing verification conditions from the invariant TestAssertionByTwo I@20:10:11.017
-  > VCGen produced 2 verification condition(s)                    I@20:10:11.022
-PASS #9: PreprocessingPass                                        I@20:10:11.025
-  > Before preprocessing: unique renaming                         I@20:10:11.025
- > Applying standard transformations:                             I@20:10:11.031
-  > PrimePropagation                                              I@20:10:11.032
-  > Desugarer                                                     I@20:10:11.033
-  > UniqueRenamer                                                 I@20:10:11.037
-  > Normalizer                                                    I@20:10:11.040
-  > SetMembershipSimplifier                                       I@20:10:11.044
-  > Keramelizer                                                   I@20:10:11.047
-  > After preprocessing: UniqueRenamer                            I@20:10:11.052
-PASS #10: TransitionFinderPass                                    I@20:10:11.057
-  > Found 1 initializing transitions                              I@20:10:11.095
-  > Found 6 transitions                                           I@20:10:11.112
-  > Found constant initializer CInit                              I@20:10:11.113
-  > Applying unique renaming                                      I@20:10:11.116
-PASS #11: OptimizationPass                                        I@20:10:11.122
- > Applying optimizations:                                        I@20:10:11.129
-  > ConstSimplifier                                               I@20:10:11.129
-  > ExprOptimizer                                                 I@20:10:11.136
-  > SetMembershipSimplifier                                       I@20:10:11.139
-  > ConstSimplifier                                               I@20:10:11.140
-PASS #12: AnalysisPass                                            I@20:10:11.144
- > Marking skolemizable existentials and sets to be expanded...   I@20:10:11.148
-  > Skolemization                                                 I@20:10:11.148
-  > Expansion                                                     I@20:10:11.149
-  > Remove unused let-in defs                                     I@20:10:11.152
- > Running analyzers...                                           I@20:10:11.155
-  > Introduced expression grades                                  I@20:10:11.160
-PASS #13: BoundedChecker                                          I@20:10:11.160
-Step 0: picking a transition out of 1 transition(s)               I@20:10:11.701
-Step 0: checking for deadlocks                                    I@20:10:11.702
-State 0: Checking 2 action invariants                             I@20:10:11.725
-State 0: action invariant 0 holds.                                I@20:10:11.729
-State 0: action invariant 1 holds.                                I@20:10:11.747
-State 0: Checking 2 action invariants                             I@20:10:11.805
-State 0: action invariant 0 holds.                                I@20:10:11.808
-State 0: action invariant 1 holds.                                I@20:10:11.829
-State 0: Checking 2 action invariants                             I@20:10:11.883
-State 0: action invariant 0 holds.                                I@20:10:11.885
-State 0: action invariant 1 holds.                                I@20:10:11.909
-State 0: Checking 2 action invariants                             I@20:10:11.960
-State 0: action invariant 0 holds.                                I@20:10:11.962
-State 0: action invariant 1 holds.                                I@20:10:11.991
-State 0: Checking 2 action invariants                             I@20:10:12.046
-State 0: action invariant 0 holds.                                I@20:10:12.051
-State 0: action invariant 1 holds.                                I@20:10:12.079
-State 0: Checking 2 action invariants                             I@20:10:12.142
-Check the trace in: /work/.build/apalache-out/ApaCounterTest.tla/2026-12-07T20-10-09_2450245853494771404/violation1.tla, /work/.build/apalache-out/ApaCounterTest.tla/2026-12-07T20-10-09_2450245853494771404/MCviolation1.out, /work/.build/apalache-out/ApaCounterTest.tla/2026-12-07T20-10-09_2450245853494771404/violation1.json, /work/.build/apalache-out/ApaCounterTest.tla/2026-12-07T20-10-09_2450245853494771404/violation1.itf.json I@20:10:12.313
-State 0: action invariant 0 violated.                             I@20:10:12.314
-Found 1 error(s)                                                  I@20:10:12.370
-The outcome is: Error                                             I@20:10:12.371
-Found a violation of the postcondition. Check violation.tla.      I@20:10:12.398
-It took me 0 days  0 hours  0 min  2 sec                          I@20:10:12.399
-Total time: 2.651 sec                                             I@20:10:12.399
+Output directory: /work/.build/apalache-out/ApaCounterTest.tla/2026-11-17T06-04-41_2824793698159682365
+# APALACHE version: 0.62.4 | build: 7954daf                       I@06:04:41.458
+Checker passOptions: filename=ApaCounterTest.tla, before=TestBefore, action=TestAction, after=TestAssertionByTwo I@06:04:41.475
+Tuning: search.invariantFilter=1->.*:smt.randomSeed=400848705     I@06:04:41.477
+PASS #0: SanyParser                                               I@06:04:41.968
+PASS #1: TypeCheckerSnowcat                                       I@06:04:42.958
+ > Running Snowcat .::.                                           I@06:04:42.959
+ > Your types are purrfect!                                       I@06:04:43.953
+ > All expressions are typed                                      I@06:04:43.955
+PASS #2: ConfigurationPass                                        I@06:04:43.961
+  > Set the initialization predicate to TestBefore                I@06:04:43.969
+  > Set the transition predicate to TestAction                    I@06:04:43.970
+  > Set the constant initialization predicate to CInit            I@06:04:43.971
+  > Set an invariant to TestAssertionByTwo                        I@06:04:43.972
+PASS #3: DesugarerPass                                            I@06:04:43.996
+  > Desugaring...                                                 I@06:04:43.996
+PASS #4: InlinePass                                               I@06:04:44.252
+Leaving only relevant operators: CInit, CInitPrimed, TestAction, TestAssertionByTwo, TestBefore, TestBeforePrimed I@06:04:44.256
+PASS #5: TemporalPass                                             I@06:04:44.429
+  > Rewriting temporal operators...                               I@06:04:44.430
+  > No temporal property specified, nothing to encode             I@06:04:44.431
+PASS #6: InlinePass                                               I@06:04:44.431
+Leaving only relevant operators: CInit, CInitPrimed, TestAction, TestAssertionByTwo, TestBefore, TestBeforePrimed I@06:04:44.435
+PASS #7: PrimingPass                                              I@06:04:44.461
+  > Introducing CInitPrimed for CInit'                            I@06:04:44.467
+  > Introducing TestBeforePrimed for TestBefore'                  I@06:04:44.484
+PASS #8: VCGen                                                    I@06:04:44.486
+  > Producing verification conditions from the invariant TestAssertionByTwo I@06:04:44.489
+  > VCGen produced 2 verification condition(s)                    I@06:04:44.501
+PASS #9: PreprocessingPass                                        I@06:04:44.513
+  > Before preprocessing: unique renaming                         I@06:04:44.513
+ > Applying standard transformations:                             I@06:04:44.521
+  > PrimePropagation                                              I@06:04:44.522
+  > Desugarer                                                     I@06:04:44.526
+  > UniqueRenamer                                                 I@06:04:44.549
+  > Normalizer                                                    I@06:04:44.559
+  > SetMembershipSimplifier                                       I@06:04:44.566
+  > Keramelizer                                                   I@06:04:44.574
+  > After preprocessing: UniqueRenamer                            I@06:04:44.590
+PASS #10: TransitionFinderPass                                    I@06:04:44.607
+  > Found 1 initializing transitions                              I@06:04:44.654
+  > Found 6 transitions                                           I@06:04:44.695
+  > Found constant initializer CInit                              I@06:04:44.697
+  > Applying unique renaming                                      I@06:04:44.703
+PASS #11: OptimizationPass                                        I@06:04:44.711
+ > Applying optimizations:                                        I@06:04:44.725
+  > ConstSimplifier                                               I@06:04:44.729
+  > ExprOptimizer                                                 I@06:04:44.743
+  > SetMembershipSimplifier                                       I@06:04:44.746
+  > ConstSimplifier                                               I@06:04:44.748
+PASS #12: AnalysisPass                                            I@06:04:44.753
+ > Marking skolemizable existentials and sets to be expanded...   I@06:04:44.756
+  > Skolemization                                                 I@06:04:44.756
+  > Expansion                                                     I@06:04:44.758
+  > Remove unused let-in defs                                     I@06:04:44.775
+ > Running analyzers...                                           I@06:04:44.778
+  > Introduced expression grades                                  I@06:04:44.781
+PASS #13: BoundedChecker                                          I@06:04:44.782
+Step 0: picking a transition out of 1 transition(s)               I@06:04:45.812
+Step 0: checking for deadlocks                                    I@06:04:45.817
+State 0: Checking 2 action invariants                             I@06:04:45.958
+State 0: action invariant 0 holds.                                I@06:04:45.986
+State 0: action invariant 1 holds.                                I@06:04:46.064
+State 0: Checking 2 action invariants                             I@06:04:46.178
+State 0: action invariant 0 holds.                                I@06:04:46.186
+State 0: action invariant 1 holds.                                I@06:04:46.217
+State 0: Checking 2 action invariants                             I@06:04:46.295
+State 0: action invariant 0 holds.                                I@06:04:46.297
+State 0: action invariant 1 holds.                                I@06:04:46.321
+State 0: Checking 2 action invariants                             I@06:04:46.390
+State 0: action invariant 0 holds.                                I@06:04:46.393
+State 0: action invariant 1 holds.                                I@06:04:46.416
+State 0: Checking 2 action invariants                             I@06:04:46.493
+State 0: action invariant 0 holds.                                I@06:04:46.516
+State 0: action invariant 1 holds.                                I@06:04:46.550
+State 0: Checking 2 action invariants                             I@06:04:46.647
+Check the trace in: /work/.build/apalache-out/ApaCounterTest.tla/2026-11-17T06-04-41_2824793698159682365/violation1.tla, /work/.build/apalache-out/ApaCounterTest.tla/2026-11-17T06-04-41_2824793698159682365/MCviolation1.out, /work/.build/apalache-out/ApaCounterTest.tla/2026-11-17T06-04-41_2824793698159682365/violation1.json, /work/.build/apalache-out/ApaCounterTest.tla/2026-11-17T06-04-41_2824793698159682365/violation1.itf.json I@06:04:47.034
+State 0: action invariant 0 violated.                             I@06:04:47.036
+Found 1 error(s)                                                  I@06:04:47.175
+The outcome is: Error                                             I@06:04:47.178
+Found a violation of the postcondition. Check violation.tla.      I@06:04:47.214
+It took me 0 days  0 hours  0 min  5 sec                          I@06:04:47.215
+Total time: 5.749 sec                                             I@06:04:47.216
 EXITCODE: ERROR (12)

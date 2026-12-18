@@ -2,16 +2,15 @@
   "fixture": "apalache-typecheck-error",
   "run": "type-mismatch",
   "image": {
-    "image": "daidalos:fx",
-    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
-    "platform": "linux/amd64",
-    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
   },
   "docker": [
     "run",
     "--rm",
     "--name",
-    "daidalos-fixture-apalache-typecheck-error-type-mismatch-714093d2",
+    "daidalos-fixture-apalache-typecheck-error-type-mismatch-4bbcfbd0",
     "--platform",
     "linux/amd64",
     "--network",
@@ -20,26 +19,26 @@
     "<fixture copy>:/work",
     "-w",
     "/work",
-    "daidalos:fx",
+    "daidalos:dev",
     "apalache",
     "typecheck",
     "ApaMistyped.tla"
   ],
-  "started": "2026-12-07T20:10:46Z",
-  "wall_seconds": 1.5,
+  "started": "2026-11-17T06:05:25Z",
+  "wall_seconds": 3.9,
   "exit": 120,
   "timed_out": false,
   "changed_inputs": [],
   "removed_inputs": [],
   "copied": [
     {
-      "path": ".build/apalache-out/ApaMistyped.tla/2026-12-07T20-10-47_999317434110917779/detailed.log",
+      "path": ".build/apalache-out/ApaMistyped.tla/2026-11-17T06-05-28_13386705299397830172/detailed.log",
       "copy": "apalache-out/detailed.log",
       "size": 1398,
-      "sha256": "99d57a4946a07be5a7e8e0ae5665d34773a9d394ea201527609a8f63f0ce94cb"
+      "sha256": "e8f27a17832fd37f35a1f85161a496d5f03f18e4a47ea8d0bc5895bb9467e143"
     },
     {
-      "path": ".build/apalache-out/ApaMistyped.tla/2026-12-07T20-10-47_999317434110917779/run.txt",
+      "path": ".build/apalache-out/ApaMistyped.tla/2026-11-17T06-05-28_13386705299397830172/run.txt",
       "copy": "apalache-out/run.txt",
       "size": 118,
       "sha256": "98abdcee4ae367ecf3d5a0a6995ff5d89dc1595428734024ea6659f492b9a5ad"

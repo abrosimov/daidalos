@@ -2,16 +2,15 @@
   "fixture": "tlc-property-violated-initial",
   "run": "tool",
   "image": {
-    "image": "daidalos:fx",
-    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
-    "platform": "linux/amd64",
-    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
+    "image": "daidalos:dev",
+    "image_id": "sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8",
+    "platform": "linux/amd64"
   },
   "docker": [
     "run",
     "--rm",
     "--name",
-    "daidalos-fixture-tlc-property-violated-initial-tool-40485fe8",
+    "daidalos-fixture-tlc-property-violated-initial-tool-0a03ce4e",
     "--platform",
     "linux/amd64",
     "--network",
@@ -20,7 +19,7 @@
     "<fixture copy>:/work",
     "-w",
     "/work",
-    "daidalos:fx",
+    "daidalos:dev",
     "tlc",
     "-tool",
     "-dumpTrace",
@@ -30,8 +29,8 @@
     "Initial.cfg",
     "Initial.tla"
   ],
-  "started": "2026-12-07T20:13:53Z",
-  "wall_seconds": 1,
+  "started": "2026-11-17T06:09:12Z",
+  "wall_seconds": 2.4,
   "exit": 13,
   "timed_out": false,
   "changed_inputs": [],
@@ -46,22 +45,22 @@
   ],
   "not_copied": [
     {
-      "path": ".build/states/tlc-1457672684/26-12-07-20-13-54.057/Initial-0.st",
+      "path": ".build/states/tlc-412995799/26-11-17-06-09-13.546/Initial-0.st",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": ".build/states/tlc-1457672684/26-12-07-20-13-54.057/Initial.st",
+      "path": ".build/states/tlc-412995799/26-11-17-06-09-13.546/Initial.st",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": ".build/states/tlc-1457672684/26-12-07-20-13-54.057/Initial_0.fp",
+      "path": ".build/states/tlc-412995799/26-11-17-06-09-13.546/Initial_0.fp",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": ".build/states/tlc-1457672684/26-12-07-20-13-54.057/Initial_1.fp",
+      "path": ".build/states/tlc-412995799/26-11-17-06-09-13.546/Initial_1.fp",
       "size": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }

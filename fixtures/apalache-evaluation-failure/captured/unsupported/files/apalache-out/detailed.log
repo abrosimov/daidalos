@@ -1,51 +1,51 @@
-2026-12-07T20:08:57,917 [main] INFO  a.f.a.t.Tool$ - # APALACHE version: 0.63.0 | build: 67b8ec6
-2026-12-07T20:08:57,928 [main] INFO  a.f.a.t.t.o.CheckCmd - Tuning: 
-2026-12-07T20:08:58,215 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
-2026-12-07T20:08:58,490 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [OK]
-2026-12-07T20:08:58,491 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat
-2026-12-07T20:08:58,491 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Running Snowcat .::.
-2026-12-07T20:08:58,635 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Your types are purrfect!
-2026-12-07T20:08:58,635 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > All expressions are typed
-2026-12-07T20:08:58,636 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat [OK]
-2026-12-07T20:08:58,636 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass
-2026-12-07T20:08:58,639 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the initialization predicate to Init
-2026-12-07T20:08:58,640 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the transition predicate to Next
-2026-12-07T20:08:58,641 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set an invariant to CanStep
-2026-12-07T20:08:58,645 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass [OK]
-2026-12-07T20:08:58,645 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass
-2026-12-07T20:08:58,646 [main] INFO  a.f.a.t.p.p.DesugarerPassImpl -   > Desugaring...
-2026-12-07T20:08:58,660 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass [OK]
-2026-12-07T20:08:58,665 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass
-2026-12-07T20:08:58,666 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInitPrimed, CanStep, Init, InitPrimed, Next
-2026-12-07T20:08:58,734 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass [OK]
-2026-12-07T20:08:58,735 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass
-2026-12-07T20:08:58,735 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > Rewriting temporal operators...
-2026-12-07T20:08:58,735 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > No temporal property specified, nothing to encode
-2026-12-07T20:08:58,735 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass [OK]
-2026-12-07T20:08:58,736 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass
-2026-12-07T20:08:58,736 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInitPrimed, CanStep, Init, InitPrimed, Next
-2026-12-07T20:08:58,741 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass [OK]
-2026-12-07T20:08:58,741 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass
-2026-12-07T20:08:58,747 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing InitPrimed for Init'
-2026-12-07T20:08:59,004 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass [OK]
-2026-12-07T20:08:59,004 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #8: VCGen
-2026-12-07T20:08:59,005 [main] INFO  a.f.a.t.b.p.VCGenPassImpl -   > Producing verification conditions from the invariant CanStep
-2026-12-07T20:08:59,010 [main] INFO  a.f.a.t.b.VCGenerator -   > VCGen produced 1 verification condition(s)
-2026-12-07T20:08:59,018 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #8: VCGen [OK]
-2026-12-07T20:08:59,018 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass
-2026-12-07T20:08:59,018 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Before preprocessing: unique renaming
-2026-12-07T20:08:59,026 [main] INFO  a.f.a.t.p.p.PreproPassImpl -  > Applying standard transformations:
-2026-12-07T20:08:59,027 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > PrimePropagation
-2026-12-07T20:08:59,029 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Desugarer
-2026-12-07T20:08:59,030 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > UniqueRenamer
-2026-12-07T20:08:59,032 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Normalizer
-2026-12-07T20:08:59,034 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > SetMembershipSimplifier
-2026-12-07T20:08:59,037 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Keramelizer
-2026-12-07T20:08:59,039 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > After preprocessing: UniqueRenamer
-2026-12-07T20:08:59,049 [main] ERROR a.f.a.t.p.p.PreproPassImpl - ApaUnsupported.tla:14:12-14:23: unsupported expression: ENABLED ((x < 2) ∧ (x' = (x + 1)))
-2026-12-07T20:08:59,050 [main] ERROR a.f.a.t.p.p.PreproPassImpl - ApaUnsupported.tla:14:12-14:23: unsupported expression: ENABLED ((x < 2) ∧ (x' = (x + 1)))
-2026-12-07T20:08:59,051 [main] ERROR a.f.a.t.p.p.PreproPassImpl - ApaUnsupported.tla:14:12-14:23: unsupported expression: ENABLED ((x < 2) ∧ (x' = (x + 1)))
-2026-12-07T20:08:59,081 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass [FAIL]
-2026-12-07T20:08:59,081 [main] INFO  a.f.a.t.Tool$ - Checker has found an error
-2026-12-07T20:08:59,085 [main] INFO  a.f.a.t.Tool$ - It took me 0 days  0 hours  0 min  1 sec
-2026-12-07T20:08:59,086 [main] INFO  a.f.a.t.Tool$ - Total time: 1.161 sec
+2026-11-17T06:02:51,108 [main] INFO  a.f.a.t.Tool$ - # APALACHE version: 0.62.4 | build: 7954daf
+2026-11-17T06:02:51,127 [main] INFO  a.f.a.t.t.o.CheckCmd - Tuning: 
+2026-11-17T06:02:51,629 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser
+2026-11-17T06:02:52,224 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #0: SanyParser [OK]
+2026-11-17T06:02:52,227 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat
+2026-11-17T06:02:52,228 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Running Snowcat .::.
+2026-11-17T06:02:52,499 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > Your types are purrfect!
+2026-11-17T06:02:52,500 [main] INFO  a.f.a.t.p.t.EtcTypeCheckerPassImpl -  > All expressions are typed
+2026-11-17T06:02:52,501 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #1: TypeCheckerSnowcat [OK]
+2026-11-17T06:02:52,501 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass
+2026-11-17T06:02:52,509 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the initialization predicate to Init
+2026-11-17T06:02:52,510 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set the transition predicate to Next
+2026-11-17T06:02:52,511 [main] INFO  a.f.a.t.p.p.ConfigurationPassImpl -   > Set an invariant to CanStep
+2026-11-17T06:02:52,528 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #2: ConfigurationPass [OK]
+2026-11-17T06:02:52,529 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass
+2026-11-17T06:02:52,529 [main] INFO  a.f.a.t.p.p.DesugarerPassImpl -   > Desugaring...
+2026-11-17T06:02:52,542 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #3: DesugarerPass [OK]
+2026-11-17T06:02:52,542 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass
+2026-11-17T06:02:52,544 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInitPrimed, CanStep, Init, InitPrimed, Next
+2026-11-17T06:02:52,628 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #4: InlinePass [OK]
+2026-11-17T06:02:52,628 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass
+2026-11-17T06:02:52,629 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > Rewriting temporal operators...
+2026-11-17T06:02:52,629 [main] INFO  a.f.a.t.p.p.TemporalPassImpl -   > No temporal property specified, nothing to encode
+2026-11-17T06:02:52,629 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #5: TemporalPass [OK]
+2026-11-17T06:02:52,630 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass
+2026-11-17T06:02:52,630 [main] INFO  a.f.a.t.p.p.InlinePassImpl - Leaving only relevant operators: CInitPrimed, CanStep, Init, InitPrimed, Next
+2026-11-17T06:02:52,633 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #6: InlinePass [OK]
+2026-11-17T06:02:52,635 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass
+2026-11-17T06:02:52,641 [main] INFO  a.f.a.t.p.a.PrimingPassImpl -   > Introducing InitPrimed for Init'
+2026-11-17T06:02:52,947 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #7: PrimingPass [OK]
+2026-11-17T06:02:52,950 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #8: VCGen
+2026-11-17T06:02:52,952 [main] INFO  a.f.a.t.b.p.VCGenPassImpl -   > Producing verification conditions from the invariant CanStep
+2026-11-17T06:02:52,964 [main] INFO  a.f.a.t.b.VCGenerator -   > VCGen produced 1 verification condition(s)
+2026-11-17T06:02:52,985 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #8: VCGen [OK]
+2026-11-17T06:02:52,986 [main] INFO  a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass
+2026-11-17T06:02:52,986 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Before preprocessing: unique renaming
+2026-11-17T06:02:52,993 [main] INFO  a.f.a.t.p.p.PreproPassImpl -  > Applying standard transformations:
+2026-11-17T06:02:52,995 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > PrimePropagation
+2026-11-17T06:02:52,998 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Desugarer
+2026-11-17T06:02:53,001 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > UniqueRenamer
+2026-11-17T06:02:53,009 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Normalizer
+2026-11-17T06:02:53,015 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > SetMembershipSimplifier
+2026-11-17T06:02:53,018 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > Keramelizer
+2026-11-17T06:02:53,022 [main] INFO  a.f.a.t.p.p.PreproPassImpl -   > After preprocessing: UniqueRenamer
+2026-11-17T06:02:53,068 [main] ERROR a.f.a.t.p.p.PreproPassImpl - ApaUnsupported.tla:14:12-14:23: unsupported expression: ENABLED ((x < 2) ∧ (x' = (x + 1)))
+2026-11-17T06:02:53,072 [main] ERROR a.f.a.t.p.p.PreproPassImpl - ApaUnsupported.tla:14:12-14:23: unsupported expression: ENABLED ((x < 2) ∧ (x' = (x + 1)))
+2026-11-17T06:02:53,077 [main] ERROR a.f.a.t.p.p.PreproPassImpl - ApaUnsupported.tla:14:12-14:23: unsupported expression: ENABLED ((x < 2) ∧ (x' = (x + 1)))
+2026-11-17T06:02:53,114 [main] DEBUG a.f.a.i.p.PassChainExecutor - PASS #9: PreprocessingPass [FAIL]
+2026-11-17T06:02:53,114 [main] INFO  a.f.a.t.Tool$ - Checker has found an error
+2026-11-17T06:02:53,116 [main] INFO  a.f.a.t.Tool$ - It took me 0 days  0 hours  0 min  2 sec
+2026-11-17T06:02:53,117 [main] INFO  a.f.a.t.Tool$ - Total time: 2.2 sec

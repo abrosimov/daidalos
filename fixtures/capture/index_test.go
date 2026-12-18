@@ -20,7 +20,8 @@ func fixtureTree(t *testing.T, comparison string) string {
 	dir := filepath.Join(root, "tlc-inv")
 	writeFile(t, filepath.Join(dir, fixtureFile), validFixture)
 	img := Image{Name: "daidalos:dev", ID: "sha256:1", Platform: "linux/amd64"}
-	require.NoError(t, writeJSON(filepath.Join(root, imageFile), img))
+	require.NoError(t, writeJSON(filepath.Join(root, imageFile), []ImageEntry{{Image: img, Tools: toolsFileOf(img.ID)}}))
+	writeFile(t, filepath.Join(root, toolsFileOf(img.ID)), `{"tool": []}`)
 	out := filepath.Join(dir, capturedDir, "plain")
 	rec := Record{Fixture: "tlc-inv", Run: "plain", Image: img, Exit: 12,
 		Copied:    []FileRecord{{Path: "trace.json", Copy: "trace.json"}},
@@ -125,7 +126,7 @@ func TestTheIndexStatesWhereTheImagesToolsDifferFromThePins(t *testing.T) {
 	require.NoError(t, err)
 	quintArtefact, err := pins.ArtefactFor(quint, pins.LinuxAMD64)
 	require.NoError(t, err)
-	writeFile(t, filepath.Join(root, toolsFile), `{"tool": [
+	writeFile(t, filepath.Join(root, toolsFileOf("sha256:1")), `{"tool": [
 		{"name": "tla2tools", "version": "0", "sha256": "ab"},
 		{"name": "quint", "version": "`+quint.Version+`", "sha256": "`+quintArtefact.SHA256+`"}]}`)
 
@@ -134,9 +135,9 @@ func TestTheIndexStatesWhereTheImagesToolsDifferFromThePins(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, ix.problems)
 	text := ix.render()
-	require.Contains(t, text, "- The image was not built from `pins.env` as committed. Its tools report differs from it in:\n")
-	require.Contains(t, text, "  - `tla2tools` version `0`, pinned ")
-	require.Contains(t, text, "  - `tla2tools` sha256 `ab`, pinned ")
+	require.Contains(t, text, "  - The image was not built from `pins.env` as committed. Its tools report differs from it in:\n")
+	require.Contains(t, text, "    - `tla2tools` version `0`, pinned ")
+	require.Contains(t, text, "    - `tla2tools` sha256 `ab`, pinned ")
 	require.NotContains(t, text, "`quint`")
 }
 
@@ -145,10 +146,51 @@ func TestTheIndexStatesThatTheImageMatchesThePinsWhenItDoes(t *testing.T) {
 	root := filepath.Join(parent, "fixtures")
 	require.NoError(t, os.CopyFS(root, os.DirFS(fixtureTree(t, comparisonJSON(t)))))
 	writeFile(t, filepath.Join(parent, pins.FileName), "PINS=\n")
-	writeFile(t, filepath.Join(root, toolsFile), `{"tool": []}`)
+	writeFile(t, filepath.Join(root, toolsFileOf("sha256:1")), `{"tool": []}`)
 
 	ix, err := buildIndex(root)
 
 	require.NoError(t, err)
-	require.Contains(t, ix.render(), "- Every tool and component of the tools report has the version and sha256 that `pins.env` pins for the platform.\n")
+	require.Contains(t, ix.render(), "  - Every tool and component of the tools report has the version and sha256 that `pins.env` pins for the platform.\n")
+}
+
+func TestTheIndexStatesTheImageOfEachCaptureGroup(t *testing.T) {
+	root := fixtureTree(t, comparisonJSON(t))
+	other := filepath.Join(root, "quint-holds")
+	writeFile(t, filepath.Join(other, fixtureFile), strings.ReplaceAll(validFixture, `"tlc-inv"`, `"quint-holds"`))
+	img := Image{Name: "daidalos:fx", ID: "sha256:2", Platform: "linux/amd64", Revision: "abc"}
+	out := filepath.Join(other, capturedDir, "plain")
+	require.NoError(t, os.CopyFS(out, os.DirFS(filepath.Join(root, "tlc-inv", capturedDir, "plain"))))
+	rec, err := readRecord(out)
+	require.NoError(t, err)
+	rec.Fixture, rec.Image = "quint-holds", img
+	require.NoError(t, writeJSON(filepath.Join(out, recordFile), rec))
+	require.NoError(t, listImage(root, img))
+	writeFile(t, filepath.Join(root, toolsFileOf(img.ID)), `{"tool": []}`)
+
+	ix, err := buildIndex(root)
+
+	require.NoError(t, err)
+	require.Empty(t, ix.problems)
+	text := ix.render()
+	require.Contains(t, text, "- Image `daidalos:dev`, id `sha256:1`, platform `linux/amd64`; its tools report is [tools-1.json](tools-1.json).\n")
+	require.Contains(t, text, "- Image `daidalos:fx`, id `sha256:2`, platform `linux/amd64`; its tools report is [tools-2.json](tools-2.json).\n  - Built from commit `abc`")
+	require.Contains(t, text, "  - Captured from it: quint-holds.\n")
+	require.Contains(t, text, "  - Captured from it: tlc-inv.\n")
+}
+
+func TestTheIndexNamesAnUnlistedImageAndAListedImageNothingCameFrom(t *testing.T) {
+	root := fixtureTree(t, comparisonJSON(t))
+	require.NoError(t, writeJSON(filepath.Join(root, imageFile), []ImageEntry{
+		{Image: Image{Name: "daidalos:old", ID: "sha256:9", Platform: "linux/amd64"}, Tools: toolsFileOf("sha256:9")},
+	}))
+	writeFile(t, filepath.Join(root, toolsFileOf("sha256:9")), `{"tool": []}`)
+
+	ix, err := buildIndex(root)
+
+	require.NoError(t, err)
+	require.Equal(t, []string{
+		"tlc-inv/plain: captured from image sha256:1, which image.json does not list",
+		"image.json lists image sha256:9, from which nothing is captured",
+	}, ix.problems)
 }

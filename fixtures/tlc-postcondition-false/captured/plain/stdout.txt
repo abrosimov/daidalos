@@ -1,22 +1,22 @@
-TLC2 Version 2026.12.06.053005 (rev: ee917f6)
+TLC2 Version 2026.11.15.002146 (rev: bc1b506)
 Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
 (Use the -nowarning option to disable this warning.)
-Running breadth-first search Model-Checking with fp 60 and seed -6329434565064723369 with 1 worker on 4 cores with 4022MB heap and 64MB offheap memory [pid: 14] (Linux 6.18.44-fc-v1300 amd64, Eclipse Adoptium 25.0.5 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 22 and seed -5511590293626400103 with 1 worker on 10 cores with 2736MB heap and 64MB offheap memory [pid: 13] (Linux 7.0.14-linuxkit amd64, Eclipse Adoptium 25.0.5 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file /work/Post.tla
-Parsing file /work/.build/tmp/tlc-3887510431/tlc-7125913412028854570/Naturals.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /work/.build/tmp/tlc-3887510431/tlc-7125913412028854570/TLC.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
-Parsing file /work/.build/tmp/tlc-3887510431/tlc-7125913412028854570/Sequences.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /work/.build/tmp/tlc-3887510431/tlc-7125913412028854570/FiniteSets.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /work/.build/tmp/tlc-2741260473/tlc-16044052941297188697/Naturals.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /work/.build/tmp/tlc-2741260473/tlc-16044052941297188697/TLC.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /work/.build/tmp/tlc-2741260473/tlc-16044052941297188697/Sequences.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /work/.build/tmp/tlc-2741260473/tlc-16044052941297188697/FiniteSets.tla (jar:file:/opt/daidalos/tla2tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
 Semantic processing of module TLC
 Semantic processing of module Post
 Linting of module Post
-Starting... (2026-12-07 20:13:49)
+Starting... (2026-11-17 06:09:02)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-07 20:13:49.
+Finished computing initial states: 1 distinct state generated at 2026-11-17 06:09:02.
 Error: Postcondition FiveStates at line 14, col 15 to line 14, col 42 of module Post is false.
 4 states generated, 4 distinct states found, 0 states left on queue.
 The depth of the complete state graph search is 4.
-Finished in 00s at (2026-12-07 20:13:49)
+Finished in 01s at (2026-11-17 06:09:02)
