@@ -28,7 +28,7 @@ func toolsReportOf(t *testing.T, tag, onPlatform string) *toolsv0.ToolsReport {
 func TestBothPlatformImagesReportTheSameToolVersions(t *testing.T) {
 	arm64 := os.Getenv("DAIDALOS_IMAGE_ARM64")
 	if arm64 == "" {
-		t.Skip("DAIDALOS_IMAGE_ARM64 names no linux/arm64 image")
+		t.Skip("DAIDALOS_IMAGE_ARM64 names no linux/arm64 image; one builds once tlapm has a linux/arm64 artefact (WS-00023)")
 	}
 
 	amd64Report := toolsReportOf(t, image(), platform)

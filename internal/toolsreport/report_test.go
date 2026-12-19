@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"strings"
 	"testing"
 
@@ -61,11 +60,8 @@ func TestNoEntryOfTheReportLacksTheSha256ItsPinGivesThePlatform(t *testing.T) {
 
 func TestAPinWithNoArtefactForThePlatformIsRefusedRatherThanReportedWithoutASha256(t *testing.T) {
 	set, reg := committedFiles(t)
-	tlapm, err := pins.Find(set, "tlapm")
-	require.NoError(t, err)
-	tlapm.Artefacts = slices.DeleteFunc(tlapm.Artefacts, func(a pins.Artefact) bool { return a.Platform == pins.LinuxARM64 })
 
-	_, err = build(layout.Root, set, reg, pins.LinuxARM64, "0.1.0-dev")
+	_, err := build(layout.Root, set, reg, pins.LinuxARM64, "0.1.0-dev")
 
 	require.ErrorContains(t, err, `pin "tlapm" has no artefact for linux/arm64`)
 }

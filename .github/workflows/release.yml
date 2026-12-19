@@ -22,11 +22,11 @@
 # itself stays offline from the pins. A build without them, as in CI or
 # `task image:build`, has none in its licence directory.
 #
-# tlapm's linux/arm64 artefact is upstream's archive (D-083, proposed), but
-# pins.env records tlapm's component digests for linux/amd64 only. Until
-# they are pinned per platform, the linux/arm64 smoke job is expected to fail
-# at its TLAPS run with "InvocationRefused pin mismatch", and the merge job,
-# which needs both platforms' smoke results, does not run.
+# Until tlapm has a linux/arm64 artefact in pins.env (WS-00023, from
+# the fork's release), the linux/arm64 build is expected to fail at
+# `supply install` with "ArtefactMissing tlapm 1.6.0-pre linux/arm64", the
+# linux/arm64 smoke job then fails for want of an image, and the merge job,
+# which needs both images, does not run.
 name: release
 
 on:
@@ -133,6 +133,7 @@ jobs:
         with:
           name: notices
           path: ${{ runner.temp }}/notices
+      # The linux/arm64 build stops here until WS-00023 pins tlapm for it.
       - name: Build the image
         run: task image:build PLATFORM="$PLATFORM" IMAGE="daidalos:$ARCH" VERSION="$VERSION" NOTICES="$RUNNER_TEMP/notices"
       - name: Image tests
@@ -161,7 +162,8 @@ jobs:
   smoke:
     name: smoke ${{ matrix.platform }}
     needs: build
-    # The linux/amd64 smoke runs whatever the linux/arm64 build does.
+    # The linux/amd64 smoke runs although the linux/arm64 build fails until
+    # WS-00023; the linux/arm64 smoke then fails at the download of its image.
     if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
