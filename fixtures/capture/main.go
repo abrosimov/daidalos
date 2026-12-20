@@ -57,11 +57,13 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 }
 
 func inspectImage(ctx context.Context, name, platform string) (Image, error) {
-	out, err := exec.CommandContext(ctx, "docker", "image", "inspect", "--format", "{{.Id}}", name).Output()
+	out, err := exec.CommandContext(ctx, "docker", "image", "inspect", "--format",
+		`{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}`, name).Output()
 	if err != nil {
 		return Image{}, fmt.Errorf("docker image inspect %s: %w", name, err)
 	}
-	return Image{Name: name, ID: strings.TrimSpace(string(out)), Platform: platform}, nil
+	id, revision, _ := strings.Cut(strings.TrimSpace(string(out)), " ")
+	return Image{Name: name, ID: id, Platform: platform, Revision: strings.TrimSpace(revision)}, nil
 }
 
 func captureAll(ctx context.Context, root string, img Image, workRoot string, only []string, stdout io.Writer) error {
@@ -79,10 +81,10 @@ func captureAll(ctx context.Context, root string, img Image, workRoot string, on
 	if err != nil {
 		return fmt.Errorf("tools --json: %w", err)
 	}
-	if err := os.WriteFile(filepath.Join(root, toolsFile), tools, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, toolsFileOf(img.ID)), tools, 0o644); err != nil {
 		return err
 	}
-	if err := writeJSON(filepath.Join(root, imageFile), img); err != nil {
+	if err := listImage(root, img); err != nil {
 		return err
 	}
 	workRoot, err = filepath.EvalSymlinks(workRoot)
@@ -100,6 +102,31 @@ func captureAll(ctx context.Context, root string, img Image, workRoot string, on
 		}
 	}
 	return nil
+}
+
+// listImage adds the image to image.json, or replaces its entry there. An
+// image no capture comes from any more stays listed until it is removed by
+// hand, with its tools report; the index names it as a problem.
+func listImage(root string, img Image) error {
+	file := filepath.Join(root, imageFile)
+	var entries []ImageEntry
+	data, err := os.ReadFile(file)
+	switch {
+	case errors.Is(err, os.ErrNotExist):
+	case err != nil:
+		return err
+	default:
+		if err := decodeStrict(data, &entries); err != nil {
+			return fmt.Errorf("%s: %w", imageFile, err)
+		}
+	}
+	entry := ImageEntry{Image: img, Tools: toolsFileOf(img.ID)}
+	if i := slices.IndexFunc(entries, func(e ImageEntry) bool { return e.ID == img.ID }); i >= 0 {
+		entries[i] = entry
+	} else {
+		entries = append(entries, entry)
+	}
+	return writeJSON(file, entries)
 }
 
 func writeIndex(root string, stdout io.Writer) error {

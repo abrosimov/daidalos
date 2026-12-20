@@ -1,0 +1,53 @@
+{
+  "fixture": "quint-simulate-holds",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:fx",
+    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
+    "platform": "linux/amd64",
+    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-quint-simulate-holds-plain-92006c18",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:fx",
+    "quint",
+    "run",
+    "counter.qnt",
+    "--backend=rust",
+    "--n-threads=1",
+    "--main=counterLock",
+    "--max-steps=30",
+    "--max-samples=1000",
+    "--seed=20261207",
+    "--verbosity=1",
+    "--out-itf=trace.itf.json",
+    "--invariants",
+    "MutualExclusion"
+  ],
+  "started": "2026-12-07T20:12:14Z",
+  "wall_seconds": 1.8,
+  "exit": 0,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": "trace.itf.json",
+      "copy": "trace.itf.json",
+      "size": 11082,
+      "sha256": "036ecaec15321bd803af6d5b5256e9da6cded39604e1e412271f174bbb541157"
+    }
+  ],
+  "not_copied": []
+}

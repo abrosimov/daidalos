@@ -46,6 +46,7 @@ func TestLoadFixtureRefuses(t *testing.T) {
 		"relative entrypoint":  `{"suite":"vocabulary","tool":"TLC","mode":"EXHAUSTIVE","class":"HOLDS","outcome":"o","purpose":"p","runs":[{"name":"a","entrypoint":"java","args":["tlc"],"exit":0,"key_lines":["x"]}]}`,
 		"no key line":          `{"suite":"vocabulary","tool":"TLC","mode":"EXHAUSTIVE","class":"HOLDS","outcome":"o","purpose":"p","runs":[{"name":"a","args":["tlc"],"exit":0,"key_lines":[]}]}`,
 		"trailing value":       validFixture + `{}`,
+		"model outside":        `{"suite":"vocabulary","tool":"TLC","mode":"EXHAUSTIVE","class":"HOLDS","outcome":"o","purpose":"p","models":["../M.tla"],"runs":[{"name":"a","args":["tlc"],"exit":0,"key_lines":["x"]}]}`,
 	}
 	for name, content := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -59,15 +60,31 @@ func TestLoadFixtureRefuses(t *testing.T) {
 	}
 }
 
-func TestModelFilesAreTheTopLevelFilesExceptFixtureJSON(t *testing.T) {
-	dir := t.TempDir()
+func TestModelFilesAreTheTopLevelFilesExceptFixtureJSONAndTheSharedModels(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "fixtures", "tlc-inv")
 	writeFile(t, filepath.Join(dir, fixtureFile), validFixture)
 	writeFile(t, filepath.Join(dir, "M.tla"), "")
-	writeFile(t, filepath.Join(dir, "M.cfg"), "")
 	writeFile(t, filepath.Join(dir, capturedDir, "plain", stdoutFile), "")
+	writeFile(t, filepath.Join(root, "fixtures", "models", "M.cfg"), "")
 
-	files, err := modelFiles(dir)
+	files, err := modelFiles(Fixture{Dir: dir, Models: []string{"fixtures/models/M.cfg"}})
 
 	require.NoError(t, err)
-	require.Equal(t, []string{"M.cfg", "M.tla"}, files)
+	require.Equal(t, map[string]string{
+		"M.tla": filepath.Join(dir, "M.tla"),
+		"M.cfg": filepath.Join(root, "fixtures", "models", "M.cfg"),
+	}, files)
+}
+
+func TestModelFilesRefuseASharedModelThatIsMissingOrTakesATakenName(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "fixtures", "tlc-inv")
+	writeFile(t, filepath.Join(dir, "M.tla"), "")
+	writeFile(t, filepath.Join(root, "template", "M.tla"), "")
+
+	_, err := modelFiles(Fixture{Dir: dir, Models: []string{"template/M.tla"}})
+	require.ErrorContains(t, err, "takes the name M.tla")
+	_, err = modelFiles(Fixture{Dir: dir, Models: []string{"template/N.tla"}})
+	require.ErrorContains(t, err, "is not a regular file")
 }

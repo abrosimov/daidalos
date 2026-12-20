@@ -1,8 +1,9 @@
 // The kept counterexample, `counterexamples/<check id>.json` in a model
 // directory: the regression key and the trace of one check that expects a
 // violation, written by the tool and by nothing else, in the stable layout of
-// daidalos.trace.v0. A judged run compares the counterexample it produced with
-// the kept one structurally and fails the check on a difference.
+// daidalos.trace.v0 with each trace state on one line. A judged run compares
+// the counterexample it produced with the kept one structurally and fails the
+// check on a difference.
 // ariadne-kadmou[counterexample-schema|implements|kadmos://oikos/requirements/2026/11/REQ-00038-keep-every-expected-violations-counterexample-and-compare-it-structurally.md]
 //
 // Definition. Counterexample: the evidence one violation leaves behind, kept
@@ -132,10 +133,13 @@ message RunOptions {
   optional uint32 fingerprint = 2;
   // Whether deadlock was checked in effect: from the TLC configuration's
   // `CHECK_DEADLOCK`, or the Apalache check's `apalache.deadlock` with its
-  // default applied.
+  // default applied; a Quint CHECK always checks deadlock, a Quint SIMULATE
+  // never does.
   optional bool check_deadlock = 3;
   // TLC SIMULATE: the check's `simulate`.
   daidalos.model.v0.SimulateOptions simulate = 4;
   // Apalache: the check's `apalache`.
   daidalos.model.v0.ApalacheOptions apalache = 5;
+  // Quint: the check's `quint` (D-078).
+  daidalos.model.v0.QuintOptions quint = 6;
 }

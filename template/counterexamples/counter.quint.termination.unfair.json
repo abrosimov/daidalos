@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "daidalos.evidence.v0",
+  "provenance": {
+    "model": "Counter",
+    "checkId": "counter.quint.termination.unfair",
+    "config": "counterLock_unfair.cfg",
+    "module": "counterLock.tla",
+    "source": [
+      {
+        "path": "ApaCounterMin.tla",
+        "sha256": "6a3450e3ae5068db83c75417beb439636e38b371a324368c1c18a364c16f8ba1"
+      },
+      {
+        "path": "Counter.cfg",
+        "sha256": "c006812ab04a534c2c5bbf521bc65ed8d9d6dd047611562c52dbb5a847d80822"
+      },
+      {
+        "path": "Counter.tla",
+        "sha256": "8dcaeba89ab5c6df6558279962f9bc938a2b9a0945b990948895d527ea49698d"
+      },
+      {
+        "path": "Counter_done.cfg",
+        "sha256": "c01af04516be3c84d8aa9988dfab30790569fd8373edf11d53f81ebb8379b134"
+      },
+      {
+        "path": "Counter_nolock.cfg",
+        "sha256": "6fb4eb30a9d50b3a6b76874b0d6a781f3a1bacb31a8ad4f64f47ee9b7b744b30"
+      },
+      {
+        "path": "Counter_proof.tla",
+        "sha256": "d0de0ec48650e869129278f318b87e777e0eb3c8c4f4c5c8f826752962c86916"
+      },
+      {
+        "path": "Counter_sim.cfg",
+        "sha256": "3fda5a491c297270cc86b24ab36447ebf8cf24e8b05540a8fa0cc6ba72b2f9a0"
+      },
+      {
+        "path": "counter.qnt",
+        "sha256": "9872ce9cd6c9e4f0e4369a4a62330db74c6385d35edf3ce4adadffcc33d3779d"
+      },
+      {
+        "path": "counterLock.cfg",
+        "sha256": "29d4f041b6a612149c0d862bc3acadaaf400eaf2635278f1607c0d8f98a64674"
+      },
+      {
+        "path": "counterLock.tla",
+        "sha256": "597608f6d01d9e2ff899b0d4b779f50106fb6e23c03cfaa0db24081ec5a849d3"
+      },
+      {
+        "path": "counterLock_unfair.cfg",
+        "sha256": "b702193d2b753e3daf0fcea813ac77f5c1379a84232ad512cda4ddbe3e7e5501"
+      }
+    ],
+    "tool": {
+      "name": "tla2tools",
+      "version": "2026.12.01.201816",
+      "sha256": "28db9aefb82351b746c3d87cfab58a9c82ae704ebcc9ee7544b79e68462d6f1b",
+      "banner": "TLC2 Version 2026.12.01.201816 (rev: faafd17)"
+    },
+    "imageVersion": "0.1.0-dev",
+    "platform": "PLATFORM_LINUX_AMD64"
+  },
+  "expected": {
+    "violation": {
+      "class": "VIOLATION_CLASS_PROPERTY_VIOLATED",
+      "violates": "counterLock_counter_Termination",
+      "kind": "KIND_CONTRAST"
+    }
+  },
+  "claim": "On the same generated module without fairness, TLC finds a behaviour that stutters before any process finishes.",
+  "options": {
+    "workers": 1,
+    "fingerprint": 1,
+    "checkDeadlock": true
+  },
+  "key": {
+    "observedClass": "OUTCOME_CLASS_PROPERTY_VIOLATED",
+    "violated": [
+      "counterLock_counter_Termination"
+    ],
+    "counts": {
+      "statesGenerated": "211",
+      "distinctStates": "136",
+      "depth": 19
+    },
+    "traceLength": 18
+  },
+  "trace": {
+    "meta": {
+      "format": "NATIVE_FORMAT_TLC_TOOL_OUTPUT"
+    },
+    "variable": [
+      "counterLock_counter_counter",
+      "counterLock_counter_done",
+      "counterLock_counter_lock",
+      "counterLock_counter_pc",
+      "counterLock_counter_tmp"
+    ],
+    "state": [
+      {"index":1,"variable":{"counterLock_counter_counter":{"intValue":"0"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"counterLock_counter_lock":{"boolValue":false},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Loop"},"p2":{"stringValue":"Loop"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":72,"endColumn":60,"endLine":87,"module":"counterLock"},"name":"counterLock_counter_loopStep"},"index":2,"variable":{"counterLock_counter_counter":{"intValue":"0"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"counterLock_counter_lock":{"boolValue":false},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Loop"},"p2":{"stringValue":"Acquire"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":72,"endColumn":60,"endLine":87,"module":"counterLock"},"name":"counterLock_counter_loopStep"},"index":3,"variable":{"counterLock_counter_counter":{"intValue":"0"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"counterLock_counter_lock":{"boolValue":false},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Acquire"},"p2":{"stringValue":"Acquire"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":93,"endColumn":60,"endLine":103,"module":"counterLock"},"name":"counterLock_counter_acquire"},"index":4,"variable":{"counterLock_counter_counter":{"intValue":"0"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"counterLock_counter_lock":{"boolValue":true},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Read"},"p2":{"stringValue":"Acquire"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":109,"endColumn":60,"endLine":122,"module":"counterLock"},"name":"counterLock_counter_readStep"},"index":5,"variable":{"counterLock_counter_counter":{"intValue":"0"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"counterLock_counter_lock":{"boolValue":true},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Write"},"p2":{"stringValue":"Acquire"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":128,"endColumn":58,"endLine":143,"module":"counterLock"},"name":"counterLock_counter_writeStep"},"index":6,"variable":{"counterLock_counter_counter":{"intValue":"1"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"1"},"p2":{"intValue":"0"}}}},"counterLock_counter_lock":{"boolValue":false},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Loop"},"p2":{"stringValue":"Acquire"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":72,"endColumn":60,"endLine":87,"module":"counterLock"},"name":"counterLock_counter_loopStep"},"index":7,"variable":{"counterLock_counter_counter":{"intValue":"1"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"1"},"p2":{"intValue":"0"}}}},"counterLock_counter_lock":{"boolValue":false},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Acquire"},"p2":{"stringValue":"Acquire"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":93,"endColumn":60,"endLine":103,"module":"counterLock"},"name":"counterLock_counter_acquire"},"index":8,"variable":{"counterLock_counter_counter":{"intValue":"1"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"1"},"p2":{"intValue":"0"}}}},"counterLock_counter_lock":{"boolValue":true},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Acquire"},"p2":{"stringValue":"Read"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":109,"endColumn":60,"endLine":122,"module":"counterLock"},"name":"counterLock_counter_readStep"},"index":9,"variable":{"counterLock_counter_counter":{"intValue":"1"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"1"},"p2":{"intValue":"0"}}}},"counterLock_counter_lock":{"boolValue":true},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Acquire"},"p2":{"stringValue":"Write"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"1"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":128,"endColumn":58,"endLine":143,"module":"counterLock"},"name":"counterLock_counter_writeStep"},"index":10,"variable":{"counterLock_counter_counter":{"intValue":"2"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"1"},"p2":{"intValue":"1"}}}},"counterLock_counter_lock":{"boolValue":false},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Acquire"},"p2":{"stringValue":"Loop"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"1"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":72,"endColumn":60,"endLine":87,"module":"counterLock"},"name":"counterLock_counter_loopStep"},"index":11,"variable":{"counterLock_counter_counter":{"intValue":"2"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"1"},"p2":{"intValue":"1"}}}},"counterLock_counter_lock":{"boolValue":false},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Acquire"},"p2":{"stringValue":"Acquire"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"1"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":93,"endColumn":60,"endLine":103,"module":"counterLock"},"name":"counterLock_counter_acquire"},"index":12,"variable":{"counterLock_counter_counter":{"intValue":"2"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"1"},"p2":{"intValue":"1"}}}},"counterLock_counter_lock":{"boolValue":true},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Acquire"},"p2":{"stringValue":"Read"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"1"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":109,"endColumn":60,"endLine":122,"module":"counterLock"},"name":"counterLock_counter_readStep"},"index":13,"variable":{"counterLock_counter_counter":{"intValue":"2"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"1"},"p2":{"intValue":"1"}}}},"counterLock_counter_lock":{"boolValue":true},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Acquire"},"p2":{"stringValue":"Write"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"2"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":128,"endColumn":58,"endLine":143,"module":"counterLock"},"name":"counterLock_counter_writeStep"},"index":14,"variable":{"counterLock_counter_counter":{"intValue":"3"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"1"},"p2":{"intValue":"2"}}}},"counterLock_counter_lock":{"boolValue":false},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Acquire"},"p2":{"stringValue":"Loop"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"2"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":72,"endColumn":60,"endLine":87,"module":"counterLock"},"name":"counterLock_counter_loopStep"},"index":15,"variable":{"counterLock_counter_counter":{"intValue":"3"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"1"},"p2":{"intValue":"2"}}}},"counterLock_counter_lock":{"boolValue":false},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Acquire"},"p2":{"stringValue":"Done"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"2"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":93,"endColumn":60,"endLine":103,"module":"counterLock"},"name":"counterLock_counter_acquire"},"index":16,"variable":{"counterLock_counter_counter":{"intValue":"3"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"1"},"p2":{"intValue":"2"}}}},"counterLock_counter_lock":{"boolValue":true},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Read"},"p2":{"stringValue":"Done"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"2"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":109,"endColumn":60,"endLine":122,"module":"counterLock"},"name":"counterLock_counter_readStep"},"index":17,"variable":{"counterLock_counter_counter":{"intValue":"3"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"1"},"p2":{"intValue":"2"}}}},"counterLock_counter_lock":{"boolValue":true},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Write"},"p2":{"stringValue":"Done"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"3"},"p2":{"intValue":"2"}}}}}},
+      {"action":{"location":{"beginColumn":3,"beginLine":128,"endColumn":58,"endLine":143,"module":"counterLock"},"name":"counterLock_counter_writeStep"},"index":18,"variable":{"counterLock_counter_counter":{"intValue":"4"},"counterLock_counter_done":{"recordValue":{"field":{"p1":{"intValue":"2"},"p2":{"intValue":"2"}}}},"counterLock_counter_lock":{"boolValue":false},"counterLock_counter_pc":{"recordValue":{"field":{"p1":{"stringValue":"Loop"},"p2":{"stringValue":"Done"}}}},"counterLock_counter_tmp":{"recordValue":{"field":{"p1":{"intValue":"3"},"p2":{"intValue":"2"}}}}}}
+    ],
+    "stuttering": true
+  },
+  "traceSha256": "2a59316711475dbab69d4173f1820a6418c486b0b2b0f683850436891bc912cd"
+}

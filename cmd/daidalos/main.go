@@ -34,6 +34,7 @@ type cli struct {
 	Pcal     verifierCmd `cmd:"" passthrough:"" help:"Translate a module's PlusCal algorithm in place."`
 	Apalache verifierCmd `cmd:"" passthrough:"" help:"Run Apalache: typecheck, check, simulate or test."`
 	Tlapm    verifierCmd `cmd:"" passthrough:"" help:"Check a module's proofs with TLAPS."`
+	Quint    verifierCmd `cmd:"" passthrough:"" help:"Run Quint: typecheck, test, run, verify or compile. compile and verify reach an Apalache server the entrypoint starts; verify --temporal and --backend tlc are refused with 64."`
 	Tools    toolsCmd    `cmd:"" help:"Report every pinned tool and library, the image's version and platform, and the defaults each verifier adds."`
 	Validate validateCmd `cmd:"" help:"Validate the model in the working directory: manifest.txtpb, the configurations and modules it names, the directory against it, its module references and its links, reporting every finding. Every module is parsed with SANY under .build/; nothing else is written."`
 	List     listCmd     `cmd:"" help:"List the checks manifest.txtpb declares, in manifest order, each with its id, tool, mode, expected outcome, violated property, kind and claim, under a line naming the model's status. The model is validated first, as validate does, and an invalid one exits 67 with its findings. Several patterns list every check any of them matches; a pattern that matches no check exits 64."`

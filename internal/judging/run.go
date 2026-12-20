@@ -3,7 +3,9 @@ package judging
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -104,6 +106,7 @@ func Run(r Request) (*evidencev0.RunRecord, error) {
 	if len(checks) == 0 {
 		return nil, &selection.UnmatchedError{Patterns: patternTexts(r.Patterns)}
 	}
+	checks = withTranslations(r.Model.Manifest.GetChecks(), checks)
 	if len(r.Model.ManifestText) == 0 {
 		return nil, errors.New("the model carries no manifest text, so the record could not name the manifest's digest")
 	}
@@ -134,6 +137,32 @@ func Run(r Request) (*evidencev0.RunRecord, error) {
 		results = append(results, result)
 	}
 	return assemble(r, checks, snapshot, results)
+}
+
+// withTranslations adds to the selection every Quint translation check whose
+// generated module a selected TLC check runs on, in manifest order, so that a
+// TLC result on a generated module is never reported without the check that
+// the module is what Quint generates now (D-078).
+//
+// ariadne-kadmou[a-generated-module-is-judged-with-its-translation|implements|kadmos://oikos/decisions/2026/11/D-078-quint-is-carried-for-safety-and-liveness-is-checked-only-by-tlc-on-the-generated-module.md]
+func withTranslations(all, selected []*modelv0.Check) []*modelv0.Check {
+	modules := map[string]bool{}
+	chosen := map[string]bool{}
+	for _, c := range selected {
+		chosen[c.GetId()] = true
+		if c.GetTool() == modelv0.Tool_TOOL_TLC {
+			modules[path.Clean(c.GetModule())] = true
+		}
+	}
+	var out []*modelv0.Check
+	for _, c := range all {
+		translation := c.GetTool() == modelv0.Tool_TOOL_QUINT && c.GetMode() == modelv0.Mode_MODE_TRANSLATION_CURRENT &&
+			modules[path.Clean(c.GetQuint().GetGenerated())]
+		if chosen[c.GetId()] || translation {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 func (r Request) interrupted() (syscall.Signal, bool) {
@@ -266,6 +295,16 @@ func read(c *modelv0.Check, inv Invocation, ended execution.Ended, dir string, s
 		}
 	case modelv0.Tool_TOOL_TLAPS:
 		observed, err = outcome.ReadTLAPM(stdout, stderr, run)
+	case modelv0.Tool_TOOL_QUINT:
+		var generated []byte
+		if g := c.GetQuint().GetGenerated(); g != "" && c.GetMode() == modelv0.Mode_MODE_TRANSLATION_CURRENT {
+			if generated, err = s.file(g); err != nil {
+				break
+			}
+		}
+		if observed, err = outcome.ReadQuint(stdout, stderr, generated, run); err == nil && isViolation(observed.GetOutcomeClass()) {
+			trace, err = quintTrace(filepath.Join(dir, quintTraceFile))
+		}
 	default:
 		err = fmt.Errorf("the tool %s has no reader", c.GetTool())
 	}
@@ -322,6 +361,23 @@ func apalacheTrace(outDir string) (*tracev0.Trace, error) {
 	trace, err := traceconv.FromITF(data)
 	if err != nil {
 		return nil, fmt.Errorf("converting Apalache's trace: %w", err)
+	}
+	return trace, nil
+}
+
+// quintTrace converts the ITF trace quint run or quint verify wrote; a failed
+// test writes none, and its counterexample has an empty trace.
+func quintTrace(file string) (*tracev0.Trace, error) {
+	data, err := os.ReadFile(file)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("reading Quint's trace: %w", err)
+	}
+	trace, err := traceconv.FromITF(data)
+	if err != nil {
+		return nil, fmt.Errorf("converting Quint's trace: %w", err)
 	}
 	return trace, nil
 }

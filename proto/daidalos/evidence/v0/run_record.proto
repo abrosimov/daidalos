@@ -159,6 +159,8 @@ message CheckResult {
   // `no state was distinguished`, `kept counterexample differs`).
   string reason = 7;
   KeptComparison kept = 8;
+  reserved 9;
+  reserved "reach";
 }
 
 // What the tool reported, as the outcome reader read it from the exit status

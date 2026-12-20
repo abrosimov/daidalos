@@ -117,14 +117,31 @@ func (r *Runner) Execute(v Verifier, args []string) (Ended, error) {
 		environ = withEnv(environ, []string{JVMArgsVariable + "=" + jvmArgs})
 	}
 	getenv := func(name string) string { return lastValue(environ, name) }
-	inv, err := Build(Request{Verifier: v, Args: args, Getenv: getenv, Image: image, Scratch: scratch})
+	var port string
+	if NeedsServer(v, args) {
+		if port, err = freePort(); err != nil {
+			return Ended{}, err
+		}
+	}
+	inv, err := Build(Request{Verifier: v, Args: args, Getenv: getenv, Image: image, Scratch: scratch, ServerPort: port})
 	if err != nil {
+		var refused *QuintRefusedError
+		if errors.As(err, &refused) {
+			return Ended{}, &RefusedError{Code: ExitUsage, Err: err}
+		}
 		return Ended{}, err
 	}
 	env := withEnv(environ, slices.Concat(inv.Env, []string{
 		"HOME=" + scratch.Home,
 		"ISABELLE_HOME_USER=" + scratch.IsabelleHomeUser,
 	}))
+	if inv.Server != nil {
+		stop, err := startServer(*inv.Server, scratch.TmpDir, withEnv(env, []string{"TMPDIR=" + scratch.TmpDir}))
+		if err != nil {
+			return Ended{}, err
+		}
+		defer stop()
+	}
 	return r.supervise(inv, env)
 }
 
@@ -178,6 +195,9 @@ func imageOf(root string, set *pins.Set, reg *registryv0.LibraryRegistry, platfo
 		Tlapm:            home(pinTlapm, "bin", "tlapm"),
 		LibraryPath:      map[Verifier]string{},
 	}
+	if err := quintOf(root, set, platform, &image); err != nil {
+		return Image{}, err
+	}
 	for v, tool := range map[Verifier]registryv0.Tool{SANY: registryv0.Tool_TOOL_SANY, TLC: registryv0.Tool_TOOL_TLC} {
 		if len(registry.ServedOutsideTheTool(reg, tool)) > 0 {
 			image.LibraryPath[v] = layout.LibraryPathDir(root, tool)
@@ -186,6 +206,33 @@ func imageOf(root string, set *pins.Set, reg *registryv0.LibraryRegistry, platfo
 	return image, nil
 }
 
+// quintHome is the directory under Quint's own whose layout Quint reads its
+// evaluator and its Apalache from.
+const quintHome = "quint-home"
+
+// quintOf places Quint's binary and the Apalache carried beside it (D-078).
+func quintOf(root string, set *pins.Set, platform pins.Platform, image *Image) error {
+	binary, err := jarOf(root, set, pinQuint, platform)
+	if err != nil {
+		return err
+	}
+	pin, err := pins.Find(set, pinQuint)
+	if err != nil {
+		return err
+	}
+	i := slices.IndexFunc(pin.Components, func(c pins.Component) bool { return c.Name == pinApalache })
+	if i < 0 {
+		return fmt.Errorf("pin %q has no component %q", pinQuint, pinApalache)
+	}
+	dir := layout.PinDir(root, pinQuint)
+	image.Quint = binary
+	image.QuintHome = filepath.Join(dir, quintHome)
+	image.QuintApalacheLauncher = filepath.Join(dir, filepath.FromSlash(pin.Components[i].Path), "apalache", "bin", "apalache-mc")
+	return nil
+}
+
+// jarOf is the file of a pin whose artefact is installed as it was
+// downloaded, a jar or a binary.
 func jarOf(root string, set *pins.Set, name string, platform pins.Platform) (string, error) {
 	pin, err := pins.Find(set, name)
 	if err != nil {

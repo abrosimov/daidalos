@@ -1,0 +1,377 @@
+{
+  "imageVersion": "0.1.0-dev",
+  "platform": "PLATFORM_LINUX_AMD64",
+  "tool": [
+    {
+      "name": "tla2tools",
+      "version": "2026.12.01.201816",
+      "build": {
+        "repository": "https://github.com/tlaplus/tlaplus",
+        "buildId": "2026.12.01.201816",
+        "commit": "faafd1753ce53f89ea378419a697cfd2c905f3b7",
+        "movingTag": "v1.8.0",
+        "pinnedOn": "2026-12-03"
+      },
+      "sha256": "28db9aefb82351b746c3d87cfab58a9c82ae704ebcc9ee7544b79e68462d6f1b",
+      "banner": "TLC2 Version 2026.12.01.201816 (rev: faafd17)"
+    },
+    {
+      "name": "apalache",
+      "version": "0.63.0",
+      "build": {
+        "repository": "https://github.com/apalache-mc/apalache",
+        "buildId": "v0.63.0",
+        "commit": "67b8ec69d8b3d702ed9afcf6a4a086fe0ab3cb5f",
+        "pinnedOn": "2026-11-23"
+      },
+      "sha256": "a756e96af249bf33cd7629667a49472cb26ac8227c48583da139b414834d59df",
+      "banner": "0.63.0"
+    },
+    {
+      "name": "tlapm",
+      "version": "1.6.0-pre",
+      "build": {
+        "repository": "https://github.com/tlaplus/tlapm",
+        "buildId": "47002474469",
+        "commit": "f0757214c0dc34f8a5ad952481c294853738c09d",
+        "movingTag": "1.6.0-pre",
+        "pinnedOn": "2026-12-03"
+      },
+      "sha256": "9483aa49a31973412c742c7a5db6797c6aede77fef1ddf30bdb8e7f6aba1b16a",
+      "banner": "f075721",
+      "component": [
+        {
+          "name": "z3",
+          "version": "5.4.1",
+          "path": "tlapm/lib/tlapm/backends/bin/z3",
+          "sha256": "2bb3e9e79cf9e256ac703f5c7cfb5e68958bdb74a372275ecd59828446f4a59e",
+          "licence": "MIT",
+          "licenceText": [
+            {
+              "repositoryFile": "tlapm/z3/LICENSE.txt"
+            }
+          ]
+        },
+        {
+          "name": "isabelle",
+          "version": "Isabelle2025",
+          "path": "tlapm/lib/tlapm/backends/Isabelle-install",
+          "licence": "BSD-3-Clause",
+          "licenceText": [
+            {
+              "repositoryFile": "tlapm/isabelle/COPYRIGHT"
+            }
+          ]
+        },
+        {
+          "name": "polyml",
+          "version": "5.9.1",
+          "path": "tlapm/lib/tlapm/backends/Isabelle-install/poly/poly",
+          "sha256": "b64da72c014ea243e500bc881fa3050a997eb7a5e3e398961e56a54c064d3ff2",
+          "commit": "90c0dbb2514e1498819da4c14bbeff62481e2149",
+          "licence": "LGPL-2.1-only",
+          "licenceText": [
+            {
+              "repositoryFile": "tlapm/polyml/COPYING"
+            }
+          ]
+        },
+        {
+          "name": "gmp",
+          "version": "6.1.2",
+          "path": "tlapm/lib/tlapm/backends/Isabelle-install/poly/libgmp.so.10",
+          "sha256": "0afb61ed94ddc86f27874cf86f2c93a782fef1890bc62e6f5f5bb9581e3c72ad",
+          "licence": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+          "licenceText": [
+            {
+              "repositoryFile": "tlapm/gmp/COPYING.LESSERv3"
+            },
+            {
+              "repositoryFile": "tlapm/gmp/COPYINGv2"
+            },
+            {
+              "repositoryFile": "tlapm/gmp/COPYINGv3"
+            }
+          ]
+        },
+        {
+          "name": "zenon",
+          "version": "0.8.4",
+          "path": "tlapm/lib/tlapm/backends/bin/zenon",
+          "sha256": "ac7d491864127c10e9a1a91217b135e36815cd7c557652f25cab2063f6a26ff9",
+          "licence": "BSD-3-Clause",
+          "licenceText": [
+            {
+              "repositoryFile": "tlapm/zenon/LICENSE"
+            }
+          ]
+        },
+        {
+          "name": "ls4",
+          "version": "1.0",
+          "path": "tlapm/lib/tlapm/backends/bin/ls4",
+          "sha256": "77c2ef25a03645f0a1b8f2286dc3fe9dc7ad777134086898803e12e0046e0f6c",
+          "licence": "MIT",
+          "licenceText": [
+            {
+              "repositoryFile": "tlapm/ls4/LICENSE"
+            }
+          ]
+        },
+        {
+          "name": "ptl_to_trp",
+          "path": "tlapm/lib/tlapm/backends/bin/ptl_to_trp",
+          "sha256": "e76d1588457533f4eb1b86df3188ee3eef158655213016528f9b65615d514741",
+          "licence": "BSD-2-Clause",
+          "licenceText": [
+            {
+              "path": "home/doc/tlapm/LICENSE"
+            },
+            {
+              "repositoryFile": "tlapm/ptl_to_trp/README"
+            }
+          ]
+        },
+        {
+          "name": "tla2tools",
+          "version": "2.0 2026-12-01",
+          "path": "tlapm/lib/tlapm/backends/bin/tla2tools.jar",
+          "sha256": "05d7411488abe0abaa2a9f6c8cbb2a1cfa5003e25775b3b8e4c80999bb32f63e",
+          "commit": "faafd1753ce53f89ea378419a697cfd2c905f3b7",
+          "licence": "MIT",
+          "licenceText": [
+            {
+              "path": "tlapm/lib/tlapm/backends/bin/tla2tools.jar!/License.txt"
+            }
+          ]
+        },
+        {
+          "name": "community-modules",
+          "path": "tlapm/lib/tlapm/stdlib/CommunityModules.jar",
+          "sha256": "83ef4703dd1c28b39e24a55965a19aedf0607d9e84e334f90399552599a16d81",
+          "licence": "MIT",
+          "licenceText": [
+            {
+              "path": "tlapm/lib/tlapm/stdlib/CommunityModules.jar!/LICENSE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "community-modules",
+      "version": "202610262215",
+      "build": {
+        "repository": "https://github.com/tlaplus/CommunityModules",
+        "buildId": "202610262215",
+        "commit": "1805e9d5e1cef05d74806309fb87788e69b48f26",
+        "pinnedOn": "2026-11-15"
+      },
+      "sha256": "1c77d512e73ae9fde27103bee9115898fc9d62bea3a99313aeb5eb14c6284af6",
+      "banner": "Created-By: 17.0.20.1+1 (Eclipse Adoptium)"
+    },
+    {
+      "name": "jdk",
+      "version": "25.0.5+8",
+      "build": {
+        "repository": "https://github.com/adoptium/temurin25-binaries",
+        "buildId": "jdk-25.0.5+8",
+        "pinnedOn": "2026-11-15"
+      },
+      "sha256": "68982529869257d0ee6b824ec5aa270ff8b118bb438670da0b97ebdab178d7fb",
+      "banner": "openjdk version \"25.0.5\" 2026-10-20 LTS"
+    },
+    {
+      "name": "quint",
+      "version": "0.35.0",
+      "build": {
+        "repository": "https://github.com/quint-co/quint",
+        "buildId": "v0.35.0",
+        "commit": "8f5ca049111972f3cb64e7b4e5c18e71275b4dd3",
+        "pinnedOn": "2026-12-07"
+      },
+      "sha256": "97168714b661bda7383383f1104e1482d2fc5bda245ac8f49d292c17464c0b39",
+      "banner": "0.35.0",
+      "component": [
+        {
+          "name": "deno",
+          "version": "2.9.8",
+          "commit": "fe7ed012d92c642fd8e5607ac5a45d517538b5c5",
+          "licence": "MIT",
+          "licenceText": [
+            {
+              "repositoryFile": "quint/deno/LICENSE.md"
+            }
+          ]
+        },
+        {
+          "name": "evaluator",
+          "version": "0.8.0",
+          "path": "quint-home/rust-evaluator-v0.8.0",
+          "sha256": "774020b648a887f511d040fd564a8223c62a996b80f8dc50ea24d8630235be51",
+          "commit": "a37ccc7789ec1feede85393498cefe7b510bb3a9",
+          "licence": "Apache-2.0",
+          "licenceText": [
+            {
+              "repositoryFile": "quint/LICENSE"
+            },
+            {
+              "repositoryFile": "quint/evaluator/THIRD-PARTY-NOTICES-crates.txt"
+            }
+          ]
+        },
+        {
+          "name": "apalache",
+          "version": "0.62.4",
+          "path": "quint-home/apalache-dist-0.62.4",
+          "sha256": "8ac8488422c30d552735bae11b92a2d014d8e02e8608702acc08f9a2d8a9abb2",
+          "commit": "7954daf7563a69cce9d0b89c8542e40bf46f7c6e",
+          "licence": "Apache-2.0",
+          "licenceText": [
+            {
+              "path": "quint-home/apalache-dist-0.62.4/apalache/LICENSE"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "library": [
+    {
+      "name": "standard-modules",
+      "pin": "tla2tools",
+      "version": "2026.12.01.201816",
+      "moduleCount": 21
+    },
+    {
+      "name": "community-modules",
+      "pin": "community-modules",
+      "version": "202610262215",
+      "moduleCount": 34
+    },
+    {
+      "name": "apalache",
+      "pin": "apalache",
+      "version": "0.63.0",
+      "moduleCount": 14
+    },
+    {
+      "name": "tlaps",
+      "pin": "tlapm",
+      "version": "1.6.0-pre",
+      "moduleCount": 11
+    }
+  ],
+  "verifierDefaults": [
+    {
+      "verifier": "VERIFIER_SANY",
+      "injected": [
+        {
+          "option": "-Djava.io.tmpdir",
+          "value": "<scratch>/tmp/<run>",
+          "reason": "SANY's unpacked modules do not race, and temporary files stay under the scratch directory"
+        },
+        {
+          "option": "-DTLA-Library",
+          "value": "/opt/daidalos/library-path/sany",
+          "reason": "the registry's modules resolve with no flag"
+        },
+        {
+          "option": "-error-codes",
+          "reason": "a module that fails to parse exits non-zero"
+        }
+      ]
+    },
+    {
+      "verifier": "VERIFIER_TLC",
+      "injected": [
+        {
+          "option": "-Djava.io.tmpdir",
+          "value": "<scratch>/tmp/<run>",
+          "reason": "SANY's unpacked modules do not race, and temporary files stay under the scratch directory"
+        },
+        {
+          "option": "-DTLA-Library",
+          "value": "/opt/daidalos/library-path/tlc",
+          "reason": "the registry's modules resolve with no flag"
+        },
+        {
+          "option": "-cp",
+          "value": "/opt/daidalos/community-modules/CommunityModules-deps.jar",
+          "reason": "Community Modules' Java overrides load"
+        },
+        {
+          "option": "-metadir",
+          "value": "<scratch>/states/<run>",
+          "reason": "no states/ directory beside the specification"
+        },
+        {
+          "option": "-noGenerateSpecTE",
+          "reason": "no *_TTrace_* files beside the specification"
+        }
+      ]
+    },
+    {
+      "verifier": "VERIFIER_PCAL",
+      "injected": [
+        {
+          "option": "-Djava.io.tmpdir",
+          "value": "<scratch>/tmp/<run>",
+          "reason": "SANY's unpacked modules do not race, and temporary files stay under the scratch directory"
+        },
+        {
+          "option": "-nocfg",
+          "reason": "the configuration a check names is not overwritten"
+        },
+        {
+          "option": "-noold",
+          "reason": "no .old file is left beside the module"
+        }
+      ]
+    },
+    {
+      "verifier": "VERIFIER_APALACHE",
+      "injected": [
+        {
+          "option": "TMPDIR",
+          "value": "<scratch>/tmp/<run>",
+          "reason": "apalache-mc's java.io.tmpdir lies under the scratch directory"
+        },
+        {
+          "option": "--config-file",
+          "value": "/opt/daidalos/apalache-empty-config.json",
+          "reason": "no .apalache.json or ~/.tlaplus configuration is read"
+        },
+        {
+          "option": "--out-dir",
+          "value": "<scratch>/apalache-out",
+          "reason": "no _apalache-out/ in the working directory"
+        }
+      ]
+    },
+    {
+      "verifier": "VERIFIER_TLAPM",
+      "injected": [
+        {
+          "option": "--strict",
+          "reason": "a failed or incomplete proof exits non-zero"
+        }
+      ]
+    },
+    {
+      "verifier": "VERIFIER_QUINT",
+      "injected": [
+        {
+          "option": "QUINT_HOME",
+          "value": "/opt/daidalos/quint/quint-home",
+          "reason": "the pinned Rust evaluator and Apalache are found by their layout, and Quint downloads nothing"
+        },
+        {
+          "option": "--server-endpoint",
+          "value": "localhost:<port>",
+          "reason": "an Apalache server started beforehand answers, so that two compilations of one source are identical and no _apalache-out/ is written into the working directory (D-078)"
+        }
+      ]
+    }
+  ]
+}

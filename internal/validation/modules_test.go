@@ -130,7 +130,7 @@ func TestEveryListedModuleIsParsedWithTheDirectoriesOfTheModelsModules(t *testin
 
 	require.Empty(t, validateWith(t, mounted(conformanceModel(t, nil)), mountedModelDir, parser))
 
-	require.Equal(t, []string{"models/counter/Counter.tla", "models/counter/Counter_proof.tla", "models/counter/MC_Counter.tla"}, parser.parsed)
+	require.Equal(t, []string{"models/counter/Counter.tla", "models/counter/Counter_proof.tla", "models/counter/MC_Counter.tla", "models/counter/counterLock.tla"}, parser.parsed)
 	require.Equal(t, []string{"models/counter", "models/shared"}, parser.searchPath)
 }
 
@@ -141,7 +141,7 @@ func TestAModuleThatDoesNotParseIsReportedWithSANYsMessage(t *testing.T) {
 
 	require.Equal(t, []Finding{{Rule: "R4", File: "Counter.tla",
 		Message: `does not parse with the pinned SANY: ***Parse Error***; Encountered "====" at line 4, column 1 and token "+"; In module Counter; Could not parse module Counter from file Counter.tla`}}, findings)
-	require.Equal(t, []string{"models/counter/Counter.tla"}, parser.parsed, "the modules extending Counter are not parsed")
+	require.Equal(t, []string{"models/counter/Counter.tla", "models/counter/counterLock.tla"}, parser.parsed, "the modules extending Counter are not parsed")
 }
 
 func TestAModuleWithANameThatDoesNotResolveIsNotParsed(t *testing.T) {

@@ -169,12 +169,15 @@ func TestEveryLibraryOfTheRegistryIsListedWithItsPinsVersionAndModuleCount(t *te
 // ariadne-kadmou[reported-defaults-are-the-added-ones|tests|kadmos://oikos/invariants/2026/10/INV-00031-pass-through-adds-exactly-the-documented-defaults-the-caller-did-not-give.md#Statement]
 func TestTheReportedDefaultsOfEveryVerifierAreThoseTheEntrypointAddsToARunWithNoOptionOfTheCallers(t *testing.T) {
 	image := execution.Image{
-		Java:             "/opt/daidalos/jdk/home/bin/java",
-		Tla2tools:        "/opt/daidalos/tla2tools/tla2tools.jar",
-		CommunityModules: "/opt/daidalos/community-modules/CommunityModules-deps.jar",
-		ApalacheLauncher: "/opt/daidalos/apalache/home/bin/apalache-mc",
-		ApalacheConfig:   "/opt/daidalos/apalache-empty-config.json",
-		Tlapm:            "/opt/daidalos/tlapm/home/bin/tlapm",
+		Java:                  "/opt/daidalos/jdk/home/bin/java",
+		Tla2tools:             "/opt/daidalos/tla2tools/tla2tools.jar",
+		CommunityModules:      "/opt/daidalos/community-modules/CommunityModules-deps.jar",
+		ApalacheLauncher:      "/opt/daidalos/apalache/home/bin/apalache-mc",
+		ApalacheConfig:        "/opt/daidalos/apalache-empty-config.json",
+		Tlapm:                 "/opt/daidalos/tlapm/home/bin/tlapm",
+		Quint:                 "/opt/daidalos/quint/quint-linux-amd64",
+		QuintHome:             "/opt/daidalos/quint/quint-home",
+		QuintApalacheLauncher: "/opt/daidalos/quint/quint-home/apalache-dist-0.62.4/apalache/bin/apalache-mc",
 		LibraryPath: map[execution.Verifier]string{
 			execution.SANY: "/opt/daidalos/library-path/sany",
 			execution.TLC:  "/opt/daidalos/library-path/tlc",
@@ -186,10 +189,11 @@ func TestTheReportedDefaultsOfEveryVerifierAreThoseTheEntrypointAddsToARunWithNo
 	require.Len(t, report.GetVerifierDefaults(), len(execution.Verifiers))
 	for i, v := range execution.Verifiers {
 		inv, err := execution.Build(execution.Request{
-			Verifier: v,
-			Getenv:   func(string) string { return "" },
-			Image:    image,
-			Scratch:  execution.ReportedScratch,
+			Verifier:   v,
+			Getenv:     func(string) string { return "" },
+			Image:      image,
+			Scratch:    execution.ReportedScratch,
+			ServerPort: execution.PortPlaceholder,
 		})
 		require.NoError(t, err)
 		reported := report.GetVerifierDefaults()[i]
@@ -242,7 +246,9 @@ func TestTheTextFormRendersEveryFieldTheJSONFormCarries(t *testing.T) {
 		require.Contains(t, text, "repository "+tool.GetBuild().GetRepository()+"\n")
 		for _, c := range tool.GetComponent() {
 			require.Contains(t, text, "component "+c.GetName()+"\n")
-			require.Contains(t, text, "path       "+c.GetPath()+"\n")
+			if c.GetPath() != "" {
+				require.Contains(t, text, "path       "+c.GetPath()+"\n")
+			}
 		}
 	}
 	for _, lib := range report.GetLibrary() {

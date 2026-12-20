@@ -1,0 +1,18 @@
+{
+  "suite": "vocabulary",
+  "tool": "QUINT",
+  "mode": "CHECK",
+  "class": "INVARIANT_VIOLATED",
+  "violates": ["MutualExclusion"],
+  "outcome": "an invariant is violated",
+  "purpose": "The template's check counter.quint.mutex.no-lock: quint verify finds both processes of counterNoLock in the critical section, names MutualExclusion and writes the counterexample as ITF.",
+  "models": ["fixtures/models/counter.qnt"],
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["quint", "verify", "counter.qnt", "--main=counterNoLock", "--max-steps=10", "--verbosity=1", "--out-itf=trace.itf.json", "--invariants", "MutualExclusion"],
+      "exit": 1,
+      "key_lines": ["[violation] Found an issue", "❌ MutualExclusion", "error: found a counterexample"]
+    }
+  ]
+}

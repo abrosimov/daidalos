@@ -47,23 +47,33 @@ func text(t *testing.T, l *modelv0.CheckListing) string {
 
 const conformanceListing = `Counter is an active model: the results of its checks are evidence.
 
-ID                                   TOOL      MODE                 EXPECTED             VIOLATES            KIND      CLAIM
-counter.parse                        SANY      PARSE                PARSES               -                   -         Every module parses.
-counter.translation                  PLUSCAL   TRANSLATION_CURRENT  CURRENT              -                   -         The committed translation is the translation of the committed algorithm.
-counter.mutex                        TLC       EXHAUSTIVE           HOLDS                -                   -         At most one process is in the critical section.
-counter.mutex.no-lock                TLC       EXHAUSTIVE           INVARIANT_VIOLATED   MutualExclusion     CONTRAST  Without the lock, both processes enter the critical section.
-counter.done.reachable               TLC       SIMULATE             INVARIANT_VIOLATED   NotAllDone          WITNESS   A behaviour in which both processes finish exists, so the termination check is not vacuous.
-counter.termination.unfair           TLC       EXHAUSTIVE           PROPERTY_VIOLATED    Termination         FINDING   Without weak fairness a process can wait forever; the open question records the gap.
-counter.stuck                        TLC       EXHAUSTIVE           DEADLOCK             -                   PROBE     With a lock that is never released, the system deadlocks.
-counter.bound.zero                   TLC       EXHAUSTIVE           ASSUMPTION_VIOLATED  BoundPositive       PROBE     A bound of zero increments contradicts the model's assumption.
-counter.assert.overflow              TLC       EXHAUSTIVE           ASSERTION_VIOLATED   -                   CONTRAST  Without the bound check, the algorithm's assertion on the counter fails.
-counter.typecheck                    APALACHE  TYPECHECK            TYPECHECKS           -                   -         The Apalache entry module is well typed.
-counter.apalache.mutex               APALACHE  CHECK                HOLDS                -                   -         Mutual exclusion and the type invariant hold for every behaviour of up to twenty steps.
-counter.apalache.termination.unfair  APALACHE  CHECK                PROPERTY_VIOLATED    Termination         CONTRAST  Without fairness, Apalache finds a behaviour that never terminates.
-counter.apalache.simulate            APALACHE  SIMULATE             HOLDS                -                   -         Twenty random runs of ten steps find no violation of mutual exclusion; not an exhaustive result.
-counter.apalache.increment           APALACHE  TEST                 HOLDS                -                   -         One increment from any prepared state raises the counter by one.
-counter.apalache.increment.twice     APALACHE  TEST                 ASSERTION_VIOLATED   CounterRaisedByTwo  CONTRAST  One increment does not raise the counter by two.
-counter.proof                        TLAPS     PROVE                PROVED               -                   -         Mutual exclusion is an inductive invariant, for any number of increments.
+ID                                TOOL      MODE                 EXPECTED             VIOLATES            KIND      CLAIM
+counter.parse                     SANY      PARSE                PARSES               -                   -         Every module parses.
+counter.translation               PLUSCAL   TRANSLATION_CURRENT  CURRENT              -                   -         The committed translation is the translation of the committed algorithm.
+counter.mutex                     TLC       EXHAUSTIVE           HOLDS                -                   -         At most one process is in the critical section.
+counter.mutex.no-lock             TLC       EXHAUSTIVE           INVARIANT_VIOLATED   MutualExclusion     CONTRAST  Without the lock, both processes enter the critical section.
+counter.done.reachable            TLC       SIMULATE             INVARIANT_VIOLATED   NotAllDone          WITNESS   A behaviour in which both processes finish exists, so the termination check is not vacuous.
+counter.termination.unfair        TLC       EXHAUSTIVE           PROPERTY_VIOLATED    Termination         FINDING   Without weak fairness a process can wait forever; the open question records the gap.
+counter.stuck                     TLC       EXHAUSTIVE           DEADLOCK             -                   PROBE     With a lock that is never released, the system deadlocks.
+counter.bound.zero                TLC       EXHAUSTIVE           ASSUMPTION_VIOLATED  BoundPositive       PROBE     A bound of zero increments contradicts the model's assumption.
+counter.assert.overflow           TLC       EXHAUSTIVE           ASSERTION_VIOLATED   -                   CONTRAST  Without the bound check, the algorithm's assertion on the counter fails.
+counter.typecheck                 APALACHE  TYPECHECK            TYPECHECKS           -                   -         The Apalache entry module is well typed.
+counter.apalache.mutex            APALACHE  CHECK                HOLDS                -                   -         Mutual exclusion and the type invariant hold for every behaviour of up to twenty steps.
+counter.apalache.mutex.no-lock    APALACHE  CHECK                INVARIANT_VIOLATED   MutualExclusion     CONTRAST  Without the lock, Apalache finds both processes in the critical section.
+counter.apalache.simulate         APALACHE  SIMULATE             HOLDS                -                   -         Twenty random runs of ten steps find no violation of mutual exclusion; not an exhaustive result.
+counter.apalache.increment        APALACHE  TEST                 HOLDS                -                   -         One increment from any prepared state raises the counter by one.
+counter.apalache.increment.twice  APALACHE  TEST                 ASSERTION_VIOLATED   CounterRaisedByTwo  CONTRAST  One increment does not raise the counter by two.
+counter.quint.typecheck           QUINT     TYPECHECK            TYPECHECKS           -                   -         The Quint model is well typed.
+counter.quint.tests               QUINT     TEST                 HOLDS                -                   -         With the lock, every test of the instance passes in a hundred random runs.
+counter.quint.both-read           QUINT     TEST                 ASSERTION_VIOLATED   bothReadTest        CONTRAST  Without the lock, the test expecting mutual exclusion fails.
+counter.quint.simulate            QUINT     SIMULATE             HOLDS                -                   -         A thousand random runs of thirty steps find no violation of mutual exclusion; not an exhaustive result.
+counter.quint.done.reachable      QUINT     SIMULATE             INVARIANT_VIOLATED   NeverAllDone        WITNESS   A run in which every process finishes exists.
+counter.quint.mutex               QUINT     CHECK                HOLDS                -                   -         Mutual exclusion, the type invariant and the absence of deadlock hold for every behaviour of up to eighteen steps.
+counter.quint.mutex.no-lock       QUINT     CHECK                INVARIANT_VIOLATED   MutualExclusion     CONTRAST  Without the lock, both processes enter the critical section.
+counter.quint.stuck               QUINT     CHECK                DEADLOCK             -                   PROBE     Without PlusCal's stuttering step at termination, the finished system deadlocks.
+counter.quint.translation         QUINT     TRANSLATION_CURRENT  CURRENT              -                   -         The committed counterLock.tla is what quint compile generates from counter.qnt.
+counter.quint.termination         TLC       EXHAUSTIVE           HOLDS                -                   -         On the module generated from the Quint model, every process finishes under weak fairness.
+counter.proof                     TLAPS     PROVE                PROVED               -                   -         Mutual exclusion is an inductive invariant, for any number of increments.
 `
 
 func TestTheListingOfTheConformanceSampleHasOneLinePerCheckInManifestOrder(t *testing.T) {

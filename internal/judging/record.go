@@ -32,6 +32,7 @@ var pinOf = map[modelv0.Tool]string{
 	modelv0.Tool_TOOL_TLC:      "tla2tools",
 	modelv0.Tool_TOOL_APALACHE: "apalache",
 	modelv0.Tool_TOOL_TLAPS:    "tlapm",
+	modelv0.Tool_TOOL_QUINT:    "quint",
 }
 
 func assemble(r Request, checks []*modelv0.Check, s *Snapshot, results []*evidencev0.CheckResult) (*evidencev0.RunRecord, error) {
@@ -181,6 +182,32 @@ func WriteRecord(path string, r *evidencev0.RunRecord) error {
 	return nil
 }
 
+// summaryMessageLength is the most of a tool's message a summary line shows.
+const summaryMessageLength = 160
+
+// reasonText is the summary's REASON column: the reason, and for a check that
+// did not pass, the first line of the tool's message, so that an error or a
+// stale translation says why. The record keeps the whole message.
+func reasonText(c *evidencev0.CheckResult) string {
+	reason := c.GetReason()
+	if c.GetVerdict() == evidencev0.Verdict_VERDICT_PASS {
+		return reason
+	}
+	message := strings.TrimSpace(c.GetObserved().GetMessage())
+	if message == "" {
+		return reason
+	}
+	first, _, more := strings.Cut(message, "\n")
+	first = strings.TrimSpace(first)
+	if r := []rune(first); len(r) > summaryMessageLength {
+		first, more = string(r[:summaryMessageLength]), true
+	}
+	if more {
+		first += " …"
+	}
+	return reason + ": " + first
+}
+
 // WriteSummary renders the record for people: the model's status, one line
 // per check, and a line counting the verdicts and naming the record. Every
 // verdict of a held model reads as held (REQ-00022).
@@ -197,7 +224,7 @@ func WriteSummary(w io.Writer, r *evidencev0.RunRecord, recordPath string) error
 		if held {
 			verdict += " (held)"
 		}
-		_, _ = fmt.Fprintf(table, "%s\t%s\t%s\n", c.GetId(), verdict, c.GetReason())
+		_, _ = fmt.Fprintf(table, "%s\t%s\t%s\n", c.GetId(), verdict, reasonText(c))
 	}
 	if err := table.Flush(); err != nil {
 		return fmt.Errorf("laying out the summary: %w", err)

@@ -45,7 +45,7 @@ func TestTheToolsReportListsEveryPinnedToolWithItsDigest(t *testing.T) {
 	require.True(t, found, header)
 	requireImageVersion(t, version)
 	set := committedPins(t)
-	for _, name := range []string{"tla2tools", "apalache", "tlapm", "community-modules", "jdk"} {
+	for _, name := range []string{"tla2tools", "apalache", "tlapm", "community-modules", "jdk", "quint"} {
 		pin, err := pins.Find(set, name)
 		require.NoError(t, err)
 		artefact, err := pins.ArtefactFor(pin, pins.LinuxAMD64)
@@ -53,7 +53,7 @@ func TestTheToolsReportListsEveryPinnedToolWithItsDigest(t *testing.T) {
 		require.NotEmpty(t, pin.Banner, "pin %q records no banner", name)
 		require.Contains(t, out, "\n  "+name+"\n    version    "+pin.Version+"\n    sha256     "+artefact.SHA256+"\n    banner     "+pin.Banner+"\n")
 	}
-	for _, backEnd := range []string{"z3", "isabelle", "zenon", "ls4"} {
+	for _, backEnd := range []string{"z3", "isabelle", "zenon", "ls4", "deno", "evaluator"} {
 		require.Contains(t, out, "\n    component "+backEnd+"\n")
 	}
 }
@@ -65,6 +65,7 @@ func TestEveryBannerOfThePinsIsTheFirstLineItsToolPrintsInTheImage(t *testing.T)
 		"apalache":  {"--entrypoint", "apalache-mc", image(), "version"},
 		"tlapm":     {"--entrypoint", "tlapm", image(), "--version"},
 		"jdk":       {"--entrypoint", "java", image(), "-version"},
+		"quint":     {"--entrypoint", "/opt/daidalos/quint/quint-" + strings.ReplaceAll(platform, "/", "-"), image(), "--version"},
 		"community-modules": {"--entrypoint", "bash", image(), "-c",
 			"cd /tmp && jar xf /opt/daidalos/community-modules/CommunityModules-deps.jar META-INF/MANIFEST.MF && grep '^Created-By:' META-INF/MANIFEST.MF"},
 	}
@@ -126,6 +127,10 @@ func TestTheToolsReportAsProtobufJSONListsTheInjectedDefaults(t *testing.T) {
 		},
 		toolsv0.Verifier_VERIFIER_TLAPM: {
 			"--strict",
+		},
+		toolsv0.Verifier_VERIFIER_QUINT: {
+			"QUINT_HOME /opt/daidalos/quint/quint-home",
+			"--server-endpoint localhost:<port>",
 		},
 	}
 	got := map[toolsv0.Verifier][]string{}

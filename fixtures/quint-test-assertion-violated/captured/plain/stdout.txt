@@ -1,0 +1,5 @@
+
+  counterNoLock
+    1) bothReadTest failed after 1 test(s)
+
+  1 failed

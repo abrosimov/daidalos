@@ -1,4 +1,5 @@
 // Conformance example of the manifest schema: every field set at least once,
+// except `apalache.temporal`, which validation refuses in every mode (D-078),
 // every tool, every mode that admits an outcome, every outcome class and every
 // kind, each check carrying exactly the options its tool and mode allow. The
 // content is illustrative: the modules and configurations it names do not
@@ -205,23 +206,23 @@
 			},
 		},
 		{
-			"id":     "counter.apalache.termination.unfair",
+			"id":     "counter.apalache.mutex.no-lock",
 			"tool":   "TOOL_APALACHE",
 			"mode":   "MODE_CHECK",
 			"module": "MC_Counter.tla",
 			"expect": {
 				"violation": {
-					"class":    "VIOLATION_CLASS_PROPERTY_VIOLATED",
-					"violates": "Termination",
+					"class":    "VIOLATION_CLASS_INVARIANT_VIOLATED",
+					"violates": "MutualExclusion",
 					"kind":     "KIND_CONTRAST",
 				},
 			},
-			"claim":          "Without fairness, Apalache finds a behaviour that never terminates.",
+			"claim":          "Without the lock, Apalache finds both processes in the critical section.",
 			"deadlockReason": "Both processes finishing is the intended final state.",
 			"apalache": {
-				"cinit": "ConstInit",
-				"temporal": [
-					"Termination",
+				"cinit": "ConstInitNoLock",
+				"inv": [
+					"MutualExclusion",
 				],
 				"length":   12,
 				"deadlock": false,
@@ -279,6 +280,194 @@
 				"action":    "Increment",
 				"assertion": "CounterRaisedByTwo",
 			},
+		},
+		{
+			"id":     "counter.quint.typecheck",
+			"tool":   "TOOL_QUINT",
+			"mode":   "MODE_TYPECHECK",
+			"module": "counter.qnt",
+			"expect": {
+				"holding": "HOLDING_CLASS_TYPECHECKS",
+			},
+			"claim": "The Quint model is well typed.",
+		},
+		{
+			"id":     "counter.quint.tests",
+			"tool":   "TOOL_QUINT",
+			"mode":   "MODE_TEST",
+			"module": "counter.qnt",
+			"expect": {
+				"holding": "HOLDING_CLASS_HOLDS",
+			},
+			"claim": "With the lock, every test of the instance passes in a hundred random runs.",
+			"quint": {
+				"main":       "counterLock",
+				"match":      "Test$",
+				"maxSamples": 100,
+				"seed":       "20261207",
+			},
+		},
+		{
+			"id":     "counter.quint.both-read",
+			"tool":   "TOOL_QUINT",
+			"mode":   "MODE_TEST",
+			"module": "counter.qnt",
+			"expect": {
+				"violation": {
+					"class":    "VIOLATION_CLASS_ASSERTION_VIOLATED",
+					"violates": "bothReadTest",
+					"kind":     "KIND_CONTRAST",
+				},
+			},
+			"claim": "Without the lock, the test expecting mutual exclusion fails.",
+			"quint": {
+				"main":       "counterNoLock",
+				"match":      "bothReadTest",
+				"maxSamples": 1,
+				"seed":       "20261207",
+			},
+		},
+		{
+			"id":     "counter.quint.simulate",
+			"tool":   "TOOL_QUINT",
+			"mode":   "MODE_SIMULATE",
+			"module": "counter.qnt",
+			"expect": {
+				"holding": "HOLDING_CLASS_HOLDS",
+			},
+			"claim": "A thousand random runs of thirty steps find no violation of mutual exclusion; not an exhaustive result.",
+			"quint": {
+				"main":       "counterLock",
+				"init":       "init",
+				"step":       "step",
+				"invariant": [
+					"MutualExclusion",
+				],
+				"maxSteps":   30,
+				"maxSamples": 1000,
+				"seed":       "20261207",
+			},
+		},
+		{
+			"id":     "counter.quint.done.reachable",
+			"tool":   "TOOL_QUINT",
+			"mode":   "MODE_SIMULATE",
+			"module": "counter.qnt",
+			"expect": {
+				"violation": {
+					"class":    "VIOLATION_CLASS_INVARIANT_VIOLATED",
+					"violates": "NeverAllDone",
+					"kind":     "KIND_WITNESS",
+				},
+			},
+			"claim": "A run in which every process finishes exists.",
+			"quint": {
+				"main": "counterLock",
+				"invariant": [
+					"NeverAllDone",
+				],
+				"maxSteps":   30,
+				"maxSamples": 100,
+				"seed":       "20261207",
+			},
+		},
+		{
+			"id":     "counter.quint.mutex",
+			"tool":   "TOOL_QUINT",
+			"mode":   "MODE_CHECK",
+			"module": "counter.qnt",
+			"expect": {
+				"holding": "HOLDING_CLASS_HOLDS",
+			},
+			"claim": "Mutual exclusion, the type invariant and the absence of deadlock hold for every behaviour of up to eighteen steps.",
+			"constructs": [
+				"mutual-exclusion",
+			],
+			"heap": "2g",
+			"quint": {
+				"main": "counterLock",
+				"invariant": [
+					"MutualExclusion",
+					"TypeOK",
+				],
+				"maxSteps": 18,
+			},
+		},
+		{
+			"id":     "counter.quint.mutex.no-lock",
+			"tool":   "TOOL_QUINT",
+			"mode":   "MODE_CHECK",
+			"module": "counter.qnt",
+			"expect": {
+				"violation": {
+					"class":    "VIOLATION_CLASS_INVARIANT_VIOLATED",
+					"violates": "MutualExclusion",
+					"kind":     "KIND_CONTRAST",
+				},
+			},
+			"claim": "Without the lock, both processes enter the critical section.",
+			"quint": {
+				"main": "counterNoLock",
+				"invariant": [
+					"MutualExclusion",
+				],
+				"maxSteps": 10,
+			},
+		},
+		{
+			"id":     "counter.quint.stuck",
+			"tool":   "TOOL_QUINT",
+			"mode":   "MODE_CHECK",
+			"module": "counter.qnt",
+			"expect": {
+				"violation": {
+					"class": "VIOLATION_CLASS_DEADLOCK",
+					"kind":  "KIND_PROBE",
+				},
+			},
+			"claim": "Without PlusCal's stuttering step at termination, the finished system deadlocks.",
+			"quint": {
+				"main": "counterLock",
+				"init": "init",
+				"step": "stepWithoutTermination",
+				"invariant": [
+					"TypeOK",
+				],
+				"maxSteps": 20,
+			},
+		},
+		{
+			"id":     "counter.quint.translation",
+			"tool":   "TOOL_QUINT",
+			"mode":   "MODE_TRANSLATION_CURRENT",
+			"module": "counter.qnt",
+			"expect": {
+				"holding": "HOLDING_CLASS_CURRENT",
+			},
+			"claim": "The committed counterLock.tla is what quint compile generates from counter.qnt.",
+			"quint": {
+				"main": "counterLock",
+				"init": "init",
+				"step": "step",
+				"invariant": [
+					"MutualExclusion",
+				],
+				"temporal": [
+					"FairTermination",
+				],
+				"generated": "counterLock.tla",
+			},
+		},
+		{
+			"id":     "counter.quint.termination",
+			"tool":   "TOOL_TLC",
+			"mode":   "MODE_EXHAUSTIVE",
+			"module": "counterLock.tla",
+			"config": "counterLock.cfg",
+			"expect": {
+				"holding": "HOLDING_CLASS_HOLDS",
+			},
+			"claim": "On the module generated from the Quint model, every process finishes under weak fairness.",
 		},
 		{
 			"id":     "counter.proof",

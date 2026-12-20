@@ -197,19 +197,7 @@ func (d *decoder) pin(name string) *Pin {
 		Licence:      d.value(p + "_LICENCE"),
 		LicenceTexts: d.licenceTexts(p),
 	}
-	for _, pl := range platformNames {
-		url, mirror, sha, origin := p+"_URL_"+pl.key, p+"_MIRROR_URL_"+pl.key, SHA256Key(name, pl.platform), p+"_ORIGIN_"+pl.key
-		if !d.declared(url, mirror, sha, origin) {
-			continue
-		}
-		pin.Artefacts = append(pin.Artefacts, Artefact{
-			Platform:  pl.platform,
-			URL:       d.value(url),
-			MirrorURL: d.value(mirror),
-			SHA256:    d.value(sha),
-			Origin:    Origin(d.value(origin)),
-		})
-	}
+	pin.Artefacts = d.artefacts(p)
 	components := d.list(p + "_COMPONENTS")
 	if dup, ok := duplicate(components); ok {
 		d.fail(fmt.Errorf("pin %q: component %q appears twice", name, dup))
@@ -224,6 +212,26 @@ func (d *decoder) pin(name string) *Pin {
 	return pin
 }
 
+// artefacts reads the per-platform keys under prefix; a platform with none
+// of them has no artefact.
+func (d *decoder) artefacts(prefix string) []Artefact {
+	var out []Artefact
+	for _, pl := range platformNames {
+		url, mirror, sha, origin := prefix+"_URL_"+pl.key, prefix+"_MIRROR_URL_"+pl.key, prefix+"_SHA256_"+pl.key, prefix+"_ORIGIN_"+pl.key
+		if !d.declared(url, mirror, sha, origin) {
+			continue
+		}
+		out = append(out, Artefact{
+			Platform:  pl.platform,
+			URL:       d.value(url),
+			MirrorURL: d.value(mirror),
+			SHA256:    d.value(sha),
+			Origin:    Origin(d.value(origin)),
+		})
+	}
+	return out
+}
+
 func (d *decoder) component(prefix, name string) Component {
 	return Component{
 		Name:         name,
@@ -231,6 +239,7 @@ func (d *decoder) component(prefix, name string) Component {
 		Path:         d.value(prefix + "_PATH"),
 		SHA256:       d.value(prefix + "_SHA256"),
 		Commit:       d.value(prefix + "_COMMIT"),
+		Artefacts:    d.artefacts(prefix),
 		Licence:      d.value(prefix + "_LICENCE"),
 		LicenceTexts: d.licenceTexts(prefix),
 	}

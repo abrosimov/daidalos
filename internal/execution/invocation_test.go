@@ -9,13 +9,16 @@ import (
 )
 
 var testImage = Image{
-	Java:             "/i/jdk/home/bin/java",
-	Tla2tools:        "/i/tla2tools/tla2tools.jar",
-	CommunityModules: "/i/community-modules/CommunityModules-deps.jar",
-	ApalacheLauncher: "/i/apalache/home/bin/apalache-mc",
-	ApalacheConfig:   "/i/apalache-empty-config.json",
-	Tlapm:            "/i/tlapm/home/bin/tlapm",
-	LibraryPath:      map[Verifier]string{SANY: "/i/library-path/sany", TLC: "/i/library-path/tlc"},
+	Java:                  "/i/jdk/home/bin/java",
+	Tla2tools:             "/i/tla2tools/tla2tools.jar",
+	CommunityModules:      "/i/community-modules/CommunityModules-deps.jar",
+	ApalacheLauncher:      "/i/apalache/home/bin/apalache-mc",
+	ApalacheConfig:        "/i/apalache-empty-config.json",
+	Tlapm:                 "/i/tlapm/home/bin/tlapm",
+	Quint:                 "/i/quint/quint-linux-amd64",
+	QuintHome:             "/i/quint/quint-home",
+	QuintApalacheLauncher: "/i/quint/quint-home/apalache-dist-0.62.4/apalache/bin/apalache-mc",
+	LibraryPath:           map[Verifier]string{SANY: "/i/library-path/sany", TLC: "/i/library-path/tlc"},
 }
 
 var testScratch = Scratch{
@@ -255,14 +258,44 @@ func TestEachVerifierInjectsTheDocumentedTableWhenTheCallerGivesNothing(t *testi
 		{TLAPS, []InjectedDefault{
 			{Option: "--strict", Reason: reasonStrict},
 		}},
+		{Quint, []InjectedDefault{
+			{Option: "QUINT_HOME", Value: "/i/quint/quint-home", Reason: reasonQuintHome},
+			{Option: "--server-endpoint", Value: "localhost:8822", Reason: reasonServer},
+		}},
 	}
 	for _, tt := range tests {
 		t.Run(string(tt.verifier), func(t *testing.T) {
-			inv, err := Build(Request{Verifier: tt.verifier, Getenv: environment(nil), Image: testImage, Scratch: testScratch})
+			inv, err := Build(Request{Verifier: tt.verifier, Getenv: environment(nil), Image: testImage, Scratch: testScratch, ServerPort: "8822"})
 
 			require.NoError(t, err)
 			require.Equal(t, tt.want, inv.Injected)
 		})
+	}
+}
+
+func TestQuintStartsAServerOnlyForCompileAndVerifyAndNotWhenTheCallerNamesOne(t *testing.T) {
+	tests := []struct {
+		args       []string
+		wantArgs   []string
+		wantServer *Server
+	}{
+		{[]string{"typecheck", "a.qnt"}, []string{"typecheck", "a.qnt"}, nil},
+		{[]string{"test", "a.qnt"}, []string{"test", "a.qnt"}, nil},
+		{[]string{"run", "a.qnt"}, []string{"run", "a.qnt"}, nil},
+		{[]string{"compile", "a.qnt"}, []string{"compile", "--server-endpoint=localhost:8822", "a.qnt"},
+			&Server{Path: testImage.QuintApalacheLauncher, Args: []string{"server", "--port=8822"}, Port: "8822"}},
+		{[]string{"verify", "a.qnt"}, []string{"verify", "--server-endpoint=localhost:8822", "a.qnt"},
+			&Server{Path: testImage.QuintApalacheLauncher, Args: []string{"server", "--port=8822"}, Port: "8822"}},
+		{[]string{"verify", "--server-endpoint=localhost:9000", "a.qnt"}, []string{"verify", "--server-endpoint=localhost:9000", "a.qnt"}, nil},
+	}
+	for _, tt := range tests {
+		inv, err := Build(Request{Verifier: Quint, Args: tt.args, Getenv: environment(nil), Image: testImage, Scratch: testScratch, ServerPort: "8822"})
+
+		require.NoError(t, err)
+		require.Equal(t, testImage.Quint, inv.Path)
+		require.Equal(t, tt.wantArgs, inv.Args)
+		require.Equal(t, []string{"QUINT_HOME=/i/quint/quint-home"}, inv.Env)
+		require.Equal(t, tt.wantServer, inv.Server, tt.args)
 	}
 }
 
@@ -280,4 +313,14 @@ func TestParseVerifierAcceptsEveryVerifierAndNothingElse(t *testing.T) {
 	}
 	_, err := ParseVerifier("tlcc")
 	require.Error(t, err)
+}
+
+func TestOnlyQuintsCompileAndVerifyNeedTheApalacheServer(t *testing.T) {
+	require.True(t, NeedsServer(Quint, []string{"compile", "m.qnt"}))
+	require.True(t, NeedsServer(Quint, []string{"verify", "m.qnt"}))
+	require.False(t, NeedsServer(Quint, []string{"run", "m.qnt"}))
+	require.True(t, NeedsServer(Quint, []string{"--verbosity=1", "verify", "m.qnt"}))
+	require.True(t, NeedsServer(Quint, []string{"--max-steps", "10", "verify", "m.qnt"}))
+	require.False(t, NeedsServer(Quint, []string{"--version"}))
+	require.False(t, NeedsServer(Apalache, []string{"check", "M.tla"}))
 }

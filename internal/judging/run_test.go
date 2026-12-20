@@ -33,19 +33,29 @@ type replay struct {
 
 // templateCaptures are captures of the template's checks from the pinned
 // builds; counter.done.reachable has none of its own, so it plays the
-// contrast's with the invariant renamed.
+// contrast's with the invariant renamed, and the TLC checks of the module
+// generated from counter.qnt play those of Counter.tla, with the property
+// renamed for the violation.
 var templateCaptures = map[string]replay{
-	"counter.parse":                  {capture: "sany-parses/captured/plain"},
-	"counter.translation":            {capture: "pcal-current/captured/plain"},
-	"counter.mutex":                  {capture: "tlc-holds/captured/tool"},
-	"counter.mutex.no-lock":          {capture: "tlc-invariant-violated/captured/tool"},
-	"counter.done.reachable":         {capture: "tlc-invariant-violated/captured/tool", replace: []string{"MutualExclusion", "NeverAllDone"}},
-	"counter.mutex.simulate":         {capture: "tlc-simulate-holds/captured/tool"},
-	"counter.apalache.typecheck":     {capture: "apalache-typechecks/captured/plain"},
-	"counter.apalache.mutex":         {capture: "apalache-holds/captured/plain"},
-	"counter.apalache.mutex.no-lock": {capture: "apalache-invariant-violated/captured/plain", itf: "files/apalache-out/violation.itf.json"},
-	"counter.apalache.write":         {capture: "apalache-test-holds/captured/plain"},
-	"counter.proof":                  {capture: "tlapm-proved/captured/plain"},
+	"counter.parse":                    {capture: "sany-parses/captured/plain"},
+	"counter.translation":              {capture: "pcal-current/captured/plain"},
+	"counter.mutex":                    {capture: "tlc-holds/captured/tool"},
+	"counter.mutex.no-lock":            {capture: "tlc-invariant-violated/captured/tool"},
+	"counter.done.reachable":           {capture: "tlc-invariant-violated/captured/tool", replace: []string{"MutualExclusion", "NeverAllDone"}},
+	"counter.mutex.simulate":           {capture: "tlc-simulate-holds/captured/tool"},
+	"counter.apalache.typecheck":       {capture: "apalache-typechecks/captured/plain"},
+	"counter.apalache.mutex":           {capture: "apalache-holds/captured/plain"},
+	"counter.apalache.mutex.no-lock":   {capture: "apalache-invariant-violated/captured/plain", itf: "files/apalache-out/violation.itf.json"},
+	"counter.apalache.write":           {capture: "apalache-test-holds/captured/plain"},
+	"counter.proof":                    {capture: "tlapm-proved/captured/plain"},
+	"counter.quint.typecheck":          {capture: "quint-typechecks/captured/plain"},
+	"counter.quint.tests":              {capture: "quint-test-holds/captured/plain"},
+	"counter.quint.mutex":              {capture: "quint-holds/captured/plain"},
+	"counter.quint.mutex.no-lock":      {capture: "quint-invariant-violated/captured/plain", itf: "files/trace.itf.json"},
+	"counter.quint.done.reachable":     {capture: "quint-simulate-invariant-violated/captured/plain", itf: "files/trace.itf.json"},
+	"counter.quint.translation":        {capture: "quint-translation-current/captured/plain"},
+	"counter.quint.termination":        {capture: "tlc-holds/captured/tool"},
+	"counter.quint.termination.unfair": {capture: "tlc-property-violated-temporal/captured/tool", replace: []string{"Termination", "counterLock_counter_Termination"}},
 }
 
 type fakeTools struct {
@@ -78,15 +88,22 @@ func (f *fakeTools) start(inv Invocation, out Output) (execution.Ended, error) {
 	if r.itf != "" {
 		data, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(r.itf)))
 		require.NoError(f.t, err)
-		var outDir string
+		var outDir, outITF string
 		for _, a := range inv.Args {
 			if v, ok := strings.CutPrefix(a, "--out-dir="); ok {
 				outDir = v
 			}
+			if v, ok := strings.CutPrefix(a, "--out-itf="); ok {
+				outITF = v
+			}
 		}
-		run := filepath.Join(outDir, "ApaCounterMin.tla", "2026-11-17T06-03-33_2527236634544248973")
-		require.NoError(f.t, os.MkdirAll(run, 0o755))
-		require.NoError(f.t, os.WriteFile(filepath.Join(run, itfFile), data, 0o644))
+		if outITF != "" {
+			require.NoError(f.t, os.WriteFile(outITF, data, 0o644))
+		} else {
+			run := filepath.Join(outDir, "ApaCounterMin.tla", "2026-11-17T06-03-33_2527236634544248973")
+			require.NoError(f.t, os.MkdirAll(run, 0o755))
+			require.NoError(f.t, os.WriteFile(filepath.Join(run, itfFile), data, 0o644))
+		}
 	}
 	data, err := os.ReadFile(filepath.Join(dir, "run.json"))
 	require.NoError(f.t, err)
@@ -200,7 +217,7 @@ func TestEveryCheckOfTheTemplateJudgedOnItsCapturePassesAndTheRecordListsThemByI
 		require.NotEmpty(t, tool.GetVersion())
 		require.Len(t, tool.GetSha256(), 64)
 	}
-	require.Equal(t, []string{"apalache", "tla2tools", "tlapm"}, tools)
+	require.Equal(t, []string{"apalache", "quint", "tla2tools", "tlapm"}, tools)
 	require.Equal(t, "Counter", r.GetModel())
 	require.Equal(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, r.GetModelStatus())
 	require.True(t, proto.Equal(&evidencev0.Selection{Pattern: []string{"*"}, All: true}, r.GetSelection()))
@@ -217,7 +234,11 @@ func TestEveryCheckOfTheTemplateJudgedOnItsCapturePassesAndTheRecordListsThemByI
 	require.Equal(t, []string{
 		"counter.apalache.mutex", "counter.apalache.mutex.no-lock", "counter.apalache.typecheck", "counter.apalache.write",
 		"counter.done.reachable", "counter.mutex", "counter.mutex.no-lock", "counter.mutex.simulate",
-		"counter.parse", "counter.proof", "counter.translation",
+		"counter.parse", "counter.proof",
+		"counter.quint.done.reachable", "counter.quint.mutex", "counter.quint.mutex.no-lock",
+		"counter.quint.termination", "counter.quint.termination.unfair", "counter.quint.tests",
+		"counter.quint.translation", "counter.quint.typecheck",
+		"counter.translation",
 	}, ids)
 	require.Empty(t, r.GetUnestablishedConstruct())
 	require.True(t, r.GetSucceeded())
@@ -314,7 +335,8 @@ func TestASourceDependencyIsCopiedBesideTheModelAsTheMountLaysItOut(t *testing.T
 func templateSources(t *testing.T, dir string) []*evidencev0.SourceFile {
 	t.Helper()
 	var sources []*evidencev0.SourceFile
-	for _, name := range []string{"ApaCounterMin.tla", "Counter.cfg", "Counter.tla", "Counter_done.cfg", "Counter_nolock.cfg", "Counter_proof.tla", "Counter_sim.cfg", "manifest.txtpb"} {
+	for _, name := range []string{"ApaCounterMin.tla", "Counter.cfg", "Counter.tla", "Counter_done.cfg", "Counter_nolock.cfg", "Counter_proof.tla", "Counter_sim.cfg",
+		"counter.qnt", "counterLock.cfg", "counterLock.tla", "counterLock_unfair.cfg", "manifest.txtpb"} {
 		data, err := os.ReadFile(filepath.Join(dir, name))
 		require.NoError(t, err)
 		sources = append(sources, &evidencev0.SourceFile{Path: name, Sha256: fmt.Sprintf("%x", sha256.Sum256(data))})
@@ -458,7 +480,7 @@ func TestAJudgedRunSucceedsOnlyWhenEverySelectedCheckPassesAndSomeCheckIsSelecte
 
 		require.False(t, r.GetSucceeded())
 		require.Equal(t, "expected a violation of MutualExclusion; none occurred", resultOf(t, r, "counter.mutex.no-lock").GetReason())
-		require.Len(t, r.GetCheck(), 11)
+		require.Len(t, r.GetCheck(), 19)
 	})
 	t.Run("one check is inconclusive", func(t *testing.T) {
 		r := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, timedOut, "counter.mutex").record
@@ -491,7 +513,7 @@ func TestAConstructNoPassingHoldingCheckEstablishesFailsARunOfEveryCheck(t *test
 	for id, r := range templateCaptures {
 		captures[id] = r
 	}
-	for _, id := range []string{"counter.mutex", "counter.apalache.mutex", "counter.proof"} {
+	for _, id := range []string{"counter.mutex", "counter.apalache.mutex", "counter.quint.mutex", "counter.proof"} {
 		captures[id] = replay{capture: "tlapm-obligation-failed/captured/plain"}
 	}
 
@@ -573,4 +595,21 @@ func TestAnInterruptedRunJudgesNothingMoreAndReturnsNoRecord(t *testing.T) {
 	require.Equal(t, syscall.SIGTERM, stopped.Signal)
 	require.Nil(t, record)
 	require.Len(t, tools.started, 1)
+}
+
+// ariadne-kadmou[a-tlc-check-on-a-generated-module-runs-its-translation|tests|kadmos://oikos/decisions/2026/11/D-078-quint-is-carried-for-safety-and-liveness-is-checked-only-by-tlc-on-the-generated-module.md]
+func TestATLCCheckOnAGeneratedModuleSelectedAloneRunsWithItsTranslationCheck(t *testing.T) {
+	j := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, templateCaptures, "counter.quint.termination")
+
+	require.NoError(t, j.err)
+	require.Equal(t, map[string]string{"counter.quint.translation": "PASS", "counter.quint.termination": "PASS"}, verdicts(j.record))
+	require.Len(t, j.tools.started, 2)
+	require.Equal(t, "counter.quint.translation", j.tools.started[0].CheckID, "the translation runs first, in manifest order")
+}
+
+func TestAQuintCheckThatIsNotOnTLCAddsNoTranslationCheck(t *testing.T) {
+	j := judgeTemplate(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, templateCaptures, "counter.quint.mutex", "counter.mutex")
+
+	require.NoError(t, j.err)
+	require.Equal(t, map[string]string{"counter.quint.mutex": "PASS", "counter.mutex": "PASS"}, verdicts(j.record))
 }

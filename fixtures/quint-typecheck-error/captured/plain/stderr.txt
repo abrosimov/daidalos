@@ -1,0 +1,11 @@
+
+ Error [QNT000]: Couldn't unify int and str
+Trying to unify int and str
+Trying to unify (_t3, _t3) => bool and (int, str) => _t4
+
+
+  at /work/broken.qnt:3:17
+  3:   action init = x' = "zero"
+                     ^^^^^^^^^^^
+
+error: typechecking failed

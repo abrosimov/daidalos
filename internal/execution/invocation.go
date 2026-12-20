@@ -17,9 +17,10 @@ const (
 	PlusCal  Verifier = "pcal"
 	Apalache Verifier = "apalache"
 	TLAPS    Verifier = "tlapm"
+	Quint    Verifier = "quint"
 )
 
-var Verifiers = []Verifier{SANY, TLC, PlusCal, Apalache, TLAPS}
+var Verifiers = []Verifier{SANY, TLC, PlusCal, Apalache, TLAPS, Quint}
 
 func ParseVerifier(name string) (Verifier, error) {
 	v := Verifier(name)
@@ -40,6 +41,12 @@ type Image struct {
 	ApalacheLauncher string
 	ApalacheConfig   string
 	Tlapm            string
+	// Quint is the standalone binary; QuintHome the directory Quint finds its
+	// evaluator and its Apalache in by their layout, whose apalache-mc
+	// QuintApalacheLauncher is (D-078).
+	Quint                 string
+	QuintHome             string
+	QuintApalacheLauncher string
 	// LibraryPath is empty for a verifier the registry serves no module to
 	// beyond the tool's own.
 	LibraryPath map[Verifier]string
@@ -59,6 +66,9 @@ type Request struct {
 	Getenv   func(string) string
 	Image    Image
 	Scratch  Scratch
+	// ServerPort is the loopback port of the Apalache server daidalos starts
+	// for a Quint command that needs one.
+	ServerPort string
 }
 
 type InjectedDefault struct {
@@ -75,6 +85,16 @@ type Invocation struct {
 	Args       []string
 	// Env is added to the caller's environment.
 	Env []string
+	// Server, when set, is a process started before the tool and stopped
+	// after it: the Apalache server a Quint command reaches (D-078).
+	Server *Server
+}
+
+// Server is a process the tool reaches on a loopback port.
+type Server struct {
+	Path string
+	Args []string
+	Port string
 }
 
 const (
@@ -90,7 +110,18 @@ const (
 	reasonOutDir      = "no _apalache-out/ in the working directory"
 	reasonApalacheTmp = "apalache-mc's java.io.tmpdir lies under the scratch directory"
 	reasonStrict      = "a failed or incomplete proof exits non-zero"
+	reasonQuintHome   = "the pinned Rust evaluator and Apalache are found by their layout, and Quint downloads nothing"
+	reasonServer      = "an Apalache server started beforehand answers, so that two compilations of one source are identical and no _apalache-out/ is written into the working directory (D-078)"
 )
+
+// QuintRefusedError is a Quint command daidalos does not start (D-078).
+type QuintRefusedError struct {
+	Reason string
+}
+
+func (e *QuintRefusedError) Error() string {
+	return "InvocationRefused quint: " + e.Reason + "; no tool was started"
+}
 
 // Build adds to the caller's arguments exactly the defaults of D-029, each
 // yielding when the caller gives the same option.
@@ -123,6 +154,23 @@ func Build(r Request) (Invocation, error) {
 	case TLAPS:
 		b.flag("--strict", reasonStrict)
 		return b.invocation(r.Image.Tlapm, slices.Concat(b.toolArgs, r.Args)), nil
+	case Quint:
+		if err := refusedQuint(r.Args); err != nil {
+			return Invocation{}, err
+		}
+		b.environment("QUINT_HOME", r.Image.QuintHome, reasonQuintHome)
+		var server *Server
+		// The tools report builds with no arguments and names every default.
+		if NeedsServer(r.Verifier, r.Args) || r.Args == nil {
+			before := len(b.toolArgs)
+			b.joinedOption("--server-endpoint", "localhost:"+r.ServerPort, "", reasonServer)
+			if len(b.toolArgs) > before {
+				server = &Server{Path: r.Image.QuintApalacheLauncher, Args: []string{"server", "--port=" + r.ServerPort}, Port: r.ServerPort}
+			}
+		}
+		inv := b.invocation(r.Image.Quint, afterSubcommand(r.Args, b.toolArgs))
+		inv.Server = server
+		return inv, nil
 	}
 	return Invocation{}, fmt.Errorf("%q names no verifier", r.Verifier)
 }
@@ -221,6 +269,42 @@ func (b *builder) invocation(path string, args []string) Invocation {
 		Args:       args,
 		Env:        b.env,
 	}
+}
+
+// NeedsServer says whether the command reaches the Apalache server daidalos
+// starts: Quint's compile and verify.
+func NeedsServer(v Verifier, args []string) bool {
+	return v == Quint && (quintCommand(args, "compile") || quintCommand(args, "verify"))
+}
+
+// quintCommand says whether any argument is the subcommand. Quint takes
+// options before its subcommand as well as after, and an option's value may
+// be the next argument, so no position is assumed; an argument that only
+// spells the subcommand's name, a module called verify say, counts too.
+func quintCommand(args []string, sub string) bool {
+	return slices.Contains(args, sub)
+}
+
+// refusedQuint refuses what D-078 rules out: a temporal property checked by
+// Apalache, before which Quint asks on its standard input and, with that at
+// end of file, exits 0 having checked nothing; and Quint's own TLC back end,
+// which runs a TLC of no identifiable build with deadlock checking off.
+// Either is refused in any form and wherever it stands.
+func refusedQuint(args []string) error {
+	verify := quintCommand(args, "verify")
+	for i, a := range args {
+		name, value, joined := strings.Cut(a, "=")
+		if !joined && i+1 < len(args) {
+			value = args[i+1]
+		}
+		switch {
+		case name == "--backend" && value == "tlc":
+			return &QuintRefusedError{Reason: "Quint's TLC back end is not used; compile the model with quint compile --target tlaplus, commit the module and check it with tlc (D-078)"}
+		case name == "--temporal" && verify:
+			return &QuintRefusedError{Reason: "a temporal property is never checked with Apalache (D-078); compile the model with quint compile --target tlaplus --temporal and check the module with tlc"}
+		}
+	}
+	return nil
 }
 
 // afterSubcommand places Apalache's general options after its subcommand,

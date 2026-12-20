@@ -10,6 +10,13 @@ aliases:
 status: accepted
 supersedes: []
 superseded_by: []
+anchored_by:
+  - "quint-apalache-server"
+  - "quint-outcome-reader"
+  - "refuse-a-second-copy-of-the-same-apalache"
+  - "a-second-copy-of-the-same-apalache-is-refused"
+  - "a-generated-module-is-judged-with-its-translation"
+  - "a-tlc-check-on-a-generated-module-runs-its-translation"
 authorship: agent
 ---
 # D-078: Quint is carried for safety, and liveness is checked only by TLC on the generated module

@@ -46,6 +46,9 @@ type Image struct {
 	Name     string `json:"image"`
 	ID       string `json:"image_id"`
 	Platform string `json:"platform"`
+	// Revision is the image's org.opencontainers.image.revision label: the
+	// commit it was built from.
+	Revision string `json:"revision,omitempty"`
 }
 
 // Record is captured/<run>/run.json: how the run was started and what it
@@ -116,7 +119,7 @@ func (c Capturer) captureRun(ctx context.Context, f Fixture, r Run, out string) 
 		return err
 	}
 	defer func() { _ = os.RemoveAll(work) }()
-	inputs, err := copyModel(f.Dir, work)
+	inputs, err := copyModel(f, work)
 	if err != nil {
 		return err
 	}
@@ -201,14 +204,14 @@ func randomSuffix() string {
 
 // copyModel copies the fixture's model files into work and returns their
 // digests by name.
-func copyModel(dir, work string) (map[string]string, error) {
-	names, err := modelFiles(dir)
+func copyModel(f Fixture, work string) (map[string]string, error) {
+	files, err := modelFiles(f)
 	if err != nil {
 		return nil, err
 	}
 	inputs := map[string]string{}
-	for _, name := range names {
-		data, err := os.ReadFile(filepath.Join(dir, name))
+	for name, src := range files {
+		data, err := os.ReadFile(src)
 		if err != nil {
 			return nil, err
 		}

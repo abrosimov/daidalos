@@ -1,0 +1,17 @@
+{
+  "suite": "vocabulary",
+  "tool": "QUINT",
+  "mode": "TEST",
+  "class": "HOLDS",
+  "outcome": "every test passes",
+  "purpose": "The template's check counter.quint.tests: the tests of counterLock, a hundred samples each from a fixed seed.",
+  "models": ["fixtures/models/counter.qnt"],
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["quint", "test", "counter.qnt", "--main=counterLock", "--max-samples=100", "--seed=20261207", "--verbosity=1"],
+      "exit": 0,
+      "key_lines": ["ok twoIncrementsTest passed 100 test(s)", "2 passing"]
+    }
+  ]
+}

@@ -14,6 +14,14 @@
 # with the notes `supply release-notes` writes from the pins and the smoke
 # results.
 #
+# The third-party notices of Quint's bundled npm packages and of the crates
+# linked into its evaluator are not kept in git: the notices job writes them
+# with cmd/quintnotices from the pinned binaries and the evaluator's source at
+# its pinned commit, each platform's image is built with them as the build
+# context notices, and the GitHub release carries them. The image build
+# itself stays offline from the pins. A build without them, as in CI or
+# `task image:build`, has none in its licence directory.
+#
 # Until tlapm has a linux/arm64 artefact in pins.env (WS-00023, from
 # the fork's release), the linux/arm64 build is expected to fail at
 # `supply install` with "ArtefactMissing tlapm 1.6.0-pre linux/arm64", the
@@ -56,9 +64,43 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+  notices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # The Quint binaries are checked against the pins before they are read;
+      # cargo, which the runner image carries, reads the evaluator's lock.
+      - name: Write the notices of Quint's npm packages and evaluator crates
+        run: |
+          pin() { sed -n "s/^$1=//p" pins.env; }
+          mkdir -p quint-bin notices/quint/evaluator
+          for arch in amd64 arm64; do
+            curl --fail --location --silent --show-error --output "quint-bin/quint-linux-$arch" "$(pin "QUINT_URL_linux_$arch")"
+            echo "$(pin "QUINT_SHA256_linux_$arch")  quint-bin/quint-linux-$arch" | sha256sum --check --strict
+          done
+          git init --quiet quint-src
+          git -C quint-src fetch --quiet --depth 1 https://github.com/quint-co/quint.git "$(pin QUINT_COMPONENT_EVALUATOR_COMMIT)"
+          git -C quint-src checkout --quiet FETCH_HEAD
+          go run ./cmd/quintnotices npm -binary quint-bin/quint-linux-amd64,quint-bin/quint-linux-arm64 \
+            -out notices/quint/THIRD-PARTY-NOTICES-npm.txt
+          go run ./cmd/quintnotices crates -manifest quint-src/evaluator/Cargo.toml \
+            -out notices/quint/evaluator/THIRD-PARTY-NOTICES-crates.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notices
+          path: notices/
+          retention-days: 90
+          if-no-files-found: error
+
   build:
     name: build ${{ matrix.platform }}
-    needs: version
+    needs: [version, notices]
     strategy:
       fail-fast: false
       matrix:
@@ -87,12 +129,22 @@ jobs:
       - name: Unit tests
         if: matrix.arch == 'amd64'
         run: task test
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notices
+          path: ${{ runner.temp }}/notices
       # The linux/arm64 build stops here until WS-00023 pins tlapm for it.
       - name: Build the image
-        run: task image:build PLATFORM="$PLATFORM" IMAGE="daidalos:$ARCH" VERSION="$VERSION"
+        run: task image:build PLATFORM="$PLATFORM" IMAGE="daidalos:$ARCH" VERSION="$VERSION" NOTICES="$RUNNER_TEMP/notices"
       - name: Image tests
         if: matrix.arch == 'amd64'
-        run: task image:test IMAGE="daidalos:$ARCH" VERSION="$VERSION"
+        run: task image:test IMAGE="daidalos:$ARCH" VERSION="$VERSION" NOTICES="$RUNNER_TEMP/notices"
+      - name: The licence directory holds the notices the notices job wrote
+        run: |
+          for f in quint/THIRD-PARTY-NOTICES-npm.txt quint/evaluator/THIRD-PARTY-NOTICES-crates.txt; do
+            docker run --rm --platform "$PLATFORM" --network none --entrypoint cat "daidalos:$ARCH" "/opt/daidalos/licenses/$f" \
+              | cmp - "$RUNNER_TEMP/notices/$f"
+          done
       - name: Export the image
         run: docker save "daidalos:$ARCH" --output "daidalos-$ARCH.tar"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -400,13 +452,20 @@ jobs:
         with:
           pattern: smoke-*
           path: smoke
-      - name: Create the release of the tag with its notes and the smoke results
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notices
+          path: notices
+      - name: Create the release of the tag with its notes, the smoke results and Quint's notices
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp smoke/smoke-amd64/smoke.json smoke-linux-amd64.json
           cp smoke/smoke-arm64/smoke.json smoke-linux-arm64.json
           cp smoke/smoke-platform-comparison/platform-comparison.json platform-comparison.json
+          cp notices/quint/THIRD-PARTY-NOTICES-npm.txt quint-THIRD-PARTY-NOTICES-npm.txt
+          cp notices/quint/evaluator/THIRD-PARTY-NOTICES-crates.txt quint-evaluator-THIRD-PARTY-NOTICES-crates.txt
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "daidalos $VERSION" --notes-file release-notes.md \
-            smoke-linux-amd64.json smoke-linux-arm64.json platform-comparison.json
+            smoke-linux-amd64.json smoke-linux-arm64.json platform-comparison.json \
+            quint-THIRD-PARTY-NOTICES-npm.txt quint-evaluator-THIRD-PARTY-NOTICES-crates.txt

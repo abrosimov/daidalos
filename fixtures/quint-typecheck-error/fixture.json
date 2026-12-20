@@ -1,0 +1,16 @@
+{
+  "suite": "outside",
+  "tool": "QUINT",
+  "mode": "TYPECHECK",
+  "class": "ERROR",
+  "outcome": "type error",
+  "purpose": "A module that assigns a string to an integer variable: Quint reports the type error on its standard error and exits 1, as it does on a violation.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["quint", "typecheck", "broken.qnt"],
+      "exit": 1,
+      "key_lines": ["Error [QNT000]: Couldn't unify int and str"]
+    }
+  ]
+}

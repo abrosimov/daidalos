@@ -261,7 +261,8 @@ func TestAKeptCounterexampleRecordsWhereItCameFromWhatWasDeclaredAndTheKey(t *te
 		sources = append(sources, s.GetPath())
 		require.Len(t, s.GetSha256(), 64)
 	}
-	require.Equal(t, []string{"ApaCounterMin.tla", "Counter.cfg", "Counter.tla", "Counter_done.cfg", "Counter_nolock.cfg", "Counter_proof.tla", "Counter_sim.cfg"}, sources)
+	require.Equal(t, []string{"ApaCounterMin.tla", "Counter.cfg", "Counter.tla", "Counter_done.cfg", "Counter_nolock.cfg", "Counter_proof.tla", "Counter_sim.cfg",
+		"counter.qnt", "counterLock.cfg", "counterLock.tla", "counterLock_unfair.cfg"}, sources)
 	require.Equal(t, "tla2tools", p.GetTool().GetName())
 	require.Equal(t, "0.0.0-dev.test", p.GetImageVersion())
 	require.True(t, proto.Equal(checkOf(t, m, contrast).GetExpect(), cx.GetExpected()))
@@ -279,9 +280,14 @@ func TestAKeptCounterexampleRecordsWhereItCameFromWhatWasDeclaredAndTheKey(t *te
 	written, err := canon.Written(cx.GetTrace())
 	require.NoError(t, err)
 	require.True(t, proto.Equal(written, cx.GetTrace()), "the trace is kept in written form")
-	stable, err := jsonform.Stable(cx)
+	laid, err := keptLayout(cx)
 	require.NoError(t, err)
-	require.Equal(t, string(stable), string(keptFile(t, dir, contrast)), "the file is in the stable layout")
+	require.Equal(t, string(laid), string(keptFile(t, dir, contrast)), "the file is in the kept layout")
+	for i, state := range cx.GetTrace().GetState() {
+		line, err := jsonform.Canonical(state)
+		require.NoError(t, err)
+		require.Contains(t, string(laid), "\n      "+string(line), "state %d is its canonical JSON on one line", i)
+	}
 
 	apalache := readKept(t, dir, apalacheContrast)
 	require.Equal(t, "apalache", apalache.GetProvenance().GetTool().GetName())
@@ -402,7 +408,8 @@ func TestEveryExpectedViolationWhateverItsKindKeepsItsCounterexampleAndNoHolding
 		for _, e := range entries {
 			kept = append(kept, e.Name())
 		}
-		require.Equal(t, []string{apalacheContrast + ".json", witness + ".json", contrast + ".json"}, kept)
+		require.Equal(t, []string{apalacheContrast + ".json", witness + ".json", contrast + ".json",
+			"counter.quint.done.reachable.json", "counter.quint.mutex.no-lock.json", "counter.quint.termination.unfair.json"}, kept)
 		for _, c := range r.GetCheck() {
 			if c.GetExpected().GetViolation() == nil {
 				require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_NOT_APPLICABLE, c.GetKept().GetOutcome(), c.GetId())

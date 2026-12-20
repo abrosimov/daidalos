@@ -1,0 +1,16 @@
+{
+  "suite": "vocabulary",
+  "tool": "QUINT",
+  "mode": "CHECK",
+  "class": "DEADLOCK",
+  "outcome": "a deadlock is reached",
+  "purpose": "The conformance sample's counter.quint.stuck: with a step that leaves out the stuttering step at termination, quint verify reaches a state in which nothing is enabled; it prints a violation and names the deadlock only on its standard error.",
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["quint", "verify", "counter.qnt", "--main=counterLock", "--init=init", "--step=stepWithoutTermination", "--max-steps=20", "--verbosity=1", "--out-itf=trace.itf.json", "--invariants", "TypeOK"],
+      "exit": 1,
+      "key_lines": ["[violation] Found an issue", "error: reached a deadlock"]
+    }
+  ]
+}

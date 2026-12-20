@@ -18,9 +18,9 @@ note quotes from source with what the pinned build printed.
 | `<fixture>/captured/<run>/run.json` | the full `docker` command, image id, start time, wall time, exit status, whether the deadline stopped it, inputs the tool changed or removed, and every file the run left in its working directory with size and sha256 |
 | `<fixture>/captured/<run>/files/` | the files the run created or changed: TLC's `-dumpTrace json` output and `*_TTrace_*` files, Apalache's out-dir (`detailed.log`, `run.txt`, `violation*.tla`, `*.itf.json`, `*.json`, `MCviolation*.out`, `log0.smt`), a rewritten module |
 | `comparison.json` | one row per message or exit code the note quotes, its status and the evidence in the captures |
-| `tools.json` | `tools --json` of the image the captures came from |
-| `image.json` | the image's name, id and platform |
-| `index.md` | written by the capture program; never edited by hand |
+| `image.json` | every image a capture came from: its name, id and platform, the commit its revision label names, and its tools report |
+| `tools-<id>.json` | `tools --json` of one image of `image.json`, named by the first 12 hex digits of its id |
+| `index.md` | written by the capture program; never edited by hand. For each image it lists the fixtures captured from it and every tool of its tools report whose version or sha256 differs from `../pins.env` for the platform, so a capture from an image built from other pins says so |
 | `capture/` | the capture program |
 
 The scratch a run leaves under `.build/home/`, `.build/tmp/`,
@@ -61,7 +61,8 @@ task image:build
 go run ./fixtures/capture run
 ```
 
-`run` writes `tools.json` and `image.json`, then, for every fixture in name
+`run` writes the image's tools report and adds the image to `image.json`, or
+replaces its entry there, then, for every fixture in name
 order and every run in order, copies the fixture's model files into a new
 temporary directory, runs
 
@@ -79,7 +80,8 @@ the captures present. Flags: `-image`, `-platform`, `-root` (default
 Docker Desktop must be able to mount).
 
 Both commands exit 1 after writing the index when anything does not hold: a
-run captured from another image than `image.json` names, an exit status other
+run captured from an image `image.json` does not list, an image it lists that
+no run is captured from, an exit status other
 than `fixture.json` expects, a key line missing, a deadline that did not stop
 the run, or a piece of the comparison's evidence not found in its capture.
 The index lists each such problem.
@@ -93,15 +95,21 @@ The index lists each such problem.
    outcomes (D-028), not something to edit away. Update the fixture's
    expected exit and key lines, and the comparison's rows and evidence, only
    to what the new capture shows.
-3. Commit the fixtures, the captures, `tools.json`, `image.json` and the
-   index together.
+3. Commit the fixtures, the captures, the tools report, `image.json` and the
+   index together. A fixture whose captures did not change keeps the image it
+   was captured from; remove an image from `image.json`, with its tools
+   report, once no capture comes from it.
 
 ## Adding a fixture
 
 Create `fixtures/<id>/` with the model files and a `fixture.json` (the
 capture program refuses unknown keys and a mode the tool does not have),
 then run
-`go run ./fixtures/capture run <id>`. Take each key line from the capture,
+`go run ./fixtures/capture run <id>`. A model several fixtures share lives
+once under `fixtures/models/` (or is the template's own file) and is named in
+`fixture.json` under `models`, as a path from the repository root; the run
+copies it beside the fixture's own files under its base name. Take each key
+line from the capture,
 never from the documentation.
 
 Wall times are those of `linux/amd64` under Docker Desktop's emulation on an

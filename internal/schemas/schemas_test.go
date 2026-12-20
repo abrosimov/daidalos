@@ -87,7 +87,10 @@ func TestTheConformanceManifestReadsAndSetsEveryDeclaredField(t *testing.T) {
 	m, err := readManifest(t, sample(t, "model", "conformance.jsonc"))
 
 	require.NoError(t, err)
-	require.Empty(t, unset(m.ProtoReflect()))
+	// Validation refuses apalache.temporal in every mode, so no valid
+	// manifest sets it; the field stays so that one naming it is told why
+	// (D-078).
+	require.Equal(t, []string{"daidalos.model.v0.ApalacheOptions.temporal"}, unset(m.ProtoReflect()))
 }
 
 func TestAManifestCarryingARemovedFieldIsRefusedAsCarryingAnUnknownField(t *testing.T) {

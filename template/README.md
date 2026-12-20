@@ -10,18 +10,22 @@ prevents this: a process takes the lock before it reads and gives it back
 when it writes.
 
 The model states one property, `MutualExclusion`: at most one process is ever
-between reading and writing (the critical section). It shows four things:
+between reading and writing (the critical section). The same algorithm is
+also written in Quint, in `counter.qnt`. The directory shows five things:
 
 - with the lock, `MutualExclusion` holds: TLC checks every reachable state
-  of a small instance, Apalache checks every behaviour of the same instance
-  up to its full length, TLC samples random behaviours of a larger instance,
-  and a TLAPS proof covers every instance;
-- without the lock, `MutualExclusion` fails: TLC and Apalache each find the
-  execution in which both processes enter the critical section;
+  of a small instance, Apalache and `quint verify` check every behaviour of
+  the same instance up to its full length, TLC samples random behaviours of
+  a larger instance, and a TLAPS proof covers every instance;
+- without the lock, `MutualExclusion` fails: TLC, Apalache and Quint each
+  find the execution in which both processes enter the critical section;
 - with the lock, every process can still finish its increments, so the lock
   does not keep processes apart by stopping them;
 - one step of the algorithm, tested on its own: while a process holds the
-  lock and is about to write, the next step is its write.
+  lock and is about to write, the next step is its write;
+- with weak fairness, every process finishes, and without it, one need not:
+  TLC checks both on `counterLock.tla`, the module `quint compile` generates
+  from `counter.qnt`.
 
 The directory is also a working example of a model directory: copy it and
 replace the algorithm with your own.
@@ -34,10 +38,10 @@ replace the algorithm with your own.
 - It does not claim that the counter ends at the right value: no property
   about the final count is stated, although the lost update is what
   `MutualExclusion` prevents.
-- It does not claim that processes always finish or that the lock is fair to
-  them: no liveness property is checked and no fairness is assumed. The
-  witness shows only that one behaviour exists in which every process
-  finishes.
+- It does not claim liveness of `Counter.tla`: liveness is checked only on
+  the module generated from `counter.qnt`, by TLC, and only under the weak
+  fairness of the step that `counterLock.cfg` states. The TLA+ witness shows
+  only that one behaviour exists in which every process finishes.
 - The TLC and Apalache results are for two processes making two increments
   each. The simulation samples three processes making three increments each
   and is not exhaustive. The proof is for any set of processes and any number
@@ -75,6 +79,20 @@ operators `TestBefore`, `TestAction` and `TestAssertion` are the Apalache
 test: the state it starts from, the step it takes and what must hold after
 it.
 
+## The Quint model
+
+`counter.qnt` is the same algorithm written by hand in Quint, with the PlusCal
+labels as the values of `pc` so that a trace reads the same in both
+languages. Its module `counterLock` is the instance of `Counter.cfg`, and
+`counterNoLock` the same instance without the lock. Quint checks only safety
+here: its simulator samples runs and `quint verify` checks every behaviour up
+to a bound on Apalache. A temporal property is never checked by Apalache; it
+is checked by TLC on `counterLock.tla`, the module `quint compile` generates
+from `counter.qnt`, which `counter.quint.translation` keeps identical to what
+the pinned Quint generates. `counterLock.cfg` checks `FairTermination` (every
+process finishes under weak fairness of the step) and `counterLock_unfair.cfg`
+checks `Termination` without fairness, which fails.
+
 ## Files
 
 | File | What it is |
@@ -87,6 +105,10 @@ it.
 | `Counter_nolock.cfg` | the same instance with the lock removed (`UseLock = FALSE`): `MutualExclusion` fails |
 | `Counter_done.cfg` | the instance of `Counter.cfg` checking `NeverAllDone`, which fails: every process can finish |
 | `Counter_sim.cfg` | three processes, three increments each, with the lock, for simulation |
+| `counter.qnt` | the algorithm in Quint, `TypeOK`, `MutualExclusion`, `NeverAllDone`, the two temporal properties and the Quint tests |
+| `counterLock.tla` | the module `quint compile` generates from `counterLock`; regenerated, never edited |
+| `counterLock.cfg` | TLC on the generated module: `MutualExclusion` and `FairTermination` hold |
+| `counterLock_unfair.cfg` | TLC on the generated module: `Termination`, without fairness, fails |
 | `counterexamples/` | the kept counterexample of each check that expects a violation, written by `check --update-kept` |
 | `.gitignore` | keeps the tools' scratch out of version control |
 
@@ -116,6 +138,14 @@ that a case is reachable, so a check that holds is not vacuous.
 | `counter.apalache.mutex.no-lock` | Apalache check, `CInitNoLock`, `MutualExclusion`, length 10 | `MutualExclusion` violated (contrast) |
 | `counter.apalache.write` | Apalache test, `CInit`, `TestBefore`, `TestAction`, `TestAssertion` | holds |
 | `counter.proof` | TLAPS proof of `Counter_proof.tla` | proved |
+| `counter.quint.typecheck` | Quint typecheck of `counter.qnt` | typechecks |
+| `counter.quint.tests` | Quint test, `counterLock`, 100 samples, seed 20261207 | holds |
+| `counter.quint.mutex` | Quint check (`quint verify`), `counterLock`, `MutualExclusion` and `TypeOK`, 18 steps | holds |
+| `counter.quint.mutex.no-lock` | Quint check, `counterNoLock`, `MutualExclusion`, 10 steps | `MutualExclusion` violated (contrast) |
+| `counter.quint.done.reachable` | Quint simulate, `counterLock`, `NeverAllDone`, 100 runs of up to 30 steps, seed 20261207 | `NeverAllDone` violated (witness) |
+| `counter.quint.translation` | Quint compile of `counterLock` to TLA+ | current |
+| `counter.quint.termination` | TLC exhaustive, `counterLock.tla`, `counterLock.cfg` | holds |
+| `counter.quint.termination.unfair` | TLC exhaustive, `counterLock.tla`, `counterLock_unfair.cfg` | `counterLock_counter_Termination` violated (contrast) |
 
 Length 18 is one less than the depth of TLC's search of the same instance,
 so the bounded Apalache check reaches every reachable state. The template
@@ -128,9 +158,10 @@ Every check that expects a violation keeps its counterexample in
 property it names, the state counts and the trace's length) and the trace
 itself. `check` compares each run's counterexample with the kept one and
 fails the check when the file is missing or differs, naming what differs;
-whitespace and key order do not count. For the Apalache contrast only the
-violation, the property and the length are compared, because the pinned
-Apalache can return a different trace of the same length on every run. The
+whitespace and key order do not count. For the Apalache contrast and the
+`quint verify` contrast only the violation, the property and the length are
+compared, because Apalache can return a different trace of the same length on
+every run. The
 files are written by the tool, never by hand: after a change that moves a
 counterexample on purpose, run `check --update-kept <check id>`, which
 rewrites the kept files of the selected checks whose outcome matched and
@@ -179,6 +210,8 @@ seen directly:
 | `counter.apalache.mutex.no-lock` | `apalache check --cinit=CInitNoLock --inv=MutualExclusion --length=10 ApaCounterMin.tla` | `State 4: state invariant 0 violated.`, `EXITCODE: ERROR (12)` |
 | `counter.apalache.write` | `apalache test --cinit=CInit ApaCounterMin.tla TestBefore TestAction TestAssertion` | `The outcome is: NoError`, exit 0 |
 | `counter.proof` | `tlapm Counter_proof.tla` | `All 35 obligations proved.`, exit 0 |
+| `counter.quint.mutex` | `quint verify counter.qnt --main=counterLock --max-steps=18 --verbosity=1 --invariants MutualExclusion TypeOK` | `[ok] No violation found`, exit 0 |
+| `counter.quint.translation` | `quint compile counter.qnt --target=tlaplus --main=counterLock --invariant=MutualExclusion --temporal=FairTermination,Termination` | the module, byte for byte `counterLock.tla` |
 
 The trace of the contrast: the first process takes the lock and enters the
 critical section; the second, which no longer waits for the lock, enters it
@@ -195,7 +228,9 @@ too.
   `CInitNoLock` of `ApaCounterMin.tla` for Apalache, never in `Counter.tla`.
 - A variable added to the algorithm is declared, with its type, in
   `ApaCounterMin.tla` too.
-- Every `.tla` and `.cfg` file of the directory is named by the manifest;
+- After editing `counter.qnt`, regenerate `counterLock.tla` with the
+  `quint compile` command above, redirected to the file.
+- Every `.tla`, `.qnt` and `.cfg` file of the directory is named by the manifest;
   add a check, or a module entry, for every file you add.
 
 ## Scratch the tools write

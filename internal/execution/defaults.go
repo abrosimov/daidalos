@@ -12,6 +12,7 @@ import (
 const (
 	ScratchPlaceholder = "<scratch>"
 	RunPlaceholder     = "<run>"
+	PortPlaceholder    = "<port>"
 )
 
 var ReportedScratch = scratchUnder(ScratchPlaceholder, RunPlaceholder)
@@ -31,7 +32,7 @@ func Defaults(root string, set *pins.Set, reg *registryv0.LibraryRegistry, platf
 	noVariables := func(string) string { return "" }
 	defaults := make([]VerifierDefaults, 0, len(Verifiers))
 	for _, v := range Verifiers {
-		inv, err := Build(Request{Verifier: v, Getenv: noVariables, Image: image, Scratch: ReportedScratch})
+		inv, err := Build(Request{Verifier: v, Getenv: noVariables, Image: image, Scratch: ReportedScratch, ServerPort: PortPlaceholder})
 		if err != nil {
 			return nil, err
 		}

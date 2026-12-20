@@ -26,7 +26,7 @@ would accept (WS-00028, D-074).
 
 | File | Reads into `Manifest` | Scenario |
 |---|---|---|
-| `testdata/conformance.jsonc` | yes: every field, tool, admissible mode, outcome class and kind | — |
+| `testdata/conformance.jsonc` | yes: every field except `ApalacheOptions.temporal`, which validation refuses (D-078), every tool, admissible mode, outcome class and kind | — |
 | `testdata/refused-misspelt-expect.jsonc` | no: unknown key `expected` | SC-00051 |
 | `testdata/refused-counterexamples-field.jsonc` | no: unknown key `counterexamples` | SC-00052 |
 

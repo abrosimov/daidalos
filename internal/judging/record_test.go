@@ -59,6 +59,24 @@ counter.slow           INCONCLUSIVE (held)  the check's deadline of 900 s stoppe
 `, out.String())
 }
 
+func TestTheSummaryReasonOfACheckThatDidNotPassCarriesTheToolsMessage(t *testing.T) {
+	var out bytes.Buffer
+	r := &evidencev0.RunRecord{Model: "Counter", ModelStatus: modelv0.ModelStatus_MODEL_STATUS_ACTIVE, Check: []*evidencev0.CheckResult{
+		{Id: "counter.quint.translation", Verdict: evidencev0.Verdict_VERDICT_FAIL, Reason: "expected CURRENT; observed ERROR",
+			Observed: &evidencev0.ObservedOutcome{Message: "The generated module differs from the committed one: the translation is stale."}},
+		{Id: "counter.quint.typecheck", Verdict: evidencev0.Verdict_VERDICT_FAIL, Reason: "expected TYPECHECKS; observed ERROR",
+			Observed: &evidencev0.ObservedOutcome{Message: "error: [QNT404] Name 'x' not found\nmore lines"}},
+		{Id: "counter.quint.tests", Verdict: evidencev0.Verdict_VERDICT_PASS, Reason: "outcome matches",
+			Observed: &evidencev0.ObservedOutcome{Message: "not shown on a pass"}},
+	}}
+
+	require.NoError(t, WriteSummary(&out, r, RecordFile))
+
+	require.Contains(t, out.String(), "expected CURRENT; observed ERROR: The generated module differs from the committed one: the translation is stale.\n")
+	require.Contains(t, out.String(), "expected TYPECHECKS; observed ERROR: error: [QNT404] Name 'x' not found …\n")
+	require.NotContains(t, out.String(), "not shown on a pass")
+}
+
 func TestTheSummaryOfOneCheckCountsOneCheck(t *testing.T) {
 	var out bytes.Buffer
 	r := summaryRecord(modelv0.ModelStatus_MODEL_STATUS_ACTIVE)

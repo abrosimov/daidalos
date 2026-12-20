@@ -32,6 +32,7 @@ var modes = map[string][]string{
 	"TLC":      {"EXHAUSTIVE", "SIMULATE"},
 	"APALACHE": {"TYPECHECK", "CHECK", "SIMULATE", "TEST"},
 	"TLAPS":    {"PROVE"},
+	"QUINT":    {"TYPECHECK", "TEST", "SIMULATE", "CHECK", "TRANSLATION_CURRENT"},
 }
 
 // classes are the observed classes of the glossary (the expected-outcome
@@ -58,7 +59,11 @@ type Fixture struct {
 	Violates []string `json:"violates,omitempty"`
 	Outcome  string   `json:"outcome"`
 	Purpose  string   `json:"purpose"`
-	Runs     []Run    `json:"runs"`
+	// Models are model files the fixture shares rather than holds: slash
+	// paths relative to the directory that holds the fixtures directory, each
+	// copied into the run's working directory under its base name.
+	Models []string `json:"models,omitempty"`
+	Runs   []Run    `json:"runs"`
 }
 
 // Run is one command of a fixture. Args follow the image name of the
@@ -74,6 +79,12 @@ type Run struct {
 }
 
 func (r Run) PassThrough() bool { return r.Entrypoint == "" }
+
+// Silent is a run whose success the tool reports by printing nothing: Quint's
+// typecheck. It names no key line, and its capture must be empty.
+func (r Run) Silent(f Fixture) bool {
+	return f.Tool == "QUINT" && f.Mode == "TYPECHECK" && r.Exit == 0
+}
 
 func decodeStrict(data []byte, v any) error {
 	dec := json.NewDecoder(bytes.NewReader(data))
@@ -101,6 +112,9 @@ func loadFixture(dir string) (Fixture, error) {
 	if err := f.validate(); err != nil {
 		return Fixture{}, fmt.Errorf("%s: %w", filepath.Join(dir, fixtureFile), err)
 	}
+	if _, err := modelFiles(f); err != nil {
+		return Fixture{}, fmt.Errorf("%s: %w", filepath.Join(dir, fixtureFile), err)
+	}
 	return f, nil
 }
 
@@ -125,6 +139,11 @@ func (f Fixture) validate() error {
 	if f.Outcome == "" || f.Purpose == "" {
 		fail("outcome and purpose are required")
 	}
+	for _, m := range f.Models {
+		if !filepath.IsLocal(filepath.FromSlash(m)) || path.Clean(m) != m {
+			fail("model %q is not a clean relative path", m)
+		}
+	}
 	if len(f.Runs) == 0 {
 		fail("a fixture has at least one run")
 	}
@@ -143,7 +162,7 @@ func (f Fixture) validate() error {
 		if r.TimeoutSeconds < 0 || r.Exit < 0 || r.Exit > 255 {
 			fail("run %s: timeout or exit out of range", r.Name)
 		}
-		if len(r.KeyLines) == 0 {
+		if len(r.KeyLines) == 0 && !r.Silent(f) {
 			fail("run %s names no key line", r.Name)
 		}
 	}
@@ -177,18 +196,31 @@ func loadFixtures(root string) ([]Fixture, error) {
 	return fixtures, errors.Join(errs...)
 }
 
-// modelFiles are the regular files of a fixture directory that a run copies
-// into its working directory: everything at the top level except fixture.json.
-func modelFiles(dir string) ([]string, error) {
-	entries, err := os.ReadDir(dir)
+// modelFiles are the files a run copies into its working directory, by the
+// name they take there: the regular files at the top level of the fixture
+// directory except fixture.json, and the shared models it names.
+func modelFiles(f Fixture) (map[string]string, error) {
+	entries, err := os.ReadDir(f.Dir)
 	if err != nil {
 		return nil, err
 	}
-	var files []string
+	files := map[string]string{}
 	for _, e := range entries {
 		if e.Type().IsRegular() && e.Name() != fixtureFile {
-			files = append(files, e.Name())
+			files[e.Name()] = filepath.Join(f.Dir, e.Name())
 		}
+	}
+	base := filepath.Dir(filepath.Dir(f.Dir))
+	for _, m := range f.Models {
+		name := path.Base(m)
+		if _, taken := files[name]; taken {
+			return nil, fmt.Errorf("model %s takes the name %s, which another model file has", m, name)
+		}
+		src := filepath.Join(base, filepath.FromSlash(m))
+		if info, err := os.Stat(src); err != nil || !info.Mode().IsRegular() {
+			return nil, fmt.Errorf("model %s is not a regular file", m)
+		}
+		files[name] = src
 	}
 	return files, nil
 }

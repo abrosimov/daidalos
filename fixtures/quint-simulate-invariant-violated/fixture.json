@@ -1,0 +1,18 @@
+{
+  "suite": "vocabulary",
+  "tool": "QUINT",
+  "mode": "SIMULATE",
+  "class": "INVARIANT_VIOLATED",
+  "violates": ["NeverAllDone"],
+  "outcome": "an invariant is violated",
+  "purpose": "The template's witness counter.quint.done.reachable: the simulator finds a run of counterLock in which every process finishes, names NeverAllDone and writes the run as ITF.",
+  "models": ["fixtures/models/counter.qnt"],
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["quint", "run", "counter.qnt", "--backend=rust", "--n-threads=1", "--main=counterLock", "--max-steps=30", "--max-samples=100", "--seed=20261207", "--verbosity=1", "--out-itf=trace.itf.json", "--invariants", "NeverAllDone"],
+      "exit": 1,
+      "key_lines": ["[violation] Found an issue", "❌ NeverAllDone", "error: Invariant violated"]
+    }
+  ]
+}

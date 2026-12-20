@@ -79,6 +79,8 @@ func ValidManifest(in Input) (*modelv0.Manifest, []byte, []Finding, error) {
 		configurations: map[string]*Configuration{},
 		unreadable:     map[string]bool{},
 		moduleText:     map[string][]byte{},
+		quintSources:   map[string]bool{},
+		quintText:      map[string][]byte{},
 	}
 	v.add(headerFindings(data)...)
 	v.add(layoutFinding(data)...)
@@ -137,6 +139,10 @@ type validator struct {
 	unreadable     map[string]bool
 	// moduleText holds the text of every module of the unit, by its path.
 	moduleText map[string][]byte
+	// quintSources holds the unit's Quint sources, every .qnt file of its
+	// directory, and quintText their texts (D-078).
+	quintSources map[string]bool
+	quintText    map[string][]byte
 	// sources are the listed modules and the source dependencies, and
 	// closures what each resolves to per tool; modelModules sets them.
 	sources    []*moduleSource
@@ -180,7 +186,8 @@ func (v *validator) manifestFields() {
 
 // unitModules reads the unit's modules: every .tla file of the unit's
 // directory outside the reserved and generated directories, which the
-// manifest no longer lists (D-072).
+// manifest no longer lists (D-072), and every .qnt file, a Quint source
+// (D-078).
 func (v *validator) unitModules() error {
 	err := fs.WalkDir(v.dir, ".", func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -192,12 +199,21 @@ func (v *validator) unitModules() error {
 			}
 			return nil
 		}
-		if !d.Type().IsRegular() || path.Ext(p) != ".tla" || generatedFile(d.Name()) {
+		if !d.Type().IsRegular() || generatedFile(d.Name()) {
+			return nil
+		}
+		ext := path.Ext(p)
+		if ext != ".tla" && ext != ".qnt" {
 			return nil
 		}
 		data, err := fs.ReadFile(v.dir, p)
 		if err != nil {
 			return fmt.Errorf("reading the module %s: %w", p, err)
+		}
+		if ext == ".qnt" {
+			v.quintSources[p] = true
+			v.quintText[p] = data
+			return nil
 		}
 		v.modules[p] = true
 		v.moduleText[p] = data
@@ -206,8 +222,8 @@ func (v *validator) unitModules() error {
 	if err != nil {
 		return err
 	}
-	if len(v.modules) == 0 {
-		v.add(Finding{Rule: "R1", File: ".", Message: "the unit holds no module: a model is at least one .tla file beside its manifest"})
+	if len(v.modules) == 0 && len(v.quintSources) == 0 {
+		v.add(Finding{Rule: "R1", File: ".", Message: "the unit holds no module: a model is at least one .tla or .qnt file beside its manifest"})
 	}
 	return nil
 }

@@ -2,8 +2,8 @@
 
 daidalos is a container image that carries the TLA+ tools at pinned versions
 — SANY, the PlusCal translator and TLC, the Community Modules, Apalache, and
-TLAPS (`tlapm` with its back ends) on one pinned JDK — and a small program in
-front of them. That program runs any of the tools on the directory you mount,
+TLAPS (`tlapm` with its back ends) on one pinned JDK, and Quint with its Rust
+evaluator and the Apalache it expects — and a small program in front of them. That program runs any of the tools on the directory you mount,
 and it can also check a whole model directory against a manifest that
 declares, for every check, the one outcome the check must report.
 
@@ -50,6 +50,15 @@ Each tool runs by name, with your arguments passed to it unchanged:
 | `tlc` | TLC, exhaustive or simulation | `daidalos tlc -config Counter.cfg Counter.tla` |
 | `apalache` | Apalache: `typecheck`, `check`, `simulate` or `test` | `daidalos apalache check --cinit=CInit --inv=MutualExclusion --length=18 ApaCounterMin.tla` |
 | `tlapm` | TLAPS, the proof manager | `daidalos tlapm Counter_proof.tla` |
+| `quint` | Quint: `typecheck`, `test`, `run`, `verify` or `compile` | `daidalos quint verify --main=counterLock --invariant=MutualExclusion counter.qnt` |
+
+Quint's `verify` and `compile` need an Apalache server; the image starts the
+Apalache that Quint expects for the length of the command, on a free loopback
+port, and stops it afterwards. Quint checks safety only: `quint verify
+--temporal` and Quint's own TLC back end (`--backend tlc`) are refused with 64.
+A temporal property of a Quint model is checked by TLC on the module `quint
+compile --target tlaplus` generates, committed beside the model; the template
+shows how.
 
 The image adds a small, fixed set of defaults to each tool, such as keeping
 the tools' scratch files under `.build/` in the working directory; an option

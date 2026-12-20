@@ -1,0 +1,51 @@
+{
+  "fixture": "quint-deadlock",
+  "run": "plain",
+  "image": {
+    "image": "daidalos:fx",
+    "image_id": "sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7",
+    "platform": "linux/amd64",
+    "revision": "5c04003d2b9f101933655f20c30a94b5a9f99b19"
+  },
+  "docker": [
+    "run",
+    "--rm",
+    "--name",
+    "daidalos-fixture-quint-deadlock-plain-f60455b7",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "-v",
+    "<fixture copy>:/work",
+    "-w",
+    "/work",
+    "daidalos:fx",
+    "quint",
+    "verify",
+    "counter.qnt",
+    "--main=counterLock",
+    "--init=init",
+    "--step=stepWithoutTermination",
+    "--max-steps=20",
+    "--verbosity=1",
+    "--out-itf=trace.itf.json",
+    "--invariants",
+    "TypeOK"
+  ],
+  "started": "2026-12-07T20:10:52Z",
+  "wall_seconds": 37.9,
+  "exit": 1,
+  "timed_out": false,
+  "changed_inputs": [],
+  "removed_inputs": [],
+  "copied": [
+    {
+      "path": "trace.itf.json",
+      "copy": "trace.itf.json",
+      "size": 7064,
+      "sha256": "997f4bac6289272c310c6721dc6c3e868253819ca09137e169c0e873c8a023ea"
+    }
+  ],
+  "not_copied": []
+}

@@ -1,0 +1,17 @@
+{
+  "suite": "vocabulary",
+  "tool": "QUINT",
+  "mode": "SIMULATE",
+  "class": "HOLDS",
+  "outcome": "no violation found",
+  "purpose": "The Quint simulate HOLDS class: a thousand runs of up to thirty steps of counterLock from a fixed seed on one thread find no violation of MutualExclusion.",
+  "models": ["fixtures/models/counter.qnt"],
+  "runs": [
+    {
+      "name": "plain",
+      "args": ["quint", "run", "counter.qnt", "--backend=rust", "--n-threads=1", "--main=counterLock", "--max-steps=30", "--max-samples=1000", "--seed=20261207", "--verbosity=1", "--out-itf=trace.itf.json", "--invariants", "MutualExclusion"],
+      "exit": 0,
+      "key_lines": ["[ok] No violation found"]
+    }
+  ]
+}

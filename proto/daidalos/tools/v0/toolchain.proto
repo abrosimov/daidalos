@@ -37,17 +37,22 @@ message BuildIdentity {
   string pinned_on = 5;
 }
 
-// A part bundled inside an artefact.
+// A part bundled inside an artefact, or carried beside it with an artefact of
+// its own (D-078).
 message Component {
   // `z3`, `isabelle`, `zenon`, `ls4`, ...
   string name = 1;
   // The part's own version. Empty when the bundled bytes carry none and no
   // source names one; the comment in pins.env says so.
   string version = 2;
-  // Path of the part inside the unpacked artefact.
+  // Path of the part inside the unpacked artefact, or, for a part with an
+  // artefact of its own, the directory under the pin's directory it is placed
+  // or unpacked into.
   string path = 3;
   // Lowercase hex sha256 of the bundled file, where the part is one file.
-  // Informational: the artefact's sha256 is what the build verifies.
+  // Informational: the artefact's sha256 is what the build verifies. For a
+  // part with an artefact of its own, that artefact's sha256 for the
+  // platform, which the build verifies.
   string sha256 = 4;
   // The commit the part was built from, where the bundled bytes name one.
   string commit = 5;

@@ -2,13 +2,38 @@
 
 Written by `go run ./fixtures/capture index` from every `fixture.json`, the captures under `captured/` and `comparison.json`; edit those, not this file. The capture procedure is in [README.md](README.md).
 
-- Image: `daidalos:dev`, id `sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8`, platform `linux/amd64`; its tools report is [tools.json](tools.json).
-- Pass-through form of every run: `docker run --rm --platform linux/amd64 --network none -v <fixture copy>:/work -w /work daidalos:dev <arguments>`, on a fresh copy of the fixture's model files. A run marked *raw* replaces the entrypoint with the tool itself, to show the tool without the injected defaults; it is evidence for the comparison, not a pass-through capture.
+- Image `daidalos:dev`, id `sha256:90846c57471742372b0cd6f1e5573584343579807ca18f1a55202d4d46e2add8`, platform `linux/amd64`; its tools report is [tools-90846c574717.json](tools-90846c574717.json).
+  - The image was not built from `pins.env` as committed. Its tools report differs from it in:
+    - `tla2tools` version `2026.11.15.002146`, pinned `2026.12.16.022133`
+    - `tla2tools` sha256 `7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f`, pinned `b6cd3c359d6b9f5ee8af6699fb8e0e87606cbbff644954fbe79fd8f4b68da6f7`
+    - `apalache` version `0.62.4`, pinned `0.63.0`
+    - `apalache` sha256 `b781b53bba32fac14ac2e02b0332e1dc2edc64cb7b850c0608d8142cc7aa2ef4`, pinned `a756e96af249bf33cd7629667a49472cb26ac8227c48583da139b414834d59df`
+    - `tlapm` sha256 `1fcb037a300929d4bed8539511f65073fc19762abd9cea5260fe91d0f2d617df`, pinned `69f4850885ec9bbdb99c2e0947d945d2defccc0a26aef2d66ee73500188a37a7`
+    - `tlapm` component `z3` sha256 `4321b0c0db1574a1e90881d9e097f12b8753d0c3e78b21a0155c77005a631436`, pinned `2bb3e9e79cf9e256ac703f5c7cfb5e68958bdb74a372275ecd59828446f4a59e`
+    - `tlapm` component `zenon` sha256 `2aa214cb532c9e1b834ad9152ab33fcd6ff54614f1a6543893ff97655ff43096`, pinned `f07706bb6f706b39aaeadf9145f7d6e668ed7443bf2b6ee27c0639ca0b8a0b0b`
+    - `tlapm` component `ls4` sha256 `77c2ef25a03645f0a1b8f2286dc3fe9dc7ad777134086898803e12e0046e0f6c`, pinned `4d5fdce84fdc8656458dfa45913719d8a4618ae7370ffb14950e383d4aa6d1dc`
+    - `tlapm` component `ptl_to_trp` sha256 `fbcb8a422ed4a8d25f07700de7986c9b2748ff8812e4fafb6749232f0e49ba78`, pinned `259e2af6f0ba04565063fa89c16b959a49df8d78028e5377ffa404c15d77d57c`
+    - `tlapm` component `tla2tools` sha256 `7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f`, pinned `b6cd3c359d6b9f5ee8af6699fb8e0e87606cbbff644954fbe79fd8f4b68da6f7`
+    - `tlapm` component `community-modules` sha256 `f9ceeef40e8fa7a7944329802256ecedc18c81658fb4e55768b093e0bc617e28`, pinned `5c8425f018d2ddba642bb7e8594d37e0fde0c5c2bb077565278f36fb3fc9447f`
+  - Captured from it: apalache-config-error, apalache-deadlock, apalache-evaluation-failure, apalache-holds, apalache-invariant-violated, apalache-invariant-violated-two-listed, apalache-no-deadlock, apalache-parse-error, apalache-property-violated, apalache-simulate-holds, apalache-simulate-invariant-violated, apalache-test-assertion-violated, apalache-test-holds, apalache-timeout, apalache-typecheck-error, apalache-typechecks, pcal-current, pcal-stale, pcal-translation-error, sany-parses, sany-semantic-error, sany-syntax-error, tlapm-incomplete, tlapm-no-obligation, tlapm-obligation-failed, tlapm-parse-error, tlapm-proved, tlapm-timeout, tlc-assertion-violated, tlc-assumption-violated, tlc-config-error, tlc-continue-unread, tlc-deadlock, tlc-evaluation-failure, tlc-holds, tlc-invariant-violated, tlc-invariant-violated-initial, tlc-invariant-violated-two-listed, tlc-parse-error, tlc-possible-unwitnessed, tlc-postcondition-false, tlc-property-violated-action, tlc-property-violated-initial, tlc-property-violated-temporal, tlc-property-violated-two-temporal, tlc-property-violated-two-temporal-both-named, tlc-simulate-holds, tlc-simulate-invariant-violated, tlc-timeout.
+- Image `daidalos:fx`, id `sha256:5ad0130220c4857323072e622ca9d91edaf5d1c85e4559d2790bd46c53f2d7e7`, platform `linux/amd64`; its tools report is [tools-5ad0130220c4.json](tools-5ad0130220c4.json).
+  - Built from commit `5c04003d2b9f101933655f20c30a94b5a9f99b19`, as its `org.opencontainers.image.revision` label states.
+  - The image was not built from `pins.env` as committed. Its tools report differs from it in:
+    - `tla2tools` version `2026.12.01.201816`, pinned `2026.12.16.022133`
+    - `tla2tools` sha256 `28db9aefb82351b746c3d87cfab58a9c82ae704ebcc9ee7544b79e68462d6f1b`, pinned `b6cd3c359d6b9f5ee8af6699fb8e0e87606cbbff644954fbe79fd8f4b68da6f7`
+    - `tlapm` sha256 `9483aa49a31973412c742c7a5db6797c6aede77fef1ddf30bdb8e7f6aba1b16a`, pinned `69f4850885ec9bbdb99c2e0947d945d2defccc0a26aef2d66ee73500188a37a7`
+    - `tlapm` component `zenon` sha256 `ac7d491864127c10e9a1a91217b135e36815cd7c557652f25cab2063f6a26ff9`, pinned `f07706bb6f706b39aaeadf9145f7d6e668ed7443bf2b6ee27c0639ca0b8a0b0b`
+    - `tlapm` component `ls4` sha256 `77c2ef25a03645f0a1b8f2286dc3fe9dc7ad777134086898803e12e0046e0f6c`, pinned `4d5fdce84fdc8656458dfa45913719d8a4618ae7370ffb14950e383d4aa6d1dc`
+    - `tlapm` component `ptl_to_trp` sha256 `e76d1588457533f4eb1b86df3188ee3eef158655213016528f9b65615d514741`, pinned `259e2af6f0ba04565063fa89c16b959a49df8d78028e5377ffa404c15d77d57c`
+    - `tlapm` component `tla2tools` sha256 `05d7411488abe0abaa2a9f6c8cbb2a1cfa5003e25775b3b8e4c80999bb32f63e`, pinned `b6cd3c359d6b9f5ee8af6699fb8e0e87606cbbff644954fbe79fd8f4b68da6f7`
+    - `tlapm` component `community-modules` sha256 `83ef4703dd1c28b39e24a55965a19aedf0607d9e84e334f90399552599a16d81`, pinned `5c8425f018d2ddba642bb7e8594d37e0fde0c5c2bb077565278f36fb3fc9447f`
+  - Captured from it: quint-deadlock, quint-holds, quint-invariant-violated, quint-simulate-holds, quint-simulate-invariant-violated, quint-test-assertion-violated, quint-test-holds, quint-translation-current, quint-typecheck-error, quint-typechecks.
+- Pass-through form of every run: `docker run --rm --platform <platform> --network none -v <fixture copy>:/work -w /work <image> <arguments>`, with the platform and image the run was captured from, on a fresh copy of the fixture's model files. A run marked *raw* replaces the entrypoint with the tool itself, to show the tool without the injected defaults; it is evidence for the comparison, not a pass-through capture.
 - Class is the observed class a reader must produce: a value of D-028's vocabulary, `UNREAD` where exit status and report disagree, `ERROR` for an outcome outside the vocabulary, or `TIMED_OUT` for a run stopped at its deadline (`e.timedOut`).
 
 ## Checks of the captures
 
-Every run is captured from the image above, exits as its `fixture.json` expects and prints every key line; every piece of evidence of the comparison is found in its capture.
+Every run is captured from an image listed above, exits as its `fixture.json` expects and prints every key line; every piece of evidence of the comparison is found in its capture.
 
 ## Fixtures
 
@@ -41,6 +66,16 @@ Every run is captured from the image above, exits as its `fixture.json` expects 
 |  |  |  |  |  | raw-no-defaults | `raw: --entrypoint /opt/daidalos/jdk/home/bin/java -cp /opt/daidalos/tla2tools/tla2tools.jar pcal.trans Counter.tla` | 0 | 1.1 | `Translation completed.` | `Counter.cfg`, `Counter.old` |
 | [pcal-stale](pcal-stale/) | outside | PLUSCAL | TRANSLATION_CURRENT | ERROR | plain | `pcal Counter.tla` | 0 | 1.2 | `Translation completed.` | `Counter.tla` |
 | [pcal-translation-error](pcal-translation-error/) | outside | PLUSCAL | TRANSLATION_CURRENT | ERROR | plain | `pcal BrokenAlgorithm.tla` | 255 | 1.1 | `Unrecoverable error:` |  |
+| [quint-deadlock](quint-deadlock/) | vocabulary | QUINT | CHECK | DEADLOCK | plain | `quint verify counter.qnt --main=counterLock --init=init --step=stepWithoutTermination --max-steps=20 --verbosity=1 --out-itf=trace.itf.json --invariants TypeOK` | 1 | 37.9 | `[violation] Found an issue` | `trace.itf.json` |
+| [quint-holds](quint-holds/) | vocabulary | QUINT | CHECK | HOLDS | plain | `quint verify counter.qnt --main=counterLock --max-steps=18 --verbosity=1 --out-itf=trace.itf.json --invariants MutualExclusion TypeOK` | 0 | 38.0 | `[ok] No violation found` |  |
+| [quint-invariant-violated](quint-invariant-violated/) | vocabulary | QUINT | CHECK | INVARIANT_VIOLATED MutualExclusion | plain | `quint verify counter.qnt --main=counterNoLock --max-steps=10 --verbosity=1 --out-itf=trace.itf.json --invariants MutualExclusion` | 1 | 6.0 | `[violation] Found an issue` | `trace.itf.json` |
+| [quint-simulate-holds](quint-simulate-holds/) | vocabulary | QUINT | SIMULATE | HOLDS | plain | `quint run counter.qnt --backend=rust --n-threads=1 --main=counterLock --max-steps=30 --max-samples=1000 --seed=20261207 --verbosity=1 --out-itf=trace.itf.json --invariants MutualExclusion` | 0 | 1.8 | `[ok] No violation found` | `trace.itf.json` |
+| [quint-simulate-invariant-violated](quint-simulate-invariant-violated/) | vocabulary | QUINT | SIMULATE | INVARIANT_VIOLATED NeverAllDone | plain | `quint run counter.qnt --backend=rust --n-threads=1 --main=counterLock --max-steps=30 --max-samples=100 --seed=20261207 --verbosity=1 --out-itf=trace.itf.json --invariants NeverAllDone` | 1 | 1.5 | `[violation] Found an issue` | `trace.itf.json` |
+| [quint-test-assertion-violated](quint-test-assertion-violated/) | vocabulary | QUINT | TEST | ASSERTION_VIOLATED bothReadTest | plain | `quint test counter.qnt --main=counterNoLock --match=bothReadTest --max-samples=1 --seed=20261207 --verbosity=1` | 1 | 1.4 | `bothReadTest failed after` |  |
+| [quint-test-holds](quint-test-holds/) | vocabulary | QUINT | TEST | HOLDS | plain | `quint test counter.qnt --main=counterLock --max-samples=100 --seed=20261207 --verbosity=1` | 0 | 1.3 | `ok twoIncrementsTest passed 100 test(s)` |  |
+| [quint-translation-current](quint-translation-current/) | vocabulary | QUINT | TRANSLATION_CURRENT | CURRENT | plain | `quint compile counter.qnt --target=tlaplus --main=counterLock --invariant=MutualExclusion --temporal=FairTermination,Termination --verbosity=1` | 0 | 4.2 | `---- MODULE counterLock ----` |  |
+| [quint-typecheck-error](quint-typecheck-error/) | outside | QUINT | TYPECHECK | ERROR | plain | `quint typecheck broken.qnt` | 1 | 0.9 | `Error [QNT000]: Couldn't unify int and str` |  |
+| [quint-typechecks](quint-typechecks/) | vocabulary | QUINT | TYPECHECK | TYPECHECKS | plain | `quint typecheck counter.qnt` | 0 | 1.5 | (prints nothing) |  |
 | [sany-parses](sany-parses/) | vocabulary | SANY | PARSE | PARSES | plain | `sany Counter.tla` | 0 | 1.4 | `Semantic processing of module Counter` |  |
 | [sany-semantic-error](sany-semantic-error/) | outside | SANY | PARSE | ERROR | plain | `sany Undefined.tla` | 4 | 1.2 | `Semantic errors:` |  |
 |  |  |  |  |  | raw-no-error-codes | `raw: --entrypoint /opt/daidalos/jdk/home/bin/java -cp /opt/daidalos/tla2tools/tla2tools.jar tla2sany.SANY Undefined.tla` | 0 | 1.1 | `Semantic errors:` |  |

@@ -72,7 +72,7 @@ func TestEveryCheckOfTheTemplatePassesAndTwoJudgedRunsGiveByteIdenticalRecords(t
 
 	require.Equal(t, 0, code, out)
 	r := readRecord(t, first)
-	require.Len(t, r.GetCheck(), 11)
+	require.Len(t, r.GetCheck(), 19)
 	for _, c := range r.GetCheck() {
 		require.Equal(t, evidencev0.Verdict_VERDICT_PASS, c.GetVerdict(), "%s: %s", c.GetId(), c.GetReason())
 		want := evidencev0.KeptOutcome_KEPT_OUTCOME_NOT_APPLICABLE
@@ -82,7 +82,7 @@ func TestEveryCheckOfTheTemplatePassesAndTwoJudgedRunsGiveByteIdenticalRecords(t
 		require.Equal(t, want, c.GetKept().GetOutcome(), c.GetId())
 	}
 	require.True(t, r.GetSucceeded())
-	require.Contains(t, out, "11 checks: 11 pass, 0 fail, 0 inconclusive. The record is .build/run-record.json.\n")
+	require.Contains(t, out, "19 checks: 19 pass, 0 fail, 0 inconclusive. The record is .build/run-record.json.\n")
 	t.Logf("the record, %d bytes:\n%s", len(recordBytes(t, first)), recordBytes(t, first))
 
 	out, code = judge(t, second, "*")
