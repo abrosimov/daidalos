@@ -5,6 +5,7 @@
   "class": "TYPECHECKS",
   "outcome": "the model parses and is well typed",
   "purpose": "The template's Quint model, typechecked; Quint prints nothing and exits 0.",
+  "models": ["fixtures/models/counter.qnt"],
   "runs": [
     {
       "name": "plain",

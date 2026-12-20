@@ -27,6 +27,7 @@ type fixture struct {
 	Tool     string   `json:"tool"`
 	Class    string   `json:"class"`
 	Violates []string `json:"violates"`
+	Models   []string `json:"models"`
 	Runs     []struct {
 		Name       string   `json:"name"`
 		Entrypoint string   `json:"entrypoint"`
@@ -115,10 +116,17 @@ func observe(t *testing.T, f fixture, runDir string, args []string, run outcome.
 	case "TLAPS":
 		o, err = outcome.ReadTLAPM(stdout, stderr, run)
 	case "QUINT":
-		// A compile is compared with the generated module committed beside the model.
+		// A compile is compared with the generated module the fixture holds
+		// or names as a model.
+		paths, _ := filepath.Glob(filepath.Join(f.dir, "*.tla"))
+		for _, m := range f.Models {
+			if strings.HasSuffix(m, ".tla") {
+				paths = append(paths, filepath.Join(repositoryRoot, filepath.FromSlash(m)))
+			}
+		}
 		var committed []byte
-		if paths, _ := filepath.Glob(filepath.Join(f.dir, "*.tla")); len(paths) == 1 {
-			committed = readCaptured(t, f.dir, filepath.Base(paths[0]))
+		if len(paths) == 1 {
+			committed = readCaptured(t, filepath.Dir(paths[0]), filepath.Base(paths[0]))
 		}
 		o, err = outcome.ReadQuint(stdout, stderr, committed, run)
 	default:

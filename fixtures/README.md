@@ -105,7 +105,11 @@ The index lists each such problem.
 Create `fixtures/<id>/` with the model files and a `fixture.json` (the
 capture program refuses unknown keys and a mode the tool does not have),
 then run
-`go run ./fixtures/capture run <id>`. Take each key line from the capture,
+`go run ./fixtures/capture run <id>`. A model several fixtures share lives
+once under `fixtures/models/` (or is the template's own file) and is named in
+`fixture.json` under `models`, as a path from the repository root; the run
+copies it beside the fixture's own files under its base name. Take each key
+line from the capture,
 never from the documentation.
 
 Wall times are those of `linux/amd64` under Docker Desktop's emulation on an

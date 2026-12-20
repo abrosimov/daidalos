@@ -6,6 +6,7 @@
   "violates": ["bothReadTest"],
   "outcome": "a test fails",
   "purpose": "The Quint test ASSERTION_VIOLATED class: without the lock, the test that expects mutual exclusion after p1 and p2 both reach Read fails; Quint names it and exits 1.",
+  "models": ["fixtures/models/counter.qnt"],
   "runs": [
     {
       "name": "plain",

@@ -6,6 +6,7 @@
   "violates": ["NeverAllDone"],
   "outcome": "an invariant is violated",
   "purpose": "The template's witness counter.quint.done.reachable: the simulator finds a run of counterLock in which every process finishes, names NeverAllDone and writes the run as ITF.",
+  "models": ["fixtures/models/counter.qnt"],
   "runs": [
     {
       "name": "plain",

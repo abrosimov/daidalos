@@ -4,7 +4,8 @@
   "mode": "TRANSLATION_CURRENT",
   "class": "CURRENT",
   "outcome": "the generated module is current",
-  "purpose": "The template's check counter.quint.translation: quint compile against the Apalache server the entrypoint starts writes to its standard output exactly the committed counterLock.tla.",
+  "purpose": "The template's check counter.quint.translation: quint compile against the Apalache server the entrypoint starts writes to its standard output exactly the template's committed counterLock.tla, which the fixture names as a model.",
+  "models": ["fixtures/models/counter.qnt", "template/counterLock.tla"],
   "runs": [
     {
       "name": "plain",

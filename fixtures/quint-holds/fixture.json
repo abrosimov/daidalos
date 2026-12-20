@@ -5,6 +5,7 @@
   "class": "HOLDS",
   "outcome": "no violation found",
   "purpose": "The template's check counter.quint.mutex: quint verify on the Apalache server the entrypoint starts finds no violation of MutualExclusion or TypeOK and no deadlock in eighteen steps of counterLock.",
+  "models": ["fixtures/models/counter.qnt"],
   "runs": [
     {
       "name": "plain",

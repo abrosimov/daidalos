@@ -5,6 +5,7 @@
   "class": "HOLDS",
   "outcome": "no violation found",
   "purpose": "The Quint simulate HOLDS class: a thousand runs of up to thirty steps of counterLock from a fixed seed on one thread find no violation of MutualExclusion.",
+  "models": ["fixtures/models/counter.qnt"],
   "runs": [
     {
       "name": "plain",

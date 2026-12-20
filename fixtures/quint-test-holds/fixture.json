@@ -5,6 +5,7 @@
   "class": "HOLDS",
   "outcome": "every test passes",
   "purpose": "The template's check counter.quint.tests: the tests of counterLock, a hundred samples each from a fixed seed.",
+  "models": ["fixtures/models/counter.qnt"],
   "runs": [
     {
       "name": "plain",

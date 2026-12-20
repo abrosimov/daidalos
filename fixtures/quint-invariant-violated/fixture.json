@@ -6,6 +6,7 @@
   "violates": ["MutualExclusion"],
   "outcome": "an invariant is violated",
   "purpose": "The template's check counter.quint.mutex.no-lock: quint verify finds both processes of counterNoLock in the critical section, names MutualExclusion and writes the counterexample as ITF.",
+  "models": ["fixtures/models/counter.qnt"],
   "runs": [
     {
       "name": "plain",
