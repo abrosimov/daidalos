@@ -17,7 +17,8 @@
 # The standard modules, as tla2tools.jar ships them. Apalache's jar bundles its
 # own copies of all of them except _CBORTrace. tlapm builds in Naturals,
 # Integers, Reals, Sequences and TLC, and ships its own Bags, FiniteSets and
-# RealTime.
+# RealTime. Re-read on 2026-12-20 from the refreshed tla2tools build: the same
+# modules.
 #
 # Json is also shipped by Community Modules (the CommunityModules-deps.jar of
 # the pin). It is listed here once; which copy SANY and TLC load when both are
@@ -26,7 +27,7 @@ library {
   name: "standard-modules"
   implicit: true
   pin: "tla2tools"
-  pin_build_id: "2026.12.01.201816"
+  pin_build_id: "2026.12.16.022133"
   location: "tla2tools.jar!/tla2sany/StandardModules"
   module { name: "Bags" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
   module { name: "FiniteSets" tool: [TOOL_SANY, TOOL_TLC, TOOL_APALACHE, TOOL_TLAPM] }
@@ -126,13 +127,13 @@ library {
 # The TLAPS library, as the tlapm archive ships it in its stdlib directory.
 # The same directory also holds tlapm's own Bags, FiniteSets, RealTime, Folds,
 # Functions and FunctionTheorems (listed under the libraries that define them)
-# and a CommunityModules.jar. Re-read on 2026-11-17 from the refreshed tlapm
+# and a CommunityModules.jar. Re-read on 2026-12-20 from the refreshed tlapm
 # build: the same modules.
 library {
   name: "tlaps"
   implicit: false
   pin: "tlapm"
-  pin_build_id: "47002474469"
+  pin_build_id: "342a744"
   location: "tlapm/lib/tlapm/stdlib"
   module { name: "BagsTheorems" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
   module { name: "BagsTheorems_proofs" tool: [TOOL_SANY, TOOL_TLC, TOOL_TLAPM] }
