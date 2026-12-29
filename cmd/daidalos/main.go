@@ -17,7 +17,6 @@ import (
 
 	"github.com/abrosimov/daidalos/internal/execution"
 	"github.com/abrosimov/daidalos/internal/layout"
-	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/selection"
@@ -36,8 +35,8 @@ type cli struct {
 	Tlapm    verifierCmd `cmd:"" passthrough:"" help:"Check a module's proofs with TLAPS."`
 	Quint    verifierCmd `cmd:"" passthrough:"" help:"Run Quint: typecheck, test, run, verify or compile. compile and verify reach an Apalache server the entrypoint starts; verify --temporal and --backend tlc are refused with 64."`
 	Tools    toolsCmd    `cmd:"" help:"Report every pinned tool and library, the image's version and platform, and the defaults each verifier adds."`
-	Validate validateCmd `cmd:"" help:"Validate the model in the working directory: manifest.txtpb, the configurations and modules it names, the directory against it, its module references and its links, reporting every finding. Every module is parsed with SANY under .build/; nothing else is written."`
-	List     listCmd     `cmd:"" help:"List the checks manifest.txtpb declares, in manifest order, each with its id, tool, mode, expected outcome, violated property, kind and claim, under a line naming the model's status. The model is validated first, as validate does, and an invalid one exits 67 with its findings. Several patterns list every check any of them matches; a pattern that matches no check exits 64."`
+	Validate validateCmd `cmd:"" help:"Validate the model in the working directory: daidalos.jsonc (manifest.txtpb in a unit without one), the configurations and modules it names, the directory against it, its module references and its links, reporting every finding. A key the manifest's newer revision may define is ignored with a warning on stderr, which does not change the exit status. Every module is parsed with SANY under .build/; nothing else is written."`
+	List     listCmd     `cmd:"" help:"List the checks the manifest declares, in manifest order, each with its id, tool, mode, expected outcome, violated property, kind and claim, under a line naming the model's status. The model is validated first, as validate does, and an invalid one exits 67 with its findings. Several patterns list every check any of them matches; a pattern that matches no check exits 64."`
 	Template templateCmd `cmd:"" help:"Copy the image's template model directory into the working directory, or into the directory given, and print the files written. The files belong to the working directory's owner. A target that already holds a file the template would write is refused with 68 and left unchanged; a directory outside the mount is refused with 64."`
 	Check    checkCmd    `cmd:"" help:"Run the checks the patterns select and judge each against its declared outcome: pass, fail, or inconclusive when its timeout stops it. The model is validated first, as validate does, and an invalid one exits 67 with its findings and runs nothing. The model's modules, configurations and source dependencies are copied once under .build/, every check runs on that copy with its declared tool, mode and options, and the run record is written as protobuf JSON, the message daidalos.evidence.v0.RunRecord, to .build/run-record.json. A check that expects a violation and whose outcome matched passes only when counterexamples/<check id>.json holds the same counterexample, compared structurally; --update-kept rewrites that file from this run instead. A check that expects a holding outcome and is violated fails, and its trace is written to counterexamples/<check id>.json, which validation reports as an orphan until the check expects that violation as a finding or the file is deleted. The run exits 69, judged run failed, when any selected check is not pass or a pattern selects no check."`
 }
@@ -62,21 +61,25 @@ func (c *toolsCmd) Run(kctx *kong.Context, report reportTools) error {
 type validateCmd struct{}
 
 // validateDirectory validates the working directory and returns its manifest
-// when there is no finding.
-type validateDirectory func() (*modelv0.Manifest, []validation.Finding, error)
+// when there is no finding, with how the manifest was read either way.
+type validateDirectory func() (validation.Validated, error)
 
 func (c *validateCmd) Run(kctx *kong.Context, validate validateDirectory) error {
-	_, findings, err := validate()
+	v, err := validate()
 	if err != nil {
 		return err
 	}
-	if len(findings) == 0 {
+	if err := validation.WriteWarnings(kctx.Stderr, v.Reading.Warnings); err != nil {
+		return err
+	}
+	if len(v.Findings) == 0 {
 		return nil
 	}
-	return refuseInvalid(kctx, findings)
+	return refuseInvalid(kctx, v.Reading.File, v.Findings)
 }
 
-func refuseInvalid(kctx *kong.Context, findings []validation.Finding) error {
+// refuseInvalid reports the findings of the manifest read from file.
+func refuseInvalid(kctx *kong.Context, file string, findings []validation.Finding) error {
 	if err := validation.WriteReport(kctx.Stdout, findings); err != nil {
 		return fmt.Errorf("writing the validation report: %w", err)
 	}
@@ -85,7 +88,7 @@ func refuseInvalid(kctx *kong.Context, findings []validation.Finding) error {
 		noun = "finding"
 	}
 	return &execution.RefusedError{Code: execution.ExitInvalidManifest,
-		Err: fmt.Errorf("%s is invalid: %d %s", validation.ManifestFile, len(findings), noun)}
+		Err: fmt.Errorf("%s is invalid: %d %s", file, len(findings), noun)}
 }
 
 type verifierCmd struct {
@@ -144,7 +147,7 @@ func main() {
 	signal.Notify(signals, execution.ForwardedSignals...)
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, func(v execution.Verifier, args []string) (int, error) {
 		return runInWorkingDirectory(v, args, signals)
-	}, reportImageTools, func() (*modelv0.Manifest, []validation.Finding, error) {
+	}, reportImageTools, func() (validation.Validated, error) {
 		return validateWorkingDirectory(signals)
 	}, copyTemplateInto, func(patterns []selection.Pattern, record string, updateKept bool) (judgedRun, error) {
 		return judgeWorkingDirectory(patterns, record, updateKept, signals)

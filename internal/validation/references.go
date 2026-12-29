@@ -28,9 +28,18 @@ var (
 )
 
 var (
-	manifestComment = []string{"#"}
-	moduleComment   = []string{`\*`, "(*"}
+	manifestComment       = []string{"//", "/*"}
+	legacyManifestComment = []string{"#"}
+	moduleComment         = []string{`\*`, "(*"}
 )
+
+// commentOf is the comment syntax of a manifest file, by its name.
+func commentOf(manifestFile string) []string {
+	if manifestFile == LegacyManifestFile {
+		return legacyManifestComment
+	}
+	return manifestComment
+}
 
 type anchor struct {
 	slug     string
@@ -99,12 +108,12 @@ func kadmosProblem(ref string) string {
 // read for uniqueness only; their own model reports their form.
 func (v *validator) anchors() error {
 	var own []anchor
-	ownFiles := map[string]bool{path.Join(v.in.Dir, ManifestFile): true}
+	ownFiles := map[string]bool{path.Join(v.in.Dir, v.manifestFile): true}
 	held := v.manifest.GetStatus() == modelv0.ModelStatus_MODEL_STATUS_HELD
-	for _, a := range v.declaredAnchors(ManifestFile, v.manifestText, manifestComment, "R26") {
+	for _, a := range v.declaredAnchors(v.manifestFile, v.manifestText, commentOf(v.manifestFile), "R26") {
 		own = append(own, a)
 		if held && a.relation == relationEvidences {
-			v.add(Finding{Rule: "R31", File: ManifestFile, Line: a.line, Message: fmt.Sprintf(
+			v.add(Finding{Rule: "R31", File: v.manifestFile, Line: a.line, Message: fmt.Sprintf(
 				"the model is MODEL_STATUS_HELD and the anchor %s is an evidences link; a held model is a candidate, not a contract, so its results are no evidence: remove the anchor or make the model MODEL_STATUS_ACTIVE", a.slug)})
 		}
 	}
@@ -134,7 +143,7 @@ func (v *validator) anchors() error {
 		}
 		reported[a.slug] = true
 		rule := "INV-00029"
-		if a.file == ManifestFile {
+		if a.file == v.manifestFile {
 			rule = "R26"
 		}
 		v.add(Finding{Rule: rule, File: a.file, Line: a.line, Message: fmt.Sprintf(
@@ -184,8 +193,8 @@ func (v *validator) mountAnchors(skip map[string]bool) ([]anchor, error) {
 		switch {
 		case skip[p] || !d.Type().IsRegular() || generatedFile(d.Name()):
 			return nil
-		case d.Name() == ManifestFile:
-			comment = manifestComment
+		case d.Name() == ManifestFile || d.Name() == LegacyManifestFile:
+			comment = commentOf(d.Name())
 		case path.Ext(p) != ".tla":
 			return nil
 		}

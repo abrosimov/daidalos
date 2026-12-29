@@ -34,7 +34,7 @@ var EntrypointExitCodes = []ExitCodeMeaning{
 	{Code: ExitRunFailed, Name: "run failed",
 		Meaning: "the run could not be prepared, or the tool not started or awaited"},
 	{Code: ExitInvalidManifest, Name: "invalid manifest",
-		Meaning: "manifest.txtpb does not read as daidalos.model.v0, or validation reported a finding; nothing ran"},
+		Meaning: "the manifest does not read as daidalos.model.v0, or validation reported a finding; nothing ran"},
 	{Code: ExitCopyRefused, Name: "copy refused",
 		Meaning: "the target of template already holds a file the template would write; nothing was written"},
 	{Code: ExitJudgedRunFailed, Name: "judged run failed",

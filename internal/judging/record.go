@@ -54,8 +54,9 @@ func assemble(r Request, checks []*modelv0.Check, s *Snapshot, results []*eviden
 			All:        len(checks) == len(m.GetChecks()),
 			UpdateKept: r.UpdateKept,
 		},
-		Check:  results,
-		Source: runSources(r.Model.ManifestText, s),
+		Check:           results,
+		ManifestReading: manifestReading(r.Model.Reading),
+		Source:          runSources(r.Model.Reading.File, r.Model.ManifestText, s),
 	}
 	if record.GetSelection().GetAll() {
 		record.UnestablishedConstruct = unestablished(m, results)
@@ -69,16 +70,31 @@ func assemble(r Request, checks []*modelv0.Check, s *Snapshot, results []*eviden
 // file of the snapshot the checks executed on. A snapshot file at the
 // manifest's path, which only a configuration named like it could be, is the
 // one the tools read and keeps its own digest.
-func runSources(manifest []byte, s *Snapshot) []*evidencev0.SourceFile {
+func runSources(manifestFile string, manifest []byte, s *Snapshot) []*evidencev0.SourceFile {
 	files := maps.Clone(s.files)
-	if _, ok := files[validation.ManifestFile]; !ok {
-		files[validation.ManifestFile] = manifest
+	if _, ok := files[manifestFile]; !ok {
+		files[manifestFile] = manifest
 	}
 	sources := make([]*evidencev0.SourceFile, 0, len(files))
 	for _, rel := range slices.Sorted(maps.Keys(files)) {
 		sources = append(sources, sourceFile(rel, files[rel]))
 	}
 	return sources
+}
+
+// manifestReading is the record's account of how the manifest was read:
+// both revisions, every warning and every ignored key (D-072).
+func manifestReading(r validation.Reading) *evidencev0.ManifestReading {
+	warnings := make([]*evidencev0.ReadingWarning, 0, len(r.Warnings))
+	for _, w := range r.Warnings {
+		warnings = append(warnings, &evidencev0.ReadingWarning{File: w.File, Line: uint32(w.Line), Column: uint32(w.Column), Message: w.Message})
+	}
+	return &evidencev0.ManifestReading{
+		ManifestRevision: r.ManifestRevision,
+		ReaderRevision:   r.ReaderRevision,
+		Warning:          warnings,
+		IgnoredKey:       r.IgnoredKeys,
+	}
 }
 
 // sourceFile is a file by its path relative to the model directory, with the

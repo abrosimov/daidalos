@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -17,37 +18,56 @@ import (
 )
 
 const (
-	ManifestFile = "manifest.txtpb"
+	ManifestFile = "daidalos.jsonc"
+	// LegacyManifestFile is the text-format manifest, read only when the unit
+	// holds no ManifestFile, until the template is recast to daidalos.jsonc.
+	LegacyManifestFile = "manifest.txtpb"
 
 	manifestMessage   = "daidalos.model.v0.Manifest"
 	manifestProtoFile = "daidalos/model/v0/manifest.proto"
 )
 
-// prototext's errors carry the position as `(line L:C): message` behind a
-// prefix whose spacing the library varies on purpose.
+// The protobuf readers' errors carry the position as `(line L:C): message`
+// behind a prefix whose spacing the libraries vary on purpose.
 var positionedParseError = regexp.MustCompile(`\(line (\d+):(\d+)\): (.*)$`)
 
-// readManifest reads the manifest strictly into the generated type. A
-// manifest that is absent or does not parse yields its one R1 finding and no
-// manifest, since nothing else can be read (domain model, ValidateDirectory).
-func readManifest(dir fs.FS) (*modelv0.Manifest, []byte, []Finding, error) {
+// readManifest reads ManifestFile, or LegacyManifestFile when the unit holds
+// no ManifestFile, strictly into the generated type. It returns the manifest
+// with the findings of its form, or no manifest with the findings that
+// stopped the reading, since nothing else can be read without it.
+func readManifest(dir fs.FS) (Validated, error) {
 	data, err := fs.ReadFile(dir, ManifestFile)
+	switch {
+	case err == nil:
+		m, reading, findings := readJWCC(data)
+		if m == nil {
+			return Validated{Text: data, Reading: reading, Findings: findings}, nil
+		}
+		return Validated{Manifest: m, Text: data, Reading: reading, Findings: jwccLayoutFinding(data)}, nil
+	case !errors.Is(err, fs.ErrNotExist):
+		return Validated{}, fmt.Errorf("reading %s: %w", ManifestFile, err)
+	}
+	reading := Reading{File: LegacyManifestFile, ReaderRevision: ManifestRevision}
+	data, err = fs.ReadFile(dir, LegacyManifestFile)
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, nil, []Finding{{Rule: "R1", File: ManifestFile,
-			Message: "the directory has no manifest; every model directory has one named " + ManifestFile}}, nil
+		reading.File = ManifestFile
+		return Validated{Reading: reading, Findings: []Finding{{Rule: "R1", File: ManifestFile,
+			Message: "the directory has no manifest; every unit has one named " + ManifestFile}}}, nil
 	}
 	if err != nil {
-		return nil, nil, nil, fmt.Errorf("reading %s: %w", ManifestFile, err)
+		return Validated{}, fmt.Errorf("reading %s: %w", LegacyManifestFile, err)
 	}
 	var m modelv0.Manifest
 	if err := (prototext.UnmarshalOptions{}).Unmarshal(data, &m); err != nil {
-		return nil, nil, []Finding{parseFinding(err)}, nil
+		return Validated{Text: data, Reading: reading, Findings: []Finding{parseFinding(LegacyManifestFile, err)}}, nil
 	}
-	return &m, data, nil, nil
+	reading.ManifestRevision = m.GetRevision()
+	findings := slices.Concat(headerFindings(data), layoutFinding(data), enumFindings(m.ProtoReflect(), ""))
+	return Validated{Manifest: &m, Text: data, Reading: reading, Findings: findings}, nil
 }
 
-func parseFinding(err error) Finding {
-	f := Finding{Rule: "R1", File: ManifestFile}
+func parseFinding(file string, err error) Finding {
+	f := Finding{Rule: "R1", File: file}
 	message := strings.TrimSpace(err.Error())
 	if match := positionedParseError.FindStringSubmatch(message); match != nil {
 		f.Line, _ = strconv.Atoi(match[1])
@@ -80,11 +100,11 @@ func headerFindings(data []byte) []Finding {
 	}
 	var out []Finding
 	if protoFile != manifestProtoFile && !strings.HasSuffix(protoFile, "/"+manifestProtoFile) {
-		out = append(out, Finding{Rule: "R1", File: ManifestFile, Line: 1, Message: fmt.Sprintf(
+		out = append(out, Finding{Rule: "R1", File: LegacyManifestFile, Line: 1, Message: fmt.Sprintf(
 			"the header names proto-file %q; it names the schema, `# proto-file: proto/%s`", protoFile, manifestProtoFile)})
 	}
 	if protoMessage != manifestMessage {
-		out = append(out, Finding{Rule: "R1", File: ManifestFile, Line: 1, Message: fmt.Sprintf(
+		out = append(out, Finding{Rule: "R1", File: LegacyManifestFile, Line: 1, Message: fmt.Sprintf(
 			"the header names proto-message %q; it names `# proto-message: %s`", protoMessage, manifestMessage)})
 	}
 	return out
@@ -93,19 +113,23 @@ func headerFindings(data []byte) []Finding {
 func layoutFinding(data []byte) []Finding {
 	formatted, err := parser.Format(data)
 	if err != nil {
-		return []Finding{{Rule: "R1", File: ManifestFile, Message: "txtpbfmt cannot lay it out: " + err.Error()}}
+		return []Finding{{Rule: "R1", File: LegacyManifestFile, Message: "txtpbfmt cannot lay it out: " + err.Error()}}
 	}
 	if bytes.Equal(formatted, data) {
 		return nil
 	}
-	got := strings.Split(string(data), "\n")
+	return []Finding{{Rule: "R1", File: LegacyManifestFile, Line: firstDifferingLine(data, formatted),
+		Message: "not laid out by txtpbfmt from this line on; format the manifest with txtpbfmt"}}
+}
+
+func firstDifferingLine(text, formatted []byte) int {
+	got := strings.Split(string(text), "\n")
 	want := strings.Split(string(formatted), "\n")
 	line := 1
 	for line <= len(got) && line <= len(want) && got[line-1] == want[line-1] {
 		line++
 	}
-	return []Finding{{Rule: "R1", File: ManifestFile, Line: line,
-		Message: "not laid out by txtpbfmt from this line on; format the manifest with txtpbfmt"}}
+	return line
 }
 
 // enumFindings reports enum numbers the schema does not declare, which the
@@ -131,7 +155,7 @@ func enumValueFindings(fd protoreflect.FieldDescriptor, v protoreflect.Value, na
 	switch fd.Kind() {
 	case protoreflect.EnumKind:
 		if fd.Enum().Values().ByNumber(v.Enum()) == nil {
-			return []Finding{{Rule: "R1", File: ManifestFile, Field: name,
+			return []Finding{{Rule: "R1", File: LegacyManifestFile, Field: name,
 				Message: fmt.Sprintf("%d is not a value of %s", v.Enum(), fd.Enum().FullName())}}
 		}
 	case protoreflect.MessageKind:

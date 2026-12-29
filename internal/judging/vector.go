@@ -14,7 +14,6 @@ import (
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 	tracev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/trace/v0"
 	vectorv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/vector/v0"
-	"github.com/abrosimov/daidalos/internal/validation"
 )
 
 // VectorDir is the directory of the vectors a judged run writes, relative to
@@ -47,8 +46,9 @@ func (m Model) removeVector(checkID string) error {
 // vector projects a witness check's trace in written form onto the check's
 // projection (D-047, D-064): the first state's observation is the situation,
 // every later state gives one step, and a lasso is unrolled once. An error is
-// a trace the projection cannot be applied to.
-func vector(c *modelv0.Check, trace *tracev0.Trace) (*vectorv0.Vector, error) {
+// a trace the projection cannot be applied to. Each claim names the
+// construct in manifestFile, the manifest it is declared in.
+func vector(c *modelv0.Check, trace *tracev0.Trace, manifestFile string) (*vectorv0.Vector, error) {
 	p := c.GetProject()
 	states := trace.GetState()
 	if len(states) == 0 {
@@ -82,7 +82,7 @@ func vector(c *modelv0.Check, trace *tracev0.Trace) (*vectorv0.Vector, error) {
 	}
 	claims := make([]*vectorv0.ClaimReference, 0, len(c.GetConstructs()))
 	for _, name := range c.GetConstructs() {
-		claims = append(claims, &vectorv0.ClaimReference{Document: validation.ManifestFile, Invariant: name})
+		claims = append(claims, &vectorv0.ClaimReference{Document: manifestFile, Invariant: name})
 	}
 	return &vectorv0.Vector{
 		SchemaVersion:     string(vectorv0.File_daidalos_vector_v0_vector_proto.Package()),
@@ -130,7 +130,7 @@ func lassoSentence(trace *tracev0.Trace, last, returnsTo int) string {
 // `project`, and notes it in the reason; a trace the projection does not fit
 // fails the check instead.
 func (r Request) writeVector(c *modelv0.Check, s *Snapshot, result *evidencev0.CheckResult, p produced) error {
-	v, err := vector(c, p.trace)
+	v, err := vector(c, p.trace, r.Model.Reading.File)
 	if err != nil {
 		result.Verdict = evidencev0.Verdict_VERDICT_FAIL
 		result.Reason = reasonNoVector + ": " + err.Error()
