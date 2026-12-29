@@ -47,8 +47,8 @@ func (e *PinMismatchError) Error() string {
 
 // CheckPins compares, for every pin the verifier runs on, each installed file
 // the pins file gives a sha256 for: a jar artefact itself, and the components
-// of an archive whose digest the pins file records. An unpacked archive has no
-// digest of its own in the image.
+// of an archive whose digest the pins file records for the platform. An
+// unpacked archive has no digest of its own in the image.
 func CheckPins(root string, set *pins.Set, platform pins.Platform, v Verifier) error {
 	for _, name := range pinsOf[v] {
 		pin, err := pins.Find(set, name)
@@ -70,10 +70,14 @@ func CheckPins(root string, set *pins.Set, platform pins.Platform, v Verifier) e
 			}
 		}
 		for _, c := range pin.Components {
-			if c.SHA256 == "" {
+			want, err := pins.ComponentFileSHA256For(pin, c, platform)
+			if err != nil {
+				return fmt.Errorf("InvocationRefused: %w", err)
+			}
+			if want == "" {
 				continue
 			}
-			if err := checkFile(name, filepath.Join(dir, filepath.FromSlash(c.Path)), c.SHA256); err != nil {
+			if err := checkFile(name, filepath.Join(dir, filepath.FromSlash(c.Path)), want); err != nil {
 				return err
 			}
 		}

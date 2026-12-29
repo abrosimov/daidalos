@@ -91,15 +91,25 @@ type Component struct {
 	// Path is the component's place in the pin's directory: the file inside
 	// the pin's artefact, or, for a component with artefacts of its own, the
 	// directory its download is placed or unpacked into.
-	Path   string
+	Path string
+	// SHA256 is the digest of the file at Path inside the pin's artefact
+	// when every platform's artefact carries the same file.
 	SHA256 string
-	Commit string
+	// PlatformSHA256 holds that digest per platform instead, at most one
+	// each, for a file each platform's artefact carries in its own build.
+	PlatformSHA256 []PlatformDigest
+	Commit         string
 	// Artefacts are the component's own downloads, at most one per platform,
 	// for a part the pin carries beside its artefact rather than inside it
 	// (D-078); empty for a part bundled inside the artefact.
 	Artefacts    []Artefact
 	Licence      string
 	LicenceTexts []LicenceText
+}
+
+type PlatformDigest struct {
+	Platform Platform
+	SHA256   string
 }
 
 // LicenceText sets exactly one of its fields.
@@ -163,11 +173,55 @@ func Validate(set *Set) error {
 			if len(c.Artefacts) > 0 && !isLocalPath(c.Path) {
 				return fmt.Errorf("pin %q component %q: path %q is not a relative path inside the pin's directory, where its artefact is placed", name, c.Name, c.Path)
 			}
+			if c.SHA256 != "" && !sha256Pattern.MatchString(c.SHA256) {
+				return fmt.Errorf("pin %q component %q: sha256 %q is not 64 lowercase hex digits", name, c.Name, c.SHA256)
+			}
+			if err := validatePlatformSHA256(pin, c); err != nil {
+				return fmt.Errorf("pin %q component %q: %w", name, c.Name, err)
+			}
 		}
 	}
 	if set.BaseImage != nil {
 		if err := validateBaseImage(set.BaseImage); err != nil {
 			return fmt.Errorf("base_image: %w", err)
+		}
+	}
+	return nil
+}
+
+// A platform with an artefact and no digest of its own would go unchecked.
+//
+// ariadne-kadmou[component-digest-per-platform|implements|kadmos://oikos/decisions/2026/12/D-086-tlaps-for-linux-arm64-is-taken-from-upstreams-own-build-and-both-linux-archives-are-pinned-from-one-run.md]
+func validatePlatformSHA256(pin *Pin, c Component) error {
+	if len(c.PlatformSHA256) == 0 {
+		return nil
+	}
+	if c.SHA256 != "" {
+		return errors.New("names both one sha256 for every platform and a sha256 per platform")
+	}
+	if len(c.Artefacts) > 0 {
+		return errors.New("names a sha256 per platform of a file inside the pin's artefact, but is carried beside it, verified by its own artefacts")
+	}
+	seen := map[Platform]bool{}
+	for _, d := range c.PlatformSHA256 {
+		if !knownPlatform(d.Platform) {
+			return fmt.Errorf("sha256 with platform %v", d.Platform)
+		}
+		platform := PlatformName(d.Platform)
+		if seen[d.Platform] {
+			return fmt.Errorf("two sha256 for %s", platform)
+		}
+		seen[d.Platform] = true
+		if !sha256Pattern.MatchString(d.SHA256) {
+			return fmt.Errorf("sha256 for %s %q is not 64 lowercase hex digits", platform, d.SHA256)
+		}
+		if _, ok := artefactOf(pin.Artefacts, d.Platform); !ok {
+			return fmt.Errorf("sha256 for %s, where the pin has no artefact", platform)
+		}
+	}
+	for _, a := range pin.Artefacts {
+		if !seen[a.Platform] {
+			return fmt.Errorf("no sha256 for %s, where the pin has an artefact; %s names it", PlatformName(a.Platform), ComponentFileSHA256Key(pin.Name, c.Name, a.Platform))
 		}
 	}
 	return nil
@@ -293,6 +347,20 @@ func ComponentArtefactFor(pin *Pin, c Component, platform Platform) (Artefact, e
 		return a, nil
 	}
 	return Artefact{}, fmt.Errorf("pin %q component %q has no artefact for %s", pin.Name, c.Name, PlatformName(platform))
+}
+
+// ComponentFileSHA256For is the sha256 of the component's file inside the
+// pin's artefact on the platform; empty when the pins file records none.
+func ComponentFileSHA256For(pin *Pin, c Component, platform Platform) (string, error) {
+	if len(c.PlatformSHA256) == 0 {
+		return c.SHA256, nil
+	}
+	for _, d := range c.PlatformSHA256 {
+		if d.Platform == platform {
+			return d.SHA256, nil
+		}
+	}
+	return "", fmt.Errorf("pin %q component %q has no sha256 for %s", pin.Name, c.Name, PlatformName(platform))
 }
 
 func artefactOf(artefacts []Artefact, platform Platform) (Artefact, bool) {

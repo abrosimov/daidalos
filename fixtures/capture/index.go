@@ -226,7 +226,10 @@ func (ix *imageGroup) comparePins(root string) error {
 				if pc.Name != tc.Name || tc.SHA256 == "" {
 					continue
 				}
-				want := pc.SHA256
+				var want string
+				if w, err := pins.ComponentFileSHA256For(pin, pc, platform); err == nil {
+					want = w
+				}
 				if want == "" {
 					if a, err := pins.ArtefactFor(&pins.Pin{Artefacts: pc.Artefacts}, platform); err == nil {
 						want = a.SHA256
