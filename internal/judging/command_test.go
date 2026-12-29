@@ -12,6 +12,7 @@ import (
 
 	"github.com/abrosimov/daidalos/internal/execution"
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
+	"github.com/abrosimov/daidalos/internal/validation"
 )
 
 func templateManifest(t *testing.T) *modelv0.Manifest {
@@ -27,6 +28,12 @@ func templateManifestText(t *testing.T) []byte {
 	data, err := os.ReadFile(filepath.Join(repositoryRoot, "template", "manifest.txtpb"))
 	require.NoError(t, err)
 	return data
+}
+
+// templateReading is how validation reads the template's manifest, which is
+// still manifest.txtpb.
+func templateReading() validation.Reading {
+	return validation.Reading{File: validation.LegacyManifestFile, ManifestRevision: validation.ManifestRevision, ReaderRevision: validation.ManifestRevision}
 }
 
 func checkOf(t *testing.T, m *modelv0.Manifest, id string) *modelv0.Check {

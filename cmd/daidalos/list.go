@@ -8,6 +8,7 @@ import (
 	"github.com/abrosimov/daidalos/internal/execution"
 	"github.com/abrosimov/daidalos/internal/listing"
 	"github.com/abrosimov/daidalos/internal/selection"
+	"github.com/abrosimov/daidalos/internal/validation"
 )
 
 type listCmd struct {
@@ -16,14 +17,17 @@ type listCmd struct {
 }
 
 func (c *listCmd) Run(kctx *kong.Context, validate validateDirectory) error {
-	m, findings, err := validate()
+	v, err := validate()
 	if err != nil {
 		return err
 	}
-	if len(findings) > 0 {
-		return refuseInvalid(kctx, findings)
+	if err := validation.WriteWarnings(kctx.Stderr, v.Reading.Warnings); err != nil {
+		return err
 	}
-	l, err := listing.Of(workingModelName(), m, c.Patterns)
+	if len(v.Findings) > 0 {
+		return refuseInvalid(kctx, v.Reading.File, v.Findings)
+	}
+	l, err := listing.Of(workingModelName(), v.Manifest, c.Patterns)
 	var unmatched *selection.UnmatchedError
 	if errors.As(err, &unmatched) {
 		return &execution.RefusedError{Code: execution.ExitUsage, Err: err}

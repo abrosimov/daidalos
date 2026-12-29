@@ -12,7 +12,11 @@ import (
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 )
 
-const anchorPlaceholder = "# EVIDENCES ANCHOR\n"
+const (
+	anchorPlaceholder = "// EVIDENCES ANCHOR\n"
+	// legacyAnchorPlaceholder is the line manifest.txtpb leaves for the anchor.
+	legacyAnchorPlaceholder = "# EVIDENCES ANCHOR\n"
+)
 
 func anchorLine(comment, fields string) string {
 	return comment + " " + anchorMarker + "[" + fields + "]"
@@ -27,6 +31,9 @@ func heldModel(t *testing.T, anchor string) fstest.MapFS {
 	entries, err := os.ReadDir(dir)
 	require.NoError(t, err)
 	for _, e := range entries {
+		if e.Name() == LegacyManifestFile {
+			continue
+		}
 		fsys[e.Name()] = &fstest.MapFile{Data: readFile(t, filepath.Join(dir, e.Name()))}
 	}
 	manifest := string(fsys[ManifestFile].Data)
@@ -34,13 +41,28 @@ func heldModel(t *testing.T, anchor string) fstest.MapFS {
 	return fsys
 }
 
+// legacyHeldModel is heldModel with its manifest in manifest.txtpb.
+func legacyHeldModel(t *testing.T, anchor string) fstest.MapFS {
+	t.Helper()
+	dir := filepath.Join("testdata", "held-model-with-evidences-anchor")
+	fsys := heldModel(t, "//")
+	delete(fsys, ManifestFile)
+	manifest := string(readFile(t, filepath.Join(dir, LegacyManifestFile)))
+	fsys[LegacyManifestFile] = &fstest.MapFile{Data: []byte(replaceOnce(t, manifest, legacyAnchorPlaceholder, anchor+"\n"))}
+	return fsys
+}
+
 const evidencesAnchor = "counter-mutex-evidence|evidences|kadmos://oikos/concepts/counter/counter-mutual-exclusion.md"
 
-func TestAHeldModelWithAnEvidencesAnchorIsReportedAsR31(t *testing.T) {
-	findings := validateFS(t, heldModel(t, anchorLine("#", evidencesAnchor)))
+const evidencesInHeldModel = "the model is MODEL_STATUS_HELD and the anchor counter-mutex-evidence is an evidences link; a held model is a candidate, not a contract, so its results are no evidence: remove the anchor or make the model MODEL_STATUS_ACTIVE"
 
-	require.Equal(t, []Finding{{Rule: "R31", File: ManifestFile, Line: 12,
-		Message: "the model is MODEL_STATUS_HELD and the anchor counter-mutex-evidence is an evidences link; a held model is a candidate, not a contract, so its results are no evidence: remove the anchor or make the model MODEL_STATUS_ACTIVE"}}, findings)
+func TestAHeldModelWithAnEvidencesAnchorIsReportedAsR31(t *testing.T) {
+	fsys := heldModel(t, anchorLine("//", evidencesAnchor))
+
+	findings := validateFS(t, fsys)
+
+	line, _ := where(t, string(fsys[ManifestFile].Data), "// "+anchorMarker)
+	require.Equal(t, []Finding{{Rule: "R31", File: ManifestFile, Line: line, Message: evidencesInHeldModel}}, findings)
 }
 
 // ariadne-kadmou[validation-refuses-evidences-in-a-held-model|tests|kadmos://oikos/invariants/2026/10/INV-00015-a-held-model-carries-no-evidences-anchor-and-reports-as-held.md#Statement]
@@ -51,10 +73,11 @@ func TestAHeldModelCarriesNoEvidencesAnchor(t *testing.T) {
 		active bool
 		want   []place
 	}{
-		{name: "an evidences anchor in a held model", anchor: anchorLine("#", evidencesAnchor), want: []place{inManifest("R31", "")}},
-		{name: "an evidences anchor in an active model", anchor: anchorLine("#", evidencesAnchor), active: true},
-		{name: "a tests anchor in a held model", anchor: anchorLine("#", "counter-mutex-case|tests|kadmos://oikos/concepts/counter/counter-mutual-exclusion.md")},
-		{name: "a held model without an anchor", anchor: "#"},
+		{name: "an evidences anchor in a held model", anchor: anchorLine("//", evidencesAnchor), want: []place{inManifest("R31", "")}},
+		{name: "an evidences anchor in a block comment of a held model", anchor: anchorLine("/*", evidencesAnchor) + " */", want: []place{inManifest("R31", "")}},
+		{name: "an evidences anchor in an active model", anchor: anchorLine("//", evidencesAnchor), active: true},
+		{name: "a tests anchor in a held model", anchor: anchorLine("//", "counter-mutex-case|tests|kadmos://oikos/concepts/counter/counter-mutual-exclusion.md")},
+		{name: "a held model without an anchor", anchor: "//"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -67,6 +90,35 @@ func TestAHeldModelCarriesNoEvidencesAnchor(t *testing.T) {
 			require.Equal(t, tt.want, placesOf(validateFS(t, fsys)))
 		})
 	}
+}
+
+func TestTheCommentSyntaxOfAnAnchorIsThatOfTheManifestFileTheUnitHolds(t *testing.T) {
+	tests := []struct {
+		name  string
+		unit  fstest.MapFS
+		file  string
+		wants []place
+	}{
+		{name: "a // anchor in daidalos.jsonc", unit: heldModel(t, anchorLine("//", evidencesAnchor)), file: ManifestFile,
+			wants: []place{inManifest("R31", "")}},
+		{name: "a # anchor in manifest.txtpb", unit: legacyHeldModel(t, anchorLine("#", evidencesAnchor)), file: LegacyManifestFile,
+			wants: []place{{Rule: "R31", File: LegacyManifestFile}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			findings := validateFS(t, tt.unit)
+
+			require.Equal(t, tt.wants, placesOf(findings))
+			require.Equal(t, evidencesInHeldModel, findings[0].Message)
+			require.Equal(t, tt.file, findings[0].File)
+			line, _ := where(t, string(tt.unit[tt.file].Data), anchorMarker)
+			require.Equal(t, line, findings[0].Line)
+		})
+	}
+
+	t.Run("a held manifest.txtpb without an anchor", func(t *testing.T) {
+		require.Empty(t, validateFS(t, legacyHeldModel(t, "#")))
+	})
 }
 
 // ariadne-kadmou[validation-checks-anchor-form-and-uniqueness|tests|kadmos://oikos/invariants/2026/10/INV-00029-anchor-slugs-are-well-formed-and-unique-within-the-mount.md#Statement]
@@ -108,8 +160,8 @@ func TestAnchorsAreWellFormedAndTheirSlugsUniqueWithinTheMount(t *testing.T) {
 		fsys := conformanceModel(t, nil)
 		fsys["Counter_proof.tla"] = &fstest.MapFile{Data: []byte("---- MODULE Counter_proof ----\nEXTENDS Counter\n" + wellFormed[0] + "\n====\n")}
 		manifest := string(fsys[ManifestFile].Data)
-		parse := "checks {\n  id: \"counter.parse\""
-		fsys[ManifestFile] = &fstest.MapFile{Data: []byte(replaceOnce(t, manifest, parse, anchorLine("#", "put-spec|tests|kadmos://oikos/a.md")+"\n"+parse))}
+		checks := "\"checks\": [{\n"
+		fsys[ManifestFile] = &fstest.MapFile{Data: []byte(laidOut(t, replaceOnce(t, manifest, checks, anchorLine("//", "put-spec|tests|kadmos://oikos/a.md")+"\n"+checks)))}
 
 		findings := validateFS(t, fsys)
 
@@ -119,14 +171,68 @@ func TestAnchorsAreWellFormedAndTheirSlugsUniqueWithinTheMount(t *testing.T) {
 
 	t.Run("one slug in this model and another model of the mount", func(t *testing.T) {
 		mount := mounted(conformanceWith(t, nil, map[string]string{"Counter_proof.tla": "---- MODULE Counter_proof ----\nEXTENDS Counter\n" + wellFormed[0] + "\n====\n"}))
-		mount["models/other/manifest.txtpb"] = &fstest.MapFile{Data: []byte(anchorLine("#", "put-spec|implements|kadmos://oikos/a.md") + "\n")}
+		mount["models/other/daidalos.jsonc"] = &fstest.MapFile{Data: []byte(anchorLine("//", "put-spec|implements|kadmos://oikos/a.md") + "\n")}
 		mount["models/other/.build/Copy.tla"] = &fstest.MapFile{Data: []byte(wellFormed[0] + "\n")}
 		mount["models/other/Broken.tla"] = &fstest.MapFile{Data: []byte(anchorLine(`\*`, "put-spec|realises|kadmos://oikos/a.md") + "\n")}
 
 		findings := validateWith(t, mount, mountedModelDir, &fakeParser{})
 
 		require.Equal(t, []place{{Rule: "INV-00029", File: "Counter_proof.tla"}}, placesOf(findings))
-		require.Contains(t, findings[0].Message, "also declared at ../other/manifest.txtpb:1;")
+		require.Contains(t, findings[0].Message, "also declared at ../other/daidalos.jsonc:1;")
+	})
+
+	t.Run("one slug in this model and the manifest.txtpb of another model of the mount", func(t *testing.T) {
+		mount := mounted(conformanceWith(t, nil, map[string]string{"Counter_proof.tla": "---- MODULE Counter_proof ----\nEXTENDS Counter\n" + wellFormed[0] + "\n====\n"}))
+		mount["models/legacy/manifest.txtpb"] = &fstest.MapFile{Data: []byte("\n" + anchorLine("#", "put-spec|implements|kadmos://oikos/a.md") + "\n")}
+
+		findings := validateWith(t, mount, mountedModelDir, &fakeParser{})
+
+		require.Equal(t, []place{{Rule: "INV-00029", File: "Counter_proof.tla"}}, placesOf(findings))
+		require.Contains(t, findings[0].Message, "also declared at ../legacy/manifest.txtpb:2;")
+	})
+
+	t.Run("an anchor of a manifest.txtpb that a daidalos.jsonc shadows takes no part", func(t *testing.T) {
+		const slug = "put-spec|tests|kadmos://oikos/a.md"
+		manifest := string(conformanceModel(t, nil)[ManifestFile].Data)
+		checks := "\"checks\": [{\n"
+		withAnchor := laidOut(t, replaceOnce(t, manifest, checks, anchorLine("//", slug)+"\n"+checks))
+		unit := conformanceModel(t, nil)
+		unit[ManifestFile] = &fstest.MapFile{Data: []byte(withAnchor)}
+
+		t.Run("in the unit itself", func(t *testing.T) {
+			shadowed := fstest.MapFS{}
+			for name, f := range unit {
+				shadowed[name] = f
+			}
+			shadowed[LegacyManifestFile] = &fstest.MapFile{Data: []byte(anchorLine("#", slug) + "\n")}
+
+			require.Empty(t, validateFS(t, shadowed))
+		})
+
+		t.Run("in another model of the mount", func(t *testing.T) {
+			mount := mounted(unit)
+			mount["models/other/daidalos.jsonc"] = &fstest.MapFile{Data: []byte("{}\n")}
+			mount["models/other/manifest.txtpb"] = &fstest.MapFile{Data: []byte(anchorLine("#", slug) + "\n")}
+
+			require.Empty(t, validateWith(t, mount, mountedModelDir, &fakeParser{}))
+		})
+
+		t.Run("which counts once the daidalos.jsonc beside it is gone", func(t *testing.T) {
+			mount := mounted(unit)
+			mount["models/other/manifest.txtpb"] = &fstest.MapFile{Data: []byte(anchorLine("#", slug) + "\n")}
+
+			findings := validateWith(t, mount, mountedModelDir, &fakeParser{})
+
+			require.Len(t, findings, 1, "%v", findings)
+			require.Contains(t, findings[0].Message, "also declared at ../other/manifest.txtpb:1;")
+		})
+	})
+
+	t.Run("a # line in the daidalos.jsonc of another model is no anchor", func(t *testing.T) {
+		mount := mounted(conformanceWith(t, nil, map[string]string{"Counter_proof.tla": "---- MODULE Counter_proof ----\nEXTENDS Counter\n" + wellFormed[0] + "\n====\n"}))
+		mount["models/other/daidalos.jsonc"] = &fstest.MapFile{Data: []byte(anchorLine("#", "put-spec|implements|kadmos://oikos/a.md") + "\n")}
+
+		require.Empty(t, validateWith(t, mount, mountedModelDir, &fakeParser{}))
 	})
 }
 

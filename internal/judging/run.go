@@ -23,6 +23,7 @@ import (
 	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/selection"
 	"github.com/abrosimov/daidalos/internal/traceconv"
+	"github.com/abrosimov/daidalos/internal/validation"
 )
 
 // The judged run's directories under the model's scratch directory.
@@ -42,6 +43,9 @@ type Model struct {
 	// ManifestText is the bytes of the manifest file Manifest was read from,
 	// as validation read them; the record names their digest (D-080).
 	ManifestText []byte
+	// Reading is how validation read the manifest: its file, both revisions,
+	// the warnings and the ignored keys, which the record carries (D-072).
+	Reading validation.Reading
 	// Mount is the absolute path of the mount; Dir the model directory inside
 	// it, slash-separated, "." for the mount itself.
 	Mount string
@@ -109,6 +113,9 @@ func Run(r Request) (*evidencev0.RunRecord, error) {
 	checks = withTranslations(r.Model.Manifest.GetChecks(), checks)
 	if len(r.Model.ManifestText) == 0 {
 		return nil, errors.New("the model carries no manifest text, so the record could not name the manifest's digest")
+	}
+	if r.Model.Reading.File == "" {
+		return nil, errors.New("the model names no manifest file, so the record could not name the manifest it read")
 	}
 	scratch := r.Model.scratch()
 	snapshot, err := takeSnapshot(r.Model, filepath.Join(scratch, snapshotDir))

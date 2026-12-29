@@ -26,9 +26,11 @@ type checkCmd struct {
 	UpdateKept bool                `name:"update-kept" help:"Rewrite counterexamples/<check id>.json of every selected check that expects a violation and whose outcome matched, from this run, instead of comparing it. No other kept counterexample changes, and none is ever deleted."`
 }
 
-// judgedRun is a judged run of the working directory's model: its findings
-// when it did not validate, otherwise its record and where it was written.
+// judgedRun is a judged run of the working directory's model: how its
+// manifest was read, its findings when it did not validate, otherwise its
+// record and where it was written.
 type judgedRun struct {
+	reading    validation.Reading
 	findings   []validation.Finding
 	record     *evidencev0.RunRecord
 	recordPath string
@@ -38,6 +40,9 @@ type judgeChecks func(patterns []selection.Pattern, record string, updateKept bo
 
 func (c *checkCmd) Run(kctx *kong.Context, judge judgeChecks) error {
 	r, err := judge(c.Patterns, c.Record, c.UpdateKept)
+	if err := validation.WriteWarnings(kctx.Stderr, r.reading.Warnings); err != nil {
+		return err
+	}
 	var unmatched *selection.UnmatchedError
 	var interrupted *judging.InterruptedError
 	switch {
@@ -50,7 +55,7 @@ func (c *checkCmd) Run(kctx *kong.Context, judge judgeChecks) error {
 		return err
 	}
 	if len(r.findings) > 0 {
-		return refuseInvalid(kctx, r.findings)
+		return refuseInvalid(kctx, r.reading.File, r.findings)
 	}
 	if err := judging.WriteSummary(kctx.Stdout, r.record, r.recordPath); err != nil {
 		return err
@@ -76,25 +81,27 @@ func failure(r *evidencev0.RunRecord) error {
 
 func judgeWorkingDirectory(patterns []selection.Pattern, record string, updateKept bool, signals <-chan os.Signal) (judgedRun, error) {
 	m, err := validateWorkingModel(signals)
-	if err != nil || len(m.findings) > 0 {
-		return judgedRun{findings: m.findings}, err
+	run := judgedRun{reading: m.validated.Reading, findings: m.validated.Findings}
+	if err != nil || len(run.findings) > 0 {
+		return run, err
 	}
 	recordPath, shown, err := recordPathIn(m, record)
 	if err != nil {
-		return judgedRun{}, err
+		return run, err
 	}
 	set, err := pins.Load(filepath.Join(layout.Root, layout.PinsFile))
 	if err != nil {
-		return judgedRun{}, err
+		return run, err
 	}
 	platform, err := pins.ParsePlatform(imagePlatform())
 	if err != nil {
-		return judgedRun{}, err
+		return run, err
 	}
 	relay := relayInterruption(signals)
 	defer relay.stop()
 	r, err := judging.Run(judging.Request{
-		Model:      judging.Model{Name: filepath.Base(m.workDir), Manifest: m.manifest, ManifestText: m.manifestText, Mount: m.mount, Dir: m.dir},
+		Model: judging.Model{Name: filepath.Base(m.workDir), Manifest: m.validated.Manifest, ManifestText: m.validated.Text,
+			Reading: m.validated.Reading, Mount: m.mount, Dir: m.dir},
 		Patterns:   patterns,
 		UpdateKept: updateKept,
 		Image:      judging.Image{Version: imageVersion, Platform: toolsv0.Platform(platform), Pins: set},
@@ -117,12 +124,13 @@ func judgeWorkingDirectory(patterns []selection.Pattern, record string, updateKe
 		Interrupted: relay.received,
 	})
 	if err != nil {
-		return judgedRun{}, err
+		return run, err
 	}
 	if err := judging.WriteRecord(recordPath, r); err != nil {
-		return judgedRun{}, err
+		return run, err
 	}
-	return judgedRun{record: r, recordPath: shown}, nil
+	run.record, run.recordPath = r, shown
+	return run, nil
 }
 
 // recordPathIn is where the record is written, and how the summary names it.

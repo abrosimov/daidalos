@@ -11,14 +11,13 @@ import (
 
 	"github.com/abrosimov/daidalos/internal/execution"
 	"github.com/abrosimov/daidalos/internal/layout"
-	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 	"github.com/abrosimov/daidalos/internal/registry"
 	"github.com/abrosimov/daidalos/internal/validation"
 )
 
-func validateWorkingDirectory(signals <-chan os.Signal) (*modelv0.Manifest, []validation.Finding, error) {
+func validateWorkingDirectory(signals <-chan os.Signal) (validation.Validated, error) {
 	m, err := validateWorkingModel(signals)
-	return m.manifest, m.findings, err
+	return m.validated, err
 }
 
 // workingModelName is the model's name: the name of the unit directory, the
@@ -36,12 +35,9 @@ type workingModel struct {
 	workDir string
 	// mount is the directory mounted into the container; dir the working
 	// directory inside it, slash-separated.
-	mount    string
-	dir      string
-	manifest *modelv0.Manifest
-	// manifestText is the manifest's bytes as validation read them.
-	manifestText []byte
-	findings     []validation.Finding
+	mount     string
+	dir       string
+	validated validation.Validated
 }
 
 // validateWorkingModel validates the working directory, as the owner of the
@@ -72,7 +68,7 @@ func validateWorkingModel(signals <-chan os.Signal) (workingModel, error) {
 	}
 	defer func() { _ = root.Close() }()
 	m := workingModel{workDir: wd, mount: mount, dir: filepath.ToSlash(modelDir)}
-	m.manifest, m.manifestText, m.findings, err = validation.ValidManifest(validation.Input{
+	m.validated, err = validation.ValidateUnit(validation.Input{
 		Mount:    root.FS(),
 		Dir:      m.dir,
 		Registry: reg,

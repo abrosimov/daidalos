@@ -97,7 +97,7 @@ func TestASourceDependencyLiesInsideTheMount(t *testing.T) {
 
 func TestADependencyResolvesOnlyWithItsDirectoryMounted(t *testing.T) {
 	hosting := fstest.MapFS{
-		"process_hosting/manifest.txtpb":         {Data: readFile(t, filepath.Join("testdata", "undeclared-configuration", ManifestFile))},
+		"process_hosting/daidalos.jsonc":         {Data: readFile(t, filepath.Join("testdata", "undeclared-configuration", ManifestFile))},
 		"process_hosting/Counter.tla":            {Data: []byte(extending("Counter", "HostingLifecycle"))},
 		"process_hosting/Counter.cfg":            {Data: []byte("SPECIFICATION Spec\n")},
 		"hosting_lifecycle/HostingLifecycle.tla": {Data: []byte(extending("HostingLifecycle", "Naturals"))},
@@ -107,9 +107,9 @@ func TestADependencyResolvesOnlyWithItsDirectoryMounted(t *testing.T) {
 		for name, f := range fsys {
 			out[name] = f
 		}
-		manifest := string(out["process_hosting/manifest.txtpb"].Data)
-		out["process_hosting/manifest.txtpb"] = &fstest.MapFile{Data: []byte(replaceOnce(t, manifest, "status: MODEL_STATUS_ACTIVE\n",
-			"status: MODEL_STATUS_ACTIVE\ndepends_on: \"../hosting_lifecycle/HostingLifecycle.tla\"\n"))}
+		manifest := string(out["process_hosting/daidalos.jsonc"].Data)
+		out["process_hosting/daidalos.jsonc"] = &fstest.MapFile{Data: []byte(laidOut(t, replaceOnce(t, manifest, `"status":   "MODEL_STATUS_ACTIVE",`,
+			`"status":   "MODEL_STATUS_ACTIVE", "dependsOn": ["../hosting_lifecycle/HostingLifecycle.tla"],`)))}
 		return out
 	}
 	parent := withDependency(hosting)

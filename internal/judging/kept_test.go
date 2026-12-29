@@ -31,7 +31,7 @@ const (
 func judgeDir(t *testing.T, dir string, m *modelv0.Manifest, captures map[string]replay, update bool, texts ...string) *evidencev0.RunRecord {
 	t.Helper()
 	tools := &fakeTools{t: t, captures: captures}
-	r, err := Run(Request{Model: Model{Name: "Counter", Manifest: m, ManifestText: templateManifestText(t), Mount: dir, Dir: "."}, Patterns: patterns(t, texts...),
+	r, err := Run(Request{Model: Model{Name: "Counter", Manifest: m, ManifestText: templateManifestText(t), Reading: templateReading(), Mount: dir, Dir: "."}, Patterns: patterns(t, texts...),
 		Image: testImage(t), Start: tools.start, UpdateKept: update})
 	require.NoError(t, err)
 	return r

@@ -1,13 +1,16 @@
 package validation
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
 
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 )
@@ -24,12 +27,11 @@ func TestTheConformanceSampleWithTheFilesItNamesHasNoFinding(t *testing.T) {
 func TestAValidManifestIsReturnedWithTheBytesItWasReadFrom(t *testing.T) {
 	fsys := conformanceModel(t, nil)
 
-	m, text, findings, err := ValidManifest(Input{Mount: mounted(fsys), Dir: mountedModelDir, Registry: imageRegistry(t), Parser: &fakeParser{}})
+	v := validateUnitFS(t, fsys)
 
-	require.NoError(t, err)
-	require.Empty(t, findings)
-	require.NotNil(t, m)
-	require.Equal(t, fsys[ManifestFile].Data, text)
+	require.Empty(t, v.Findings)
+	require.NotNil(t, v.Manifest)
+	require.Equal(t, fsys[ManifestFile].Data, v.Text)
 }
 
 func TestAnAbsentManifestIsOneR1Finding(t *testing.T) {
@@ -65,85 +67,63 @@ func TestThreeFindingsInOneDirectoryAreReportedInOneRun(t *testing.T) {
 	require.Equal(t, []place{
 		inManifest("INV-00024", "check[#3].id"),
 		inManifest("R7", "check[counter.mutex.no-lock].expect.violation.violates"),
-		inManifest("R10", "check[#3].deadlock_reason"),
+		inManifest("R10", "check[#3].deadlockReason"),
 	}, placesOf(findings))
 }
 
 // ariadne-kadmou[manifest-sample-refuses-a-misspelt-key|tests|kadmos://oikos/scenarios/2026/11/SC-00051-a-misspelt-key-in-a-manifest-of-the-readers-revision-is-refused-with-a-hint.md]
-func TestAMisspeltKeyIsRefusedWithTheKeyAndItsLine(t *testing.T) {
+func TestAMisspeltKeyIsRefusedWithTheKeyItsPositionAndTheKeyMeant(t *testing.T) {
 	_, err := readSample(t, "refused-misspelt-expect.jsonc")
 	require.ErrorContains(t, err, `unknown field "expected"`)
+	text := string(readFile(t, schemaSample(t, "refused-misspelt-expect.jsonc")))
 
-	text := replaceOnce(t, string(manifestText(t, conformanceManifest(t))), "  expect {\n", "  expected {\n")
-	findings := validateFS(t, fstest.MapFS{ManifestFile: &fstest.MapFile{Data: []byte(text)}})
+	findings := validateFS(t, manifestOnly(text))
 
-	require.Len(t, findings, 1)
-	require.Equal(t, place{Rule: "R1", File: ManifestFile}, placesOf(findings)[0])
-	require.Equal(t, "not a daidalos.model.v0.Manifest: unknown field: expected", findings[0].Message)
-	require.Positive(t, findings[0].Line)
+	line, column := where(t, text, `"expected"`)
+	require.Len(t, findings, 1, "%v", findings)
+	require.Equal(t, Finding{Rule: "R1", File: ManifestFile, Line: line, Column: column, Field: "checks[0].expected", Message: findings[0].Message}, findings[0])
+	require.Contains(t, findings[0].Message, "expected is not a key of daidalos.model.v0.Check; did you mean expect?")
 }
 
 // ariadne-kadmou[validation-refuses-a-counterexample-policy|tests|kadmos://oikos/invariants/2026/11/INV-00033-every-expected-violation-keeps-its-counterexample-and-no-policy-is-declared.md#Statement]
-func TestAManifestDeclaringACounterexamplePolicyIsRefusedAsCarryingAnUndeclaredField(t *testing.T) {
+func TestAManifestDeclaringACounterexamplePolicyIsRefusedAsCarryingAnUnknownKey(t *testing.T) {
 	_, err := readSample(t, "refused-counterexamples-field.jsonc")
 	require.ErrorContains(t, err, `unknown field "counterexamples"`)
+	text := string(readFile(t, schemaSample(t, "refused-counterexamples-field.jsonc")))
 
-	text := replaceOnce(t, string(manifestText(t, conformanceManifest(t))), "status: MODEL_STATUS_ACTIVE\n", "status: MODEL_STATUS_ACTIVE\ncounterexamples: DERIVED\n")
-	findings := validateFS(t, fstest.MapFS{ManifestFile: &fstest.MapFile{Data: []byte(text)}})
+	findings := validateFS(t, manifestOnly(text))
 
-	require.Equal(t, []place{{Rule: "R1", File: ManifestFile}}, placesOf(findings))
-	require.Equal(t, "not a daidalos.model.v0.Manifest: unknown field: counterexamples", findings[0].Message)
+	line, column := where(t, text, `"counterexamples"`)
+	require.Len(t, findings, 1, "%v", findings)
+	require.Equal(t, Finding{Rule: "R1", File: ManifestFile, Line: line, Column: column, Field: "counterexamples", Message: findings[0].Message}, findings[0])
+	require.Contains(t, findings[0].Message, "counterexamples is not a key of daidalos.model.v0.Manifest")
+	require.NotContains(t, findings[0].Message, "did you mean", "no key of the manifest is close to it")
 }
 
-func TestAValueOfTheWrongTypeIsRefusedWithItsLine(t *testing.T) {
-	text := "# proto-file: proto/daidalos/model/v0/manifest.proto\n# proto-message: daidalos.model.v0.Manifest\n\nschema: \"daidalos.model.v0\"\nstatus: \"ACTIVE\"\n"
+func TestAnEnumNameTheSchemaDoesNotDeclareIsRefusedAtItsValue(t *testing.T) {
+	text := "{\n\t\"schema\": \"daidalos.model.v0\",\n\t\"revision\": 1,\n\t\"status\": \"ACTIVE\"\n}\n"
 
-	findings := validateFS(t, fstest.MapFS{ManifestFile: &fstest.MapFile{Data: []byte(text)}})
+	findings := validateFS(t, manifestOnly(text))
 
-	require.Len(t, findings, 1)
-	require.Equal(t, place{Rule: "R1", File: ManifestFile}, placesOf(findings)[0])
-	require.Equal(t, Finding{Rule: "R1", File: ManifestFile, Line: 5, Column: 9,
-		Message: `not a daidalos.model.v0.Manifest: invalid value for enum type: "ACTIVE"`}, findings[0])
-}
-
-func TestTheManifestNamesItsSchemaAndIsLaidOutByTheFormatter(t *testing.T) {
-	sample := string(manifestText(t, conformanceManifest(t)))
-	header := "# proto-file: proto/daidalos/model/v0/manifest.proto\n# proto-message: daidalos.model.v0.Manifest\n\n"
-	tests := []struct {
-		name string
-		text string
-		want []Finding
-	}{
-		{name: "no header", text: replaceOnce(t, sample, header, ""),
-			want: []Finding{
-				{Rule: "R1", File: ManifestFile, Line: 1, Message: `the header names proto-file ""; it names the schema, ` + "`# proto-file: proto/daidalos/model/v0/manifest.proto`"},
-				{Rule: "R1", File: ManifestFile, Line: 1, Message: `the header names proto-message ""; it names ` + "`# proto-message: daidalos.model.v0.Manifest`"},
-			}},
-		{name: "another message", text: replaceOnce(t, sample, "daidalos.model.v0.Manifest", "daidalos.model.v1.Manifest"),
-			want: []Finding{
-				{Rule: "R1", File: ManifestFile, Line: 1, Message: `the header names proto-message "daidalos.model.v1.Manifest"; it names ` + "`# proto-message: daidalos.model.v0.Manifest`"},
-			}},
-		{name: "not laid out", text: replaceOnce(t, sample, "status: MODEL_STATUS_ACTIVE\n", "status:   MODEL_STATUS_ACTIVE\n"),
-			want: []Finding{{Rule: "R1", File: ManifestFile, Line: 6,
-				Message: "not laid out by txtpbfmt from this line on; format the manifest with txtpbfmt"}}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			fsys := conformanceModel(t, nil)
-			fsys[ManifestFile] = &fstest.MapFile{Data: []byte(tt.text)}
-
-			require.Equal(t, tt.want, validateFS(t, fsys))
-		})
-	}
+	require.Len(t, findings, 1, "%v", findings)
+	require.Equal(t, Finding{Rule: "R1", File: ManifestFile, Line: 4, Column: 12, Field: "status", Message: findings[0].Message}, findings[0])
+	require.Contains(t, findings[0].Message, `"ACTIVE" is not a value of daidalos.model.v0.ModelStatus`)
 }
 
 func TestAnEnumNumberTheSchemaDoesNotDeclareIsRefused(t *testing.T) {
-	findings := validateFS(t, conformanceWith(t, func(m *modelv0.Manifest) {
-		checkOf(t, m, "counter.proof").Tool = modelv0.Tool(9)
-	}, nil))
+	m := proto.CloneOf(conformanceManifest(t))
+	checkOf(t, m, "counter.proof").Tool = modelv0.Tool(9)
+	text := string(manifestText(t, m))
+	fsys := conformanceModel(t, nil)
+	fsys[ManifestFile] = &fstest.MapFile{Data: []byte(text)}
+	index := slices.IndexFunc(m.GetChecks(), func(c *modelv0.Check) bool { return c.GetId() == "counter.proof" })
 
-	require.Equal(t, []place{inManifest("R1", "checks[#26].tool")}, placesOf(findings))
-	require.Equal(t, "9 is not a value of daidalos.model.v0.Tool", findings[0].Message)
+	findings := validateFS(t, fsys)
+
+	line, column := whereGroup(t, text, `"tool":\s+(9)\b`)
+	require.Len(t, findings, 1, "%v", findings)
+	require.Equal(t, Finding{Rule: "R1", File: ManifestFile, Line: line, Column: column, Field: fmt.Sprintf("checks[%d].tool", index), Message: findings[0].Message}, findings[0])
+	require.Contains(t, findings[0].Message, "9 is not a value of daidalos.model.v0.Tool")
 }
 
 func TestTheManifestsOwnRequiredFieldsAreReported(t *testing.T) {
@@ -206,14 +186,18 @@ func TestEveryCheckDeclaresExactlyOneExpectedOutcome(t *testing.T) {
 	t.Run("a holding outcome and a violation at once", func(t *testing.T) {
 		fsys := conformanceModel(t, nil)
 		sample := string(fsys[ManifestFile].Data)
-		twice := "  expect {\n    holding: HOLDING_CLASS_PARSES\n    violation {\n      class: VIOLATION_CLASS_DEADLOCK\n      kind: KIND_PROBE\n    }\n  }\n"
-		fsys[ManifestFile] = &fstest.MapFile{Data: []byte(replaceOnce(t, sample, "  expect {\n    holding: HOLDING_CLASS_PARSES\n  }\n", twice))}
+		holding := `"holding": "HOLDING_CLASS_PARSES"`
+		text := replaceOnce(t, sample, holding, holding+`, "violation": {"class": "VIOLATION_CLASS_DEADLOCK", "kind": "KIND_PROBE"}`)
+		fsys[ManifestFile] = &fstest.MapFile{Data: []byte(text)}
 
 		findings := validateFS(t, fsys)
 
-		require.Len(t, findings, 1)
+		line, column := where(t, text, `"violation": {"class": "VIOLATION_CLASS_DEADLOCK"`)
+		require.Len(t, findings, 1, "%v", findings)
 		require.Equal(t, place{Rule: "R1", File: ManifestFile}, placesOf(findings)[0])
-		require.Equal(t, 21, findings[0].Line)
+		require.Equal(t, line, findings[0].Line)
+		require.Equal(t, column, findings[0].Column)
+		require.Contains(t, findings[0].Message, "oneof")
 	})
 }
 
@@ -347,27 +331,27 @@ func TestDeadlockCheckingIsOffOnlyWithAStatedReason(t *testing.T) {
 	runRuleCases(t, []ruleCase{
 		{name: "a TLC configuration off with no reason", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.done.reachable").DeadlockReason = ""
-		}, want: []place{inManifest("R10", "check[counter.done.reachable].deadlock_reason")},
+		}, want: []place{inManifest("R10", "check[counter.done.reachable].deadlockReason")},
 			message: "required: Counter_done.cfg sets CHECK_DEADLOCK FALSE"},
 		{name: "a reason for a TLC configuration that leaves it on", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.mutex").DeadlockReason = "The counter stops."
-		}, want: []place{inManifest("R10", "check[counter.mutex].deadlock_reason")}},
+		}, want: []place{inManifest("R10", "check[counter.mutex].deadlockReason")}},
 		{name: "a TLC configuration that sets it on with a reason", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.done.reachable").Config = "Counter_on.cfg"
 		}, files: map[string]string{"Counter_on.cfg": "SPECIFICATION Spec\nINVARIANT NotAllDone\nCHECK_DEADLOCK TRUE\n"},
-			remove: []string{"Counter_done.cfg"}, want: []place{inManifest("R10", "check[counter.done.reachable].deadlock_reason")}},
+			remove: []string{"Counter_done.cfg"}, want: []place{inManifest("R10", "check[counter.done.reachable].deadlockReason")}},
 		{name: "Apalache off with no reason", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.apalache.mutex.no-lock").DeadlockReason = ""
-		}, want: []place{inManifest("R10", "check[counter.apalache.mutex.no-lock].deadlock_reason")}},
+		}, want: []place{inManifest("R10", "check[counter.apalache.mutex.no-lock].deadlockReason")}},
 		{name: "a reason for Apalache with deadlock checked", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.apalache.mutex.no-lock").Apalache.Deadlock = nil
-		}, want: []place{inManifest("R10", "check[counter.apalache.mutex.no-lock].deadlock_reason")}},
+		}, want: []place{inManifest("R10", "check[counter.apalache.mutex.no-lock].deadlockReason")}},
 		{name: "a deadlock expected with checking off", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.stuck").Config = "Counter_done.cfg"
 		}, remove: []string{"Counter_stuck.cfg"}, want: []place{inManifest("R10", "check[counter.stuck].expect.violation.class")}},
 		{name: "a reason on a tool without deadlock checking", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.parse").DeadlockReason = "SANY never deadlocks."
-		}, want: []place{inManifest("R10", "check[counter.parse].deadlock_reason")}},
+		}, want: []place{inManifest("R10", "check[counter.parse].deadlockReason")}},
 	})
 }
 
@@ -402,10 +386,19 @@ func TestACheckIsWellFormedForItsToolAndMode(t *testing.T) {
 		}, want: []place{inManifest("INV-00026", "check[counter.done.reachable].simulate.traces"), inManifest("INV-00026", "check[counter.done.reachable].simulate.seed")}},
 		{name: "a state graph from a simulation", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.done.reachable").DumpDot = true
-		}, want: []place{inManifest("INV-00026", "check[counter.done.reachable].dump_dot")}},
+		}, want: []place{inManifest("INV-00026", "check[counter.done.reachable].dumpDot")}},
+		{name: "a Quint simulation of no steps", change: func(m *modelv0.Manifest) {
+			checkOf(t, m, "counter.quint.simulate").Quint.MaxSteps = u32(0)
+		}, want: []place{inManifest("INV-00026", "check[counter.quint.simulate].quint.maxSteps")}},
+		{name: "a Quint simulation of no samples", change: func(m *modelv0.Manifest) {
+			checkOf(t, m, "counter.quint.simulate").Quint.MaxSamples = u32(0)
+		}, want: []place{inManifest("INV-00026", "check[counter.quint.simulate].quint.maxSamples")}},
+		{name: "a projection with no event variable", change: func(m *modelv0.Manifest) {
+			checkOf(t, m, "counter.done.reachable").Project.EventVar = ""
+		}, want: []place{inManifest("INV-00026", "check[counter.done.reachable].project.eventVar")}},
 		{name: "a simulation's run count on an Apalache check", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.apalache.mutex").Apalache.MaxRun = u32(3)
-		}, want: []place{inManifest("INV-00026", "check[counter.apalache.mutex].apalache.max_run")}},
+		}, want: []place{inManifest("INV-00026", "check[counter.apalache.mutex].apalache.maxRun")}},
 		{name: "invariants on an Apalache test", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.apalache.increment").Apalache.Inv = []string{"TypeOK"}
 		}, want: []place{inManifest("INV-00026", "check[counter.apalache.increment].apalache.inv")}},
@@ -440,7 +433,7 @@ func TestACheckIsWellFormedForItsToolAndMode(t *testing.T) {
 			p := checkOf(t, m, "counter.done.reachable").Project
 			p.ObservationVar = p.EventVar
 			p.Hide = append(p.Hide, p.EventVar)
-		}, want: []place{inManifest("INV-00026", "check[counter.done.reachable].project.observation_var"), inManifest("INV-00026", "check[counter.done.reachable].project.hide")}},
+		}, want: []place{inManifest("INV-00026", "check[counter.done.reachable].project.observationVar"), inManifest("INV-00026", "check[counter.done.reachable].project.hide")}},
 		{name: "a module the manifest does not declare", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.proof").Module = "Other.tla"
 		}, want: []place{inManifest("INV-00026", "check[counter.proof].module")}},
