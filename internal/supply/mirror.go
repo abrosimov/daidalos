@@ -214,8 +214,9 @@ func releasesOf(files []*mirrorFile) []MirrorRelease {
 	return releases
 }
 
+// --clobber replaces the asset of a rolling build re-pinned under the same file name.
 func (r MirrorRelease) UploadCommand(dir string) string {
-	args := []string{"gh", "release", "upload", r.Tag, "--repo", r.Repository}
+	args := []string{"gh", "release", "upload", r.Tag, "--repo", r.Repository, "--clobber"}
 	for _, f := range r.Files {
 		args = append(args, filepath.Join(dir, f))
 	}
