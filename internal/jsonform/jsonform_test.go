@@ -12,7 +12,6 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
-	journalv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/journal/v0"
 	tracev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/trace/v0"
 )
 
@@ -81,12 +80,10 @@ func TestAnOptionalFieldSetToZeroIsWrittenAndAnUnsetOneIsNot(t *testing.T) {
 }
 
 func TestAWellKnownTypeTakesItsOwnJSONMapping(t *testing.T) {
-	clock := &journalv0.Clock{Wall: timestamppb.New(time.Date(2026, 11, 17, 6, 8, 42, 0, time.UTC))}
-
-	out, err := Canonical(clock)
+	out, err := Canonical(timestamppb.New(time.Date(2026, 11, 17, 6, 8, 42, 0, time.UTC)))
 
 	require.NoError(t, err)
-	require.Equal(t, `{"wall":"2026-11-17T06:08:42Z"}`, string(out))
+	require.Equal(t, `"2026-11-17T06:08:42Z"`, string(out))
 }
 
 func TestTheInlineLayoutWritesEachMessageOfTheTypeAsItsCanonicalJSONOnOneLine(t *testing.T) {
