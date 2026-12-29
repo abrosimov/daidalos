@@ -1,0 +1,288 @@
+// The implementation journal: the record of one run of an implementation,
+// written by a binding while its tests run and read to validate the run
+// against a TLA+ model. Daidalos owns this carrier; the semantics it carries
+// are the model-implementation bridge rules of Nomos (MBR1 to MBR6), and the
+// vocabulary of actions, stuttering steps, variables and parameters is the
+// model's and the binding's mapping's, never this schema's. Daidalos itself
+// neither writes nor reads a journal.
+// ariadne-kadmou[journal-schema|implements|kadmos://oikos/decisions/2026/12/D-085-an-implementation-journal-is-reinstated-as-daidalos-journal-v0-laid-out-from-the-pinax-binding-and-the-nomos-bridge-rules.md]
+//
+// Definitions.
+//
+// Run: one execution of the code under test that one test, or one replay of a
+// vector, drives from a start to an end, including any crash the harness
+// injects and the recovery after it.
+//
+// Mapping: the binding's declaration of how the code corresponds to the
+// model: the initial state, the recording points, which code steps are model
+// actions, which are declared stuttering steps, which model steps are hidden
+// (never recorded), which observations each action must carry, how each
+// observation is obtained, and how the harness's controls are named. The
+// journal names the mapping by its version and the digests of its files; it
+// does not contain it.
+//
+// Observation: a value read from the system after a step (a file on disk, a
+// registry's state), independently of what the driver or the scenario
+// expects. Never a value copied from the scenario.
+//
+// File layout. A journal file is UTF-8 newline-delimited JSON (`*.ndjson`).
+// Every line is one `Line` in the proto3 JSON mapping, with no line break
+// inside it, ended by one `\n`. A writer writes each line as its canonical
+// JSON (daidalos.trace.v0, "Canonical JSON of a message"), so two runs of a
+// deterministic test give the same bytes for every compared field; a reader
+// accepts any one-line proto3 JSON and refuses an unknown field. The first
+// line holds the `Start`, every following line one `Event`, and the last line
+// the `End`. `seq` counts the lines from 1 with no gap.
+//
+// Durability. A writer makes each line durable in the file before the code
+// under test continues past the recording point, so that a crash or a kill
+// loses no line already recorded. When the harness ends a run by a simulated
+// death, the harness, not the dead code, writes the `End`.
+//
+// Completeness, decided from the markers alone, before and apart from any
+// match against the model (MBR3, MBR4). A journal is complete exactly when
+// its first line is a `Start`, its `seq` values are 1, 2, ..., n in file
+// order, its last line, and only its last line, is an `End`, and that `End`'s
+// reason is `END_REASON_COMPLETED` or `END_REASON_CRASH_INJECTED`. Otherwise
+// it is incomplete, and no validation of it is Accepted or Rejected:
+//
+//   - no `End`: the capture was truncated;
+//   - an `End` with `END_REASON_ABORTED`: the run stopped before its end;
+//   - a missing, repeated or out-of-order `seq`: a line was lost or written
+//     twice.
+//
+// Steps. An event whose `action` is set is one step of the model action of
+// that name. An event whose `stutter` is set is a code step the mapping
+// declares as stuttering: no model step matches it, and its observations must
+// equal the values the matched state already has, so it can never absorb an
+// observable change. A hidden model step, one the mapping lets the code take
+// without recording, never appears in a journal; the mapping declares it.
+//
+// Observations. `observation` maps a name the mapping declares (a model
+// variable, or an input of the mapping's abstraction function) to its value,
+// in full and in canonical form. A name that is absent was not observed at
+// that event: it is never read as unchanged. Which observations an action
+// must carry is the mapping's; a missing mandatory observation makes a
+// validation Inconclusive and is never filled in by a guess (MBR1).
+//
+// Order and clocks. `seq` is the total order a validation follows. The
+// writer is one process that assigns `seq` as it records, so the journal
+// carries no logical clock and no per-event time. Wall-clock time appears
+// only in the `Start` and the `End`, for people.
+//
+// Compared and provenance. A validation reads the compared fields; two runs of
+// one deterministic test case must give equal compared fields, so none of them
+// holds a wall-clock time, a temporary path, a process id or a random id.
+//
+//   compared:   Line.seq; Start.parameter and Start.initial_observation;
+//               Event.origin, Event.action or Event.stutter, Event.param and
+//               Event.observation; End.reason and End.terminal_observation
+//   provenance: Start.schema_version, Start.revision (read to pick the
+//               reader), Start.run_id, Start.model, Start.mapping,
+//               Start.scenario, Start.binding, Start.correlation,
+//               Start.started_at; Event.correlation; End.crash_point,
+//               End.detail, End.ended_at
+//
+// Identity (MBR6). The `Start` names what the writer knows: the model and its
+// configuration, the mapping, the scenario or test, the binding's build and
+// the run's parameters. The checker's build, the completeness established and
+// the verdict are known only to the validation that reads the journal, and
+// are recorded by it, not here.
+syntax = "proto3";
+
+package daidalos.journal.v0;
+
+import "daidalos/trace/v0/trace.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/journal/v0;journalv0";
+
+// One line of a journal file. Exactly one member of `record` is set.
+message Line {
+  // The line's position in the file, counting from 1, with no gaps: the
+  // `Start` is 1 and the `End` is the last.
+  uint32 seq = 1;
+  oneof record {
+    Start start = 2;
+    Event event = 3;
+    End end = 4;
+  }
+}
+
+// The first line: what the journal is, where the run came from, and the
+// initial state as observed before the first step.
+message Start {
+  // The package this message belongs to, `daidalos.journal.v0`, so that a
+  // journal names its own schema.
+  string schema_version = 1;
+  // The revision of the journal format the writer used, a positive whole
+  // number; this package defines revision 1.
+  uint32 revision = 2;
+  // The run's identifier, unique among the binding's runs. Provenance only.
+  string run_id = 3;
+  // The model the run is validated against.
+  ModelIdentity model = 4;
+  // The mapping that relates the code to the model.
+  MappingIdentity mapping = 5;
+  // The test, and the vector where one was replayed, that produced the run.
+  Scenario scenario = 6;
+  // The build of the binding that ran.
+  BindingBuild binding = 7;
+  // The run's parameters, by the names the binding gives them (a property
+  // test's seed, the index of an injected crash). A validation may read those
+  // the mapping declares as constants of the model instance; each must be the
+  // same for every run of one test case.
+  map<string, daidalos.trace.v0.Value> parameter = 8;
+  // The observations of the initial state, read before the first step, by the
+  // names the mapping declares.
+  map<string, daidalos.trace.v0.Value> initial_observation = 9;
+  // How the run relates to the binding's telemetry. Provenance only.
+  RunCorrelation correlation = 10;
+  // When the run started, as the writer's wall clock read it. Provenance only.
+  google.protobuf.Timestamp started_at = 11;
+}
+
+// A file and its digest.
+message FileDigest {
+  // Relative to the root of the binding's repository, with `/` as separator.
+  string path = 1;
+  // Lowercase hex sha256 of the file's bytes.
+  string sha256 = 2;
+}
+
+// The model a journal is validated against.
+message ModelIdentity {
+  // The model's main module, without `.tla` (`SyncTransaction`).
+  string module = 1;
+  // The TLC configuration that fixes the model instance, by path.
+  string config = 2;
+  // Every source of the model the binding's build declares, the configuration
+  // included, sorted by path.
+  repeated FileDigest source = 3;
+}
+
+// The mapping between the code and the model.
+message MappingIdentity {
+  // The mapping's name, as the binding names it.
+  string name = 1;
+  // The mapping's version, as the binding declares it; it changes whenever an
+  // action, a stuttering step, an observation or a recording point changes.
+  string version = 2;
+  // Every file that states the mapping (the trace specification module among
+  // them), sorted by path.
+  repeated FileDigest source = 3;
+}
+
+// What produced the run.
+message Scenario {
+  // The test, by the full name its runner reports, subtests included.
+  string test = 1;
+  // The vector the test replayed; absent for a run no vector drove.
+  VectorReference vector = 2;
+}
+
+// A daidalos.vector.v0 vector a run replayed.
+message VectorReference {
+  // The vector's `name`, the witness check's id.
+  string name = 1;
+  // The vector file, by path.
+  string path = 2;
+  // Lowercase hex sha256 of the vector file's bytes.
+  string sha256 = 3;
+}
+
+// The build of the binding that wrote the journal.
+message BindingBuild {
+  // The binding's name (`pinax`).
+  string name = 1;
+  // The binding's version, as its build reports it.
+  string version = 2;
+  // The commit the binding was built from: the full 40-character lowercase hex
+  // commit.
+  string revision = 3;
+  // True when the working tree held changes the commit does not.
+  bool modified = 4;
+  // The toolchain that built the binding, as it names itself (`go1.27.5`).
+  string toolchain = 5;
+  // The build tags or flags that select the recording, sorted.
+  repeated string build_tag = 6;
+}
+
+// How a run relates to the binding's telemetry.
+message RunCorrelation {
+  // The OpenTelemetry trace id of the run, 32 lowercase hex characters.
+  string trace_id = 1;
+  // Further attributes, by name.
+  map<string, string> attribute = 2;
+}
+
+// One step of the run.
+message Event {
+  // Who recorded the step.
+  Origin origin = 1;
+  // Which step it is. Exactly one member is set.
+  oneof step {
+    // The name of the model action the step is a step of.
+    string action = 2;
+    // The name of a stuttering step the mapping declares.
+    string stutter = 3;
+  }
+  // The step's parameters, by the names the mapping declares: for a harness
+  // step, the controls the harness applied.
+  map<string, daidalos.trace.v0.Value> param = 4;
+  // What was observed after the step, by the names the mapping declares.
+  map<string, daidalos.trace.v0.Value> observation = 5;
+  // How the step relates to the binding's telemetry. Provenance only.
+  EventCorrelation correlation = 6;
+}
+
+// Who recorded an event.
+enum Origin {
+  ORIGIN_UNSPECIFIED = 0;
+  // A recording point in the code under test.
+  ORIGIN_IMPLEMENTATION = 1;
+  // The harness, when it performed a control: a stimulus, an injected crash,
+  // a restart or a write by the environment. Its observations are read from
+  // the system like any other.
+  ORIGIN_HARNESS = 2;
+}
+
+// How one event relates to the binding's telemetry.
+message EventCorrelation {
+  // The OpenTelemetry span id of the step, 16 lowercase hex characters.
+  string span_id = 1;
+  // Further attributes, by name.
+  map<string, string> attribute = 2;
+}
+
+// The last line: how the run ended, and what was observed once it had.
+message End {
+  EndReason reason = 1;
+  // For `END_REASON_CRASH_INJECTED`, the harness's name of the point at which
+  // it ended the run (`after PublishLock`). Provenance only.
+  string crash_point = 2;
+  // For `END_REASON_ABORTED`, what stopped the run, in prose. Provenance only.
+  string detail = 3;
+  // The terminal observations, read after the run ended, by the names the
+  // mapping declares (a removed journal, a removed staging tree). A completed
+  // run is Accepted only when the mandatory ones are present and match.
+  map<string, daidalos.trace.v0.Value> terminal_observation = 4;
+  // When the run ended, as the writer's wall clock read it. Provenance only.
+  google.protobuf.Timestamp ended_at = 5;
+}
+
+// How a run ended.
+enum EndReason {
+  END_REASON_UNSPECIFIED = 0;
+  // The run reached the end its test or vector drives it to.
+  END_REASON_COMPLETED = 1;
+  // The harness ended the run by a simulated death and ran no step of the
+  // code under test after it; harness steps after the death (a write by the
+  // environment) may still be recorded before the `End`. The journal is
+  // complete: the death is the harness's control, not a loss of capture.
+  END_REASON_CRASH_INJECTED = 2;
+  // The run stopped before its end for a reason the test did not drive: a
+  // failed assertion, a timeout, a recording error. The journal is
+  // incomplete.
+  END_REASON_ABORTED = 3;
+}
