@@ -204,6 +204,59 @@ func TestFindingsOnManifestTxtpbNameFieldsByTheirProtoNamesAndThoseOnDaidalosJSO
 	require.Equal(t, place{Rule: "R10", File: ManifestFile, Field: "check[#3].deadlockReason"}, placesOf(asJSONC)[2])
 }
 
+func TestAnOptionTheCheckMustNotCarryIsNamedByItsJSONNameInDaidalosJSONCAndByItsProtoNameInManifestTxtpb(t *testing.T) {
+	u32 := func(n uint32) *uint32 { return &n }
+	tests := []struct {
+		name      string
+		change    func(*modelv0.Manifest)
+		id        string
+		field     string // the field's tail after check[<id>]., in JSON names
+		legacy    string // the same tail in proto names
+		message   string
+		legacyMsg string
+	}{
+		{name: "a state graph of a TLC simulation", id: "counter.done.reachable",
+			change: func(m *modelv0.Manifest) { checkOf(t, m, "counter.done.reachable").DumpDot = true },
+			field:  "dumpDot", legacy: "dump_dot",
+			message: "a check of TLC SIMULATE carries no dumpDot", legacyMsg: "a check of TLC SIMULATE carries no dump_dot"},
+		{name: "a run count of an Apalache check", id: "counter.apalache.mutex",
+			change: func(m *modelv0.Manifest) { checkOf(t, m, "counter.apalache.mutex").Apalache.MaxRun = u32(3) },
+			field:  "apalache.maxRun", legacy: "apalache.max_run",
+			message: "carries no apalache.maxRun", legacyMsg: "carries no apalache.max_run"},
+		{name: "a step bound of a Quint test", id: "counter.quint.tests",
+			change: func(m *modelv0.Manifest) { checkOf(t, m, "counter.quint.tests").Quint.MaxSteps = u32(5) },
+			field:  "quint.maxSteps", legacy: "quint.max_steps",
+			message: "carries no quint.maxSteps", legacyMsg: "carries no quint.max_steps"},
+		{name: "an observation variable that is the event variable", id: "counter.done.reachable",
+			change: func(m *modelv0.Manifest) {
+				p := checkOf(t, m, "counter.done.reachable").Project
+				p.ObservationVar = p.EventVar
+				p.Hide = nil
+			},
+			field: "project.observationVar", legacy: "project.observation_var",
+			message: "differs from eventVar; both are lastEvent", legacyMsg: "differs from event_var; both are lastEvent"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			m := proto.CloneOf(conformanceManifest(t))
+			tt.change(m)
+			asJSONC := conformanceModel(t, m)
+			asText := conformanceModel(t, m)
+			delete(asText, ManifestFile)
+			asText[LegacyManifestFile] = &fstest.MapFile{Data: legacyManifestText(t, m)}
+
+			inJSONC, inText := validateFS(t, asJSONC), validateFS(t, asText)
+
+			require.Len(t, inJSONC, 1, "%v", inJSONC)
+			require.Equal(t, inManifest("INV-00026", "check["+tt.id+"]."+tt.field), placesOf(inJSONC)[0])
+			require.Contains(t, inJSONC[0].Message, tt.message)
+			require.Len(t, inText, 1, "%v", inText)
+			require.Equal(t, place{Rule: "INV-00026", File: LegacyManifestFile, Field: "check[" + tt.id + "]." + tt.legacy}, placesOf(inText)[0])
+			require.Contains(t, inText[0].Message, tt.legacyMsg)
+		})
+	}
+}
+
 func TestEveryFixtureIsJudgedAlikeWhicheverManifestFileHoldsIt(t *testing.T) {
 	entries, err := os.ReadDir("testdata")
 	require.NoError(t, err)
