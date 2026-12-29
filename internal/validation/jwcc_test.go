@@ -1,8 +1,10 @@
 package validation
 
 import (
+	"bytes"
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -125,8 +127,9 @@ func TestAManifestReIndentedByHandIsOneFindingAtTheFirstDifferingLine(t *testing
 
 		findings := validateFS(t, fsys)
 
-		require.Equal(t, []place{inManifest("R1", "")}, placesOf(findings))
-		require.Contains(t, findings[0].Message, "not laid out by hujson's formatter")
+		require.Len(t, findings, 1, "%v", findings)
+		require.Equal(t, Finding{Rule: "R1", File: ManifestFile, Line: strings.Count(base, "\n"), Message: findings[0].Message}, findings[0])
+		require.Contains(t, findings[0].Message, "the file does not end with a newline")
 	})
 }
 
@@ -152,6 +155,10 @@ func TestAJWCCSyntaxErrorIsOneFindingWithHujsonsLineAndColumn(t *testing.T) {
 		{name: "an empty file", text: "", line: 1, column: 1, message: "not JWCC: parsing value: unexpected EOF"},
 		{name: "a comment and nothing else", text: "// c\n", line: 2, column: 1, message: "not JWCC: parsing value: unexpected EOF"},
 		{name: "a byte order mark", text: "\ufeff{}", line: 1, column: 1, message: `not JWCC: invalid character '\ufeff' at start of value`},
+		{name: "after a character of several bytes on the same line", text: "{\"a\": \"é\" x}", line: 1, column: 11,
+			message: `not JWCC: invalid character 'x' after object value (expecting ',' or '}')`},
+		{name: "after several characters of several bytes on a later line", text: "{\n\t\"é\": \"üñ\"\n\t\"ß\": 1}", line: 3, column: 2,
+			message: `not JWCC: invalid character '"' after object value (expecting ',' or '}')`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -194,7 +201,9 @@ func TestAManifestOfAnotherSchemaIsOneFindingAboutTheSchemaAndNothingElseIsRead(
 		{name: "another major version", schema: `"schema": "daidalos.model.v1"`, message: "another major version of daidalos.model; this reader reads daidalos.model.v0 only"},
 		{name: "a later major version", schema: `"schema": "daidalos.model.v10"`, message: "another major version of daidalos.model"},
 		{name: "another package", schema: `"schema": "other.pkg"`, message: "is not a package this reader knows; it reads daidalos.model.v0"},
-		{name: "the package with a space after it", schema: `"schema": "daidalos.model.v0 "`, message: "daidalos.model.v0 \""},
+		{name: "the package with a space after it", schema: `"schema": "daidalos.model.v0 "`, message: "is not a package this reader knows"},
+		{name: "the name of the manifest message", schema: `"schema": "daidalos.model.v0.Manifest"`, message: "is not a package this reader knows"},
+		{name: "a major version with a suffix", schema: `"schema": "daidalos.model.v1beta"`, message: "is not a package this reader knows"},
 		{name: "the package in capitals", schema: `"schema": "DAIDALOS.MODEL.V0"`, message: "is not a package this reader knows"},
 		{name: "an empty string", schema: `"schema": ""`, message: "is not a package this reader knows"},
 		{name: "a number", schema: `"schema": 3`, message: "the package is a string"},
@@ -241,8 +250,10 @@ func TestARevisionThatIsNotAPositiveWholeNumberIsOneFindingAndNothingElseIsRead(
 		{name: "far more than a 32-bit revision", revision: "99999999999999999999", shown: "99999999999999999999"},
 		{name: "null", revision: "null", shown: "null"},
 		{name: "a boolean", revision: "true", shown: "true"},
-		{name: "an array", revision: "[1]", shown: "[1]"},
-		{name: "an object", revision: "{}", shown: "{}"},
+		{name: "one written with an exponent of zero", revision: "1e0", shown: "1e0"},
+		{name: "an array", revision: "[1]", shown: "an array"},
+		{name: "an object", revision: "{}", shown: "an object"},
+		{name: "an object holding a revision", revision: `{"revision": 1}`, shown: "an object"},
 		{name: "absent"},
 	}
 	for _, tt := range tests {
@@ -454,6 +465,10 @@ func TestAnIgnoredKeyIsRemovedFromTheTextWhereverItStandsAndNoPositionMoves(t *t
 			text:    `{` + header + `, "checks": [{"id": "c", "fa": 1, /* done */ }], T}`,
 			ignored: []string{"checks[0].fa"}},
 		{name: "after a non-ASCII value on the same line", text: `{` + header + `, "notes": ["é"], "fa": 1, T}`, ignored: []string{"fa"}},
+		{name: "after an ignored member holding non-ASCII characters", text: `{` + header + `, "fa": "ü é ß", T}`, ignored: []string{"fa"}},
+		{name: "after a comment holding non-ASCII characters", text: `{` + header + `, /* é ü ß */ T}`},
+		{name: "after a line comment holding non-ASCII characters", text: "{" + header + ", // é ü ß\n T}"},
+		{name: "after an ignored member holding a character outside the basic plane", text: `{` + header + `, "fa": "😀", T}`, ignored: []string{"fa"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name+" is read", func(t *testing.T) {
@@ -530,8 +545,10 @@ func TestAnEnumValueThatIsNotANameOfTheSchemaIsRefusedAtItsValueAtAnyRevision(t 
 		member string
 		field  string
 		value  string
-		enum   string
-		names  []string
+		// shown is how the finding names a value that is not a literal.
+		shown string
+		enum  string
+		names []string
 	}{
 		{name: "a name no tool has", member: `"tool": "TOOL_TLAC"`, field: "checks[0].tool", value: `"TOOL_TLAC"`, enum: "daidalos.model.v0.Tool", names: tools()},
 		{name: "a name in lower case", member: `"tool": "tool_sany"`, field: "checks[0].tool", value: `"tool_sany"`, enum: "daidalos.model.v0.Tool", names: tools()},
@@ -539,7 +556,8 @@ func TestAnEnumValueThatIsNotANameOfTheSchemaIsRefusedAtItsValueAtAnyRevision(t 
 		{name: "zero", member: `"tool": 0`, field: "checks[0].tool", value: "0", enum: "daidalos.model.v0.Tool", names: tools()},
 		{name: "a number written as a string", member: `"tool": "3"`, field: "checks[0].tool", value: `"3"`, enum: "daidalos.model.v0.Tool", names: tools()},
 		{name: "a boolean", member: `"tool": true`, field: "checks[0].tool", value: "true", enum: "daidalos.model.v0.Tool", names: tools()},
-		{name: "an array holding a name", member: `"tool": ["TOOL_TLC"]`, field: "checks[0].tool", value: `["TOOL_TLC"]`, enum: "daidalos.model.v0.Tool", names: tools()},
+		{name: "an array holding a name", member: `"tool": ["TOOL_TLC"]`, field: "checks[0].tool", value: `["TOOL_TLC"]`, shown: "an array", enum: "daidalos.model.v0.Tool", names: tools()},
+		{name: "an object", member: `"tool": {"name": "TOOL_TLC"}`, field: "checks[0].tool", value: `{"name": "TOOL_TLC"}`, shown: "an object", enum: "daidalos.model.v0.Tool", names: tools()},
 		{name: "an enum two levels down", member: `"expect": {"violation": {"class": 99}}`, field: "checks[0].expect.violation.class", value: "99", enum: "daidalos.model.v0.ViolationClass"},
 	}
 	for _, tt := range tests {
@@ -552,7 +570,11 @@ func TestAnEnumValueThatIsNotANameOfTheSchemaIsRefusedAtItsValueAtAnyRevision(t 
 				valueLine, valueColumn := whereValueOf(t, text, tt.member, tt.value)
 				require.Len(t, findings, 1, "%v", findings)
 				require.Equal(t, Finding{Rule: "R1", File: ManifestFile, Line: valueLine, Column: valueColumn, Field: tt.field, Message: findings[0].Message}, findings[0])
-				require.Contains(t, findings[0].Message, tt.value+" is not a value of "+tt.enum)
+				shown := tt.value
+				if tt.shown != "" {
+					shown = tt.shown
+				}
+				require.Contains(t, findings[0].Message, shown+" is not a value of "+tt.enum)
 				for _, name := range tt.names {
 					require.Contains(t, findings[0].Message, name)
 				}
@@ -697,4 +719,105 @@ func TestTheStrictReaderIsNotRunOnceTheWalkHasAFinding(t *testing.T) {
 
 	require.Len(t, findings, 1, "the walk's finding stops the reading before the strict reader runs: %v", findings)
 	require.Equal(t, "checks[0].expected", findings[0].Field)
+}
+
+// quotedKey is a key whose JSON text holds the escape \n, as a finding
+// quotes it.
+const quotedKey = `"a\nINJECTED R1: fake"`
+
+func TestAKeyHoldingANewlineIsQuotedSoThatAFindingIsOneLineOfTheReport(t *testing.T) {
+	text := manifestObject(1, quotedKey+`: 1`)
+
+	findings := readFindings(t, text)
+
+	require.Len(t, findings, 1, "%v", findings)
+	require.Equal(t, "["+quotedKey+"]", findings[0].Field)
+	require.True(t, strings.HasPrefix(findings[0].Message, quotedKey+" is not a key of daidalos.model.v0.Manifest"), findings[0].Message)
+	var report bytes.Buffer
+	require.NoError(t, WriteReport(&report, findings))
+	require.Equal(t, 1, strings.Count(report.String(), "\n"), "%q", report.String())
+}
+
+func TestAKeyHoldingANewlineIsQuotedSoThatAWarningIsOneLineOfStderr(t *testing.T) {
+	text := manifestObject(2, quotedKey+`: 1`)
+
+	m, reading, findings := readJWCC([]byte(text))
+
+	require.Empty(t, findings)
+	require.NotNil(t, m)
+	require.Equal(t, []string{"[" + quotedKey + "]"}, reading.IgnoredKeys)
+	var out bytes.Buffer
+	require.NoError(t, WriteWarnings(&out, reading.Warnings))
+	require.Equal(t, 1, strings.Count(out.String(), "\n"), "%q", out.String())
+	require.Contains(t, out.String(), ": warning: R1 ["+quotedKey+"]: "+quotedKey+" is not a key of daidalos.model.v0.Manifest")
+}
+
+func TestNoTextOfTheManifestCanSplitALineOfTheReport(t *testing.T) {
+	tests := map[string]string{
+		"a duplicate key":               "{\n\t\"schema\": \"daidalos.model.v0\",\n\t\"revision\": 1,\n\t" + quotedKey + ": 1,\n\t" + quotedKey + ": 2\n}\n",
+		"a schema":                      "{\"schema\": \"daidalos.model.v0\\nZ\", \"revision\": 1}",
+		"an enum name":                  inCheck(1, `"tool": "x\ny"`),
+		"an unknown key one level down": inCheck(1, `"expect": {`+quotedKey+`: 1}`),
+		"a key of a message of a list":  manifestObject(1, `"constructs": [{`+quotedKey+`: 1}]`),
+	}
+	for name, text := range tests {
+		t.Run(name, func(t *testing.T) {
+			findings := readFindings(t, text)
+
+			require.NotEmpty(t, findings)
+			var report bytes.Buffer
+			require.NoError(t, WriteReport(&report, findings))
+			require.Equal(t, len(findings), strings.Count(report.String(), "\n"), "%q", report.String())
+		})
+	}
+}
+
+func TestAKeyThatIsNoPlainNameIsAQuotedSelectorOfThePathToIt(t *testing.T) {
+	tests := []struct {
+		name  string
+		key   string
+		field string
+	}{
+		{name: "with a dot", key: "a.b", field: `checks[0]["a.b"]`},
+		{name: "with a space", key: "a b", field: `checks[0]["a b"]`},
+		{name: "with a bracket", key: "a[0]", field: `checks[0]["a[0]"]`},
+		{name: "with a quote", key: `a"b`, field: `checks[0]["a\"b"]`},
+		{name: "of a digit first", key: "1a", field: `checks[0]["1a"]`},
+		{name: "of non-ASCII characters", key: "é", field: `checks[0]["é"]`},
+	}
+	for _, tt := range tests {
+		jsonKey := `"` + strings.ReplaceAll(tt.key, `"`, `\"`) + `"`
+		t.Run(tt.name+" at the reader's revision", func(t *testing.T) {
+			text := inCheck(1, jsonKey+": 1")
+
+			findings := readFindings(t, text)
+
+			line, column := where(t, text, jsonKey)
+			require.Len(t, findings, 1, "%v", findings)
+			require.Equal(t, Finding{Rule: "R1", File: ManifestFile, Line: line, Column: column, Field: tt.field, Message: findings[0].Message}, findings[0])
+			require.True(t, strings.HasPrefix(findings[0].Message, strconv.Quote(tt.key)+" is not a key of daidalos.model.v0.Check"), findings[0].Message)
+		})
+		t.Run(tt.name+" at a newer revision", func(t *testing.T) {
+			_, reading, findings := readJWCC([]byte(inCheck(2, jsonKey+": 1")))
+
+			require.Empty(t, findings)
+			require.Equal(t, []string{tt.field}, reading.IgnoredKeys)
+			require.Equal(t, tt.field, reading.Warnings[0].Field)
+		})
+	}
+
+	t.Run("a plain name is as written", func(t *testing.T) {
+		findings := readFindings(t, inCheck(1, `"a_b1": 1`))
+
+		require.Equal(t, "checks[0].a_b1", findings[0].Field)
+		require.True(t, strings.HasPrefix(findings[0].Message, "a_b1 is not a key"), findings[0].Message)
+	})
+}
+
+func TestARevisionWrittenWithASignIsASyntaxErrorOfOneFinding(t *testing.T) {
+	findings := readFindings(t, "{\n\t\"schema\": \"daidalos.model.v0\",\n\t\"revision\": +1\n}\n")
+
+	require.Len(t, findings, 1, "%v", findings)
+	require.Equal(t, 3, findings[0].Line)
+	require.True(t, strings.HasPrefix(findings[0].Message, "not JWCC: "), findings[0].Message)
 }

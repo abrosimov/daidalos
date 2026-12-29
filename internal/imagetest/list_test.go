@@ -146,5 +146,5 @@ func TestTheListingOfAnInvalidModelIsItsFindingsWithTheInvalidManifestCode(t *te
 
 	require.Equal(t, int(execution.ExitInvalidManifest), code, out)
 	require.Equal(t, reportLines(validated), reportLines(out))
-	require.Contains(t, out, "daidalos: error: manifest.txtpb is invalid: 3 findings\n")
+	require.Contains(t, out, "daidalos: error: "+manifestFileOf(t, fixture)+" is invalid: 3 findings\n")
 }

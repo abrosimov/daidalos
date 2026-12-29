@@ -27,12 +27,11 @@ func TestTheConformanceSampleWithTheFilesItNamesHasNoFinding(t *testing.T) {
 func TestAValidManifestIsReturnedWithTheBytesItWasReadFrom(t *testing.T) {
 	fsys := conformanceModel(t, nil)
 
-	m, text, findings, err := ValidManifest(Input{Mount: mounted(fsys), Dir: mountedModelDir, Registry: imageRegistry(t), Parser: &fakeParser{}})
+	v := validateUnitFS(t, fsys)
 
-	require.NoError(t, err)
-	require.Empty(t, findings)
-	require.NotNil(t, m)
-	require.Equal(t, fsys[ManifestFile].Data, text)
+	require.Empty(t, v.Findings)
+	require.NotNil(t, v.Manifest)
+	require.Equal(t, fsys[ManifestFile].Data, v.Text)
 }
 
 func TestAnAbsentManifestIsOneR1Finding(t *testing.T) {
@@ -68,7 +67,7 @@ func TestThreeFindingsInOneDirectoryAreReportedInOneRun(t *testing.T) {
 	require.Equal(t, []place{
 		inManifest("INV-00024", "check[#3].id"),
 		inManifest("R7", "check[counter.mutex.no-lock].expect.violation.violates"),
-		inManifest("R10", "check[#3].deadlock_reason"),
+		inManifest("R10", "check[#3].deadlockReason"),
 	}, placesOf(findings))
 }
 
@@ -332,27 +331,27 @@ func TestDeadlockCheckingIsOffOnlyWithAStatedReason(t *testing.T) {
 	runRuleCases(t, []ruleCase{
 		{name: "a TLC configuration off with no reason", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.done.reachable").DeadlockReason = ""
-		}, want: []place{inManifest("R10", "check[counter.done.reachable].deadlock_reason")},
+		}, want: []place{inManifest("R10", "check[counter.done.reachable].deadlockReason")},
 			message: "required: Counter_done.cfg sets CHECK_DEADLOCK FALSE"},
 		{name: "a reason for a TLC configuration that leaves it on", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.mutex").DeadlockReason = "The counter stops."
-		}, want: []place{inManifest("R10", "check[counter.mutex].deadlock_reason")}},
+		}, want: []place{inManifest("R10", "check[counter.mutex].deadlockReason")}},
 		{name: "a TLC configuration that sets it on with a reason", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.done.reachable").Config = "Counter_on.cfg"
 		}, files: map[string]string{"Counter_on.cfg": "SPECIFICATION Spec\nINVARIANT NotAllDone\nCHECK_DEADLOCK TRUE\n"},
-			remove: []string{"Counter_done.cfg"}, want: []place{inManifest("R10", "check[counter.done.reachable].deadlock_reason")}},
+			remove: []string{"Counter_done.cfg"}, want: []place{inManifest("R10", "check[counter.done.reachable].deadlockReason")}},
 		{name: "Apalache off with no reason", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.apalache.mutex.no-lock").DeadlockReason = ""
-		}, want: []place{inManifest("R10", "check[counter.apalache.mutex.no-lock].deadlock_reason")}},
+		}, want: []place{inManifest("R10", "check[counter.apalache.mutex.no-lock].deadlockReason")}},
 		{name: "a reason for Apalache with deadlock checked", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.apalache.mutex.no-lock").Apalache.Deadlock = nil
-		}, want: []place{inManifest("R10", "check[counter.apalache.mutex.no-lock].deadlock_reason")}},
+		}, want: []place{inManifest("R10", "check[counter.apalache.mutex.no-lock].deadlockReason")}},
 		{name: "a deadlock expected with checking off", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.stuck").Config = "Counter_done.cfg"
 		}, remove: []string{"Counter_stuck.cfg"}, want: []place{inManifest("R10", "check[counter.stuck].expect.violation.class")}},
 		{name: "a reason on a tool without deadlock checking", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.parse").DeadlockReason = "SANY never deadlocks."
-		}, want: []place{inManifest("R10", "check[counter.parse].deadlock_reason")}},
+		}, want: []place{inManifest("R10", "check[counter.parse].deadlockReason")}},
 	})
 }
 
@@ -387,10 +386,19 @@ func TestACheckIsWellFormedForItsToolAndMode(t *testing.T) {
 		}, want: []place{inManifest("INV-00026", "check[counter.done.reachable].simulate.traces"), inManifest("INV-00026", "check[counter.done.reachable].simulate.seed")}},
 		{name: "a state graph from a simulation", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.done.reachable").DumpDot = true
-		}, want: []place{inManifest("INV-00026", "check[counter.done.reachable].dump_dot")}},
+		}, want: []place{inManifest("INV-00026", "check[counter.done.reachable].dumpDot")}},
+		{name: "a Quint simulation of no steps", change: func(m *modelv0.Manifest) {
+			checkOf(t, m, "counter.quint.simulate").Quint.MaxSteps = u32(0)
+		}, want: []place{inManifest("INV-00026", "check[counter.quint.simulate].quint.maxSteps")}},
+		{name: "a Quint simulation of no samples", change: func(m *modelv0.Manifest) {
+			checkOf(t, m, "counter.quint.simulate").Quint.MaxSamples = u32(0)
+		}, want: []place{inManifest("INV-00026", "check[counter.quint.simulate].quint.maxSamples")}},
+		{name: "a projection with no event variable", change: func(m *modelv0.Manifest) {
+			checkOf(t, m, "counter.done.reachable").Project.EventVar = ""
+		}, want: []place{inManifest("INV-00026", "check[counter.done.reachable].project.eventVar")}},
 		{name: "a simulation's run count on an Apalache check", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.apalache.mutex").Apalache.MaxRun = u32(3)
-		}, want: []place{inManifest("INV-00026", "check[counter.apalache.mutex].apalache.max_run")}},
+		}, want: []place{inManifest("INV-00026", "check[counter.apalache.mutex].apalache.maxRun")}},
 		{name: "invariants on an Apalache test", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.apalache.increment").Apalache.Inv = []string{"TypeOK"}
 		}, want: []place{inManifest("INV-00026", "check[counter.apalache.increment].apalache.inv")}},
@@ -425,7 +433,7 @@ func TestACheckIsWellFormedForItsToolAndMode(t *testing.T) {
 			p := checkOf(t, m, "counter.done.reachable").Project
 			p.ObservationVar = p.EventVar
 			p.Hide = append(p.Hide, p.EventVar)
-		}, want: []place{inManifest("INV-00026", "check[counter.done.reachable].project.observation_var"), inManifest("INV-00026", "check[counter.done.reachable].project.hide")}},
+		}, want: []place{inManifest("INV-00026", "check[counter.done.reachable].project.observationVar"), inManifest("INV-00026", "check[counter.done.reachable].project.hide")}},
 		{name: "a module the manifest does not declare", change: func(m *modelv0.Manifest) {
 			checkOf(t, m, "counter.proof").Module = "Other.tla"
 		}, want: []place{inManifest("INV-00026", "check[counter.proof].module")}},

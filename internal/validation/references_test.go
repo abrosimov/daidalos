@@ -191,6 +191,43 @@ func TestAnchorsAreWellFormedAndTheirSlugsUniqueWithinTheMount(t *testing.T) {
 		require.Contains(t, findings[0].Message, "also declared at ../legacy/manifest.txtpb:2;")
 	})
 
+	t.Run("an anchor of a manifest.txtpb that a daidalos.jsonc shadows takes no part", func(t *testing.T) {
+		const slug = "put-spec|tests|kadmos://oikos/a.md"
+		manifest := string(conformanceModel(t, nil)[ManifestFile].Data)
+		checks := "\"checks\": [{\n"
+		withAnchor := laidOut(t, replaceOnce(t, manifest, checks, anchorLine("//", slug)+"\n"+checks))
+		unit := conformanceModel(t, nil)
+		unit[ManifestFile] = &fstest.MapFile{Data: []byte(withAnchor)}
+
+		t.Run("in the unit itself", func(t *testing.T) {
+			shadowed := fstest.MapFS{}
+			for name, f := range unit {
+				shadowed[name] = f
+			}
+			shadowed[LegacyManifestFile] = &fstest.MapFile{Data: []byte(anchorLine("#", slug) + "\n")}
+
+			require.Empty(t, validateFS(t, shadowed))
+		})
+
+		t.Run("in another model of the mount", func(t *testing.T) {
+			mount := mounted(unit)
+			mount["models/other/daidalos.jsonc"] = &fstest.MapFile{Data: []byte("{}\n")}
+			mount["models/other/manifest.txtpb"] = &fstest.MapFile{Data: []byte(anchorLine("#", slug) + "\n")}
+
+			require.Empty(t, validateWith(t, mount, mountedModelDir, &fakeParser{}))
+		})
+
+		t.Run("which counts once the daidalos.jsonc beside it is gone", func(t *testing.T) {
+			mount := mounted(unit)
+			mount["models/other/manifest.txtpb"] = &fstest.MapFile{Data: []byte(anchorLine("#", slug) + "\n")}
+
+			findings := validateWith(t, mount, mountedModelDir, &fakeParser{})
+
+			require.Len(t, findings, 1, "%v", findings)
+			require.Contains(t, findings[0].Message, "also declared at ../other/manifest.txtpb:1;")
+		})
+	})
+
 	t.Run("a # line in the daidalos.jsonc of another model is no anchor", func(t *testing.T) {
 		mount := mounted(conformanceWith(t, nil, map[string]string{"Counter_proof.tla": "---- MODULE Counter_proof ----\nEXTENDS Counter\n" + wellFormed[0] + "\n====\n"}))
 		mount["models/other/daidalos.jsonc"] = &fstest.MapFile{Data: []byte(anchorLine("#", "put-spec|implements|kadmos://oikos/a.md") + "\n")}

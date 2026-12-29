@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -75,12 +76,11 @@ func TestWhenAUnitHoldsBothManifestFilesDaidalosJSONCIsTheOneRead(t *testing.T) 
 		other.Status = modelv0.ModelStatus_MODEL_STATUS_HELD
 		fsys[LegacyManifestFile] = &fstest.MapFile{Data: legacyManifestText(t, other)}
 
-		m, text, findings, err := ValidManifest(Input{Mount: mounted(fsys), Dir: mountedModelDir, Registry: imageRegistry(t), Parser: &fakeParser{}})
+		v := validateUnitFS(t, fsys)
 
-		require.NoError(t, err)
-		require.Empty(t, findings)
-		require.Equal(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, m.GetStatus())
-		require.Equal(t, fsys[ManifestFile].Data, text)
+		require.Empty(t, v.Findings)
+		require.Equal(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE, v.Manifest.GetStatus())
+		require.Equal(t, fsys[ManifestFile].Data, v.Text)
 	})
 }
 
@@ -196,6 +196,14 @@ func fixtureFS(t *testing.T, name, drop string) fstest.MapFS {
 	return fsys
 }
 
+func TestFindingsOnManifestTxtpbNameFieldsByTheirProtoNamesAndThoseOnDaidalosJSONCByTheirJSONNames(t *testing.T) {
+	asText := validateWith(t, mounted(fixtureFS(t, "three-findings", ManifestFile)), mountedModelDir, &fakeParser{})
+	asJSONC := validateWith(t, mounted(fixtureFS(t, "three-findings", LegacyManifestFile)), mountedModelDir, &fakeParser{})
+
+	require.Equal(t, place{Rule: "R10", File: LegacyManifestFile, Field: "check[#3].deadlock_reason"}, placesOf(asText)[2])
+	require.Equal(t, place{Rule: "R10", File: ManifestFile, Field: "check[#3].deadlockReason"}, placesOf(asJSONC)[2])
+}
+
 func TestEveryFixtureIsJudgedAlikeWhicheverManifestFileHoldsIt(t *testing.T) {
 	entries, err := os.ReadDir("testdata")
 	require.NoError(t, err)
@@ -212,16 +220,22 @@ func TestEveryFixtureIsJudgedAlikeWhicheverManifestFileHoldsIt(t *testing.T) {
 	}
 }
 
+// normalised names the places of a manifest.txtpb unit as those of the same
+// unit in daidalos.jsonc: the file by its name and the fields of the manifest,
+// which manifest.txtpb spells in snake case, by their JSON names.
 func normalised(places []place) []place {
 	out := make([]place, 0, len(places))
 	for _, p := range places {
 		if p.File == LegacyManifestFile {
 			p.File = ManifestFile
+			p.Field = snakeToCamel.ReplaceAllStringFunc(p.Field, func(s string) string { return strings.ToUpper(s[1:]) })
 		}
 		out = append(out, p)
 	}
 	return out
 }
+
+var snakeToCamel = regexp.MustCompile(`_[a-z]`)
 
 // unreadable is a mount whose file name cannot be opened.
 type unreadable struct {

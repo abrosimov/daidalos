@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"github.com/tailscale/hujson"
 
 	"github.com/abrosimov/daidalos/internal/execution"
 )
@@ -95,6 +96,16 @@ func validateModel(t *testing.T, model string) (string, int) {
 	return out, code
 }
 
+// manifestFileOf is the manifest file the image reads in dir: daidalos.jsonc
+// when the directory holds one, manifest.txtpb otherwise.
+func manifestFileOf(t *testing.T, dir string) string {
+	t.Helper()
+	if _, err := os.Stat(filepath.Join(dir, "daidalos.jsonc")); err == nil {
+		return "daidalos.jsonc"
+	}
+	return "manifest.txtpb"
+}
+
 func validate(t *testing.T, dir string, findings int) string {
 	t.Helper()
 	out, code := validateModel(t, modelCopy(t, dir))
@@ -104,7 +115,7 @@ func validate(t *testing.T, dir string, findings int) string {
 	if findings == 1 {
 		noun = "finding"
 	}
-	require.Contains(t, out, "daidalos: error: manifest.txtpb is invalid: "+strconv.Itoa(findings)+" "+noun+"\n")
+	require.Contains(t, out, "daidalos: error: "+manifestFileOf(t, dir)+" is invalid: "+strconv.Itoa(findings)+" "+noun+"\n")
 	require.Len(t, reportLines(out), findings, out)
 	return out
 }
@@ -141,21 +152,21 @@ func TestAManifestThatDeclaresACounterexamplePolicyIsRefused(t *testing.T) {
 func TestAnExpectedViolationWithoutAPropertyIsReported(t *testing.T) {
 	out := validate(t, validationFixture(t, "expected-violation-without-property"), 1)
 
-	require.Contains(t, out, "manifest.txtpb: R7 check[counter.mutex.no-lock].expect.violation.violates: the check expects INVARIANT_VIOLATED and names no property")
+	require.Contains(t, out, "daidalos.jsonc: R7 check[counter.mutex.no-lock].expect.violation.violates: the check expects INVARIANT_VIOLATED and names no property")
 }
 
 // ariadne-kadmou[apalache-contrast-two-invariants-refused|tests|kadmos://oikos/scenarios/2026/11/SC-00019-an-apalache-contrast-listing-two-invariants-is-refused.md]
 func TestAnApalacheContrastListingTwoInvariantsIsRefused(t *testing.T) {
 	out := validate(t, validationFixture(t, "apalache-contrast-two-invariants"), 1)
 
-	require.Contains(t, out, "manifest.txtpb: R7 check[kernel.filled.contrast].apalache.inv: the check expects Filled violated and lists the invariants Ranges and Filled")
+	require.Contains(t, out, "daidalos.jsonc: R7 check[kernel.filled.contrast].apalache.inv: the check expects Filled violated and lists the invariants Ranges and Filled")
 }
 
 // ariadne-kadmou[construct-without-holding-check-reported|tests|kadmos://oikos/scenarios/2026/11/SC-00020-a-construct-no-holding-check-establishes-is-reported.md]
 func TestAConstructNoHoldingCheckEstablishesIsReported(t *testing.T) {
 	out := validate(t, validationFixture(t, "construct-only-by-contrast"), 1)
 
-	require.Contains(t, out, "manifest.txtpb: INV-00023 constructs[mutual-exclusion]: no check expecting a holding outcome establishes mutual-exclusion")
+	require.Contains(t, out, "daidalos.jsonc: INV-00023 constructs[mutual-exclusion]: no check expecting a holding outcome establishes mutual-exclusion")
 }
 
 // ariadne-kadmou[three-findings-in-one-run|tests|kadmos://oikos/requirements/2026/10/REQ-00017-validate-a-model-directory.md]
@@ -163,9 +174,9 @@ func TestThreeFindingsInOneDirectoryAreReportedInOneRun(t *testing.T) {
 	out := validate(t, validationFixture(t, "three-findings"), 3)
 
 	require.Equal(t, []string{
-		"manifest.txtpb: INV-00024 check[#3].id: counter.mutex is already the id of check #1; check ids are unique within the manifest",
-		"manifest.txtpb: R7 check[counter.mutex.no-lock].expect.violation.violates: the check expects INVARIANT_VIOLATED and names no property; violates names the one property that must be violated, an INVARIANT of Counter_nolock.cfg",
-		"manifest.txtpb: R10 check[#3].deadlock_reason: required: Counter_done.cfg sets CHECK_DEADLOCK FALSE, and the check states no reason why deadlock checking is off",
+		"daidalos.jsonc: INV-00024 check[#3].id: counter.mutex is already the id of check #1; check ids are unique within the manifest",
+		"daidalos.jsonc: R7 check[counter.mutex.no-lock].expect.violation.violates: the check expects INVARIANT_VIOLATED and names no property; violates names the one property that must be violated, an INVARIANT of Counter_nolock.cfg",
+		"daidalos.jsonc: R10 check[#3].deadlockReason: required: Counter_done.cfg sets CHECK_DEADLOCK FALSE, and the check states no reason why deadlock checking is off",
 	}, reportLines(out))
 }
 
@@ -193,19 +204,19 @@ const anchorMarker = "ariadne-" + "kadmou"
 // ariadne-kadmou[held-model-evidences-anchor-reported|tests|kadmos://oikos/scenarios/2026/11/SC-00023-a-held-model-with-an-evidences-anchor-is-reported.md]
 func TestAHeldModelWithAnEvidencesAnchorIsReported(t *testing.T) {
 	model := modelCopy(t, validationFixture(t, "held-model-with-evidences-anchor"))
-	manifest := filepath.Join(model, "manifest.txtpb")
+	manifest := filepath.Join(model, "daidalos.jsonc")
 	data, err := os.ReadFile(manifest)
 	require.NoError(t, err)
-	anchor := "# " + anchorMarker + "[counter-mutex-evidence|evidences|kadmos://oikos/concepts/counter/counter-mutual-exclusion.md]\n"
-	require.Contains(t, string(data), "# EVIDENCES ANCHOR\n")
-	text := strings.Replace(string(data), "# EVIDENCES ANCHOR\n", anchor, 1)
+	anchor := "// " + anchorMarker + "[counter-mutex-evidence|evidences|kadmos://oikos/concepts/counter/counter-mutual-exclusion.md]\n"
+	require.Contains(t, string(data), "// EVIDENCES ANCHOR\n")
+	text := strings.Replace(string(data), "// EVIDENCES ANCHOR\n", anchor, 1)
 	require.NoError(t, os.WriteFile(manifest, []byte(text), 0o644))
 	anchorLine := strings.Count(text[:strings.Index(text, anchor)], "\n") + 1
 
 	out := validate(t, model, 1)
 
 	require.Equal(t, []string{
-		"manifest.txtpb:" + strconv.Itoa(anchorLine) + ": R31: the model is MODEL_STATUS_HELD and the anchor counter-mutex-evidence is an evidences link; a held model is a candidate, not a contract, so its results are no evidence: remove the anchor or make the model MODEL_STATUS_ACTIVE",
+		"daidalos.jsonc:" + strconv.Itoa(anchorLine) + ": R31: the model is MODEL_STATUS_HELD and the anchor counter-mutex-evidence is an evidences link; a held model is a candidate, not a contract, so its results are no evidence: remove the anchor or make the model MODEL_STATUS_ACTIVE",
 	}, reportLines(out))
 }
 
@@ -233,13 +244,15 @@ func hostingModels(t *testing.T) string {
 	model := filepath.Join(parent, "process_hosting")
 	require.NoError(t, os.CopyFS(model, os.DirFS(validationFixture(t, "undeclared-configuration"))))
 	require.NoError(t, os.Remove(filepath.Join(model, "Counter_extra.cfg")))
-	manifest := filepath.Join(model, "manifest.txtpb")
+	manifest := filepath.Join(model, "daidalos.jsonc")
 	data, err := os.ReadFile(manifest)
 	require.NoError(t, err)
-	const status = "status: MODEL_STATUS_ACTIVE\n"
+	const status = `"revision": 1,`
 	require.Contains(t, string(data), status)
-	text := strings.Replace(string(data), status, status+"depends_on: \"../hosting_lifecycle/HostingLifecycle.tla\"\n", 1)
-	require.NoError(t, os.WriteFile(manifest, []byte(text), 0o644))
+	text := strings.Replace(string(data), status, status+` "dependsOn": ["../hosting_lifecycle/HostingLifecycle.tla"],`, 1)
+	laidOut, err := hujson.Format([]byte(text))
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(manifest, laidOut, 0o644))
 	require.NoError(t, os.WriteFile(filepath.Join(model, "Hosting.tla"), []byte("---- MODULE Hosting ----\nEXTENDS HostingLifecycle\n====\n"), 0o644))
 	require.NoError(t, os.MkdirAll(filepath.Join(parent, "hosting_lifecycle"), 0o755))
 	require.NoError(t, os.WriteFile(filepath.Join(parent, "hosting_lifecycle", "HostingLifecycle.tla"),
@@ -263,7 +276,7 @@ func TestASourceDependencyOutsideTheMountIsReportedByPath(t *testing.T) {
 
 	require.Equal(t, int(execution.ExitInvalidManifest), code, out)
 	require.Equal(t, []string{
-		"manifest.txtpb: R22 dependsOn[../hosting_lifecycle/HostingLifecycle.tla]: ../hosting_lifecycle/HostingLifecycle.tla lies outside the mount; mount the directory that holds both models, such as their repository, and validate in the model directory",
+		"daidalos.jsonc: R22 dependsOn[../hosting_lifecycle/HostingLifecycle.tla]: ../hosting_lifecycle/HostingLifecycle.tla lies outside the mount; mount the directory that holds both models, such as their repository, and validate in the model directory",
 		"Hosting.tla:2: R20: EXTENDS HostingLifecycle resolves to no source: no module of the unit, dependency or registry library is named HostingLifecycle",
 	}, reportLines(out))
 }
