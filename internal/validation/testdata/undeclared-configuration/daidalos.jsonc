@@ -1,0 +1,20 @@
+// SC-00021: Counter_extra.cfg lies beside the manifest and no check names it,
+// so it is never checked (R3).
+{
+	"schema":   "daidalos.model.v0",
+	"revision": 1,
+	"status":   "MODEL_STATUS_ACTIVE",
+	"checks": [
+		{
+			"id":     "counter.mutex",
+			"tool":   "TOOL_TLC",
+			"mode":   "MODE_EXHAUSTIVE",
+			"module": "Counter.tla",
+			"config": "Counter.cfg",
+			"expect": {
+				"holding": "HOLDING_CLASS_HOLDS",
+			},
+			"claim": "At most one process is in the critical section.",
+		},
+	],
+}

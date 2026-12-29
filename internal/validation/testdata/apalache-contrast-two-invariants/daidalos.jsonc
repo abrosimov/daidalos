@@ -1,0 +1,28 @@
+// SC-00019: an Apalache contrast expecting Filled violated lists the
+// invariants Ranges and Filled.
+{
+	"schema":   "daidalos.model.v0",
+	"revision": 1,
+	"status":   "MODEL_STATUS_ACTIVE",
+	"checks": [
+		{
+			"id":     "kernel.filled.contrast",
+			"tool":   "TOOL_APALACHE",
+			"mode":   "MODE_CHECK",
+			"module": "Kernel.tla",
+			"expect": {
+				"violation": {
+					"class":    "VIOLATION_CLASS_INVARIANT_VIOLATED",
+					"violates": "Filled",
+					"kind":     "KIND_CONTRAST",
+				},
+			},
+			"claim": "With room for three items, the store fills up within six steps.",
+			"apalache": {
+				"cinit":  "CInit",
+				"inv":    ["Ranges", "Filled"],
+				"length": 6,
+			},
+		},
+	],
+}

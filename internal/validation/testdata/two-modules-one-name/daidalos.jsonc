@@ -1,0 +1,19 @@
+// SC-00022: spec/Graph.tla and probes/Graph.tla are both listed and both
+// carry the module name Graph, so a reference to Graph has two sources.
+{
+	"schema":   "daidalos.model.v0",
+	"revision": 1,
+	"status":   "MODEL_STATUS_ACTIVE",
+	"checks": [
+		{
+			"id":     "graph.parse",
+			"tool":   "TOOL_SANY",
+			"mode":   "MODE_PARSE",
+			"module": "spec/Graph.tla",
+			"expect": {
+				"holding": "HOLDING_CLASS_PARSES",
+			},
+			"claim": "The graph module parses.",
+		},
+	],
+}

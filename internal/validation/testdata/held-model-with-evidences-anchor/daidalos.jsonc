@@ -1,0 +1,22 @@
+// SC-00023: a held model whose manifest carries an evidences anchor above a
+// check (R31). The anchor is written in place of the line below by the test,
+// so that the repository itself declares no anchor naming a note.
+{
+	"schema":   "daidalos.model.v0",
+	"revision": 1,
+	"status":   "MODEL_STATUS_HELD",
+	// EVIDENCES ANCHOR
+	"checks": [
+		{
+			"id":     "counter.mutex",
+			"tool":   "TOOL_TLC",
+			"mode":   "MODE_EXHAUSTIVE",
+			"module": "Counter.tla",
+			"config": "Counter.cfg",
+			"expect": {
+				"holding": "HOLDING_CLASS_HOLDS",
+			},
+			"claim": "At most one process is in the critical section.",
+		},
+	],
+}

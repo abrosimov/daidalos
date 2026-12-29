@@ -1,13 +1,16 @@
 package validation
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
 
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 )
@@ -70,80 +73,58 @@ func TestThreeFindingsInOneDirectoryAreReportedInOneRun(t *testing.T) {
 }
 
 // ariadne-kadmou[manifest-sample-refuses-a-misspelt-key|tests|kadmos://oikos/scenarios/2026/11/SC-00051-a-misspelt-key-in-a-manifest-of-the-readers-revision-is-refused-with-a-hint.md]
-func TestAMisspeltKeyIsRefusedWithTheKeyAndItsLine(t *testing.T) {
+func TestAMisspeltKeyIsRefusedWithTheKeyItsPositionAndTheKeyMeant(t *testing.T) {
 	_, err := readSample(t, "refused-misspelt-expect.jsonc")
 	require.ErrorContains(t, err, `unknown field "expected"`)
+	text := string(readFile(t, schemaSample(t, "refused-misspelt-expect.jsonc")))
 
-	text := replaceOnce(t, string(manifestText(t, conformanceManifest(t))), "  expect {\n", "  expected {\n")
-	findings := validateFS(t, fstest.MapFS{ManifestFile: &fstest.MapFile{Data: []byte(text)}})
+	findings := validateFS(t, manifestOnly(text))
 
-	require.Len(t, findings, 1)
-	require.Equal(t, place{Rule: "R1", File: ManifestFile}, placesOf(findings)[0])
-	require.Equal(t, "not a daidalos.model.v0.Manifest: unknown field: expected", findings[0].Message)
-	require.Positive(t, findings[0].Line)
+	line, column := where(t, text, `"expected"`)
+	require.Len(t, findings, 1, "%v", findings)
+	require.Equal(t, Finding{Rule: "R1", File: ManifestFile, Line: line, Column: column, Field: "checks[0].expected", Message: findings[0].Message}, findings[0])
+	require.Contains(t, findings[0].Message, "expected is not a key of daidalos.model.v0.Check; did you mean expect?")
 }
 
 // ariadne-kadmou[validation-refuses-a-counterexample-policy|tests|kadmos://oikos/invariants/2026/11/INV-00033-every-expected-violation-keeps-its-counterexample-and-no-policy-is-declared.md#Statement]
-func TestAManifestDeclaringACounterexamplePolicyIsRefusedAsCarryingAnUndeclaredField(t *testing.T) {
+func TestAManifestDeclaringACounterexamplePolicyIsRefusedAsCarryingAnUnknownKey(t *testing.T) {
 	_, err := readSample(t, "refused-counterexamples-field.jsonc")
 	require.ErrorContains(t, err, `unknown field "counterexamples"`)
+	text := string(readFile(t, schemaSample(t, "refused-counterexamples-field.jsonc")))
 
-	text := replaceOnce(t, string(manifestText(t, conformanceManifest(t))), "status: MODEL_STATUS_ACTIVE\n", "status: MODEL_STATUS_ACTIVE\ncounterexamples: DERIVED\n")
-	findings := validateFS(t, fstest.MapFS{ManifestFile: &fstest.MapFile{Data: []byte(text)}})
+	findings := validateFS(t, manifestOnly(text))
 
-	require.Equal(t, []place{{Rule: "R1", File: ManifestFile}}, placesOf(findings))
-	require.Equal(t, "not a daidalos.model.v0.Manifest: unknown field: counterexamples", findings[0].Message)
+	line, column := where(t, text, `"counterexamples"`)
+	require.Len(t, findings, 1, "%v", findings)
+	require.Equal(t, Finding{Rule: "R1", File: ManifestFile, Line: line, Column: column, Field: "counterexamples", Message: findings[0].Message}, findings[0])
+	require.Contains(t, findings[0].Message, "counterexamples is not a key of daidalos.model.v0.Manifest")
+	require.NotContains(t, findings[0].Message, "did you mean", "no key of the manifest is close to it")
 }
 
-func TestAValueOfTheWrongTypeIsRefusedWithItsLine(t *testing.T) {
-	text := "# proto-file: proto/daidalos/model/v0/manifest.proto\n# proto-message: daidalos.model.v0.Manifest\n\nschema: \"daidalos.model.v0\"\nstatus: \"ACTIVE\"\n"
+func TestAnEnumNameTheSchemaDoesNotDeclareIsRefusedAtItsValue(t *testing.T) {
+	text := "{\n\t\"schema\": \"daidalos.model.v0\",\n\t\"revision\": 1,\n\t\"status\": \"ACTIVE\"\n}\n"
 
-	findings := validateFS(t, fstest.MapFS{ManifestFile: &fstest.MapFile{Data: []byte(text)}})
+	findings := validateFS(t, manifestOnly(text))
 
-	require.Len(t, findings, 1)
-	require.Equal(t, place{Rule: "R1", File: ManifestFile}, placesOf(findings)[0])
-	require.Equal(t, Finding{Rule: "R1", File: ManifestFile, Line: 5, Column: 9,
-		Message: `not a daidalos.model.v0.Manifest: invalid value for enum type: "ACTIVE"`}, findings[0])
-}
-
-func TestTheManifestNamesItsSchemaAndIsLaidOutByTheFormatter(t *testing.T) {
-	sample := string(manifestText(t, conformanceManifest(t)))
-	header := "# proto-file: proto/daidalos/model/v0/manifest.proto\n# proto-message: daidalos.model.v0.Manifest\n\n"
-	tests := []struct {
-		name string
-		text string
-		want []Finding
-	}{
-		{name: "no header", text: replaceOnce(t, sample, header, ""),
-			want: []Finding{
-				{Rule: "R1", File: ManifestFile, Line: 1, Message: `the header names proto-file ""; it names the schema, ` + "`# proto-file: proto/daidalos/model/v0/manifest.proto`"},
-				{Rule: "R1", File: ManifestFile, Line: 1, Message: `the header names proto-message ""; it names ` + "`# proto-message: daidalos.model.v0.Manifest`"},
-			}},
-		{name: "another message", text: replaceOnce(t, sample, "daidalos.model.v0.Manifest", "daidalos.model.v1.Manifest"),
-			want: []Finding{
-				{Rule: "R1", File: ManifestFile, Line: 1, Message: `the header names proto-message "daidalos.model.v1.Manifest"; it names ` + "`# proto-message: daidalos.model.v0.Manifest`"},
-			}},
-		{name: "not laid out", text: replaceOnce(t, sample, "status: MODEL_STATUS_ACTIVE\n", "status:   MODEL_STATUS_ACTIVE\n"),
-			want: []Finding{{Rule: "R1", File: ManifestFile, Line: 6,
-				Message: "not laid out by txtpbfmt from this line on; format the manifest with txtpbfmt"}}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			fsys := conformanceModel(t, nil)
-			fsys[ManifestFile] = &fstest.MapFile{Data: []byte(tt.text)}
-
-			require.Equal(t, tt.want, validateFS(t, fsys))
-		})
-	}
+	require.Len(t, findings, 1, "%v", findings)
+	require.Equal(t, Finding{Rule: "R1", File: ManifestFile, Line: 4, Column: 12, Field: "status", Message: findings[0].Message}, findings[0])
+	require.Contains(t, findings[0].Message, `"ACTIVE" is not a value of daidalos.model.v0.ModelStatus`)
 }
 
 func TestAnEnumNumberTheSchemaDoesNotDeclareIsRefused(t *testing.T) {
-	findings := validateFS(t, conformanceWith(t, func(m *modelv0.Manifest) {
-		checkOf(t, m, "counter.proof").Tool = modelv0.Tool(9)
-	}, nil))
+	m := proto.CloneOf(conformanceManifest(t))
+	checkOf(t, m, "counter.proof").Tool = modelv0.Tool(9)
+	text := string(manifestText(t, m))
+	fsys := conformanceModel(t, nil)
+	fsys[ManifestFile] = &fstest.MapFile{Data: []byte(text)}
+	index := slices.IndexFunc(m.GetChecks(), func(c *modelv0.Check) bool { return c.GetId() == "counter.proof" })
 
-	require.Equal(t, []place{inManifest("R1", "checks[#26].tool")}, placesOf(findings))
-	require.Equal(t, "9 is not a value of daidalos.model.v0.Tool", findings[0].Message)
+	findings := validateFS(t, fsys)
+
+	line, column := whereGroup(t, text, `"tool":\s+(9)\b`)
+	require.Len(t, findings, 1, "%v", findings)
+	require.Equal(t, Finding{Rule: "R1", File: ManifestFile, Line: line, Column: column, Field: fmt.Sprintf("checks[%d].tool", index), Message: findings[0].Message}, findings[0])
+	require.Contains(t, findings[0].Message, "9 is not a value of daidalos.model.v0.Tool")
 }
 
 func TestTheManifestsOwnRequiredFieldsAreReported(t *testing.T) {
@@ -206,14 +187,18 @@ func TestEveryCheckDeclaresExactlyOneExpectedOutcome(t *testing.T) {
 	t.Run("a holding outcome and a violation at once", func(t *testing.T) {
 		fsys := conformanceModel(t, nil)
 		sample := string(fsys[ManifestFile].Data)
-		twice := "  expect {\n    holding: HOLDING_CLASS_PARSES\n    violation {\n      class: VIOLATION_CLASS_DEADLOCK\n      kind: KIND_PROBE\n    }\n  }\n"
-		fsys[ManifestFile] = &fstest.MapFile{Data: []byte(replaceOnce(t, sample, "  expect {\n    holding: HOLDING_CLASS_PARSES\n  }\n", twice))}
+		holding := `"holding": "HOLDING_CLASS_PARSES"`
+		text := replaceOnce(t, sample, holding, holding+`, "violation": {"class": "VIOLATION_CLASS_DEADLOCK", "kind": "KIND_PROBE"}`)
+		fsys[ManifestFile] = &fstest.MapFile{Data: []byte(text)}
 
 		findings := validateFS(t, fsys)
 
-		require.Len(t, findings, 1)
+		line, column := where(t, text, `"violation": {"class": "VIOLATION_CLASS_DEADLOCK"`)
+		require.Len(t, findings, 1, "%v", findings)
 		require.Equal(t, place{Rule: "R1", File: ManifestFile}, placesOf(findings)[0])
-		require.Equal(t, 21, findings[0].Line)
+		require.Equal(t, line, findings[0].Line)
+		require.Equal(t, column, findings[0].Column)
+		require.Contains(t, findings[0].Message, "oneof")
 	})
 }
 

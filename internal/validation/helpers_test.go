@@ -5,8 +5,10 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"testing"
 	"testing/fstest"
+	"unicode/utf8"
 
 	"github.com/protocolbuffers/txtpbfmt/parser"
 	"github.com/stretchr/testify/require"
@@ -49,9 +51,58 @@ func conformanceManifest(t *testing.T) *modelv0.Manifest {
 	return m
 }
 
-// manifestText is m as an author would commit it: the schema header, laid
-// out by txtpbfmt.
+// manifestText is m as an author would commit it to daidalos.jsonc: laid out
+// by hujson's formatter.
 func manifestText(t *testing.T, m *modelv0.Manifest) []byte {
+	t.Helper()
+	body, err := protojson.Marshal(m)
+	require.NoError(t, err)
+	formatted, err := hujson.Format(body)
+	require.NoError(t, err)
+	return formatted
+}
+
+// laidOut is text laid out by hujson's formatter, comments and trailing
+// commas kept, as a daidalos.jsonc must be.
+func laidOut(t *testing.T, text string) string {
+	t.Helper()
+	formatted, err := hujson.Format([]byte(text))
+	require.NoError(t, err)
+	return string(formatted)
+}
+
+// where is the line and the column, both counted from 1 with a tab as one
+// column, of the first occurrence of needle in text.
+func where(t *testing.T, text, needle string) (int, int) {
+	t.Helper()
+	at := strings.Index(text, needle)
+	require.GreaterOrEqual(t, at, 0, "%q is not in the text", needle)
+	return positionIn(text, at)
+}
+
+// whereGroup is where, for the first group of the first match of pattern.
+func whereGroup(t *testing.T, text, pattern string) (int, int) {
+	t.Helper()
+	m := regexp.MustCompile(pattern).FindStringSubmatchIndex(text)
+	require.NotNil(t, m, "%q does not match the text", pattern)
+	return positionIn(text, m[2])
+}
+
+func positionIn(text string, at int) (int, int) {
+	lineStart := strings.LastIndex(text[:at], "\n") + 1
+	return strings.Count(text[:at], "\n") + 1, utf8.RuneCountInString(text[lineStart:at]) + 1
+}
+
+// conformanceText is the conformance sample's manifest as laid out in
+// daidalos.jsonc.
+func conformanceText(t *testing.T) string {
+	t.Helper()
+	return string(manifestText(t, conformanceManifest(t)))
+}
+
+// legacyManifestText is m as an author would commit it to manifest.txtpb:
+// the schema header, laid out by txtpbfmt.
+func legacyManifestText(t *testing.T, m *modelv0.Manifest) []byte {
 	t.Helper()
 	body, err := prototext.MarshalOptions{Multiline: true, Indent: "  "}.Marshal(m)
 	require.NoError(t, err)
@@ -167,6 +218,19 @@ func validateWith(t *testing.T, mount fs.FS, dir string, parser ModuleParser) []
 func validateFS(t *testing.T, fsys fstest.MapFS) []Finding {
 	t.Helper()
 	return validateWith(t, mounted(fsys), mountedModelDir, &fakeParser{})
+}
+
+func validateUnitFS(t *testing.T, fsys fstest.MapFS) Validated {
+	t.Helper()
+	v, err := ValidateUnit(Input{Mount: mounted(fsys), Dir: mountedModelDir, Registry: imageRegistry(t), Parser: &fakeParser{}})
+	require.NoError(t, err)
+	return v
+}
+
+// manifestOnly is a unit that holds the manifest text and nothing else, so
+// that a manifest the reader refuses is the only finding.
+func manifestOnly(text string) fstest.MapFS {
+	return fstest.MapFS{ManifestFile: &fstest.MapFile{Data: []byte(text)}}
 }
 
 func placesOf(findings []Finding) []place {

@@ -13,7 +13,6 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/abrosimov/daidalos/internal/execution"
-	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
 	"github.com/abrosimov/daidalos/internal/selection"
 	"github.com/abrosimov/daidalos/internal/toolsreport"
@@ -39,8 +38,30 @@ func runEntrypoint(start runVerifier, args ...string) (int, string, string) {
 	}, args...)
 }
 
-func noValidation() (*modelv0.Manifest, []validation.Finding, error) {
-	return nil, nil, errors.New("no validation in this test")
+func noValidation() (validation.Validated, error) {
+	return validation.Validated{}, errors.New("no validation in this test")
+}
+
+// readFrom is how validation read a manifest of the reader's revision from
+// file, with the warnings given.
+func readFrom(file string, warnings ...validation.Finding) validation.Reading {
+	return validation.Reading{File: file, ManifestRevision: validation.ManifestRevision, ReaderRevision: validation.ManifestRevision, Warnings: warnings}
+}
+
+// ignoredKey is the warning of a key the manifest's newer revision may define.
+var ignoredKey = validation.Finding{Rule: "R1", File: validation.ManifestFile, Line: 14, Column: 5, Field: "checks[0].expected",
+	Message: "expected is not a key of daidalos.model.v0.Check; did you mean expect?; the manifest's revision 2 is newer than the reader's 1, so the key is ignored"}
+
+const ignoredKeyLine = "daidalos.jsonc:14:5: warning: R1 checks[0].expected: expected is not a key of daidalos.model.v0.Check; did you mean expect?; the manifest's revision 2 is newer than the reader's 1, so the key is ignored\n"
+
+func noFindings(reading validation.Reading) validateDirectory {
+	return func() (validation.Validated, error) { return validation.Validated{Reading: reading}, nil }
+}
+
+func findingsOf(reading validation.Reading, findings ...validation.Finding) validateDirectory {
+	return func() (validation.Validated, error) {
+		return validation.Validated{Reading: reading, Findings: findings}, nil
+	}
 }
 
 func noTemplate(string) ([]string, error) {
@@ -208,7 +229,7 @@ func TestAFailureOfTheEntrypointExitsWithItsCodeAndAMessageNamingTheEntrypoint(t
 }
 
 func TestValidateOfAValidDirectoryPrintsNothingAndExitsZero(t *testing.T) {
-	code, stdout, stderr := runValidate(func() (*modelv0.Manifest, []validation.Finding, error) { return nil, nil, nil })
+	code, stdout, stderr := runValidate(noFindings(readFrom(validation.ManifestFile)))
 
 	require.Equal(t, 0, code, stderr)
 	require.Empty(t, stdout)
@@ -217,23 +238,56 @@ func TestValidateOfAValidDirectoryPrintsNothingAndExitsZero(t *testing.T) {
 
 func TestValidateReportsEveryFindingOnStdoutAndExitsWithTheInvalidManifestCode(t *testing.T) {
 	findings := []validation.Finding{
-		{Rule: "R7", File: "manifest.txtpb", Field: "check[a].expect.violation.violates", Message: "names no property"},
+		{Rule: "R7", File: "daidalos.jsonc", Field: "check[a].expect.violation.violates", Message: "names no property"},
 		{Rule: "R12", File: "A.cfg", Field: "SYMMETRY", Message: "symmetry with a property"},
 	}
 
-	code, stdout, stderr := runValidate(func() (*modelv0.Manifest, []validation.Finding, error) { return nil, findings, nil })
+	code, stdout, stderr := runValidate(findingsOf(readFrom(validation.ManifestFile), findings...))
 
 	require.Equal(t, int(execution.ExitInvalidManifest), code)
-	require.Equal(t, "manifest.txtpb: R7 check[a].expect.violation.violates: names no property\nA.cfg: R12 SYMMETRY: symmetry with a property\n", stdout)
-	require.Equal(t, "daidalos: error: manifest.txtpb is invalid: 2 findings\n", stderr)
+	require.Equal(t, "daidalos.jsonc: R7 check[a].expect.violation.violates: names no property\nA.cfg: R12 SYMMETRY: symmetry with a property\n", stdout)
+	require.Equal(t, "daidalos: error: daidalos.jsonc is invalid: 2 findings\n", stderr)
+}
+
+func TestTheInvalidManifestErrorNamesTheFileTheManifestWasReadFrom(t *testing.T) {
+	for _, file := range []string{validation.ManifestFile, validation.LegacyManifestFile} {
+		t.Run(file, func(t *testing.T) {
+			findings := []validation.Finding{{Rule: "R1", File: file, Message: "not a manifest"}}
+
+			code, _, stderr := runValidate(findingsOf(readFrom(file), findings...))
+
+			require.Equal(t, int(execution.ExitInvalidManifest), code)
+			require.Equal(t, "daidalos: error: "+file+" is invalid: 1 finding\n", stderr)
+		})
+	}
 }
 
 func TestValidateThatCannotReadTheDirectoryExitsWithTheRunFailedCode(t *testing.T) {
-	unreadable := errors.New("reading manifest.txtpb: permission denied")
+	unreadable := errors.New("reading daidalos.jsonc: permission denied")
 
-	code, stdout, stderr := runValidate(func() (*modelv0.Manifest, []validation.Finding, error) { return nil, nil, unreadable })
+	code, stdout, stderr := runValidate(func() (validation.Validated, error) { return validation.Validated{}, unreadable })
 
 	require.Equal(t, int(execution.ExitRunFailed), code)
 	require.Empty(t, stdout)
 	require.Equal(t, "daidalos: error: "+unreadable.Error()+"\n", stderr)
+}
+
+func TestValidatePrintsEveryWarningOnStderrAndKeepsTheExitStatusOfAValidDirectory(t *testing.T) {
+	second := validation.Finding{Rule: "R1", File: validation.ManifestFile, Line: 40, Column: 3, Field: "note", Message: "note is not a key of daidalos.model.v0.Manifest"}
+
+	code, stdout, stderr := runValidate(noFindings(readFrom(validation.ManifestFile, ignoredKey, second)))
+
+	require.Equal(t, 0, code, stderr)
+	require.Empty(t, stdout)
+	require.Equal(t, ignoredKeyLine+"daidalos.jsonc:40:3: warning: R1 note: note is not a key of daidalos.model.v0.Manifest\n", stderr)
+}
+
+func TestValidatePrintsTheWarningsBeforeTheErrorAndKeepsTheInvalidManifestCode(t *testing.T) {
+	findings := []validation.Finding{{Rule: "R7", File: "daidalos.jsonc", Field: "check[a].expect.violation.violates", Message: "names no property"}}
+
+	code, stdout, stderr := runValidate(findingsOf(readFrom(validation.ManifestFile, ignoredKey), findings...))
+
+	require.Equal(t, int(execution.ExitInvalidManifest), code)
+	require.Equal(t, "daidalos.jsonc: R7 check[a].expect.violation.violates: names no property\n", stdout)
+	require.Equal(t, ignoredKeyLine+"daidalos: error: daidalos.jsonc is invalid: 1 finding\n", stderr)
 }

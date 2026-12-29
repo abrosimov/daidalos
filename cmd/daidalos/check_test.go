@@ -111,13 +111,57 @@ func TestCheckWhosePatternSelectsNoCheckFailsTheRunAndRunsNothing(t *testing.T) 
 
 func TestCheckOfAnInvalidModelReportsItsFindingsAndExitsWithTheInvalidManifestCode(t *testing.T) {
 	var calls []judgedCall
-	findings := []validation.Finding{{Rule: "R7", File: "manifest.txtpb", Field: "check[a].expect.violation.violates", Message: "names no property"}}
+	findings := []validation.Finding{{Rule: "R7", File: "daidalos.jsonc", Field: "check[a].expect.violation.violates", Message: "names no property"}}
 
-	code, stdout, stderr := runCheck(judgeReturning(judgedRun{findings: findings}, nil, &calls), "*")
+	code, stdout, stderr := runCheck(judgeReturning(judgedRun{reading: readFrom(validation.ManifestFile), findings: findings}, nil, &calls), "*")
 
 	require.Equal(t, int(execution.ExitInvalidManifest), code)
-	require.Equal(t, "manifest.txtpb: R7 check[a].expect.violation.violates: names no property\n", stdout)
-	require.Equal(t, "daidalos: error: manifest.txtpb is invalid: 1 finding\n", stderr)
+	require.Equal(t, "daidalos.jsonc: R7 check[a].expect.violation.violates: names no property\n", stdout)
+	require.Equal(t, "daidalos: error: daidalos.jsonc is invalid: 1 finding\n", stderr)
+}
+
+func TestCheckPrintsTheWarningsOnStderrAndKeepsTheExitStatusOfAPassingRun(t *testing.T) {
+	var calls []judgedCall
+	r := judgedRun{reading: readFrom(validation.ManifestFile, ignoredKey), record: recordOf(evidencev0.Verdict_VERDICT_PASS), recordPath: judging.RecordFile}
+
+	code, stdout, stderr := runCheck(judgeReturning(r, nil, &calls), "*")
+
+	require.Equal(t, 0, code, stderr)
+	var want bytes.Buffer
+	require.NoError(t, judging.WriteSummary(&want, r.record, judging.RecordFile))
+	require.Equal(t, want.String(), stdout, "the warnings are not part of the summary")
+	require.Equal(t, ignoredKeyLine, stderr)
+}
+
+func TestCheckPrintsTheWarningsBeforeTheErrorOfAFailedRun(t *testing.T) {
+	var calls []judgedCall
+	r := judgedRun{reading: readFrom(validation.ManifestFile, ignoredKey), record: recordOf(evidencev0.Verdict_VERDICT_FAIL), recordPath: judging.RecordFile}
+
+	code, _, stderr := runCheck(judgeReturning(r, nil, &calls), "*")
+
+	require.Equal(t, int(execution.ExitJudgedRunFailed), code)
+	require.Equal(t, ignoredKeyLine+"daidalos: error: the judged run failed: 1 of 1 checks did not pass\n", stderr)
+}
+
+func TestCheckPrintsTheWarningsOfAnInvalidModelAndExitsWithTheInvalidManifestCode(t *testing.T) {
+	var calls []judgedCall
+	findings := []validation.Finding{{Rule: "R7", File: "daidalos.jsonc", Field: "check[a].expect.violation.violates", Message: "names no property"}}
+
+	code, stdout, stderr := runCheck(judgeReturning(judgedRun{reading: readFrom(validation.ManifestFile, ignoredKey), findings: findings}, nil, &calls), "*")
+
+	require.Equal(t, int(execution.ExitInvalidManifest), code)
+	require.Equal(t, "daidalos.jsonc: R7 check[a].expect.violation.violates: names no property\n", stdout)
+	require.Equal(t, ignoredKeyLine+"daidalos: error: daidalos.jsonc is invalid: 1 finding\n", stderr)
+}
+
+func TestCheckPrintsTheWarningsOfARunThatSelectedNoCheck(t *testing.T) {
+	var calls []judgedCall
+	unmatched := &selection.UnmatchedError{Patterns: []string{"counter.mutx"}}
+
+	code, _, stderr := runCheck(judgeReturning(judgedRun{reading: readFrom(validation.ManifestFile, ignoredKey)}, unmatched, &calls), "counter.mutx")
+
+	require.Equal(t, int(execution.ExitJudgedRunFailed), code)
+	require.True(t, strings.HasPrefix(stderr, ignoredKeyLine), stderr)
 }
 
 func TestAnInterruptedCheckEndsWith128PlusTheSignalNumber(t *testing.T) {

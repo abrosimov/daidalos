@@ -1,0 +1,46 @@
+// REQ-00017, row 6: three findings at once. The contrast names no property
+// (R7), the last check repeats an id (INV-00024), and its configuration
+// switches deadlock checking off with no reason stated (R10).
+{
+	"schema":   "daidalos.model.v0",
+	"revision": 1,
+	"status":   "MODEL_STATUS_ACTIVE",
+	"checks": [
+		{
+			"id":     "counter.mutex",
+			"tool":   "TOOL_TLC",
+			"mode":   "MODE_EXHAUSTIVE",
+			"module": "Counter.tla",
+			"config": "Counter.cfg",
+			"expect": {
+				"holding": "HOLDING_CLASS_HOLDS",
+			},
+			"claim": "At most one process is in the critical section.",
+		},
+		{
+			"id":     "counter.mutex.no-lock",
+			"tool":   "TOOL_TLC",
+			"mode":   "MODE_EXHAUSTIVE",
+			"module": "Counter.tla",
+			"config": "Counter_nolock.cfg",
+			"expect": {
+				"violation": {
+					"class": "VIOLATION_CLASS_INVARIANT_VIOLATED",
+					"kind":  "KIND_CONTRAST",
+				},
+			},
+			"claim": "Without the lock, both processes enter the critical section.",
+		},
+		{
+			"id":     "counter.mutex",
+			"tool":   "TOOL_TLC",
+			"mode":   "MODE_EXHAUSTIVE",
+			"module": "Counter.tla",
+			"config": "Counter_done.cfg",
+			"expect": {
+				"holding": "HOLDING_CLASS_HOLDS",
+			},
+			"claim": "Mutual exclusion holds when a process may stop for good.",
+		},
+	],
+}

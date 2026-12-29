@@ -16,6 +16,7 @@ import (
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 	tracev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/trace/v0"
 	vectorv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/vector/v0"
+	"github.com/abrosimov/daidalos/internal/validation"
 )
 
 func vectorFile(dir, id string) string {
@@ -174,7 +175,7 @@ func TestAVectorTakesTheSituationFromState1AStepFromEveryLaterStateAndUnrollsALa
 			rationale: claim + " The behaviour stutters for ever in its last state; step 1 repeats the initial state once."},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			v, err := vector(check, tc.trace)
+			v, err := vector(check, tc.trace, validation.ManifestFile)
 
 			require.NoError(t, err)
 			require.True(t, proto.Equal(&vectorv0.Vector{
@@ -193,14 +194,18 @@ func TestAVectorTakesTheSituationFromState1AStepFromEveryLaterStateAndUnrollsALa
 	}
 }
 
-func TestAVectorRefersToTheConstructsOfItsCheckInTheManifest(t *testing.T) {
+func TestAVectorRefersToTheConstructsOfItsCheckInTheManifestFileItWasReadFrom(t *testing.T) {
 	check := &modelv0.Check{Id: "m.witness", Constructs: []string{"progress", "mutual-exclusion"}, Project: &modelv0.Projection{EventVar: "ev", ObservationVar: "obs"}}
+	for _, file := range []string{validation.ManifestFile, validation.LegacyManifestFile} {
+		t.Run(file, func(t *testing.T) {
+			v, err := vector(check, projectedTrace(2), file)
 
-	v, err := vector(check, projectedTrace(2))
-
-	require.NoError(t, err)
-	require.True(t, proto.Equal(&vectorv0.ClaimReference{Document: "manifest.txtpb", Invariant: "progress"}, v.GetClaimRef()[0]))
-	require.True(t, proto.Equal(&vectorv0.ClaimReference{Document: "manifest.txtpb", Invariant: "mutual-exclusion"}, v.GetClaimRef()[1]))
+			require.NoError(t, err)
+			require.Len(t, v.GetClaimRef(), 2)
+			require.True(t, proto.Equal(&vectorv0.ClaimReference{Document: file, Invariant: "progress"}, v.GetClaimRef()[0]))
+			require.True(t, proto.Equal(&vectorv0.ClaimReference{Document: file, Invariant: "mutual-exclusion"}, v.GetClaimRef()[1]))
+		})
+	}
 }
 
 func TestATraceTheProjectionCannotReadIsRefused(t *testing.T) {
@@ -217,7 +222,7 @@ func TestATraceTheProjectionCannotReadIsRefused(t *testing.T) {
 			reason: "the trace's loop returns to state 3 of 2"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := vector(check, tc.trace)
+			_, err := vector(check, tc.trace, validation.ManifestFile)
 
 			require.EqualError(t, err, tc.reason)
 		})

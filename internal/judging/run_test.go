@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"testing"
@@ -19,8 +20,10 @@ import (
 	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 	toolsv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/tools/v0"
+	vectorv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/vector/v0"
 	"github.com/abrosimov/daidalos/internal/pins"
 	"github.com/abrosimov/daidalos/internal/selection"
+	"github.com/abrosimov/daidalos/internal/validation"
 )
 
 // replay is a captured run a fake tool plays back: its output, its exit and,
@@ -166,7 +169,7 @@ func keptTemplateCopy(t *testing.T) string {
 	t.Helper()
 	dir := templateCopy(t)
 	tools := &fakeTools{t: t, captures: templateCaptures}
-	_, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), ManifestText: templateManifestText(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
+	_, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), ManifestText: templateManifestText(t), Reading: templateReading(), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
 		Image: testImage(t), Start: tools.start, UpdateKept: true})
 	require.NoError(t, err)
 	require.NoError(t, os.RemoveAll(filepath.Join(dir, execution.ScratchDir)))
@@ -179,7 +182,7 @@ func judgeTemplate(t *testing.T, status modelv0.ModelStatus, captures map[string
 	m := templateManifest(t)
 	m.Status = status
 	tools := &fakeTools{t: t, captures: captures}
-	r := Request{Model: Model{Name: "Counter", Manifest: m, ManifestText: templateManifestText(t), Mount: dir, Dir: "."}, Patterns: patterns(t, texts...), Image: testImage(t), Start: tools.start}
+	r := Request{Model: Model{Name: "Counter", Manifest: m, ManifestText: templateManifestText(t), Reading: templateReading(), Mount: dir, Dir: "."}, Patterns: patterns(t, texts...), Image: testImage(t), Start: tools.start}
 	record, err := Run(r)
 	return judgedTemplate{dir: dir, tools: tools, record: record, err: err, request: r}
 }
@@ -291,7 +294,7 @@ func TestTheChecksRunOnTheSnapshotAndAChangeToTheWorkingTreeDuringTheRunReachesN
 			require.NoError(t, os.WriteFile(filepath.Join(dir, "Counter.tla"), []byte("edited while the run runs\n"), 0o644))
 		}
 	}
-	record, err := Run(Request{Model: Model{Name: "Counter", Manifest: m, ManifestText: templateManifestText(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "counter.parse", "counter.translation"),
+	record, err := Run(Request{Model: Model{Name: "Counter", Manifest: m, ManifestText: templateManifestText(t), Reading: templateReading(), Mount: dir, Dir: "."}, Patterns: patterns(t, "counter.parse", "counter.translation"),
 		Image: testImage(t), Start: tools.start})
 	j.record = record
 
@@ -406,6 +409,117 @@ func TestARunWithoutTheManifestsTextIsRefusedBeforeAnyToolStarts(t *testing.T) {
 	require.Empty(t, tools.started)
 }
 
+func TestARunWhoseModelNamesNoManifestFileIsRefusedBeforeAnyToolStarts(t *testing.T) {
+	dir := templateCopy(t)
+	tools := &fakeTools{t: t, captures: templateCaptures}
+
+	record, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), ManifestText: templateManifestText(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
+		Image: testImage(t), Start: tools.start})
+
+	require.ErrorContains(t, err, "no manifest file")
+	require.Nil(t, record)
+	require.Empty(t, tools.started)
+}
+
+func judgeRead(t *testing.T, dir string, m *modelv0.Manifest, reading validation.Reading, update bool, texts ...string) *evidencev0.RunRecord {
+	t.Helper()
+	tools := &fakeTools{t: t, captures: templateCaptures}
+	record, err := Run(Request{Model: Model{Name: "Counter", Manifest: m, ManifestText: []byte("{}\n"), Reading: reading, Mount: dir, Dir: "."},
+		Patterns: patterns(t, texts...), Image: testImage(t), Start: tools.start, UpdateKept: update})
+	require.NoError(t, err)
+	return record
+}
+
+func TestTheRecordCarriesHowTheManifestWasRead(t *testing.T) {
+	reading := validation.Reading{
+		File:             validation.ManifestFile,
+		ManifestRevision: 2,
+		ReaderRevision:   1,
+		Warnings: []validation.Finding{
+			{Rule: "R1", File: validation.ManifestFile, Line: 12, Column: 4, Field: "checks[0].expected", Message: "expected is not a key of daidalos.model.v0.Check; did you mean expect?"},
+			{Rule: "R1", File: validation.ManifestFile, Line: 30, Column: 3, Field: "extra", Message: "extra is not a key of daidalos.model.v0.Manifest"},
+		},
+		IgnoredKeys: []string{"checks[0].expected", "extra"},
+	}
+
+	record := judgeRead(t, keptTemplateCopy(t), templateManifest(t), reading, false, "counter.parse")
+
+	require.True(t, proto.Equal(&evidencev0.ManifestReading{
+		ManifestRevision: 2,
+		ReaderRevision:   1,
+		Warning: []*evidencev0.ReadingWarning{
+			{File: validation.ManifestFile, Line: 12, Column: 4, Message: "expected is not a key of daidalos.model.v0.Check; did you mean expect?"},
+			{File: validation.ManifestFile, Line: 30, Column: 3, Message: "extra is not a key of daidalos.model.v0.Manifest"},
+		},
+		IgnoredKey: []string{"checks[0].expected", "extra"},
+	}, record.GetManifestReading()), "%v", record.GetManifestReading())
+}
+
+func TestTheRecordOfAManifestOfTheReadersRevisionNamesBothRevisionsAndNoWarning(t *testing.T) {
+	record := judgeRead(t, keptTemplateCopy(t), templateManifest(t), templateReading(), false, "counter.parse")
+
+	require.True(t, proto.Equal(&evidencev0.ManifestReading{ManifestRevision: 1, ReaderRevision: 1}, record.GetManifestReading()), "%v", record.GetManifestReading())
+}
+
+func TestTheRecordNamesTheManifestFileTheRunReadAndNoOther(t *testing.T) {
+	for _, file := range []string{validation.ManifestFile, validation.LegacyManifestFile} {
+		t.Run(file, func(t *testing.T) {
+			dir := keptTemplateCopy(t)
+			other := validation.ManifestFile
+			if file == validation.ManifestFile {
+				other = validation.LegacyManifestFile
+			}
+
+			record := judgeRead(t, dir, templateManifest(t), validation.Reading{File: file, ManifestRevision: 1, ReaderRevision: 1}, false, "counter.parse")
+
+			digest := fmt.Sprintf("%x", sha256.Sum256([]byte("{}\n")))
+			var paths []string
+			for _, s := range record.GetSource() {
+				paths = append(paths, s.GetPath())
+				if s.GetPath() == file {
+					require.Equal(t, digest, s.GetSha256(), "the digest is that of the manifest text validation read")
+				}
+			}
+			require.Contains(t, paths, file)
+			require.NotContains(t, paths, other)
+			require.True(t, slices.IsSorted(paths), "%v", paths)
+		})
+	}
+}
+
+func TestAnUpdateRunOfAManifestNewerThanTheReaderLeavesTheManifestsBytesUnchanged(t *testing.T) {
+	dir := keptTemplateCopy(t)
+	manifest := []byte("// a manifest of a newer revision\n{\n\t\"schema\": \"daidalos.model.v0\",\n\t\"revision\": 2,\n\t\"future\": 1\n}\n")
+	path := filepath.Join(dir, validation.ManifestFile)
+	require.NoError(t, os.WriteFile(path, manifest, 0o644))
+	reading := validation.Reading{File: validation.ManifestFile, ManifestRevision: 2, ReaderRevision: 1, IgnoredKeys: []string{"future"},
+		Warnings: []validation.Finding{{Rule: "R1", File: validation.ManifestFile, Line: 5, Column: 2, Field: "future", Message: "future is not a key"}}}
+
+	record := judgeRead(t, dir, templateManifest(t), reading, true, "*")
+
+	require.True(t, record.GetSelection().GetUpdateKept())
+	got, err := os.ReadFile(path)
+	require.NoError(t, err)
+	require.Equal(t, string(manifest), string(got))
+	require.Equal(t, []string{"future"}, record.GetManifestReading().GetIgnoredKey())
+}
+
+func TestAVectorNamesTheManifestFileTheRunReadAsTheDocumentOfEachConstruct(t *testing.T) {
+	for _, file := range []string{validation.ManifestFile, validation.LegacyManifestFile} {
+		t.Run(file, func(t *testing.T) {
+			dir := keptTemplateCopy(t)
+			m := templateManifest(t)
+			checkOf(t, m, witness).Constructs = []string{"progress"}
+
+			judgeRead(t, dir, m, validation.Reading{File: file, ManifestRevision: 1, ReaderRevision: 1}, false, witness)
+
+			v, _ := readVector(t, dir, witness)
+			require.Len(t, v.GetClaimRef(), 1)
+			require.True(t, proto.Equal(&vectorv0.ClaimReference{Document: file, Invariant: "progress"}, v.GetClaimRef()[0]), "%v", v.GetClaimRef())
+		})
+	}
+}
+
 func TestASourceDependencyIsNamedInTheRecordByItsPathRelativeToTheModel(t *testing.T) {
 	mount := t.TempDir()
 	model := filepath.Join(mount, "process_hosting")
@@ -420,7 +534,7 @@ func TestASourceDependencyIsNamedInTheRecordByItsPathRelativeToTheModel(t *testi
 	require.NoError(t, err)
 	manifest := []byte("manifest\n")
 
-	sources := runSources(manifest, s)
+	sources := runSources("manifest.txtpb", manifest, s)
 
 	digest := func(data []byte) string { return fmt.Sprintf("%x", sha256.Sum256(data)) }
 	sourcesEqual(t, []*evidencev0.SourceFile{
@@ -444,7 +558,7 @@ func TestAJudgedRunWritesNothingOutsideTheScratchDirectory(t *testing.T) {
 	dir := keptTemplateCopy(t)
 	before := modelFiles(t, dir)
 
-	_, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), ManifestText: templateManifestText(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
+	_, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), ManifestText: templateManifestText(t), Reading: templateReading(), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
 		Image: testImage(t), Start: (&fakeTools{t: t, captures: templateCaptures}).start})
 
 	require.NoError(t, err)
@@ -586,7 +700,7 @@ func TestAnInterruptedRunJudgesNothingMoreAndReturnsNoRecord(t *testing.T) {
 	interrupted := false
 	tools.before = func(Invocation) { interrupted = true }
 
-	record, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), ManifestText: templateManifestText(t), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
+	record, err := Run(Request{Model: Model{Name: "Counter", Manifest: templateManifest(t), ManifestText: templateManifestText(t), Reading: templateReading(), Mount: dir, Dir: "."}, Patterns: patterns(t, "*"),
 		Image: testImage(t), Start: tools.start,
 		Interrupted: func() (syscall.Signal, bool) { return syscall.SIGTERM, interrupted }})
 
