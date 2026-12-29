@@ -48,17 +48,16 @@ func TestTheRepositoryPinsFileNamesAnArtefactOfEveryPinForLinuxAmd64(t *testing.
 	}
 }
 
-func TestTheRepositoryPinsFileNamesEveryArtefactForLinuxArm64ButTlapm(t *testing.T) {
-	var missing []string
+func TestTheRepositoryPinsFileNamesAnArtefactOfEveryPinForLinuxArm64(t *testing.T) {
+	builtPerPlatform := map[string]bool{"jdk": true, "quint": true, "tlapm": true}
 	for _, p := range repositoryPins(t).Pins {
 		arm64, err := ArtefactFor(p, LinuxARM64)
-		if err != nil {
-			missing = append(missing, p.Name)
-			continue
-		}
+		require.NoError(t, err, p.Name)
 		amd64, err := ArtefactFor(p, LinuxAMD64)
-		require.NoError(t, err)
-		if p.Name == "jdk" || p.Name == "quint" {
+		require.NoError(t, err, p.Name)
+		if builtPerPlatform[p.Name] {
+			require.NotEqual(t, amd64.URL, arm64.URL, "%s is built per platform", p.Name)
+			require.NotEqual(t, amd64.MirrorURL, arm64.MirrorURL, "%s is built per platform", p.Name)
 			require.NotEqual(t, amd64.SHA256, arm64.SHA256, "%s is built per platform", p.Name)
 			continue
 		}
@@ -66,7 +65,32 @@ func TestTheRepositoryPinsFileNamesEveryArtefactForLinuxArm64ButTlapm(t *testing
 		require.Equal(t, amd64.MirrorURL, arm64.MirrorURL, "%s is platform-independent", p.Name)
 		require.Equal(t, amd64.SHA256, arm64.SHA256, "%s is platform-independent", p.Name)
 	}
-	require.Equal(t, []string{"tlapm"}, missing, "only tlapm waits for the fork's release (WS-00023)")
+}
+
+func TestTheRepositoryPinsFileGivesTheNativeBackEndsOfTlapmADigestPerPlatformAndItsJarsOne(t *testing.T) {
+	tlapm, err := Find(repositoryPins(t), "tlapm")
+	require.NoError(t, err)
+	perPlatform := map[string]bool{"z3": true, "polyml": true, "gmp": true, "zenon": true, "ls4": true, "ptl_to_trp": true}
+	jars := map[string]bool{"tla2tools": true, "community-modules": true}
+	checked := 0
+	for _, c := range tlapm.Components {
+		if !perPlatform[c.Name] && !jars[c.Name] {
+			continue
+		}
+		checked++
+		amd64, err := ComponentFileSHA256For(tlapm, c, LinuxAMD64)
+		require.NoError(t, err, c.Name)
+		arm64, err := ComponentFileSHA256For(tlapm, c, LinuxARM64)
+		require.NoError(t, err, c.Name)
+		require.Regexp(t, `^[0-9a-f]{64}$`, amd64, c.Name)
+		require.Regexp(t, `^[0-9a-f]{64}$`, arm64, c.Name)
+		if perPlatform[c.Name] {
+			require.NotEqual(t, amd64, arm64, "%s is built per platform", c.Name)
+		} else {
+			require.Equal(t, amd64, arm64, "%s is the same jar in both archives", c.Name)
+		}
+	}
+	require.Equal(t, len(perPlatform)+len(jars), checked, "every component the test names is in the pin")
 }
 
 func TestTheRepositoryPinsFileNamesEveryComponentArtefactForBothPlatforms(t *testing.T) {
@@ -291,6 +315,140 @@ func TestValidateAcceptsBothOrigins(t *testing.T) {
 	built.Origin = OriginBuiltFromSource
 
 	require.NoError(t, Validate(&Set{Pins: []*Pin{pin("jdk", amd64("https://a.example/x")), pin("tlapm", built)}}))
+}
+
+func archivePin(artefacts []Artefact, c Component) *Set {
+	return &Set{Pins: []*Pin{{Name: "tlapm", Artefacts: artefacts, Components: []Component{c}}}}
+}
+
+func bothPlatforms() []Artefact {
+	return []Artefact{amd64("https://a.example/x86_64.tgz"), artefact(LinuxARM64, "https://a.example/aarch64.tgz", otherDigest)}
+}
+
+func TestValidateAcceptsAFileDigestForEveryPlatformTheArchiveHasAnArtefactFor(t *testing.T) {
+	both := Component{Name: "z3", Path: "bin/z3", PlatformSHA256: []PlatformDigest{{LinuxAMD64, digest}, {LinuxARM64, otherDigest}}}
+	require.NoError(t, Validate(archivePin(bothPlatforms(), both)))
+
+	one := Component{Name: "z3", Path: "bin/z3", PlatformSHA256: []PlatformDigest{{LinuxAMD64, digest}}}
+	require.NoError(t, Validate(archivePin([]Artefact{amd64("https://a.example/x86_64.tgz")}, one)))
+
+	single := Component{Name: "tla2tools", Path: "bin/tla2tools.jar", SHA256: digest}
+	require.NoError(t, Validate(archivePin(bothPlatforms(), single)))
+}
+
+func TestValidateRefusesAMalformedFileDigestOfAComponent(t *testing.T) {
+	good := []PlatformDigest{{LinuxAMD64, digest}, {LinuxARM64, otherDigest}}
+	beside := []Artefact{amd64("https://a.example/z3.tgz"), artefact(LinuxARM64, "https://a.example/z3-arm64.tgz", otherDigest)}
+	tests := []struct {
+		name      string
+		artefacts []Artefact
+		component Component
+		want      string
+	}{
+		{
+			name:      "both one digest for every platform and a digest per platform",
+			artefacts: bothPlatforms(),
+			component: Component{Name: "z3", SHA256: digest, PlatformSHA256: good},
+			want:      `pin "tlapm" component "z3": names both one sha256 for every platform and a sha256 per platform`,
+		},
+		{
+			name:      "a digest per platform on a component with a download of its own",
+			artefacts: bothPlatforms(),
+			component: Component{Name: "z3", Path: "bin/z3", Artefacts: beside, PlatformSHA256: good},
+			want:      `pin "tlapm" component "z3": names a sha256 per platform of a file inside the pin's artefact, but is carried beside it, verified by its own artefacts`,
+		},
+		{
+			name:      "a digest for a platform that is not named",
+			artefacts: bothPlatforms(),
+			component: Component{Name: "z3", PlatformSHA256: []PlatformDigest{{LinuxAMD64, digest}, {PlatformUnspecified, digest}}},
+			want:      `pin "tlapm" component "z3": sha256 with platform 0`,
+		},
+		{
+			name:      "two digests for one platform",
+			artefacts: bothPlatforms(),
+			component: Component{Name: "z3", PlatformSHA256: []PlatformDigest{{LinuxAMD64, digest}, {LinuxAMD64, digest}, {LinuxARM64, otherDigest}}},
+			want:      `pin "tlapm" component "z3": two sha256 for linux/amd64`,
+		},
+		{
+			name:      "a digest in upper case for one platform",
+			artefacts: bothPlatforms(),
+			component: Component{Name: "z3", PlatformSHA256: []PlatformDigest{{LinuxAMD64, digest}, {LinuxARM64, strings.ToUpper(otherDigest)}}},
+			want:      `pin "tlapm" component "z3": sha256 for linux/arm64 "` + strings.ToUpper(otherDigest) + `" is not 64 lowercase hex digits`,
+		},
+		{
+			name:      "an empty digest for one platform",
+			artefacts: bothPlatforms(),
+			component: Component{Name: "z3", PlatformSHA256: []PlatformDigest{{LinuxAMD64, ""}, {LinuxARM64, otherDigest}}},
+			want:      `pin "tlapm" component "z3": sha256 for linux/amd64 "" is not 64 lowercase hex digits`,
+		},
+		{
+			name:      "a digest for a platform the pin has no artefact for",
+			artefacts: []Artefact{amd64("https://a.example/x86_64.tgz")},
+			component: Component{Name: "z3", PlatformSHA256: good},
+			want:      `pin "tlapm" component "z3": sha256 for linux/arm64, where the pin has no artefact`,
+		},
+		{
+			name:      "no digest for a platform the pin has an artefact for",
+			artefacts: bothPlatforms(),
+			component: Component{Name: "z3", PlatformSHA256: good[:1]},
+			want:      `pin "tlapm" component "z3": no sha256 for linux/arm64, where the pin has an artefact; TLAPM_COMPONENT_Z3_FILE_SHA256_linux_arm64 names it`,
+		},
+		{
+			name:      "a single digest too short",
+			artefacts: bothPlatforms(),
+			component: Component{Name: "z3", SHA256: digest[:63]},
+			want:      `pin "tlapm" component "z3": sha256 "` + digest[:63] + `" is not 64 lowercase hex digits`,
+		},
+		{
+			name:      "a single digest in upper case",
+			artefacts: bothPlatforms(),
+			component: Component{Name: "z3", SHA256: strings.ToUpper(digest)},
+			want:      `pin "tlapm" component "z3": sha256 "` + strings.ToUpper(digest) + `" is not 64 lowercase hex digits`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			require.EqualError(t, Validate(archivePin(tt.artefacts, tt.component)), tt.want)
+		})
+	}
+}
+
+func TestComponentFileSHA256ForGivesTheDigestOfThePlatformTheSingleDigestOrNone(t *testing.T) {
+	perPlatform := Component{Name: "z3", PlatformSHA256: []PlatformDigest{{LinuxAMD64, digest}, {LinuxARM64, otherDigest}}}
+	single := Component{Name: "tla2tools", SHA256: digest}
+	none := Component{Name: "isabelle"}
+	tlapm := &Pin{Name: "tlapm"}
+
+	tests := []struct {
+		name      string
+		component Component
+		platform  Platform
+		want      string
+	}{
+		{"a digest per platform, amd64", perPlatform, LinuxAMD64, digest},
+		{"a digest per platform, arm64", perPlatform, LinuxARM64, otherDigest},
+		{"a single digest, amd64", single, LinuxAMD64, digest},
+		{"a single digest, arm64", single, LinuxARM64, digest},
+		{"no digest, amd64", none, LinuxAMD64, ""},
+		{"no digest, arm64", none, LinuxARM64, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := ComponentFileSHA256For(tlapm, tt.component, tt.platform)
+
+			require.NoError(t, err)
+			require.Equal(t, tt.want, got)
+		})
+	}
+}
+
+func TestComponentFileSHA256ForNamesThePlatformAComponentWithADigestPerPlatformLacks(t *testing.T) {
+	c := Component{Name: "z3", PlatformSHA256: []PlatformDigest{{LinuxAMD64, digest}}}
+
+	got, err := ComponentFileSHA256For(&Pin{Name: "tlapm"}, c, LinuxARM64)
+
+	require.EqualError(t, err, `pin "tlapm" component "z3" has no sha256 for linux/arm64`)
+	require.Empty(t, got)
 }
 
 func TestArtefactForNamesThePinAndThePlatformItLacks(t *testing.T) {

@@ -477,3 +477,176 @@ func TestParseRefusesAComponentArtefactWithoutAPlaceInThePinsDirectory(t *testin
 
 	require.EqualError(t, err, `pin "quint" component "evaluator": path "" is not a relative path inside the pin's directory, where its artefact is placed`)
 }
+
+const (
+	tlapmAMD64 = "TLAPM_URL_linux_amd64=https://a.example/tlapm-x86_64.tar.gz\n" +
+		"TLAPM_SHA256_linux_amd64=" + digest + "\n" +
+		"TLAPM_ORIGIN_linux_amd64=release\n"
+	tlapmARM64 = "TLAPM_URL_linux_arm64=https://a.example/tlapm-aarch64.tar.gz\n" +
+		"TLAPM_SHA256_linux_arm64=" + otherDigest + "\n" +
+		"TLAPM_ORIGIN_linux_arm64=release\n"
+	z3Header   = "PINS=tlapm\nTLAPM_COMPONENTS=z3\nTLAPM_COMPONENT_Z3_PATH=tlapm/lib/z3\n"
+	z3AMD64    = "TLAPM_COMPONENT_Z3_FILE_SHA256_linux_amd64=" + digest + "\n"
+	z3ARM64    = "TLAPM_COMPONENT_Z3_FILE_SHA256_linux_arm64=" + otherDigest + "\n"
+	z3Download = "TLAPM_COMPONENT_Z3_URL_linux_amd64=https://a.example/z3.tgz\n" +
+		"TLAPM_COMPONENT_Z3_SHA256_linux_amd64=" + digest + "\n" +
+		"TLAPM_COMPONENT_Z3_ORIGIN_linux_amd64=release\n" +
+		"TLAPM_COMPONENT_Z3_URL_linux_arm64=https://a.example/z3-arm64.tgz\n" +
+		"TLAPM_COMPONENT_Z3_SHA256_linux_arm64=" + otherDigest + "\n" +
+		"TLAPM_COMPONENT_Z3_ORIGIN_linux_arm64=release\n"
+)
+
+func TestParseReadsAFileDigestPerPlatformInPlatformOrderWhateverTheirLineOrder(t *testing.T) {
+	set := parse(t, z3Header+tlapmARM64+z3ARM64+tlapmAMD64+z3AMD64)
+
+	z3 := set.Pins[0].Components[0]
+	require.Equal(t, []PlatformDigest{{LinuxAMD64, digest}, {LinuxARM64, otherDigest}}, z3.PlatformSHA256)
+	require.Empty(t, z3.SHA256)
+	got, err := ComponentFileSHA256For(set.Pins[0], z3, LinuxARM64)
+	require.NoError(t, err)
+	require.Equal(t, otherDigest, got)
+}
+
+func TestParseKeepsASingleFileDigestForEveryPlatformAsOne(t *testing.T) {
+	set := parse(t, z3Header+"TLAPM_COMPONENT_Z3_SHA256="+digest+"\n"+tlapmAMD64+tlapmARM64)
+
+	z3 := set.Pins[0].Components[0]
+	require.Equal(t, digest, z3.SHA256)
+	require.Empty(t, z3.PlatformSHA256)
+}
+
+func TestParseRefusesAFileDigestPerPlatformThatNoComponentOrPlatformReads(t *testing.T) {
+	tests := []struct {
+		name string
+		key  string
+	}{
+		{"a platform the pins file does not name", "TLAPM_COMPONENT_Z3_FILE_SHA256_darwin_arm64"},
+		{"a platform in upper case", "TLAPM_COMPONENT_Z3_FILE_SHA256_LINUX_ARM64"},
+		{"a component the pin does not list", "TLAPM_COMPONENT_ZENON_FILE_SHA256_linux_amd64"},
+		{"a pin that is not named", "JDK_COMPONENT_Z3_FILE_SHA256_linux_amd64"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			text := z3Header + tlapmAMD64 + z3AMD64 + tt.key + "=" + digest + "\n"
+
+			_, err := Parse([]byte(text))
+
+			require.ErrorIs(t, err, ErrUnknownKey)
+			require.EqualError(t, err, "line 8: "+tt.key+" is read by no pin")
+		})
+	}
+}
+
+func TestParseRefusesAFileDigestDeclaredTwiceNamingBothLines(t *testing.T) {
+	_, err := Parse([]byte(z3Header + tlapmAMD64 + z3AMD64 + z3AMD64))
+
+	require.ErrorIs(t, err, ErrDuplicateKey)
+	require.EqualError(t, err, "line 8: TLAPM_COMPONENT_Z3_FILE_SHA256_linux_amd64 is declared twice, first on line 7")
+}
+
+func TestParseRefusesAFileDigestKeyThatIsAlsoAnotherComponentsArtefactKey(t *testing.T) {
+	text := "PINS=tlapm\nTLAPM_COMPONENTS=z3 z3-file\n" + tlapmAMD64 + z3AMD64
+
+	_, err := Parse([]byte(text))
+
+	require.ErrorContains(t, err, "TLAPM_COMPONENT_Z3_FILE_SHA256_linux_amd64 is the key of two pins or components; rename one")
+}
+
+func TestParseRefusesAComponentThatGivesItsFileDigestBothWays(t *testing.T) {
+	_, err := Parse([]byte(z3Header + tlapmAMD64 + tlapmARM64 + "TLAPM_COMPONENT_Z3_SHA256=" + digest + "\n" + z3AMD64 + z3ARM64))
+
+	require.EqualError(t, err, `pin "tlapm" component "z3": names both one sha256 for every platform and a sha256 per platform`)
+}
+
+func TestParseRefusesAPlatformWithAnArtefactAndNoFileDigestNamingTheKeyItLacks(t *testing.T) {
+	tests := []struct {
+		name string
+		text string
+		want string
+	}{
+		{"arm64 without a digest", z3Header + tlapmAMD64 + tlapmARM64 + z3AMD64,
+			`pin "tlapm" component "z3": no sha256 for linux/arm64, where the pin has an artefact; TLAPM_COMPONENT_Z3_FILE_SHA256_linux_arm64 names it`},
+		{"amd64 without a digest", z3Header + tlapmAMD64 + tlapmARM64 + z3ARM64,
+			`pin "tlapm" component "z3": no sha256 for linux/amd64, where the pin has an artefact; TLAPM_COMPONENT_Z3_FILE_SHA256_linux_amd64 names it`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := Parse([]byte(tt.text))
+
+			require.EqualError(t, err, tt.want)
+		})
+	}
+}
+
+func TestParseRefusesAFileDigestForAPlatformTheArchiveHasNoArtefactFor(t *testing.T) {
+	_, err := Parse([]byte(z3Header + tlapmAMD64 + z3AMD64 + z3ARM64))
+
+	require.EqualError(t, err, `pin "tlapm" component "z3": sha256 for linux/arm64, where the pin has no artefact`)
+}
+
+func TestParseRefusesAMalformedFileDigestPerPlatform(t *testing.T) {
+	for _, bad := range []string{strings.ToUpper(otherDigest), otherDigest[:63], otherDigest + "0", "sha256:" + otherDigest, ""} {
+		t.Run(bad, func(t *testing.T) {
+			text := z3Header + tlapmAMD64 + tlapmARM64 + z3AMD64 + "TLAPM_COMPONENT_Z3_FILE_SHA256_linux_arm64=" + bad + "\n"
+
+			_, err := Parse([]byte(text))
+
+			require.EqualError(t, err, `pin "tlapm" component "z3": sha256 for linux/arm64 "`+bad+`" is not 64 lowercase hex digits`)
+		})
+	}
+}
+
+func TestParseRefusesAMalformedSingleFileDigest(t *testing.T) {
+	for _, bad := range []string{strings.ToUpper(otherDigest), otherDigest[:63], otherDigest + "0", "sha256:" + otherDigest} {
+		t.Run(bad, func(t *testing.T) {
+			text := z3Header + tlapmAMD64 + tlapmARM64 + "TLAPM_COMPONENT_Z3_SHA256=" + bad + "\n"
+
+			_, err := Parse([]byte(text))
+
+			require.EqualError(t, err, `pin "tlapm" component "z3": sha256 "`+bad+`" is not 64 lowercase hex digits`)
+		})
+	}
+}
+
+func TestParseRefusesAFileDigestPerPlatformOnAComponentWithADownloadOfItsOwn(t *testing.T) {
+	_, err := Parse([]byte(z3Header + tlapmAMD64 + tlapmARM64 + z3Download + z3AMD64 + z3ARM64))
+
+	require.EqualError(t, err, `pin "tlapm" component "z3": names a sha256 per platform of a file inside the pin's artefact, but is carried beside it, verified by its own artefacts`)
+}
+
+func TestParseKeepsTheDigestOfAComponentDownloadApartFromItsFileDigest(t *testing.T) {
+	set := parse(t, z3Header+tlapmAMD64+tlapmARM64+z3Download)
+
+	z3 := set.Pins[0].Components[0]
+	require.Empty(t, z3.PlatformSHA256)
+	got, err := ComponentFileSHA256For(set.Pins[0], z3, LinuxARM64)
+	require.NoError(t, err)
+	require.Empty(t, got)
+	a, err := ComponentArtefactFor(set.Pins[0], z3, LinuxARM64)
+	require.NoError(t, err)
+	require.Equal(t, otherDigest, a.SHA256)
+}
+
+func TestComponentFileSHA256KeyIsTheComponentKeyWithFileSHA256AndThePlatform(t *testing.T) {
+	require.Equal(t, "TLAPM_COMPONENT_Z3_FILE_SHA256_linux_arm64", ComponentFileSHA256Key("tlapm", "z3", LinuxARM64))
+	require.Equal(t, "TLAPM_COMPONENT_PTL_TO_TRP_FILE_SHA256_linux_amd64", ComponentFileSHA256Key("tlapm", "ptl_to_trp", LinuxAMD64))
+	require.Equal(t, "COMMUNITY_MODULES_COMPONENT_A_B_FILE_SHA256_linux_amd64", ComponentFileSHA256Key("community-modules", "a-b", LinuxAMD64))
+}
+
+func TestRewriteChangesAFileDigestPerPlatformAndRefusesAMalformedOne(t *testing.T) {
+	text := z3Header + tlapmAMD64 + tlapmARM64 + z3AMD64 + z3ARM64
+	key := ComponentFileSHA256Key("tlapm", "z3", LinuxARM64)
+
+	out, changed, err := Rewrite([]byte(text), map[string]string{key: digest})
+
+	require.NoError(t, err)
+	require.Equal(t, []string{key}, changed)
+	rewritten := parse(t, string(out)).Pins[0]
+	got, err := ComponentFileSHA256For(rewritten, rewritten.Components[0], LinuxARM64)
+	require.NoError(t, err)
+	require.Equal(t, digest, got)
+
+	_, _, err = Rewrite([]byte(text), map[string]string{key: strings.ToUpper(digest)})
+
+	require.ErrorContains(t, err, `sha256 for linux/arm64 "`+strings.ToUpper(digest)+`" is not 64 lowercase hex digits`)
+}

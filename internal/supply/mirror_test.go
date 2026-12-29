@@ -167,9 +167,9 @@ func TestPrepareMirrorRefusesTwoArtefactsWithOneFileNameAndDifferentBytes(t *tes
 func TestUploadCommandNamesTheReleaseAndQuotesThePaths(t *testing.T) {
 	r := MirrorRelease{Repository: "abrosimov/daidalos", Tag: "mirror-2026-11-20", Files: []string{"tla2tools.jar", "apalache-0.62.4.tgz"}}
 
-	require.Equal(t, "gh release upload mirror-2026-11-20 --repo abrosimov/daidalos /tmp/mirror/tla2tools.jar /tmp/mirror/apalache-0.62.4.tgz",
+	require.Equal(t, "gh release upload mirror-2026-11-20 --repo abrosimov/daidalos --clobber /tmp/mirror/tla2tools.jar /tmp/mirror/apalache-0.62.4.tgz",
 		r.UploadCommand("/tmp/mirror"))
-	require.Equal(t, "gh release upload mirror-2026-11-20 --repo abrosimov/daidalos '/tmp/the mirror/tla2tools.jar' '/tmp/the mirror/apalache-0.62.4.tgz'",
+	require.Equal(t, "gh release upload mirror-2026-11-20 --repo abrosimov/daidalos --clobber '/tmp/the mirror/tla2tools.jar' '/tmp/the mirror/apalache-0.62.4.tgz'",
 		r.UploadCommand("/tmp/the mirror"))
 }
 
