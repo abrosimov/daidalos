@@ -1,6 +1,6 @@
 module github.com/abrosimov/daidalos
 
-go 1.27.0
+go 1.27.5
 
 require (
 	github.com/alecthomas/kong v1.17.0

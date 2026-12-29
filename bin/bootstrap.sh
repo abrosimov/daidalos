@@ -14,7 +14,7 @@ die() {
 # Versions and publisher SHA256 digests stay together so bootstrap needs no Go
 # or Task. Go comes from the module proxy as golang.org/toolchain; its digests
 # are of the proxy's module zips. Task's come from its release checksum manifest.
-go_version=1.27.2
+go_version=1.27.5
 task_version=v3.51.1
 
 case "${1:-}" in '' | --tools-only) ;; *) die 'usage: bootstrap.sh [--tools-only]' ;; esac
@@ -29,19 +29,19 @@ case "$(uname -m)" in
 esac
 case "$os/$arch" in
   darwin/amd64)
-    go_digest=b0ff183142686eab788537efd37f91bef1b39fa85f7a8ad4fb6c581ff6665460
+    go_digest=a81f9857a8c0b7894dea9881dadd966e6e30289f90d607138d4e6fe35d92eb8b
     task_digest=08b0a2107c56940e1fc7be15ebd5999f28a867925cfcd619393f8075fef67409
     ;;
   darwin/arm64)
-    go_digest=35813f022f823b80ca3d32078f6c24b4cd65eb77049e67ecbbbc1eb8a0a0b2b5
+    go_digest=1d2284c0d7ad8581c9013f112bbcf7d5d920bb1eaaf81c504acc11f0b9d536a0
     task_digest=a0330f0df20dd1187e323f284a7f365c0ea1f2f271c1e154811e9fc4724bed13
     ;;
   linux/amd64)
-    go_digest=3a467ed067f27cd55bf3a702f8e2bf12479f53c9d8ae0de548f48ebcb3c67796
+    go_digest=4759eb3a2fe575e774414e1d470f4ba6306dabcd41721064d788ef09836a1476
     task_digest=da7e92f0ff961ef2aae7cfecbad8d1fd2a08d7b09ba968673adf7ff389b243b5
     ;;
   linux/arm64)
-    go_digest=b5d2cb7bfe76d9cb10141eff26ad2c591c752bce8bf4dd9f24521bb6b5994dfb
+    go_digest=925e6c32e83fc4081e5728484cfb43feefb530e39d38ee355a9753dba7d0993e
     task_digest=49c58bb00eff2449a5553f3b3e694fc424e0dc04d5c669d8831126daee1000f8
     ;;
 esac
