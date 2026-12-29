@@ -39,10 +39,14 @@ assistant: claude-opus-5-5
 - This decision also supersedes
   [[D-052-stage-01-opens-and-tlapm-for-linux-amd64-is-pinned-from-upstream-until-the-forks-release-exists]],
   whose clause making the fork's release the source of both Linux archives
-  at [[stage-04-the-release]] it replaces. Two of its rules stay in force
-  and are restated here: a pin on a rolling build whose bytes upstream no
-  longer serves and the mirror does not hold is refreshed to the build
-  upstream serves at the time of pinning; and the pins file of
+  at [[stage-04-the-release]] it replaces. One of its rules changes and one
+  stays. D-052 refreshed a rolling pin whose bytes upstream had moved only
+  until the mirror existed; this decision widens that condition, because the
+  mirror now exists and upstream keeps replacing its rolling builds: a pin on
+  a rolling build whose bytes upstream no longer serves and the mirror does
+  not hold is refreshed to the build upstream serves at the time of pinning,
+  whether or not a mirror exists. The rule that stays is restated: the pins
+  file of
   [[WS-00001-pins-and-library-registry-schemas-with-the-first-pins]] is the
   authority for every pin. The two landed texts it deferred to Stage 04,
   the fork in the entry work of [[stage-01-the-wrapper]] and the fork commit
