@@ -170,10 +170,16 @@ func (v *validator) add(f ...Finding) {
 }
 
 func (v *validator) report(rule, field, format string, args ...any) {
+	v.add(Finding{Rule: rule, File: v.manifestFile, Field: v.key(field), Message: fmt.Sprintf(format, args...)})
+}
+
+// key is a field name or path as a finding names it: in the spelling of the
+// unit's manifest file, JSON names for daidalos.jsonc.
+func (v *validator) key(name string) string {
 	if v.manifestFile == ManifestFile {
-		field = jsonFieldPath(field)
+		return jsonFieldPath(name)
 	}
-	v.add(Finding{Rule: rule, File: v.manifestFile, Field: field, Message: fmt.Sprintf(format, args...)})
+	return name
 }
 
 // jsonFieldPath spells every field name of a finding's path as the JSON name

@@ -175,7 +175,7 @@ func (s checkScope) optionFields(rules modeRules) {
 			if o == optionDeadlockReason {
 				rule = "R10"
 			}
-			s.report(rule, string(o), "a check of %s carries no %s", toolModeName(s.c), o)
+			s.report(rule, string(o), "a check of %s carries no %s", toolModeName(s.c), s.v.key(string(o)))
 		}
 	}
 	for _, o := range rules.required {
@@ -235,7 +235,7 @@ func (s checkScope) apalacheOptions() {
 			continue
 		}
 		if apalachePresent(a, f) && !slices.Contains(fields.allowed, f) {
-			s.report("INV-00026", "apalache."+string(f), "a check of %s carries no apalache.%s", toolModeName(s.c), f)
+			s.report("INV-00026", "apalache."+string(f), "a check of %s carries no apalache.%s", toolModeName(s.c), s.v.key(string(f)))
 		}
 	}
 	for _, f := range fields.required {
@@ -262,7 +262,7 @@ func (s checkScope) quintOptions() {
 			s.report("INV-00026", "quint.temporal", "a temporal property is never checked with Apalache (D-078); a QUINT TRANSLATION_CURRENT check keeps it in the generated module, and a TLC check of that module checks it")
 			continue
 		}
-		s.report("INV-00026", "quint."+string(f), "a check of %s carries no quint.%s", toolModeName(s.c), f)
+		s.report("INV-00026", "quint."+string(f), "a check of %s carries no quint.%s", toolModeName(s.c), s.v.key(string(f)))
 	}
 	for _, f := range fields.required {
 		if quintPresent(q, f) {
@@ -327,7 +327,7 @@ func (s checkScope) projection(rules modeRules) {
 		s.report("INV-00026", "project.observation_var", "required: the variable whose value is each step's observation")
 	}
 	if p.GetEventVar() != "" && p.GetEventVar() == p.GetObservationVar() {
-		s.report("INV-00026", "project.observation_var", "differs from event_var; both are %s", p.GetEventVar())
+		s.report("INV-00026", "project.observation_var", "differs from %s; both are %s", s.v.key("event_var"), p.GetEventVar())
 	}
 	for _, h := range p.GetHide() {
 		if h != "" && (h == p.GetEventVar() || h == p.GetObservationVar()) {
