@@ -10,6 +10,7 @@ aliases:
 status: proposed
 supersedes:
   - "[[D-043-tlaps-for-linux-arm64-is-built-from-a-fork-of-tlapm-and-the-changes-go-upstream]]"
+  - "[[D-052-stage-01-opens-and-tlapm-for-linux-amd64-is-pinned-from-upstream-until-the-forks-release-exists]]"
 superseded_by: []
 anchored_by:
   - "component-digest-per-platform"
@@ -20,11 +21,11 @@ assistant: claude-opus-5-5
 
 ## Decision
 
-- The tlapm pin takes its `linux/arm64` archive from upstream's rolling
-  pre-release `1.6.0-pre`, `tlapm-1.6.0-pre-aarch64-linux-gnu.tar.gz`, as it
-  takes the `linux/amd64` one under
-  [[D-052-stage-01-opens-and-tlapm-for-linux-amd64-is-pinned-from-upstream-until-the-forks-release-exists]]
-  and [[D-030-a-rolling-upstream-build-is-pinned-by-its-build-tag-and-commit]].
+- The tlapm pin takes both Linux archives from upstream's rolling
+  pre-release `1.6.0-pre`, `tlapm-1.6.0-pre-x86_64-linux-gnu.tar.gz` and
+  `tlapm-1.6.0-pre-aarch64-linux-gnu.tar.gz`, in every stage, by source
+  commit and sha256 under
+  [[D-030-a-rolling-upstream-build-is-pinned-by-its-build-tag-and-commit]].
 - Both Linux archives are pinned from one run of upstream's
   `rolling-prerelease` workflow. The pin's build id is that run and its build
   commit the run's head commit, so the build fields and the banner hold for
@@ -35,6 +36,20 @@ assistant: claude-opus-5-5
   [[D-043-tlaps-for-linux-arm64-is-built-from-a-fork-of-tlapm-and-the-changes-go-upstream]]
   is not made and no pull request is opened upstream. This decision
   supersedes D-043.
+- This decision also supersedes
+  [[D-052-stage-01-opens-and-tlapm-for-linux-amd64-is-pinned-from-upstream-until-the-forks-release-exists]],
+  whose clause making the fork's release the source of both Linux archives
+  at [[stage-04-the-release]] it replaces. Two of its rules stay in force
+  and are restated here: a pin on a rolling build whose bytes upstream no
+  longer serves and the mirror does not hold is refreshed to the build
+  upstream serves at the time of pinning; and the pins file of
+  [[WS-00001-pins-and-library-registry-schemas-with-the-first-pins]] is the
+  authority for every pin. The two landed texts it deferred to Stage 04,
+  the fork in the entry work of [[stage-01-the-wrapper]] and the fork commit
+  in the third "Done when" item of WS-00001, are void. What it enacted on
+  2026-11-15, the opening of Stage 01 and the acceptance of seven decisions,
+  stays recorded in those notes' frontmatter; the name `daidalos` stays with
+  [[D-050-the-repository-is-called-daidalos]].
 - A component bundled inside a pin's artefact whose file differs between the
   platforms' archives carries one sha256 per platform, under the key
   `<PIN>_COMPONENT_<PART>_FILE_SHA256_<os>_<arch>` of `pins.env`, apart from
@@ -65,9 +80,10 @@ note restates it against the build of 2026-12-29.
 
 ## Consequences
 
-- On acceptance, D-043 takes `status: superseded`, `superseded_by` naming
-  this note and `retention: buried`, and moves below
-  `graveyard/decisions/2026/11/`.
+- On acceptance, D-043 and D-052 each take `status: superseded`,
+  `superseded_by` naming this note and `retention: buried`, and move below
+  `graveyard/decisions/2026/11/`. A decision is replaced, never edited, so
+  D-052's lapsed clause cannot be cut from it alone.
 - [[WS-00022-spike-z3-4-8-9-on-aarch64]] and
   [[SC-00041-the-fork-builds-z3-4-8-9-for-linux-arm64]] lose their object:
   no fork is built and Z3 4.8.9 is not needed. The patch under
@@ -76,9 +92,7 @@ note restates it against the build of 2026-12-29.
   and the pull request upstream fall away; the tlapm pins for both
   platforms and [[SC-00042-the-template-proof-is-proved-alike-on-both-platforms]]
   stay its work, and SC-00042 has not been run on images built from the pin.
-- The clause of D-052 that makes the fork's release the source of both
-  Linux archives at [[stage-04-the-release]] lapses; the rest of D-052
-  stands. The row M4 of
+- The row M4 of
   [[D-049-the-first-product-is-delivered-in-four-stages-with-spikes-beside-them]]
   names TLAPS for arm64 from the fork; its delivery is upstream's archive
   instead.
@@ -122,7 +136,9 @@ note restates it against the build of 2026-12-29.
   `.github/workflows/rolling-prerelease.yml` is `[ubuntu-24.04,
   ubuntu-24.04-arm, macos-latest]`; `deps/z3/Makefile` sets `Z3_VERS=5.4.1`
   with the arm64 case `z3-${Z3_VERS}-arm64-glibc-2.38`;
-  `deps/isabelle/dune.mk` takes `_linux_arm.tar.gz` for `aarch64`. Commits
+  `deps/isabelle/dune.mk` sets `ISABELLE_VSN=Isabelle2025` and takes
+  `_linux_arm.tar.gz` for `aarch64`; `deps/ls4/Makefile` sets `LS4_VERS=1.0`;
+  `deps/zenon/Makefile` builds zenon from `deps/zenon/zenon-src`. Commits
   `f2f4cf7` "Add Linux ARM64 CI and release builds" and `6e134ab` "Upgrade
   bundled Z3 to 5.4.1", both 2026-11-30.
 - Both archives downloaded on 2026-12-29 with `gh release download`; their
@@ -133,8 +149,10 @@ note restates it against the build of 2026-12-29.
   hashcode 145c0c51570a357cc558ce898ce77573ba9d4fbf`; `zenon -v` printed
   `zenon version 0.8.4`. Both `polyml.pc` files name Poly/ML 5.9.1 from
   `90c0dbb2514e`, both GMP libraries carry `6.1.2`, both Isabelle-installs
-  name `Isabelle2025` and hold the Pure, TLA+ and Options heaps; the highest
-  glibc symbol version tlapm, Z3 and Poly/ML name is `GLIBC_2.38` on both.
+  name `Isabelle2025` and hold the Pure, TLA+ and Options heaps. Every ELF
+  file in each extracted archive was scanned for `GLIBC_2.<n>` symbol
+  version strings: the highest in either archive is `GLIBC_2.38`, named by
+  ptl_to_trp, z3 and zenon.
 - Component digests differ between the archives for z3, Poly/ML, GMP,
   zenon, ls4 and ptl_to_trp; tlapm's `tla2tools.jar` (manifest version
   `2.0 2026-12-27`, revision `52a6ba2`) and `CommunityModules.jar` are the

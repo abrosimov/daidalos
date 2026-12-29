@@ -214,7 +214,8 @@ func releasesOf(files []*mirrorFile) []MirrorRelease {
 	return releases
 }
 
-// --clobber replaces the asset of a rolling build re-pinned under the same file name.
+// --clobber is safe for every file: Prepare verified each against its pinned
+// sha256, so a replaced asset of the same name gets exactly the pinned bytes.
 func (r MirrorRelease) UploadCommand(dir string) string {
 	args := []string{"gh", "release", "upload", r.Tag, "--repo", r.Repository, "--clobber"}
 	for _, f := range r.Files {

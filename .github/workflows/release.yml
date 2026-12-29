@@ -255,12 +255,7 @@ jobs:
             docker push "localhost:5000/daidalos:$VERSION-$arch"
           done
       - name: Both platforms report the same tool versions (SC-00044)
-        env:
-          DAIDALOS_IMAGE: daidalos:amd64
-          DAIDALOS_IMAGE_ARM64: daidalos:arm64
-        run: |
-          task proto
-          go test -count=1 -tags image -run '^TestBothPlatformImagesReportTheSameToolVersions$' -v ./internal/imagetest/
+        run: task image:test:platforms IMAGE=daidalos:amd64 IMAGE_ARM64=daidalos:arm64
       - name: Merge the two platforms into one multi-platform image
         run: |
           docker buildx imagetools create --tag "localhost:5000/daidalos:$VERSION" \
