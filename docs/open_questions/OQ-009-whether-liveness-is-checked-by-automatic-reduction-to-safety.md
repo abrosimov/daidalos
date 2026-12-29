@@ -10,6 +10,8 @@ aliases:
 status: open
 supersedes: []
 blocks: []
+related:
+  - "[[liveness-checking-techniques-and-where-each-fits]]"
 authorship: agent
 ---
 # OQ-009: Whether liveness is checked by automatic reduction to safety
