@@ -59,6 +59,10 @@ with it so that a path is readable on its own.
 - `roadmaps/<roadmap-name>/` — a `plan` note named `plan.md` and one
   `roadmap-item` note per stage under `stages/`. Templates:
   `roadmap_plan_template.md`, `roadmap_stage_template.md`.
+- `research/<yyyy>/<mm>/<slug>.md` — one Kadmos `agent-artifact` of
+  `artifact_kind: research` per note: a survey or a method catalogue that an
+  open question or a decision rests on. It carries no typed handle and no
+  `aliases`; the slug alone names it. Template: `ai_research_template.md`.
 - Katoptron cases follow the kadmos convention `katoptron/<yyyy>/<mm>/`.
 
 Identifiers are allocated as the next free number in the home, zero-padded
