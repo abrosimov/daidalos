@@ -203,6 +203,56 @@ func TestTheIndexComparesAComponentWithTheFileDigestOfTheImagesPlatform(t *testi
 	}
 }
 
+func TestTheIndexStatesWhatThePinsFileLacksForTheImagesPlatformInsteadOfSkippingIt(t *testing.T) {
+	const (
+		digestA = "1111111111111111111111111111111111111111111111111111111111111111"
+		digestB = "2222222222222222222222222222222222222222222222222222222222222222"
+		amd64   = "TLAPM_URL_linux_amd64=https://a.example/tlapm-x86_64.tar.gz\nTLAPM_SHA256_linux_amd64=" + digestA + "\nTLAPM_ORIGIN_linux_amd64=release\n"
+		arm64   = "TLAPM_URL_linux_arm64=https://a.example/tlapm-aarch64.tar.gz\nTLAPM_SHA256_linux_arm64=" + digestB + "\nTLAPM_ORIGIN_linux_arm64=release\n"
+		header  = "PINS=tlapm\nTLAPM_VERSION=1.6.0-pre\n"
+		z3Own   = "TLAPM_COMPONENTS=z3\nTLAPM_COMPONENT_Z3_PATH=z3\n" +
+			"TLAPM_COMPONENT_Z3_URL_linux_amd64=https://a.example/z3.tgz\nTLAPM_COMPONENT_Z3_SHA256_linux_amd64=" + digestA + "\nTLAPM_COMPONENT_Z3_ORIGIN_linux_amd64=release\n"
+	)
+	tests := []struct {
+		name   string
+		pinned string
+		report string
+		want   string
+	}{
+		{
+			name:   "a tool whose pin has no artefact for the platform",
+			pinned: header + amd64,
+			report: `{"tool": [{"name": "tlapm", "version": "1.6.0-pre", "sha256": "` + digestA + `"}]}`,
+			want:   "    - `tlapm` has no artefact for linux/arm64 in pins.env\n",
+		},
+		{
+			name:   "a component whose pin has no sha256 for the platform",
+			pinned: header + amd64 + arm64 + z3Own,
+			report: `{"tool": [{"name": "tlapm", "version": "1.6.0-pre", "sha256": "` + digestB + `", "component": [{"name": "z3", "sha256": "` + digestA + `"}]}]}`,
+			want:   "    - `tlapm` component `z3` has no sha256 for linux/arm64 in pins.env\n",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			parent := t.TempDir()
+			root := filepath.Join(parent, "fixtures")
+			require.NoError(t, os.CopyFS(root, os.DirFS(fixtureTree(t, comparisonJSON(t)))))
+			writeFile(t, filepath.Join(parent, pins.FileName), tt.pinned)
+			img := Image{Name: "daidalos:dev", ID: "sha256:1", Platform: "linux/arm64"}
+			require.NoError(t, writeJSON(filepath.Join(root, imageFile), []ImageEntry{{Image: img, Tools: toolsFileOf(img.ID)}}))
+			writeFile(t, filepath.Join(root, toolsFileOf(img.ID)), tt.report)
+
+			ix, err := buildIndex(root)
+
+			require.NoError(t, err)
+			text := ix.render()
+			require.Contains(t, text, "  - The image was not built from `pins.env` as committed. Its tools report differs from it in:\n")
+			require.Contains(t, text, tt.want)
+			require.NotContains(t, text, "Every tool and component of the tools report has the version and sha256")
+		})
+	}
+}
+
 func TestTheIndexStatesTheImageOfEachCaptureGroup(t *testing.T) {
 	root := fixtureTree(t, comparisonJSON(t))
 	other := filepath.Join(root, "quint-holds")
