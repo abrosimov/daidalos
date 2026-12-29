@@ -18,7 +18,7 @@ depends_on:
   - "[[WS-00022-spike-z3-4-8-9-on-aarch64]]"
   - "[[WS-00002-the-linux-amd64-image-and-the-taskfile]]"
 agent: "software-engineer-go"
-status: planned
+status: in-progress
 supersedes: []
 superseded_by: []
 authorship: agent

@@ -154,6 +154,105 @@ func TestTheIndexStatesThatTheImageMatchesThePinsWhenItDoes(t *testing.T) {
 	require.Contains(t, ix.render(), "  - Every tool and component of the tools report has the version and sha256 that `pins.env` pins for the platform.\n")
 }
 
+func TestTheIndexComparesAComponentWithTheFileDigestOfTheImagesPlatform(t *testing.T) {
+	const (
+		amd64Archive = "1111111111111111111111111111111111111111111111111111111111111111"
+		arm64Archive = "2222222222222222222222222222222222222222222222222222222222222222"
+		z3AMD64      = "3333333333333333333333333333333333333333333333333333333333333333"
+		z3ARM64      = "4444444444444444444444444444444444444444444444444444444444444444"
+		pinned       = "PINS=tlapm\nTLAPM_VERSION=1.6.0-pre\n" +
+			"TLAPM_URL_linux_amd64=https://a.example/tlapm-x86_64.tar.gz\nTLAPM_SHA256_linux_amd64=" + amd64Archive + "\nTLAPM_ORIGIN_linux_amd64=release\n" +
+			"TLAPM_URL_linux_arm64=https://a.example/tlapm-aarch64.tar.gz\nTLAPM_SHA256_linux_arm64=" + arm64Archive + "\nTLAPM_ORIGIN_linux_arm64=release\n" +
+			"TLAPM_COMPONENTS=z3\nTLAPM_COMPONENT_Z3_PATH=tlapm/lib/z3\n" +
+			"TLAPM_COMPONENT_Z3_FILE_SHA256_linux_amd64=" + z3AMD64 + "\nTLAPM_COMPONENT_Z3_FILE_SHA256_linux_arm64=" + z3ARM64 + "\n"
+	)
+	tests := []struct {
+		name     string
+		platform string
+		archive  string
+		z3       string
+		deviates string
+	}{
+		{"arm64 image with the arm64 digest", "linux/arm64", arm64Archive, z3ARM64, ""},
+		{"amd64 image with the amd64 digest", "linux/amd64", amd64Archive, z3AMD64, ""},
+		{"arm64 image with the amd64 digest", "linux/arm64", arm64Archive, z3AMD64, "`tlapm` component `z3` sha256 `" + z3AMD64 + "`, pinned `" + z3ARM64 + "`"},
+		{"amd64 image with the arm64 digest", "linux/amd64", amd64Archive, z3ARM64, "`tlapm` component `z3` sha256 `" + z3ARM64 + "`, pinned `" + z3AMD64 + "`"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			parent := t.TempDir()
+			root := filepath.Join(parent, "fixtures")
+			require.NoError(t, os.CopyFS(root, os.DirFS(fixtureTree(t, comparisonJSON(t)))))
+			writeFile(t, filepath.Join(parent, pins.FileName), pinned)
+			img := Image{Name: "daidalos:dev", ID: "sha256:1", Platform: tt.platform}
+			require.NoError(t, writeJSON(filepath.Join(root, imageFile), []ImageEntry{{Image: img, Tools: toolsFileOf(img.ID)}}))
+			writeFile(t, filepath.Join(root, toolsFileOf(img.ID)), `{"tool": [{"name": "tlapm", "version": "1.6.0-pre", "sha256": "`+tt.archive+`",
+				"component": [{"name": "z3", "sha256": "`+tt.z3+`"}]}]}`)
+
+			ix, err := buildIndex(root)
+
+			require.NoError(t, err)
+			text := ix.render()
+			if tt.deviates == "" {
+				require.Contains(t, text, "  - Every tool and component of the tools report has the version and sha256 that `pins.env` pins for the platform.\n")
+				return
+			}
+			require.Contains(t, text, "    - "+tt.deviates+"\n")
+			require.NotContains(t, text, "    - `tlapm` sha256", "the archive's digest is the platform's own")
+		})
+	}
+}
+
+func TestTheIndexStatesWhatThePinsFileLacksForTheImagesPlatformInsteadOfSkippingIt(t *testing.T) {
+	const (
+		digestA = "1111111111111111111111111111111111111111111111111111111111111111"
+		digestB = "2222222222222222222222222222222222222222222222222222222222222222"
+		amd64   = "TLAPM_URL_linux_amd64=https://a.example/tlapm-x86_64.tar.gz\nTLAPM_SHA256_linux_amd64=" + digestA + "\nTLAPM_ORIGIN_linux_amd64=release\n"
+		arm64   = "TLAPM_URL_linux_arm64=https://a.example/tlapm-aarch64.tar.gz\nTLAPM_SHA256_linux_arm64=" + digestB + "\nTLAPM_ORIGIN_linux_arm64=release\n"
+		header  = "PINS=tlapm\nTLAPM_VERSION=1.6.0-pre\n"
+		z3Own   = "TLAPM_COMPONENTS=z3\nTLAPM_COMPONENT_Z3_PATH=z3\n" +
+			"TLAPM_COMPONENT_Z3_URL_linux_amd64=https://a.example/z3.tgz\nTLAPM_COMPONENT_Z3_SHA256_linux_amd64=" + digestA + "\nTLAPM_COMPONENT_Z3_ORIGIN_linux_amd64=release\n"
+	)
+	tests := []struct {
+		name   string
+		pinned string
+		report string
+		want   string
+	}{
+		{
+			name:   "a tool whose pin has no artefact for the platform",
+			pinned: header + amd64,
+			report: `{"tool": [{"name": "tlapm", "version": "1.6.0-pre", "sha256": "` + digestA + `"}]}`,
+			want:   "    - `tlapm` has no artefact for linux/arm64 in pins.env\n",
+		},
+		{
+			name:   "a component whose pin has no sha256 for the platform",
+			pinned: header + amd64 + arm64 + z3Own,
+			report: `{"tool": [{"name": "tlapm", "version": "1.6.0-pre", "sha256": "` + digestB + `", "component": [{"name": "z3", "sha256": "` + digestA + `"}]}]}`,
+			want:   "    - `tlapm` component `z3` has no sha256 for linux/arm64 in pins.env\n",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			parent := t.TempDir()
+			root := filepath.Join(parent, "fixtures")
+			require.NoError(t, os.CopyFS(root, os.DirFS(fixtureTree(t, comparisonJSON(t)))))
+			writeFile(t, filepath.Join(parent, pins.FileName), tt.pinned)
+			img := Image{Name: "daidalos:dev", ID: "sha256:1", Platform: "linux/arm64"}
+			require.NoError(t, writeJSON(filepath.Join(root, imageFile), []ImageEntry{{Image: img, Tools: toolsFileOf(img.ID)}}))
+			writeFile(t, filepath.Join(root, toolsFileOf(img.ID)), tt.report)
+
+			ix, err := buildIndex(root)
+
+			require.NoError(t, err)
+			text := ix.render()
+			require.Contains(t, text, "  - The image was not built from `pins.env` as committed. Its tools report differs from it in:\n")
+			require.Contains(t, text, tt.want)
+			require.NotContains(t, text, "Every tool and component of the tools report has the version and sha256")
+		})
+	}
+}
+
 func TestTheIndexStatesTheImageOfEachCaptureGroup(t *testing.T) {
 	root := fixtureTree(t, comparisonJSON(t))
 	other := filepath.Join(root, "quint-holds")

@@ -1,4 +1,4 @@
-//go:build image
+//go:build image && platforms
 
 package imagetest
 
@@ -27,9 +27,7 @@ func toolsReportOf(t *testing.T, tag, onPlatform string) *toolsv0.ToolsReport {
 // ariadne-kadmou[both-platforms-report-the-same-versions|tests|kadmos://oikos/scenarios/2026/11/SC-00044-both-platform-images-report-the-same-tool-versions.md]
 func TestBothPlatformImagesReportTheSameToolVersions(t *testing.T) {
 	arm64 := os.Getenv("DAIDALOS_IMAGE_ARM64")
-	if arm64 == "" {
-		t.Skip("DAIDALOS_IMAGE_ARM64 names no linux/arm64 image; one builds once tlapm has a linux/arm64 artefact (WS-00023)")
-	}
+	require.NotEmpty(t, arm64, "DAIDALOS_IMAGE_ARM64 names the linux/arm64 image to compare with")
 
 	amd64Report := toolsReportOf(t, image(), platform)
 	arm64Report := toolsReportOf(t, arm64, "linux/arm64")

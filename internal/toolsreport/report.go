@@ -92,7 +92,10 @@ func toolEntry(pin *pins.Pin, platform pins.Platform) (*toolsv0.ToolEntry, error
 		Banner: pin.Banner,
 	}
 	for _, c := range pin.Components {
-		sha := c.SHA256
+		sha, err := pins.ComponentFileSHA256For(pin, c, platform)
+		if err != nil {
+			return nil, err
+		}
 		if len(c.Artefacts) > 0 {
 			ca, err := pins.ComponentArtefactFor(pin, c, platform)
 			if err != nil {

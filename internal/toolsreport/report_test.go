@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -59,11 +60,109 @@ func TestNoEntryOfTheReportLacksTheSha256ItsPinGivesThePlatform(t *testing.T) {
 }
 
 func TestAPinWithNoArtefactForThePlatformIsRefusedRatherThanReportedWithoutASha256(t *testing.T) {
+	set, _ := committedFiles(t)
+	for _, p := range set.Pins {
+		t.Run(p.Name, func(t *testing.T) {
+			set, reg := committedFiles(t)
+			synthetic, err := pins.Find(set, p.Name)
+			require.NoError(t, err)
+			synthetic.Artefacts = slices.DeleteFunc(synthetic.Artefacts, func(a pins.Artefact) bool { return a.Platform == pins.LinuxARM64 })
+
+			_, err = build(layout.Root, set, reg, pins.LinuxARM64, "0.1.0-dev")
+
+			require.ErrorContains(t, err, `pin "`+p.Name+`" has no artefact for linux/arm64`)
+		})
+	}
+}
+
+func toolNamed(t *testing.T, report *toolsv0.ToolsReport, name string) *toolsv0.ToolEntry {
+	t.Helper()
+	for _, tool := range report.GetTool() {
+		if tool.GetName() == name {
+			return tool
+		}
+	}
+	require.FailNow(t, "the report has no tool "+name)
+	return nil
+}
+
+func TestTheReportOfEachPlatformGivesTheDigestsOfThatPlatformsBuilds(t *testing.T) {
 	set, reg := committedFiles(t)
+	amd64Report, err := build(layout.Root, set, reg, pins.LinuxAMD64, "0.1.0-dev")
+	require.NoError(t, err)
+	arm64Report, err := build(layout.Root, set, reg, pins.LinuxARM64, "0.1.0-dev")
+	require.NoError(t, err)
+	require.Equal(t, toolsv0.Platform_PLATFORM_LINUX_ARM64, arm64Report.GetPlatform())
+	require.Len(t, arm64Report.GetTool(), len(amd64Report.GetTool()))
 
-	_, err := build(layout.Root, set, reg, pins.LinuxARM64, "0.1.0-dev")
+	amd64Tool, arm64Tool := toolNamed(t, amd64Report, "tlapm"), toolNamed(t, arm64Report, "tlapm")
+	require.NotEqual(t, amd64Tool.GetSha256(), arm64Tool.GetSha256(), "the archives are built per platform")
+	require.Len(t, arm64Tool.GetComponent(), len(amd64Tool.GetComponent()))
+	perPlatform := map[string]bool{"z3": true, "polyml": true, "gmp": true, "zenon": true, "ls4": true, "ptl_to_trp": true}
+	jars := map[string]bool{"tla2tools": true, "community-modules": true}
+	checked := 0
+	for i, c := range arm64Tool.GetComponent() {
+		other := amd64Tool.GetComponent()[i]
+		require.Equal(t, other.GetName(), c.GetName())
+		switch {
+		case perPlatform[c.GetName()]:
+			checked++
+			require.Regexp(t, `^[0-9a-f]{64}$`, c.GetSha256(), c.GetName())
+			require.NotEqual(t, other.GetSha256(), c.GetSha256(), "%s is built per platform", c.GetName())
+		case jars[c.GetName()]:
+			checked++
+			require.Regexp(t, `^[0-9a-f]{64}$`, c.GetSha256(), c.GetName())
+			require.Equal(t, other.GetSha256(), c.GetSha256(), "%s is the same jar in both archives", c.GetName())
+		}
+	}
+	require.Equal(t, len(perPlatform)+len(jars), checked)
+}
 
-	require.ErrorContains(t, err, `pin "tlapm" has no artefact for linux/arm64`)
+func TestAToolEntryGivesEachComponentTheDigestOfTheFileOnThePlatformAndTheArtefactOfADownloadOfItsOwn(t *testing.T) {
+	const (
+		z3AMD64, z3ARM64 = "1111111111111111111111111111111111111111111111111111111111111111", "2222222222222222222222222222222222222222222222222222222222222222"
+		jar              = "3333333333333333333333333333333333333333333333333333333333333333"
+		archive          = "4444444444444444444444444444444444444444444444444444444444444444"
+		download         = "5555555555555555555555555555555555555555555555555555555555555555"
+	)
+	pin := &pins.Pin{
+		Name:      "tlapm",
+		Artefacts: []pins.Artefact{{Platform: pins.LinuxAMD64, SHA256: archive}, {Platform: pins.LinuxARM64, SHA256: archive}},
+		Components: []pins.Component{
+			{Name: "z3", PlatformSHA256: []pins.PlatformDigest{{Platform: pins.LinuxAMD64, SHA256: z3AMD64}, {Platform: pins.LinuxARM64, SHA256: z3ARM64}}},
+			{Name: "tla2tools", SHA256: jar},
+			{Name: "isabelle"},
+			{Name: "evaluator", Artefacts: []pins.Artefact{{Platform: pins.LinuxAMD64, SHA256: download}, {Platform: pins.LinuxARM64, SHA256: download}}},
+		},
+	}
+	digests := func(platform pins.Platform) map[string]string {
+		entry, err := toolEntry(pin, platform)
+		require.NoError(t, err)
+		out := map[string]string{}
+		for _, c := range entry.GetComponent() {
+			out[c.GetName()] = c.GetSha256()
+		}
+		return out
+	}
+
+	require.Equal(t, map[string]string{"z3": z3AMD64, "tla2tools": jar, "isabelle": "", "evaluator": download}, digests(pins.LinuxAMD64))
+	require.Equal(t, map[string]string{"z3": z3ARM64, "tla2tools": jar, "isabelle": "", "evaluator": download}, digests(pins.LinuxARM64))
+}
+
+func TestAToolEntryRefusesAComponentWithADigestPerPlatformThatLacksThePlatformsDigest(t *testing.T) {
+	const digestA = "1111111111111111111111111111111111111111111111111111111111111111"
+	pin := &pins.Pin{
+		Name:      "tlapm",
+		Artefacts: []pins.Artefact{{Platform: pins.LinuxAMD64, SHA256: digestA}, {Platform: pins.LinuxARM64, SHA256: digestA}},
+		Components: []pins.Component{
+			{Name: "z3", PlatformSHA256: []pins.PlatformDigest{{Platform: pins.LinuxAMD64, SHA256: digestA}}},
+		},
+	}
+
+	entry, err := toolEntry(pin, pins.LinuxARM64)
+
+	require.EqualError(t, err, `pin "tlapm" component "z3" has no sha256 for linux/arm64`)
+	require.Nil(t, entry)
 }
 
 func TestEveryToolCarriesItsPinsVersionBuildBannerAndComponents(t *testing.T) {

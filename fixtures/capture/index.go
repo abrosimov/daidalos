@@ -218,7 +218,12 @@ func (ix *imageGroup) comparePins(root string) error {
 		if t.Version != pin.Version {
 			ix.deviations = append(ix.deviations, fmt.Sprintf("%s version %s, pinned %s", code(t.Name), code(t.Version), code(pin.Version)))
 		}
-		if a, err := pins.ArtefactFor(pin, platform); err == nil && t.SHA256 != a.SHA256 {
+		a, err := pins.ArtefactFor(pin, platform)
+		if err != nil {
+			ix.deviations = append(ix.deviations, fmt.Sprintf("%s has no artefact for %s in %s", code(t.Name), ix.entry.Platform, pins.FileName))
+			continue
+		}
+		if t.SHA256 != a.SHA256 {
 			ix.deviations = append(ix.deviations, fmt.Sprintf("%s sha256 %s, pinned %s", code(t.Name), code(t.SHA256), code(a.SHA256)))
 		}
 		for _, tc := range t.Component {
@@ -226,11 +231,10 @@ func (ix *imageGroup) comparePins(root string) error {
 				if pc.Name != tc.Name || tc.SHA256 == "" {
 					continue
 				}
-				want := pc.SHA256
-				if want == "" {
-					if a, err := pins.ArtefactFor(&pins.Pin{Artefacts: pc.Artefacts}, platform); err == nil {
-						want = a.SHA256
-					}
+				want, err := pinnedComponentSHA256(pin, pc, platform)
+				if err != nil {
+					ix.deviations = append(ix.deviations, fmt.Sprintf("%s component %s has no sha256 for %s in %s", code(t.Name), code(tc.Name), ix.entry.Platform, pins.FileName))
+					continue
 				}
 				if want != "" && want != tc.SHA256 {
 					ix.deviations = append(ix.deviations, fmt.Sprintf("%s component %s sha256 %s, pinned %s", code(t.Name), code(tc.Name), code(tc.SHA256), code(want)))
@@ -239,6 +243,16 @@ func (ix *imageGroup) comparePins(root string) error {
 		}
 	}
 	return nil
+}
+
+// pinnedComponentSHA256 is the digest of a component's own download, or of its
+// file inside the pin's artefact; empty when the pins file records none.
+func pinnedComponentSHA256(pin *pins.Pin, c pins.Component, platform pins.Platform) (string, error) {
+	if len(c.Artefacts) > 0 {
+		a, err := pins.ComponentArtefactFor(pin, c, platform)
+		return a.SHA256, err
+	}
+	return pins.ComponentFileSHA256For(pin, c, platform)
 }
 
 func captureKey(fixture, run string) string { return fixture + "/" + run }

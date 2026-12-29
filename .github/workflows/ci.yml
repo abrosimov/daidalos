@@ -131,12 +131,12 @@ jobs:
       - name: Generate the protobuf types
         if: env.GO_PROJECT == 'true'
         run: task proto
-      # The image tag only adds files, so one run covers both builds.
+      # The image and platforms tags only add files, so one run covers every build.
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         if: env.GO_PROJECT == 'true'
         with:
           version: v2.15.0
-          args: --build-tags image
+          args: --build-tags image,platforms
       - name: Unit tests
         if: env.GO_PROJECT == 'true'
         run: task test

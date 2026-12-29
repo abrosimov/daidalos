@@ -214,8 +214,10 @@ func releasesOf(files []*mirrorFile) []MirrorRelease {
 	return releases
 }
 
+// --clobber is safe for every file: Prepare verified each against its pinned
+// sha256, so a replaced asset of the same name gets exactly the pinned bytes.
 func (r MirrorRelease) UploadCommand(dir string) string {
-	args := []string{"gh", "release", "upload", r.Tag, "--repo", r.Repository}
+	args := []string{"gh", "release", "upload", r.Tag, "--repo", r.Repository, "--clobber"}
 	for _, f := range r.Files {
 		args = append(args, filepath.Join(dir, f))
 	}

@@ -38,6 +38,17 @@ func SHA256Key(pin string, platform Platform) string {
 	return KeyPrefix(pin) + "_SHA256_" + platformKey(platform)
 }
 
+func componentPrefix(pin, component string) string {
+	return KeyPrefix(pin) + "_COMPONENT_" + KeyPrefix(component)
+}
+
+// ComponentFileSHA256Key names the digest of a bundled component's file on
+// one platform, apart from the _SHA256_<os>_<arch> of a component's own
+// download.
+func ComponentFileSHA256Key(pin, component string, platform Platform) string {
+	return componentPrefix(pin, component) + "_FILE_SHA256_" + platformKey(platform)
+}
+
 func BuildCommitKey(pin string) string {
 	return KeyPrefix(pin) + "_BUILD_COMMIT"
 }
@@ -207,7 +218,7 @@ func (d *decoder) pin(name string) *Pin {
 			d.fail(fmt.Errorf("pin %q: component name %q is not lowercase letters and digits joined by hyphens or underscores", name, c))
 			continue
 		}
-		pin.Components = append(pin.Components, d.component(p+"_COMPONENT_"+KeyPrefix(c), c))
+		pin.Components = append(pin.Components, d.component(name, c))
 	}
 	return pin
 }
@@ -232,17 +243,30 @@ func (d *decoder) artefacts(prefix string) []Artefact {
 	return out
 }
 
-func (d *decoder) component(prefix, name string) Component {
+func (d *decoder) component(pin, name string) Component {
+	prefix := componentPrefix(pin, name)
 	return Component{
-		Name:         name,
-		Version:      d.value(prefix + "_VERSION"),
-		Path:         d.value(prefix + "_PATH"),
-		SHA256:       d.value(prefix + "_SHA256"),
-		Commit:       d.value(prefix + "_COMMIT"),
-		Artefacts:    d.artefacts(prefix),
-		Licence:      d.value(prefix + "_LICENCE"),
-		LicenceTexts: d.licenceTexts(prefix),
+		Name:           name,
+		Version:        d.value(prefix + "_VERSION"),
+		Path:           d.value(prefix + "_PATH"),
+		SHA256:         d.value(prefix + "_SHA256"),
+		PlatformSHA256: d.fileDigests(pin, name),
+		Commit:         d.value(prefix + "_COMMIT"),
+		Artefacts:      d.artefacts(prefix),
+		Licence:        d.value(prefix + "_LICENCE"),
+		LicenceTexts:   d.licenceTexts(prefix),
 	}
+}
+
+func (d *decoder) fileDigests(pin, component string) []PlatformDigest {
+	var out []PlatformDigest
+	for _, pl := range platformNames {
+		key := ComponentFileSHA256Key(pin, component, pl.platform)
+		if d.declared(key) {
+			out = append(out, PlatformDigest{Platform: pl.platform, SHA256: d.value(key)})
+		}
+	}
+	return out
 }
 
 func (d *decoder) licenceTexts(prefix string) []LicenceText {
