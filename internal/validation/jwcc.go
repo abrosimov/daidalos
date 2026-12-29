@@ -32,7 +32,10 @@ type Reading struct {
 
 var (
 	hujsonPosition = regexp.MustCompile(`^hujson: line (\d+), column (\d+): (.*)$`)
-	wholeNumber    = regexp.MustCompile(`^[0-9]+$`)
+	modelMajor     = regexp.MustCompile(`^daidalos\.model\.v[0-9]+$`)
+	plainKey       = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+	// oneLine keeps a finding on its line whatever text it quotes (D-059).
+	oneLine = strings.NewReplacer("\n", `\n`, "\r", `\r`)
 )
 
 // jwccReader reads daidalos.jsonc as D-074 states: a walk over hujson's
@@ -58,7 +61,7 @@ func readJWCC(data []byte) (*modelv0.Manifest, Reading, []Finding) {
 	// them in place.
 	tree, err := hujson.Parse(bytes.Clone(data))
 	if err != nil {
-		return nil, r.reading, []Finding{syntaxFinding(err)}
+		return nil, r.reading, []Finding{syntaxFinding(data, err)}
 	}
 	root, ok := tree.Value.(*hujson.Object)
 	if !ok {
@@ -81,19 +84,67 @@ func readJWCC(data []byte) (*modelv0.Manifest, Reading, []Finding) {
 	}
 	var m modelv0.Manifest
 	if err := (protojson.UnmarshalOptions{}).Unmarshal(std, &m); err != nil {
-		return nil, r.reading, []Finding{parseFinding(ManifestFile, err)}
+		f := parseFinding(ManifestFile, err)
+		f.Message = oneLine.Replace(f.Message)
+		// The reader counts characters of the standardised text, in which a
+		// blanked character of several bytes became as many spaces.
+		if f.Line > 0 {
+			f.Line, f.Column = position(data, runeOffset(std, f.Line, f.Column))
+		}
+		return nil, r.reading, []Finding{f}
 	}
 	return &m, r.reading, nil
 }
 
-func syntaxFinding(err error) Finding {
-	f := Finding{Rule: "R1", File: ManifestFile, Message: "not JWCC: " + err.Error()}
-	if match := hujsonPosition.FindStringSubmatch(err.Error()); match != nil {
-		f.Line, _ = strconv.Atoi(match[1])
-		f.Column, _ = strconv.Atoi(match[2])
-		f.Message = "not JWCC: " + match[3]
+// syntaxFinding is hujson's error at the author's line and column, which
+// hujson counts in bytes and every other finding in characters.
+func syntaxFinding(data []byte, err error) Finding {
+	f := Finding{Rule: "R1", File: ManifestFile, Message: "not JWCC: " + oneLine.Replace(err.Error())}
+	match := hujsonPosition.FindStringSubmatch(err.Error())
+	if match == nil {
+		return f
+	}
+	line, lineErr := strconv.Atoi(match[1])
+	byteColumn, columnErr := strconv.Atoi(match[2])
+	f.Message = "not JWCC: " + oneLine.Replace(match[3])
+	if start := lineStart(data, line); lineErr == nil && columnErr == nil && start >= 0 && byteColumn > 0 {
+		f.Line, f.Column = position(data, min(start+byteColumn-1, len(data)))
 	}
 	return f
+}
+
+// lineStart is the byte offset at which the line, counted from 1, starts, or
+// -1 when the text has fewer lines.
+func lineStart(text []byte, line int) int {
+	if line < 1 {
+		return -1
+	}
+	offset := 0
+	for range line - 1 {
+		i := bytes.IndexByte(text[offset:], '\n')
+		if i < 0 {
+			return -1
+		}
+		offset += i + 1
+	}
+	return offset
+}
+
+// runeOffset is the byte offset of the column, counted in characters from 1,
+// of the line of text; the end of the text when it has no such place.
+func runeOffset(text []byte, line, column int) int {
+	offset := lineStart(text, line)
+	if offset < 0 {
+		return len(text)
+	}
+	for range column - 1 {
+		if offset >= len(text) || text[offset] == '\n' {
+			break
+		}
+		_, size := utf8.DecodeRune(text[offset:])
+		offset += size
+	}
+	return offset
 }
 
 // at is a finding at the byte offset of the author's file.
@@ -122,7 +173,7 @@ func (r *jwccReader) header(root *hujson.Object) (uint32, bool) {
 		r.refuse(schema.StartOffset, "schema", "the package is a string, %q", ManifestSchema)
 		return 0, false
 	case name == ManifestSchema:
-	case strings.HasPrefix(name, "daidalos.model."):
+	case modelMajor.MatchString(name):
 		r.refuse(schema.StartOffset, "schema", "%q is another major version of daidalos.model; this reader reads %s only", name, ManifestSchema)
 		return 0, false
 	default:
@@ -135,9 +186,10 @@ func (r *jwccReader) header(root *hujson.Object) (uint32, bool) {
 			Message: fmt.Sprintf("required: the revision of %s the manifest was written for, a positive whole number", ManifestSchema)})
 		return 0, false
 	}
-	lit, _ := revision.Value.(hujson.Literal)
+	// ParseUint in base 10 admits digits only: no sign, fraction or exponent.
+	lit, isLiteral := revision.Value.(hujson.Literal)
 	n, err := strconv.ParseUint(string(lit), 10, 32)
-	if !wholeNumber.Match(lit) || err != nil || n == 0 {
+	if !isLiteral || err != nil || n == 0 {
 		r.refuse(revision.StartOffset, "revision", "%s is not a revision of %s; a revision is a positive whole number, such as %d", valueText(*revision), ManifestSchema, ManifestRevision)
 		return 0, false
 	}
@@ -162,10 +214,16 @@ func stringLiteral(v hujson.Value) (string, bool) {
 	return lit.String(), true
 }
 
-// valueText is the value as written, without the comments and whitespace
-// around it.
+// valueText is a literal as written, or the kind of a composite value, on
+// one line.
 func valueText(v hujson.Value) string {
-	return string(hujson.Value{Value: v.Value}.Pack())
+	switch v.Value.(type) {
+	case *hujson.Object:
+		return "an object"
+	case *hujson.Array:
+		return "an array"
+	}
+	return oneLine.Replace(string(hujson.Value{Value: v.Value}.Pack()))
 }
 
 func isNull(v hujson.Value) bool {
@@ -173,8 +231,20 @@ func isNull(v hujson.Value) bool {
 	return ok && lit.Kind() == 'n'
 }
 
+// shownKey is the key as a finding names it: as written when it is a plain
+// name, quoted otherwise, so that no key can break a finding's line.
+func shownKey(key string) string {
+	if plainKey.MatchString(key) {
+		return key
+	}
+	return strconv.Quote(key)
+}
+
 func keyPath(parent, key string) string {
-	if parent == "" {
+	switch {
+	case !plainKey.MatchString(key):
+		return parent + "[" + strconv.Quote(key) + "]"
+	case parent == "":
 		return key
 	}
 	return parent + "." + key
@@ -190,7 +260,7 @@ func (r *jwccReader) object(obj *hujson.Object, md protoreflect.MessageDescripto
 		at := keyPath(path, key)
 		if first, ok := seen[key]; ok {
 			line, _ := position(r.text, first)
-			r.refuse(m.Name.StartOffset, at, "%s is already a key of this object, at line %d; a key appears once", key, line)
+			r.refuse(m.Name.StartOffset, at, "%s is already a key of this object, at line %d; a key appears once", shownKey(key), line)
 			continue
 		}
 		seen[key] = m.Name.StartOffset
@@ -213,7 +283,7 @@ func (r *jwccReader) object(obj *hujson.Object, md protoreflect.MessageDescripto
 // unknown judges an unknown key by the manifest's revision (D-072) and
 // reports whether it is ignored.
 func (r *jwccReader) unknown(offset int, key, at string, md protoreflect.MessageDescriptor) bool {
-	message := fmt.Sprintf("%s is not a key of %s", key, md.FullName())
+	message := fmt.Sprintf("%s is not a key of %s", shownKey(key), md.FullName())
 	if hint := nearestKey(key, md); hint != "" {
 		message += "; did you mean " + hint + "?"
 	}
@@ -369,11 +439,16 @@ func spaceOut(b []byte) {
 func jwccLayoutFinding(data []byte) []Finding {
 	formatted, err := hujson.Format(bytes.Clone(data))
 	if err != nil {
-		return []Finding{syntaxFinding(err)}
+		return []Finding{syntaxFinding(data, err)}
 	}
 	if bytes.Equal(formatted, data) {
 		return nil
 	}
-	return []Finding{{Rule: "R1", File: ManifestFile, Line: firstDifferingLine(data, formatted),
+	line := firstDifferingLine(data, formatted)
+	if bytes.Equal(formatted, append(bytes.Clone(data), '\n')) {
+		return []Finding{{Rule: "R1", File: ManifestFile, Line: line,
+			Message: "the file does not end with a newline, as hujson's formatter lays it out"}}
+	}
+	return []Finding{{Rule: "R1", File: ManifestFile, Line: line,
 		Message: "not laid out by hujson's formatter from this line on; lay the manifest out with hujson.Format of github.com/tailscale/hujson"}}
 }

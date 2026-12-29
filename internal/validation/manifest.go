@@ -70,8 +70,11 @@ func parseFinding(file string, err error) Finding {
 	f := Finding{Rule: "R1", File: file}
 	message := strings.TrimSpace(err.Error())
 	if match := positionedParseError.FindStringSubmatch(message); match != nil {
-		f.Line, _ = strconv.Atoi(match[1])
-		f.Column, _ = strconv.Atoi(match[2])
+		line, lineErr := strconv.Atoi(match[1])
+		column, columnErr := strconv.Atoi(match[2])
+		if lineErr == nil && columnErr == nil {
+			f.Line, f.Column = line, column
+		}
 		message = match[3]
 	}
 	f.Message = "not a " + manifestMessage + ": " + message
@@ -129,7 +132,8 @@ func firstDifferingLine(text, formatted []byte) int {
 	for line <= len(got) && line <= len(want) && got[line-1] == want[line-1] {
 		line++
 	}
-	return line
+	// Every line of the text matched: only the final newline differs.
+	return min(line, len(got))
 }
 
 // enumFindings reports enum numbers the schema does not declare, which the

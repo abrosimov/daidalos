@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 	registryv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/registry/v0"
@@ -55,17 +56,6 @@ type ModuleParser interface {
 func Validate(in Input) ([]Finding, error) {
 	v, err := ValidateUnit(in)
 	return v.Findings, err
-}
-
-// ValidManifest validates the model directory as Validate does and returns
-// its manifest, with the bytes of the manifest file it was read from, when
-// there is no finding.
-func ValidManifest(in Input) (*modelv0.Manifest, []byte, []Finding, error) {
-	v, err := ValidateUnit(in)
-	if err != nil || v.Manifest == nil {
-		return nil, nil, v.Findings, err
-	}
-	return v.Manifest, v.Text, nil, nil
 }
 
 // Validated is the outcome of validating a unit: how its manifest was read,
@@ -180,7 +170,34 @@ func (v *validator) add(f ...Finding) {
 }
 
 func (v *validator) report(rule, field, format string, args ...any) {
+	if v.manifestFile == ManifestFile {
+		field = jsonFieldPath(field)
+	}
 	v.add(Finding{Rule: rule, File: v.manifestFile, Field: field, Message: fmt.Sprintf(format, args...)})
+}
+
+// jsonFieldPath spells every field name of a finding's path as the JSON name
+// an author of daidalos.jsonc writes, leaving bracketed selectors, such as a
+// check id, as they are.
+func jsonFieldPath(field string) string {
+	var b strings.Builder
+	depth, upper := 0, false
+	for _, c := range field {
+		switch {
+		case c == '[':
+			depth++
+		case c == ']':
+			depth--
+		case c == '_' && depth == 0:
+			upper = true
+			continue
+		}
+		if upper {
+			c, upper = unicode.ToUpper(c), false
+		}
+		b.WriteRune(c)
+	}
+	return b.String()
 }
 
 // The package and the revision of daidalos.model.v0 this reader knows.

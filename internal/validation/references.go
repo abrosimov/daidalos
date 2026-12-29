@@ -171,6 +171,16 @@ func (v *validator) declaredAnchors(file string, text []byte, comment []string, 
 	return out
 }
 
+// shadowedManifest is a LegacyManifestFile beside a ManifestFile, which no
+// reader reads.
+func shadowedManifest(mount fs.FS, p string) bool {
+	if path.Base(p) != LegacyManifestFile {
+		return false
+	}
+	_, err := fs.Stat(mount, path.Join(path.Dir(p), ManifestFile))
+	return err == nil
+}
+
 // mountAnchors reads the well-formed anchors of every other manifest and
 // module of the mount. A directory or file it cannot read is passed over: it
 // belongs to another model, whose own validation reads it.
@@ -191,7 +201,7 @@ func (v *validator) mountAnchors(skip map[string]bool) ([]anchor, error) {
 		}
 		comment := moduleComment
 		switch {
-		case skip[p] || !d.Type().IsRegular() || generatedFile(d.Name()):
+		case skip[p] || !d.Type().IsRegular() || generatedFile(d.Name()) || shadowedManifest(v.in.Mount, p):
 			return nil
 		case d.Name() == ManifestFile || d.Name() == LegacyManifestFile:
 			comment = commentOf(d.Name())
