@@ -109,8 +109,9 @@ checks `Termination` without fairness, which fails.
 | `counterLock.tla` | the module `quint compile` generates from `counterLock`; regenerated, never edited |
 | `counterLock.cfg` | TLC on the generated module: `MutualExclusion` and `FairTermination` hold |
 | `counterLock_unfair.cfg` | TLC on the generated module: `Termination`, without fairness, fails |
-| `counterexamples/` | the kept counterexample of each check that expects a violation, written by `check --update-kept` |
+| `counterexamples/` | the kept counterexample of each check that expects a violation, with the tool's own document it was converted from, written by `check --update-kept` |
 | `.gitignore` | keeps the tools' scratch out of version control |
+| `.gitattributes` | keeps git from changing the line ends of the tools' own documents |
 
 The constant `UseLock` says whether a process waits for the lock before it
 enters. `Counter_nolock.cfg` changes only that constant, so the algorithm
@@ -161,16 +162,25 @@ fails the check when the file is missing or differs, naming what differs;
 whitespace and key order do not count. For the Apalache contrast and the
 `quint verify` contrast only the violation, the property and the length are
 compared, because Apalache can return a different trace of the same length on
-every run. The
-files are written by the tool, never by hand: after a change that moves a
+every run.
+
+Beside each stands the tool's own document the trace was converted from, byte
+for byte: `<check id>.native.tlc.txt`, TLC's output, or
+`<check id>.native.itf.json`, the trace file of Apalache or Quint. `check`
+converts it again and fails the check when it is missing, was changed or gives
+another trace. Two runs are not compared by it, because it carries the times
+and paths of its run.
+
+The files are written by the tool, never by hand: after a change that moves a
 counterexample on purpose, run `check --update-kept <check id>`, which
 rewrites the kept files of the selected checks whose outcome matched and
 nothing else, and commit the result. If a check that expects its property to
 hold is violated, the run fails and writes that trace to
-`counterexamples/<check id>.json`; `validate` and `check` then refuse the
+`counterexamples/<check id>.json`, with the tool's own document beside it;
+`validate` and `check` then refuse the
 directory until you either change the check to expect the violation, as a
 `KIND_FINDING` whose `notes` name where the finding is recorded, or repair the
-model and delete the file.
+model and delete both files.
 
 The witness `counter.done.reachable` also declares `project`, which turns its
 trace into a vector: a scenario an implementation can be driven through and

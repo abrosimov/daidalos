@@ -76,26 +76,37 @@ message Counterexample {
   // The revision of the counterexample format the writer used, a positive
   // whole number, so that a later reader can tell an older file. A file
   // written before the field existed has none and reads as revision 1.
+  // Revision 2 keeps the native document beside the file: `native` is set
+  // whenever `trace` holds a state.
   uint32 revision = 9;
-  // The tool's own trace file the counterexample was converted from.
+  // The tool's own document `trace` was converted from. Absent when the run
+  // reported no trace (a failed `quint test`) and in a file of revision 1.
   NativeTrace native = 10;
 }
 
-// The tool's own trace file: TLC's JSON trace dump or Apalache's ITF. Only its
-// format and digest are kept; the file itself stays in the run's scratch.
+// The tool's own document a kept trace is derived from, kept byte for byte
+// beside the counterexample: `counterexamples/<check id>.native.tlc.txt` for
+// TLC, `counterexamples/<check id>.native.itf.json` for Apalache and Quint. A
+// reader refuses a counterexample whose native document is absent, has another
+// digest, or does not convert into `trace` (equality of daidalos.trace.v0).
+// Two runs are never compared by it: it carries times and paths of its run.
 message NativeTrace {
   NativeTraceFormat format = 1;
-  // Lowercase hex sha256 of the file's bytes as the tool wrote them.
+  // Lowercase hex sha256 of the document's bytes as the tool wrote them.
   string sha256 = 2;
 }
 
-// The format of a tool's own trace file.
+// The format of a tool's own document. TLC's `-dumpTrace json` is not one: it
+// does not tell a model value from a string, so no kept trace is derived from
+// it.
 enum NativeTraceFormat {
+  reserved 1;
+  reserved "NATIVE_TRACE_FORMAT_TLC_JSON";
   NATIVE_TRACE_FORMAT_UNSPECIFIED = 0;
-  // TLC's `-dumpTrace json` output.
-  NATIVE_TRACE_FORMAT_TLC_JSON = 1;
   // Apalache's Informal Trace Format, `*.itf.json`.
   NATIVE_TRACE_FORMAT_ITF = 2;
+  // TLC's standard output under `-tool`.
+  NATIVE_TRACE_FORMAT_TLC_TOOL_OUTPUT = 3;
 }
 
 // The regression key: the part of a counterexample a change of the model is

@@ -91,11 +91,13 @@ func writeKept(t *testing.T, dir, id string, cx *evidencev0.Counterexample) {
 }
 
 // editKept changes a kept file and gives it the digest of its edited trace,
-// so that only the edit can make it differ.
+// so that only the edit can make it differ. No native document gives an
+// edited trace, so the file becomes one of revision 1, which names none.
 func editKept(t *testing.T, dir, id string, edit func(*evidencev0.Counterexample)) {
 	t.Helper()
 	cx := readKept(t, dir, id)
 	edit(cx)
+	cx.Revision, cx.Native = 1, nil
 	digest, err := canon.TraceSHA256(cx.GetTrace())
 	require.NoError(t, err)
 	cx.TraceSha256 = digest
@@ -323,6 +325,7 @@ func TestAKeptCounterexampleIsWrittenOnlyOnTheUpdateRequestOrForAnUnexpectedViol
 
 		after := modelFiles(t, dir)
 		require.Equal(t, written, after[KeptPath(contrast)], "rewritten from this run")
+		require.Equal(t, before[nativeOf(t, contrast)], after[nativeOf(t, contrast)], "the capture's own document")
 		before[KeptPath(contrast)] = written
 		require.Equal(t, before, after, "no other kept file changes")
 	})
@@ -354,8 +357,10 @@ func TestAKeptCounterexampleIsWrittenOnlyOnTheUpdateRequestOrForAnUnexpectedViol
 		require.Equal(t, modelv0.HoldingClass_HOLDING_CLASS_HOLDS, recorded.GetExpected().GetHolding(), "the file carries the holding outcome that was declared")
 		require.Equal(t, []string{"MutualExclusion"}, recorded.GetKey().GetViolated())
 		require.Equal(t, c.GetKept().GetProducedTraceSha256(), recorded.GetTraceSha256())
+		require.NotEmpty(t, after[nativeOf(t, "counter.mutex")], "the native document is not lost with the scratch")
 		delete(after, KeptPath("counter.mutex"))
-		require.Equal(t, before, after, "the unexpected violation's file is the one written")
+		delete(after, nativeOf(t, "counter.mutex"))
+		require.Equal(t, before, after, "the unexpected violation's two files are the ones written")
 	})
 }
 
@@ -374,8 +379,8 @@ func TestOutsideTheScratchDirectoryAJudgedRunWritesOnlyTheKeptCounterexamplesItM
 			changed = append(changed, name)
 		}
 	}
-	require.ElementsMatch(t, []string{KeptPath("counter.mutex"), KeptPath(contrast)}, changed)
-	require.Len(t, after, len(before)+1, "nothing is deleted")
+	require.ElementsMatch(t, []string{KeptPath("counter.mutex"), nativeOf(t, "counter.mutex"), KeptPath(contrast)}, changed)
+	require.Len(t, after, len(before)+2, "nothing is deleted")
 }
 
 // ariadne-kadmou[every-expected-violation-keeps-its-counterexample|tests|kadmos://oikos/invariants/2026/11/INV-00033-every-expected-violation-keeps-its-counterexample-and-no-policy-is-declared.md#Statement]
@@ -408,8 +413,14 @@ func TestEveryExpectedViolationWhateverItsKindKeepsItsCounterexampleAndNoHolding
 		for _, e := range entries {
 			kept = append(kept, e.Name())
 		}
-		require.Equal(t, []string{apalacheContrast + ".json", witness + ".json", contrast + ".json",
-			"counter.quint.done.reachable.json", "counter.quint.mutex.no-lock.json", "counter.quint.termination.unfair.json"}, kept)
+		require.Equal(t, []string{
+			apalacheContrast + ".json", apalacheContrast + ".native.itf.json",
+			witness + ".json", witness + ".native.tlc.txt",
+			contrast + ".json", contrast + ".native.tlc.txt",
+			"counter.quint.done.reachable.json", "counter.quint.done.reachable.native.itf.json",
+			"counter.quint.mutex.no-lock.json", "counter.quint.mutex.no-lock.native.itf.json",
+			"counter.quint.termination.unfair.json", "counter.quint.termination.unfair.native.tlc.txt",
+		}, kept)
 		for _, c := range r.GetCheck() {
 			if c.GetExpected().GetViolation() == nil {
 				require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_NOT_APPLICABLE, c.GetKept().GetOutcome(), c.GetId())

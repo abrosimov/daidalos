@@ -56,6 +56,17 @@ func keptPath(model, id string) string {
 	return filepath.Join(model, filepath.FromSlash(judging.KeptPath(id)))
 }
 
+// keptFilesOf is the two files a run writes for a check's counterexample: the
+// counterexample and the native document it is derived from (D-087).
+func keptFilesOf(t *testing.T, id string) []string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(templateDir(t), "manifest.txtpb"))
+	require.NoError(t, err)
+	var m modelv0.Manifest
+	require.NoError(t, prototext.Unmarshal(data, &m))
+	return []string{judging.KeptPath(id), judging.NativePath(manifestCheck(t, &m, id))}
+}
+
 func readKeptFile(t *testing.T, model, id string) *evidencev0.Counterexample {
 	t.Helper()
 	data, err := os.ReadFile(keptPath(model, id))
@@ -180,7 +191,7 @@ func TestTheUpdateRequestRewritesTheSelectedChecksKeptCounterexampleAndNoOther(t
 	model := templateModel(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE)
 	lengthenContrastTrace(t, model)
 
-	out, code := judgeWriting(t, model, []string{judging.KeptPath(templateContrast)}, "--update-kept", templateContrast)
+	out, code := judgeWriting(t, model, keptFilesOf(t, templateContrast), "--update-kept", templateContrast)
 
 	require.Equal(t, 0, code, out)
 	r := readRecord(t, model)
@@ -210,7 +221,7 @@ func TestAWitnessWithoutAKeptCounterexampleFailsAndTheUpdateRequestWritesIt(t *t
 	require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_MISSING, c.GetKept().GetOutcome())
 	require.NoFileExists(t, keptPath(model, templateWitness))
 
-	out, code = judgeWriting(t, model, []string{judging.KeptPath(templateWitness)}, "--update-kept", templateWitness)
+	out, code = judgeWriting(t, model, keptFilesOf(t, templateWitness), "--update-kept", templateWitness)
 
 	require.Equal(t, 0, code, out)
 	require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_REWRITTEN, onlyCheck(t, readRecord(t, model)).GetKept().GetOutcome())
@@ -243,7 +254,7 @@ func TestAnUnexpectedViolationLeavesAnOrphanThatBlocksTheNextRun(t *testing.T) {
 	model := templateModel(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE)
 	breakTheLockOfTheHoldingCheck(t, model)
 
-	out, code := judgeWriting(t, model, []string{judging.KeptPath("counter.mutex")}, "*")
+	out, code := judgeWriting(t, model, keptFilesOf(t, "counter.mutex"), "*")
 
 	require.Equal(t, int(execution.ExitJudgedRunFailed), code, out)
 	require.Contains(t, out, "19 checks: 18 pass, 1 fail, 0 inconclusive. The record is .build/run-record.json.\n")
@@ -266,7 +277,7 @@ func orphanedTemplate(t *testing.T) string {
 	t.Helper()
 	model := templateModel(t, modelv0.ModelStatus_MODEL_STATUS_ACTIVE)
 	breakTheLockOfTheHoldingCheck(t, model)
-	out, code := judgeWriting(t, model, []string{judging.KeptPath("counter.mutex")}, "counter.mutex")
+	out, code := judgeWriting(t, model, keptFilesOf(t, "counter.mutex"), "counter.mutex")
 	require.Equal(t, int(execution.ExitJudgedRunFailed), code, out)
 	requireOrphanBlocksTheNextRun(t, model)
 	return model
@@ -302,7 +313,9 @@ func TestAnOrphanOwnedByTheCheckAsAFindingPassesAgainstTheKeptFile(t *testing.T)
 func TestAnOrphanDeletedAfterTheModelIsRepairedLeavesNoFindingAndTheCheckPasses(t *testing.T) {
 	model := orphanedTemplate(t)
 	replaceIn(t, filepath.Join(model, "Counter.cfg"), "UseLock = FALSE", "UseLock = TRUE")
-	require.NoError(t, os.Remove(keptPath(model, "counter.mutex")))
+	for _, name := range keptFilesOf(t, "counter.mutex") {
+		require.NoError(t, os.Remove(filepath.Join(model, filepath.FromSlash(name))))
+	}
 
 	out, code := validateModel(t, model)
 	require.Equal(t, 0, code, out)

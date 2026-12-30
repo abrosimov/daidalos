@@ -23,7 +23,7 @@ import (
 type checkCmd struct {
 	Patterns   []selection.Pattern `arg:"" name:"pattern" help:"A check id, or a pattern in which * stands for any run of id characters, such as counter.mutex*; '*' selects every check."`
 	Record     string              `name:"record" placeholder:"PATH" help:"Write the record to PATH, relative to the working directory and inside the mount, instead of .build/run-record.json."`
-	UpdateKept bool                `name:"update-kept" help:"Rewrite counterexamples/<check id>.json of every selected check that expects a violation and whose outcome matched, from this run, instead of comparing it. No other kept counterexample changes, and none is ever deleted."`
+	UpdateKept bool                `name:"update-kept" help:"Rewrite counterexamples/<check id>.json of every selected check that expects a violation and whose outcome matched, from this run, instead of comparing it, with the tool's own document its trace is derived from beside it, <check id>.native.tlc.txt or <check id>.native.itf.json. No other kept counterexample changes, and none is ever deleted."`
 }
 
 // judgedRun is a judged run of the working directory's model: how its

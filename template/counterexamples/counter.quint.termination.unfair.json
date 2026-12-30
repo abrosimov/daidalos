@@ -1,7 +1,7 @@
 {
   "schemaVersion": "daidalos.evidence.v0",
   "provenance": {
-    "model": "Counter",
+    "model": "model",
     "checkId": "counter.quint.termination.unfair",
     "config": "counterLock_unfair.cfg",
     "module": "counterLock.tla",
@@ -53,9 +53,9 @@
     ],
     "tool": {
       "name": "tla2tools",
-      "version": "2026.12.01.201816",
-      "sha256": "28db9aefb82351b746c3d87cfab58a9c82ae704ebcc9ee7544b79e68462d6f1b",
-      "banner": "TLC2 Version 2026.12.01.201816 (rev: faafd17)"
+      "version": "2026.12.16.022133",
+      "sha256": "b6cd3c359d6b9f5ee8af6699fb8e0e87606cbbff644954fbe79fd8f4b68da6f7",
+      "banner": "TLC2 Version 2026.12.16.022133 (rev: 7c00e6c)"
     },
     "imageVersion": "0.1.0-dev",
     "platform": "PLATFORM_LINUX_AMD64"
@@ -118,5 +118,10 @@
     ],
     "stuttering": true
   },
-  "traceSha256": "2a59316711475dbab69d4173f1820a6418c486b0b2b0f683850436891bc912cd"
+  "traceSha256": "2a59316711475dbab69d4173f1820a6418c486b0b2b0f683850436891bc912cd",
+  "revision": 2,
+  "native": {
+    "format": "NATIVE_TRACE_FORMAT_TLC_TOOL_OUTPUT",
+    "sha256": "90c2aa6d1399eb40c1f2f5a0474374154e639b95782fb76429b7c084a83a5a69"
+  }
 }
