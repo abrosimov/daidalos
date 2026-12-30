@@ -3,8 +3,8 @@
 // against a TLA+ model. Daidalos owns this carrier; the semantics it carries
 // are the model-implementation bridge rules of Nomos (MBR1 to MBR6), and the
 // vocabulary of actions, stuttering steps, variables and parameters is the
-// model's and the binding's mapping's, never this schema's. Daidalos itself
-// neither writes nor reads a journal.
+// model's and the binding's mapping's, never this schema's. Daidalos
+// checks the completeness of a journal and does nothing else with one.
 // ariadne-kadmou[journal-schema|implements|kadmos://oikos/decisions/2026/12/D-085-an-implementation-journal-is-reinstated-as-daidalos-journal-v0-laid-out-from-the-pinax-binding-and-the-nomos-bridge-rules.md]
 //
 // Definitions.
@@ -53,14 +53,16 @@
 //
 // Completeness, decided from the markers alone, before and apart from any
 // match against the model (MBR3, MBR4). A journal is complete exactly when
-// its first record is a `Start`, its `seq` values are 1, 2, ..., n in order,
-// its last record, and only its last, is an `End`, and that `End`'s reason is `END_REASON_COMPLETED` or `END_REASON_CRASH_INJECTED`. Otherwise
+// its first record is a `Start`, its last an `End`, and every record between
+// them an `Event`, its `seq` values are 1, 2, ..., n in order, and the `End`'s
+// reason is `END_REASON_COMPLETED` or `END_REASON_CRASH_INJECTED`. Otherwise
 // it is incomplete, and no validation of it is Accepted or Rejected:
 //
 //   - no `End`: the capture was truncated;
 //   - an `End` with `END_REASON_ABORTED`: the run stopped before its end;
 //   - a missing, repeated or out-of-order `seq`: a record was lost or written
-//     twice.
+//     twice;
+//   - a record of another kind than its place calls for, or of none.
 //
 // Steps. An event whose `action` is set is one step of the model action of
 // that name. An event whose `stutter` is set is a code step the mapping

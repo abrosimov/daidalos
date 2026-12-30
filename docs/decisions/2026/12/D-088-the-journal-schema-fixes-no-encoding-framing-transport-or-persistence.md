@@ -10,6 +10,9 @@ aliases:
 status: accepted
 supersedes: []
 superseded_by: []
+anchored_by:
+  - "journal-completeness-over-records"
+  - "journal-completeness-is-the-schemas-definition"
 authorship: agent
 assistant: claude-opus-5-6
 ---
@@ -57,8 +60,8 @@ rule out other framings, such as a length before each message.
   names do not change, and the samples stay byte for byte as they were.
 - The samples remain newline-delimited JSON, as a notation for people.
 - A command that reads journals is not written until an encoding and a
-  framing are chosen. The completeness check itself can be written over a
-  sequence of messages without them.
+  framing are chosen. The completeness check is written over a sequence of
+  messages without them, and is the one thing daidalos does with a journal.
 - Each open row is settled by a decision of its own, from a writer's or a
   reader's needs.
 - D-085 stays proposed; this decision does not accept the rest of it.
