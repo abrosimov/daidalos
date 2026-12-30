@@ -52,8 +52,9 @@ assistant: claude-opus-5-6
   process ids and paths of their run.
 - The tool writes both files in the same cases: on `--update-kept`, and for an
   unexpected violation. Validation reports the two files of an orphan once.
-- A counterexample of revision 1, or with none, names no native document and
-  is still read; `--update-kept` brings it to revision 2.
+- Only revision 2 is read. A counterexample of another revision, or with
+  none, is refused: it is deleted and written again from a new run, not
+  migrated, since its native document no longer exists.
 
 ## Rationale
 
@@ -88,4 +89,6 @@ traces, and a converter change would alter the evidence silently).
   the native files are not kept "is bad; we derive from them and keep them",
   and agreement to the four points proposed in answer: keep the original
   beside the counterexample, take TLC's `-tool` output, fill `native` and
-  convert again on every check, compare runs structurally as before.
+  convert again on every check, compare runs structurally as before. Later
+  the same day, on files without an original: "let us delete them and run
+  again".

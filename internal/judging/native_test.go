@@ -107,7 +107,7 @@ func TestAKeptTraceItsNativeDocumentDoesNotGiveFailsTheCheck(t *testing.T) {
 			prepare: func(t *testing.T, dir string) {
 				edited(contrast, string(readNative(t, dir, contrast)), "")(t, dir)
 			}},
-		{name: "a file of revision 2 that names none", id: contrast, reason: "it names no native document for its trace",
+		{name: "a file that names none", id: contrast, reason: "it names no native document for its trace",
 			prepare: func(t *testing.T, dir string) {
 				cx := readKept(t, dir, contrast)
 				cx.Native = nil
@@ -119,7 +119,13 @@ func TestAKeptTraceItsNativeDocumentDoesNotGiveFailsTheCheck(t *testing.T) {
 				cx.Native.Format = evidencev0.NativeTraceFormat_NATIVE_TRACE_FORMAT_ITF
 				writeKept(t, dir, contrast, cx)
 			}},
-		{name: "a later revision", id: contrast, reason: "its revision 3 is later than 2",
+		{name: "a file written before revisions, which names none", id: contrast, reason: "its revision is 0, and this tool reads only 2; delete the file and write it again with --update-kept",
+			prepare: func(t *testing.T, dir string) {
+				cx := readKept(t, dir, contrast)
+				cx.Revision, cx.Native = 0, nil
+				writeKept(t, dir, contrast, cx)
+			}},
+		{name: "a later revision", id: contrast, reason: "its revision is 3, and this tool reads only 2",
 			prepare: func(t *testing.T, dir string) {
 				cx := readKept(t, dir, contrast)
 				cx.Revision = 3

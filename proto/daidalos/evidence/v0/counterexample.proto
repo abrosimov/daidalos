@@ -74,13 +74,13 @@ message Counterexample {
   // written by the tool and is refused.
   string trace_sha256 = 8;
   // The revision of the counterexample format the writer used, a positive
-  // whole number, so that a later reader can tell an older file. A file
-  // written before the field existed has none and reads as revision 1.
-  // Revision 2 keeps the native document beside the file: `native` is set
-  // whenever `trace` holds a state.
+  // whole number. This package defines revision 2, which keeps the native
+  // document beside the file: `native` is set whenever `trace` holds a state.
+  // A reader refuses every other revision; a file written before the field
+  // existed has none and is refused too.
   uint32 revision = 9;
   // The tool's own document `trace` was converted from. Absent when the run
-  // reported no trace (a failed `quint test`) and in a file of revision 1.
+  // reported no trace (a failed `quint test`).
   NativeTrace native = 10;
 }
 

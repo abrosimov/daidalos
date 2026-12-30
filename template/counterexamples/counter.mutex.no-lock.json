@@ -108,6 +108,6 @@
   "revision": 2,
   "native": {
     "format": "NATIVE_TRACE_FORMAT_TLC_TOOL_OUTPUT",
-    "sha256": "bf150c0a48e3200f00957a2974ed45eae9072a272c560d11c86c202399d9ed02"
+    "sha256": "add7a6e8d4888c83816f8801e151bc4d299214ba9125450c58ce0a9cd87cacc4"
   }
 }

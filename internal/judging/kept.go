@@ -432,14 +432,15 @@ func (f keptFiles) read(c *modelv0.Check) (*evidencev0.Counterexample, *evidence
 }
 
 // nativeMismatch is why a kept counterexample is not derived from the native
-// document beside it, empty when it is. A file of revision 1 names none.
+// document beside it, empty when it is. Only the revision this tool writes is
+// read: an earlier one names no native document.
 func (f keptFiles) nativeMismatch(c *modelv0.Check, cx *evidencev0.Counterexample) (string, error) {
-	if cx.GetRevision() > keptRevision {
-		return fmt.Sprintf("its revision %d is later than %d, the latest this tool reads", cx.GetRevision(), keptRevision), nil
+	if cx.GetRevision() != keptRevision {
+		return fmt.Sprintf("its revision is %d, and this tool reads only %d; delete the file and write it again with --update-kept", cx.GetRevision(), keptRevision), nil
 	}
 	native := cx.GetNative()
 	if native == nil {
-		if cx.GetRevision() >= keptRevision && len(cx.GetTrace().GetState()) > 0 {
+		if len(cx.GetTrace().GetState()) > 0 {
 			return "it names no native document for its trace", nil
 		}
 		return "", nil

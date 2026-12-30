@@ -94,7 +94,7 @@
         "counterNoLock::counter::pc": "(Str -> Str)",
         "counterNoLock::counter::tmp": "(Str -> Int)"
       },
-      "description": "Created by Apalache on Wed Dec 30 19:02:48 GMT 2026"
+      "description": "Created by Apalache on Wed Dec 30 19:21:06 GMT 2026"
     },
     "variable": [
       "counterNoLock::counter::counter",
@@ -105,16 +105,16 @@
     ],
     "state": [
       {"index":1,"variable":{"counterNoLock::counter::counter":{"intValue":"0"},"counterNoLock::counter::done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"counterNoLock::counter::lock":{"boolValue":false},"counterNoLock::counter::pc":{"recordValue":{"field":{"p1":{"stringValue":"Loop"},"p2":{"stringValue":"Loop"}}}},"counterNoLock::counter::tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
-      {"index":2,"variable":{"counterNoLock::counter::counter":{"intValue":"0"},"counterNoLock::counter::done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"counterNoLock::counter::lock":{"boolValue":false},"counterNoLock::counter::pc":{"recordValue":{"field":{"p1":{"stringValue":"Acquire"},"p2":{"stringValue":"Loop"}}}},"counterNoLock::counter::tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
-      {"index":3,"variable":{"counterNoLock::counter::counter":{"intValue":"0"},"counterNoLock::counter::done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"counterNoLock::counter::lock":{"boolValue":true},"counterNoLock::counter::pc":{"recordValue":{"field":{"p1":{"stringValue":"Read"},"p2":{"stringValue":"Loop"}}}},"counterNoLock::counter::tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
+      {"index":2,"variable":{"counterNoLock::counter::counter":{"intValue":"0"},"counterNoLock::counter::done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"counterNoLock::counter::lock":{"boolValue":false},"counterNoLock::counter::pc":{"recordValue":{"field":{"p1":{"stringValue":"Loop"},"p2":{"stringValue":"Acquire"}}}},"counterNoLock::counter::tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
+      {"index":3,"variable":{"counterNoLock::counter::counter":{"intValue":"0"},"counterNoLock::counter::done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"counterNoLock::counter::lock":{"boolValue":false},"counterNoLock::counter::pc":{"recordValue":{"field":{"p1":{"stringValue":"Acquire"},"p2":{"stringValue":"Acquire"}}}},"counterNoLock::counter::tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
       {"index":4,"variable":{"counterNoLock::counter::counter":{"intValue":"0"},"counterNoLock::counter::done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"counterNoLock::counter::lock":{"boolValue":true},"counterNoLock::counter::pc":{"recordValue":{"field":{"p1":{"stringValue":"Read"},"p2":{"stringValue":"Acquire"}}}},"counterNoLock::counter::tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
       {"index":5,"variable":{"counterNoLock::counter::counter":{"intValue":"0"},"counterNoLock::counter::done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"counterNoLock::counter::lock":{"boolValue":true},"counterNoLock::counter::pc":{"recordValue":{"field":{"p1":{"stringValue":"Read"},"p2":{"stringValue":"Read"}}}},"counterNoLock::counter::tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}}
     ]
   },
-  "traceSha256": "c19ecf44eede9465fcf4c0e87fa28d506318c3457ad334d06c54eb2bf87dc5a2",
+  "traceSha256": "2fb10ab374e8f999e57c2979b887bc1c0af9ee9cc7df31cade6c85adc0f8ce9d",
   "revision": 2,
   "native": {
     "format": "NATIVE_TRACE_FORMAT_ITF",
-    "sha256": "4ad6eec7290b591a8cf26b814fb7905e0f7201409f9004aef29a31b22c4358a0"
+    "sha256": "76661d4b6e69d8e34a803f21f78fab54fb3a353a9564a7a76a63398728cc8bc3"
   }
 }

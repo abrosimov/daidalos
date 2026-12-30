@@ -94,7 +94,7 @@
         "pc": "(Str -> Str)",
         "tmp": "(Str -> Int)"
       },
-      "description": "Created by Apalache on Wed Dec 30 19:02:42 GMT 2026"
+      "description": "Created by Apalache on Wed Dec 30 19:21:01 GMT 2026"
     },
     "param": {
       "Increments": {
@@ -125,16 +125,16 @@
     ],
     "state": [
       {"index":1,"variable":{"counter":{"intValue":"0"},"done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"lock":{"boolValue":false},"pc":{"recordValue":{"field":{"p1":{"stringValue":"Loop"},"p2":{"stringValue":"Loop"}}}},"tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
-      {"index":2,"variable":{"counter":{"intValue":"0"},"done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"lock":{"boolValue":false},"pc":{"recordValue":{"field":{"p1":{"stringValue":"Acquire"},"p2":{"stringValue":"Loop"}}}},"tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
-      {"index":3,"variable":{"counter":{"intValue":"0"},"done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"lock":{"boolValue":true},"pc":{"recordValue":{"field":{"p1":{"stringValue":"Read"},"p2":{"stringValue":"Loop"}}}},"tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
-      {"index":4,"variable":{"counter":{"intValue":"0"},"done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"lock":{"boolValue":true},"pc":{"recordValue":{"field":{"p1":{"stringValue":"Read"},"p2":{"stringValue":"Acquire"}}}},"tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
+      {"index":2,"variable":{"counter":{"intValue":"0"},"done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"lock":{"boolValue":false},"pc":{"recordValue":{"field":{"p1":{"stringValue":"Loop"},"p2":{"stringValue":"Acquire"}}}},"tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
+      {"index":3,"variable":{"counter":{"intValue":"0"},"done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"lock":{"boolValue":true},"pc":{"recordValue":{"field":{"p1":{"stringValue":"Loop"},"p2":{"stringValue":"Read"}}}},"tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
+      {"index":4,"variable":{"counter":{"intValue":"0"},"done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"lock":{"boolValue":true},"pc":{"recordValue":{"field":{"p1":{"stringValue":"Acquire"},"p2":{"stringValue":"Read"}}}},"tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}},
       {"index":5,"variable":{"counter":{"intValue":"0"},"done":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}},"lock":{"boolValue":true},"pc":{"recordValue":{"field":{"p1":{"stringValue":"Read"},"p2":{"stringValue":"Read"}}}},"tmp":{"recordValue":{"field":{"p1":{"intValue":"0"},"p2":{"intValue":"0"}}}}}}
     ]
   },
-  "traceSha256": "1506c1ff6ef9bfffcdc57bedd011b95035cf489dc2107eda7118edfffaa01d60",
+  "traceSha256": "e72606d0d571590e4a8a95d6bdab613bf44b592b9c9f0f745531a068e725826d",
   "revision": 2,
   "native": {
     "format": "NATIVE_TRACE_FORMAT_ITF",
-    "sha256": "db4b67af7396dd98fa6984783cb6962bfeb9cbbf2c0ab2a613d0a83e05a2ff37"
+    "sha256": "cdcb8abad66f3305ac23036231d200914091eab7f49ba2a0e8d317c126d90ec5"
   }
 }
