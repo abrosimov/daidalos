@@ -13,6 +13,8 @@ import (
 	journalv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/journal/v0"
 )
 
+// journalSamples are written as newline-delimited JSON, a notation for people
+// and not the format of a journal (D-088).
 var journalSamples = []string{
 	"conformance.ndjson",
 	"conformance-crash.ndjson",
@@ -32,11 +34,11 @@ func journalLines(t *testing.T, name string) [][]byte {
 	return lines
 }
 
-func readJournal(t *testing.T, name string) []*journalv0.Line {
+func readJournal(t *testing.T, name string) []*journalv0.Record {
 	t.Helper()
-	var out []*journalv0.Line
+	var out []*journalv0.Record
 	for i, data := range journalLines(t, name) {
-		line := &journalv0.Line{}
+		line := &journalv0.Record{}
 		require.NoError(t, protojson.Unmarshal(data, line), "%s line %d", name, i+1)
 		out = append(out, line)
 	}
@@ -48,7 +50,7 @@ func TestEveryJournalSampleLineReadsStrictlyAndIsWrittenAsItsCanonicalJSON(t *te
 	for _, name := range journalSamples {
 		t.Run(name, func(t *testing.T) {
 			for i, data := range journalLines(t, name) {
-				line := &journalv0.Line{}
+				line := &journalv0.Record{}
 				require.NoError(t, protojson.Unmarshal(data, line), "line %d", i+1)
 
 				canonical, err := jsonform.Canonical(line)
@@ -114,7 +116,7 @@ func TestTheJournalSamplesTogetherSetEveryFieldOfThePackage(t *testing.T) {
 	}
 
 	var unsetFields []string
-	file := (&journalv0.Line{}).ProtoReflect().Descriptor().ParentFile()
+	file := (&journalv0.Record{}).ProtoReflect().Descriptor().ParentFile()
 	for i := range file.Messages().Len() {
 		md := file.Messages().Get(i)
 		for j := range md.Fields().Len() {
@@ -132,7 +134,7 @@ func TestAJournalLineCarryingAFieldThePackageDoesNotDeclareIsRefused(t *testing.
 	data := journalLines(t, "conformance.ndjson")[1]
 	text := strings.Replace(string(data), `{"event":{`, `{"event":{"clock":{"logical":"1"},`, 1)
 
-	err := protojson.Unmarshal([]byte(text), &journalv0.Line{})
+	err := protojson.Unmarshal([]byte(text), &journalv0.Record{})
 
 	require.ErrorContains(t, err, `unknown field "clock"`)
 }
