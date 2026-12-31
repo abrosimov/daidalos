@@ -4,9 +4,9 @@ go 1.27.5
 
 require (
 	github.com/alecthomas/kong v1.17.0
-	github.com/protocolbuffers/txtpbfmt v0.0.0-20261116065023-f6f26894e769
+	github.com/protocolbuffers/txtpbfmt v0.0.0-20261204212908-c14cacc311d3
 	github.com/stretchr/testify v1.12.1
-	github.com/tailscale/hujson v0.0.0-20261128205455-cb690bbf4833
+	github.com/tailscale/hujson v0.0.0-20261214173757-8cf2fc3ee7af
 	google.golang.org/protobuf v1.37.0-rc.1.0.20261202045820-6bad4470f14c
 )
 

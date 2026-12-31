@@ -164,7 +164,7 @@ jobs:
     name: gitleaks
     permissions:
       contents: read
-    uses: abrosimov/.github/.github/workflows/gitleaks.yml@5a187a823d67e919f8d8b0d4c14edd86892cb9eb # master
+    uses: abrosimov/.github/.github/workflows/gitleaks.yml@cd9f9490c07d119bb9d0b0d21da3bf9cd9714f41 # master
 
   # The check the baseline ruleset requires. A job skipped on purpose does
   # not fail it.
