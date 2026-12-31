@@ -9,6 +9,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -18,8 +19,10 @@ import (
 	"github.com/abrosimov/daidalos/internal/canon"
 	"github.com/abrosimov/daidalos/internal/execution"
 	"github.com/abrosimov/daidalos/internal/jsonform"
+	"github.com/abrosimov/daidalos/internal/outcome"
 	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
+	"github.com/abrosimov/daidalos/internal/traceconv"
 )
 
 const (
@@ -91,7 +94,8 @@ func writeKept(t *testing.T, dir, id string, cx *evidencev0.Counterexample) {
 }
 
 // editKept changes a kept file and gives it the digest of its edited trace,
-// so that only the edit can make it differ.
+// so that only the edit can make it differ. An edit that changes the trace
+// needs editNative, or the native document no longer gives it.
 func editKept(t *testing.T, dir, id string, edit func(*evidencev0.Counterexample)) {
 	t.Helper()
 	cx := readKept(t, dir, id)
@@ -99,6 +103,28 @@ func editKept(t *testing.T, dir, id string, edit func(*evidencev0.Counterexample
 	digest, err := canon.TraceSHA256(cx.GetTrace())
 	require.NoError(t, err)
 	cx.TraceSha256 = digest
+	writeKept(t, dir, id, cx)
+}
+
+// editNative changes the native document of a kept file and derives the file's
+// trace from it again, as a run that reported that document would have.
+func editNative(t *testing.T, dir, id string, edit func(document string) string) {
+	t.Helper()
+	before := string(readNative(t, dir, id))
+	document := edit(before)
+	require.NotEqual(t, before, document)
+	writeNative(t, dir, id, []byte(document))
+	cx := readKept(t, dir, id)
+	trace, err := outcome.TLCTrace([]byte(document))
+	if cx.GetNative().GetFormat() == evidencev0.NativeTraceFormat_NATIVE_TRACE_FORMAT_ITF {
+		trace, err = traceconv.FromITF([]byte(document))
+	}
+	require.NoError(t, err)
+	cx.Trace, err = canon.Written(trace)
+	require.NoError(t, err)
+	cx.TraceSha256, err = canon.TraceSHA256(trace)
+	require.NoError(t, err)
+	cx.Native.Sha256 = fmt.Sprintf("%x", sha256.Sum256([]byte(document)))
 	writeKept(t, dir, id, cx)
 }
 
@@ -148,16 +174,21 @@ func TestAnExpectedViolationPassesOnlyAgainstAKeptCounterexampleThatIsStructural
 		{name: "a state differs", id: contrast, outcome: evidencev0.KeptOutcome_KEPT_OUTCOME_DIFFERED,
 			reason: "kept counterexample differs: first differing state 3", firstDiffers: proto.Uint32(3),
 			prepare: func(t *testing.T, dir string) {
-				editKept(t, dir, contrast, func(cx *evidencev0.Counterexample) { cx.Trace.State[2].Variable["counter"] = canon.Int(99) })
+				editNative(t, dir, contrast, func(document string) string {
+					third := strings.Index(document, "\n3: <")
+					return document[:third] + strings.Replace(document[third:], "counter = 0", "counter = 99", 1)
+				})
 			}},
 		{name: "the run's trace is one state longer", id: contrast, outcome: evidencev0.KeptOutcome_KEPT_OUTCOME_DIFFERED,
 			reason: "kept counterexample differs: trace length 5, kept 4; first differing state 5, which the kept trace does not have",
 			fields: []evidencev0.RegressionKeyField{evidencev0.RegressionKeyField_REGRESSION_KEY_FIELD_TRACE_LENGTH},
 			prepare: func(t *testing.T, dir string) {
-				editKept(t, dir, contrast, func(cx *evidencev0.Counterexample) {
-					cx.Trace.State = cx.Trace.State[:len(cx.Trace.State)-1]
-					cx.Key.TraceLength--
+				editNative(t, dir, contrast, func(document string) string {
+					last := strings.LastIndex(document[:strings.Index(document, "\n5: <")], "@!@!@STARTMSG 2217")
+					end := "@!@!@ENDMSG 2217 @!@!@\n"
+					return document[:last] + document[last+strings.Index(document[last:], end)+len(end):]
 				})
+				editKept(t, dir, contrast, func(cx *evidencev0.Counterexample) { cx.Key.TraceLength-- })
 			}},
 		{name: "a file whose digest is not its trace's", id: contrast, outcome: evidencev0.KeptOutcome_KEPT_OUTCOME_DIFFERED,
 			reason: "kept counterexample differs: counterexamples/counter.mutex.no-lock.json is not a counterexample the tool wrote: its trace_sha256 ",
@@ -168,8 +199,10 @@ func TestAnExpectedViolationPassesOnlyAgainstAKeptCounterexampleThatIsStructural
 			}},
 		{name: "an Apalache trace that differs is not compared", id: apalacheContrast, outcome: evidencev0.KeptOutcome_KEPT_OUTCOME_MATCHED, reason: reasonMatches,
 			prepare: func(t *testing.T, dir string) {
+				editNative(t, dir, apalacheContrast, func(document string) string {
+					return strings.Replace(document, `"Loop"`, `"Elsewhere"`, 1)
+				})
 				editKept(t, dir, apalacheContrast, func(cx *evidencev0.Counterexample) {
-					cx.Trace.State[2].Variable[cx.Trace.Variable[0]] = canon.Int(99)
 					cx.Key.Counts = &evidencev0.StateCounts{StatesGenerated: proto.Uint64(1)}
 				})
 			}},
@@ -323,6 +356,7 @@ func TestAKeptCounterexampleIsWrittenOnlyOnTheUpdateRequestOrForAnUnexpectedViol
 
 		after := modelFiles(t, dir)
 		require.Equal(t, written, after[KeptPath(contrast)], "rewritten from this run")
+		require.Equal(t, before[nativeOf(t, contrast)], after[nativeOf(t, contrast)], "the capture's own document")
 		before[KeptPath(contrast)] = written
 		require.Equal(t, before, after, "no other kept file changes")
 	})
@@ -354,8 +388,10 @@ func TestAKeptCounterexampleIsWrittenOnlyOnTheUpdateRequestOrForAnUnexpectedViol
 		require.Equal(t, modelv0.HoldingClass_HOLDING_CLASS_HOLDS, recorded.GetExpected().GetHolding(), "the file carries the holding outcome that was declared")
 		require.Equal(t, []string{"MutualExclusion"}, recorded.GetKey().GetViolated())
 		require.Equal(t, c.GetKept().GetProducedTraceSha256(), recorded.GetTraceSha256())
+		require.NotEmpty(t, after[nativeOf(t, "counter.mutex")], "the native document is not lost with the scratch")
 		delete(after, KeptPath("counter.mutex"))
-		require.Equal(t, before, after, "the unexpected violation's file is the one written")
+		delete(after, nativeOf(t, "counter.mutex"))
+		require.Equal(t, before, after, "the unexpected violation's two files are the ones written")
 	})
 }
 
@@ -374,8 +410,8 @@ func TestOutsideTheScratchDirectoryAJudgedRunWritesOnlyTheKeptCounterexamplesItM
 			changed = append(changed, name)
 		}
 	}
-	require.ElementsMatch(t, []string{KeptPath("counter.mutex"), KeptPath(contrast)}, changed)
-	require.Len(t, after, len(before)+1, "nothing is deleted")
+	require.ElementsMatch(t, []string{KeptPath("counter.mutex"), nativeOf(t, "counter.mutex"), KeptPath(contrast)}, changed)
+	require.Len(t, after, len(before)+2, "nothing is deleted")
 }
 
 // ariadne-kadmou[every-expected-violation-keeps-its-counterexample|tests|kadmos://oikos/invariants/2026/11/INV-00033-every-expected-violation-keeps-its-counterexample-and-no-policy-is-declared.md#Statement]
@@ -408,8 +444,14 @@ func TestEveryExpectedViolationWhateverItsKindKeepsItsCounterexampleAndNoHolding
 		for _, e := range entries {
 			kept = append(kept, e.Name())
 		}
-		require.Equal(t, []string{apalacheContrast + ".json", witness + ".json", contrast + ".json",
-			"counter.quint.done.reachable.json", "counter.quint.mutex.no-lock.json", "counter.quint.termination.unfair.json"}, kept)
+		require.Equal(t, []string{
+			apalacheContrast + ".json", apalacheContrast + ".native.itf.json",
+			witness + ".json", witness + ".native.tlc.txt",
+			contrast + ".json", contrast + ".native.tlc.txt",
+			"counter.quint.done.reachable.json", "counter.quint.done.reachable.native.itf.json",
+			"counter.quint.mutex.no-lock.json", "counter.quint.mutex.no-lock.native.itf.json",
+			"counter.quint.termination.unfair.json", "counter.quint.termination.unfair.native.tlc.txt",
+		}, kept)
 		for _, c := range r.GetCheck() {
 			if c.GetExpected().GetViolation() == nil {
 				require.Equal(t, evidencev0.KeptOutcome_KEPT_OUTCOME_NOT_APPLICABLE, c.GetKept().GetOutcome(), c.GetId())

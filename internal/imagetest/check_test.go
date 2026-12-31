@@ -116,7 +116,7 @@ func TestAContrastWhoseViolationDisappearsFails(t *testing.T) {
 func TestAViolationAmongTwoListedInvariantsIsNotNamed(t *testing.T) {
 	model := judgedFixture(t, "apalache-two-invariants")
 
-	out, code := judgeWriting(t, model, []string{judging.KeptDir, judging.KeptPath("kernel.store")}, "kernel.store")
+	out, code := judgeWriting(t, model, []string{judging.KeptDir, judging.KeptPath("kernel.store"), "counterexamples/kernel.store.native.itf.json"}, "kernel.store")
 
 	require.Equal(t, int(execution.ExitJudgedRunFailed), code, out)
 	c := onlyCheck(t, readRecord(t, model))

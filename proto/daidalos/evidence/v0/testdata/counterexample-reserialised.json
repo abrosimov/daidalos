@@ -1,6 +1,6 @@
 {
-	"native":{ "sha256":"5555555555555555555555555555555555555555555555555555555555555555", "format":"NATIVE_TRACE_FORMAT_TLC_JSON" },
-	"revision":1,
+	"native":{ "sha256":"5555555555555555555555555555555555555555555555555555555555555555", "format":"NATIVE_TRACE_FORMAT_TLC_TOOL_OUTPUT" },
+	"revision":2,
 	"traceSha256":"59d8bd160a4994f749294e7a21928785bacc1bb1aa8201ef52f2ac9201231aba",
 	"trace":{
 		"variable":[ "counter" , "done" , "lock" , "pc" , "tmp" ],

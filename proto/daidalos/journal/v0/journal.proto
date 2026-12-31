@@ -3,8 +3,8 @@
 // against a TLA+ model. Daidalos owns this carrier; the semantics it carries
 // are the model-implementation bridge rules of Nomos (MBR1 to MBR6), and the
 // vocabulary of actions, stuttering steps, variables and parameters is the
-// model's and the binding's mapping's, never this schema's. Daidalos itself
-// neither writes nor reads a journal.
+// model's and the binding's mapping's, never this schema's. Daidalos
+// checks the completeness of a journal and does nothing else with one.
 // ariadne-kadmou[journal-schema|implements|kadmos://oikos/decisions/2026/12/D-085-an-implementation-journal-is-reinstated-as-daidalos-journal-v0-laid-out-from-the-pinax-binding-and-the-nomos-bridge-rules.md]
 //
 // Definitions.
@@ -25,31 +25,44 @@
 // registry's state), independently of what the driver or the scenario
 // expects. Never a value copied from the scenario.
 //
-// File layout. A journal file is UTF-8 newline-delimited JSON (`*.ndjson`).
-// Every line is one `Line` in the proto3 JSON mapping, with no line break
-// inside it, ended by one `\n`. A writer writes each line as its canonical
-// JSON (daidalos.trace.v0, "Canonical JSON of a message"), so two runs of a
-// deterministic test give the same bytes for every compared field; a reader
-// accepts any one-line proto3 JSON and refuses an unknown field. The first
-// line holds the `Start`, every following line one `Event`, and the last line
-// the `End`. `seq` counts the lines from 1 with no gap.
+// Layers. This package is the schema of a journal and nothing below it. A
+// journal is a sequence of `Record` messages; every rule in this file is
+// stated over those messages and holds whatever carries them. Six things are
+// kept apart, and only the first is decided here:
 //
-// Durability. A writer makes each line durable in the file before the code
-// under test continues past the recording point, so that a crash or a kill
-// loses no line already recorded. When the harness ends a run by a simulated
-// death, the harness, not the dead code, writes the `End`.
+//   schema              the messages of this package and the rules on them
+//   wire encoding       how one `Record` becomes bytes
+//   framing             how a reader finds where one `Record` ends
+//   transport           how records get from the code under test to whatever
+//                       keeps them
+//   persistence         where records are kept, in what unit, and when one
+//                       counts as durable
+//   offline processing  what reads the kept records after the run: the
+//                       completeness check, and the input made for a model
+//                       checker
+//
+// Newline-delimited JSON is one choice of encoding and framing together. The
+// samples under testdata/ use it because people read them; it is not the
+// format of a journal.
+//
+// Loss. A recorded step survives the death of the code under test: the code
+// does not continue past a recording point before its record is safe from that
+// death. A framing lets a reader recover every whole record before a cut and
+// tell that the last one is cut. When the harness ends a run by a simulated
+// death, the harness, not the dead code, records the `End`.
 //
 // Completeness, decided from the markers alone, before and apart from any
 // match against the model (MBR3, MBR4). A journal is complete exactly when
-// its first line is a `Start`, its `seq` values are 1, 2, ..., n in file
-// order, its last line, and only its last line, is an `End`, and that `End`'s
+// its first record is a `Start`, its last an `End`, and every record between
+// them an `Event`, its `seq` values are 1, 2, ..., n in order, and the `End`'s
 // reason is `END_REASON_COMPLETED` or `END_REASON_CRASH_INJECTED`. Otherwise
 // it is incomplete, and no validation of it is Accepted or Rejected:
 //
 //   - no `End`: the capture was truncated;
 //   - an `End` with `END_REASON_ABORTED`: the run stopped before its end;
-//   - a missing, repeated or out-of-order `seq`: a line was lost or written
-//     twice.
+//   - a missing, repeated or out-of-order `seq`: a record was lost or written
+//     twice;
+//   - a record of another kind than its place calls for, or of none.
 //
 // Steps. An event whose `action` is set is one step of the model action of
 // that name. An event whose `stutter` is set is a code step the mapping
@@ -74,7 +87,7 @@
 // one deterministic test case must give equal compared fields, so none of them
 // holds a wall-clock time, a temporary path, a process id or a random id.
 //
-//   compared:   Line.seq; Start.parameter and Start.initial_observation;
+//   compared:   Record.seq; Start.parameter and Start.initial_observation;
 //               Event.origin, Event.action or Event.stutter, Event.param and
 //               Event.observation; End.reason and End.terminal_observation
 //   provenance: Start.schema_version, Start.revision (read to pick the
@@ -97,19 +110,19 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/abrosimov/daidalos/internal/pb/daidalos/journal/v0;journalv0";
 
-// One line of a journal file. Exactly one member of `record` is set.
-message Line {
-  // The line's position in the file, counting from 1, with no gaps: the
+// One record of a journal. Exactly one member of `kind` is set.
+message Record {
+  // The record's position in the journal, counting from 1, with no gaps: the
   // `Start` is 1 and the `End` is the last.
   uint32 seq = 1;
-  oneof record {
+  oneof kind {
     Start start = 2;
     Event event = 3;
     End end = 4;
   }
 }
 
-// The first line: what the journal is, where the run came from, and the
+// The first record: what the journal is, where the run came from, and the
 // initial state as observed before the first step.
 message Start {
   // The package this message belongs to, `daidalos.journal.v0`, so that a
@@ -255,7 +268,7 @@ message EventCorrelation {
   map<string, string> attribute = 2;
 }
 
-// The last line: how the run ended, and what was observed once it had.
+// The last record: how the run ended, and what was observed once it had.
 message End {
   EndReason reason = 1;
   // For `END_REASON_CRASH_INJECTED`, the harness's name of the point at which

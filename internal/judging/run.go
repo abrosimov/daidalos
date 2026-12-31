@@ -285,6 +285,7 @@ func read(c *modelv0.Check, inv Invocation, ended execution.Ended, dir string, s
 	}
 	var observed *evidencev0.ObservedOutcome
 	var trace *tracev0.Trace
+	var native []byte
 	var err error
 	switch c.GetTool() {
 	case modelv0.Tool_TOOL_SANY:
@@ -296,9 +297,10 @@ func read(c *modelv0.Check, inv Invocation, ended execution.Ended, dir string, s
 		}
 	case modelv0.Tool_TOOL_TLC:
 		observed, trace, err = outcome.ReadTLC(stdout, s.Modules, run)
+		native = stdout
 	case modelv0.Tool_TOOL_APALACHE:
 		if observed, err = outcome.ReadApalache(stdout, run); err == nil && isViolation(observed.GetOutcomeClass()) {
-			trace, err = apalacheTrace(filepath.Join(dir, apalacheOutDir))
+			trace, native, err = apalacheTrace(filepath.Join(dir, apalacheOutDir))
 		}
 	case modelv0.Tool_TOOL_TLAPS:
 		observed, err = outcome.ReadTLAPM(stdout, stderr, run)
@@ -310,7 +312,7 @@ func read(c *modelv0.Check, inv Invocation, ended execution.Ended, dir string, s
 			}
 		}
 		if observed, err = outcome.ReadQuint(stdout, stderr, generated, run); err == nil && isViolation(observed.GetOutcomeClass()) {
-			trace, err = quintTrace(filepath.Join(dir, quintTraceFile))
+			trace, native, err = quintTrace(filepath.Join(dir, quintTraceFile))
 		}
 	default:
 		err = fmt.Errorf("the tool %s has no reader", c.GetTool())
@@ -328,7 +330,7 @@ func read(c *modelv0.Check, inv Invocation, ended execution.Ended, dir string, s
 	if err != nil {
 		return unread(run, fmt.Errorf("digesting the counterexample: %w", err)), produced{}
 	}
-	return observed, produced{trace: trace, digest: digest}
+	return observed, produced{trace: trace, digest: digest, native: native}
 }
 
 func exitStatus(ended execution.Ended) *evidencev0.ExitStatus {
@@ -352,41 +354,42 @@ func isViolation(class evidencev0.OutcomeClass) bool {
 }
 
 // apalacheTrace converts the ITF trace of the one run under the check's own
-// output directory.
-func apalacheTrace(outDir string) (*tracev0.Trace, error) {
+// output directory, and returns the document with it.
+func apalacheTrace(outDir string) (*tracev0.Trace, []byte, error) {
 	found, err := filepath.Glob(filepath.Join(outDir, apalacheRunGlob))
 	if err != nil {
-		return nil, fmt.Errorf("finding Apalache's trace: %w", err)
+		return nil, nil, fmt.Errorf("finding Apalache's trace: %w", err)
 	}
 	if len(found) != 1 {
-		return nil, fmt.Errorf("the report holds a counterexample, but %d files %s lie under Apalache's output directory instead of one", len(found), itfFile)
+		return nil, nil, fmt.Errorf("the report holds a counterexample, but %d files %s lie under Apalache's output directory instead of one", len(found), itfFile)
 	}
 	data, err := os.ReadFile(found[0])
 	if err != nil {
-		return nil, fmt.Errorf("reading Apalache's trace: %w", err)
+		return nil, nil, fmt.Errorf("reading Apalache's trace: %w", err)
 	}
 	trace, err := traceconv.FromITF(data)
 	if err != nil {
-		return nil, fmt.Errorf("converting Apalache's trace: %w", err)
+		return nil, nil, fmt.Errorf("converting Apalache's trace: %w", err)
 	}
-	return trace, nil
+	return trace, data, nil
 }
 
-// quintTrace converts the ITF trace quint run or quint verify wrote; a failed
+// quintTrace converts the ITF trace quint run or quint verify wrote, and
+// returns the document with it; a failed
 // test writes none, and its counterexample has an empty trace.
-func quintTrace(file string) (*tracev0.Trace, error) {
+func quintTrace(file string) (*tracev0.Trace, []byte, error) {
 	data, err := os.ReadFile(file)
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, nil
+		return nil, nil, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("reading Quint's trace: %w", err)
+		return nil, nil, fmt.Errorf("reading Quint's trace: %w", err)
 	}
 	trace, err := traceconv.FromITF(data)
 	if err != nil {
-		return nil, fmt.Errorf("converting Quint's trace: %w", err)
+		return nil, nil, fmt.Errorf("converting Quint's trace: %w", err)
 	}
-	return trace, nil
+	return trace, data, nil
 }
 
 func notApplicable() *evidencev0.KeptComparison {

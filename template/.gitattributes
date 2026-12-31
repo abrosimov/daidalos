@@ -1,0 +1,2 @@
+# The tools' own documents are kept byte for byte (D-087).
+counterexamples/*.native.* -text -whitespace

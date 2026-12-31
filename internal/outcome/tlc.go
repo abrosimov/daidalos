@@ -114,6 +114,15 @@ func ReadTLC(stdout []byte, modules [][]byte, run Run) (*evidencev0.ObservedOutc
 	return observed, trace, nil
 }
 
+// TLCTrace is the trace alone of a `-tool` output, nil when it reports none.
+func TLCTrace(stdout []byte) (*tracev0.Trace, error) {
+	messages, err := tlcMessages(stdout)
+	if err != nil {
+		return nil, err
+	}
+	return tlcTrace(messages)
+}
+
 func tlcMessages(stdout []byte) ([]tlcMessage, error) {
 	var messages []tlcMessage
 	var open *tlcMessage

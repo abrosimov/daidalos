@@ -1,7 +1,7 @@
 {
   "schemaVersion": "daidalos.evidence.v0",
   "provenance": {
-    "model": "Counter",
+    "model": "model",
     "checkId": "counter.quint.done.reachable",
     "module": "counter.qnt",
     "source": [
@@ -89,7 +89,7 @@
   "trace": {
     "meta": {
       "format": "NATIVE_FORMAT_ITF",
-      "description": "Created by Quint on Mon Dec 07 2026 19:10:26 GMT+0000 (Coordinated Universal Time)"
+      "description": "Created by Quint on Wed Dec 30 2026 19:21:06 GMT+0000 (Coordinated Universal Time)"
     },
     "variable": [
       "counterLock::counter::counter",
@@ -120,5 +120,10 @@
       {"index":19,"variable":{"counterLock::counter::counter":{"intValue":"4"},"counterLock::counter::done":{"recordValue":{"field":{"p1":{"intValue":"2"},"p2":{"intValue":"2"}}}},"counterLock::counter::lock":{"boolValue":false},"counterLock::counter::pc":{"recordValue":{"field":{"p1":{"stringValue":"Done"},"p2":{"stringValue":"Done"}}}},"counterLock::counter::tmp":{"recordValue":{"field":{"p1":{"intValue":"2"},"p2":{"intValue":"3"}}}}}}
     ]
   },
-  "traceSha256": "f02b81ea68314acbff3e3b23b265ac1a3737e328f2bf097492360a62926b6868"
+  "traceSha256": "f02b81ea68314acbff3e3b23b265ac1a3737e328f2bf097492360a62926b6868",
+  "revision": 2,
+  "native": {
+    "format": "NATIVE_TRACE_FORMAT_ITF",
+    "sha256": "eacfd98bae9423c607676831e1d9f7d567cc59cf9cb120b5ea7f5e07f678da54"
+  }
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "daidalos.evidence.v0",
   "provenance": {
-    "model": "Counter",
+    "model": "model",
     "checkId": "counter.done.reachable",
     "config": "Counter_done.cfg",
     "module": "Counter.tla",
@@ -33,13 +33,29 @@
       {
         "path": "Counter_sim.cfg",
         "sha256": "3fda5a491c297270cc86b24ab36447ebf8cf24e8b05540a8fa0cc6ba72b2f9a0"
+      },
+      {
+        "path": "counter.qnt",
+        "sha256": "9872ce9cd6c9e4f0e4369a4a62330db74c6385d35edf3ce4adadffcc33d3779d"
+      },
+      {
+        "path": "counterLock.cfg",
+        "sha256": "29d4f041b6a612149c0d862bc3acadaaf400eaf2635278f1607c0d8f98a64674"
+      },
+      {
+        "path": "counterLock.tla",
+        "sha256": "597608f6d01d9e2ff899b0d4b779f50106fb6e23c03cfaa0db24081ec5a849d3"
+      },
+      {
+        "path": "counterLock_unfair.cfg",
+        "sha256": "b702193d2b753e3daf0fcea813ac77f5c1379a84232ad512cda4ddbe3e7e5501"
       }
     ],
     "tool": {
       "name": "tla2tools",
-      "version": "2026.11.15.002146",
-      "sha256": "7e53aa636dac8a3cb0533f343115c0548e03fc0ce5edc7739becf58d3d0fb84f",
-      "banner": "TLC2 Version 2026.11.15.002146 (rev: bc1b506)"
+      "version": "2026.12.16.022133",
+      "sha256": "b6cd3c359d6b9f5ee8af6699fb8e0e87606cbbff644954fbe79fd8f4b68da6f7",
+      "banner": "TLC2 Version 2026.12.16.022133 (rev: 7c00e6c)"
     },
     "imageVersion": "0.1.0-dev",
     "platform": "PLATFORM_LINUX_AMD64"
@@ -102,5 +118,10 @@
       {"action":{"location":{"beginColumn":15,"beginLine":58,"endColumn":57,"endLine":62,"module":"Counter"},"name":"Loop"},"index":19,"variable":{"counter":{"intValue":"4"},"done":{"functionValue":{"entry":[{"key":{"modelValue":"p1"},"value":{"intValue":"2"}},{"key":{"modelValue":"p2"},"value":{"intValue":"2"}}]}},"lock":{"boolValue":false},"pc":{"functionValue":{"entry":[{"key":{"modelValue":"p1"},"value":{"stringValue":"Done"}},{"key":{"modelValue":"p2"},"value":{"stringValue":"Done"}}]}},"tmp":{"functionValue":{"entry":[{"key":{"modelValue":"p1"},"value":{"intValue":"1"}},{"key":{"modelValue":"p2"},"value":{"intValue":"3"}}]}}}}
     ]
   },
-  "traceSha256": "bf84ed3431cf657ebef0f8e614671f41c908ef1dbcc54bbe57d495c051fa1cc8"
+  "traceSha256": "bf84ed3431cf657ebef0f8e614671f41c908ef1dbcc54bbe57d495c051fa1cc8",
+  "revision": 2,
+  "native": {
+    "format": "NATIVE_TRACE_FORMAT_TLC_TOOL_OUTPUT",
+    "sha256": "104c6399ac1736b1b092c2fc815b74cfc3a9ab41b98aae2b4d37098f9cec0758"
+  }
 }

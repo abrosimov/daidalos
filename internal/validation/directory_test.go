@@ -51,6 +51,23 @@ func TestEveryKeptCounterexampleIsNamedAfterACheckExpectingAViolation(t *testing
 			"counterexamples/counter.termination.unfair.json": "{}\n",
 			"counterexamples/counter.stuck.json":              "{}\n",
 		}},
+		{name: "the native document beside a kept file", files: map[string]string{
+			"counterexamples/counter.mutex.no-lock.json":           "{}\n",
+			"counterexamples/counter.mutex.no-lock.native.tlc.txt": "report\n",
+		}},
+		{name: "an orphan with its native document, reported once", files: map[string]string{
+			"counterexamples/counter.mutex.json":           "{}\n",
+			"counterexamples/counter.mutex.native.tlc.txt": "report\n",
+		}, want: []place{{Rule: "R24", File: "counterexamples/counter.mutex.json"}}},
+		{name: "a native document an orphan left behind", files: map[string]string{
+			"counterexamples/counter.mutex.native.tlc.txt":    "report\n",
+			"counterexamples/counter.renamed.native.itf.json": "{}\n",
+		}, want: []place{{Rule: "R24", File: "counterexamples/counter.mutex.native.tlc.txt"}, {Rule: "R24", File: "counterexamples/counter.renamed.native.itf.json"}}},
+		{name: "the native document of another tool", files: map[string]string{
+			"counterexamples/counter.mutex.no-lock.json":            "{}\n",
+			"counterexamples/counter.mutex.no-lock.native.itf.json": "{}\n",
+		}, want: []place{{Rule: "R24", File: "counterexamples/counter.mutex.no-lock.native.itf.json"}},
+			message: "orphan: check counter.mutex.no-lock runs another tool"},
 		{name: "a file named after a check expecting a holding outcome", files: map[string]string{"counterexamples/counter.mutex.json": "{}\n"},
 			want:    []place{{Rule: "R24", File: "counterexamples/counter.mutex.json"}},
 			message: "orphan: check counter.mutex expects a holding outcome, so it owns no kept counterexample"},

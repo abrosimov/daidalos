@@ -2,6 +2,8 @@ package judging
 
 // ariadne-kadmou[compare-rewrite-and-record-kept-counterexamples|implements|kadmos://oikos/requirements/2026/11/REQ-00038-keep-every-expected-violations-counterexample-and-compare-it-structurally.md]
 
+// ariadne-kadmou[keep-the-native-document-of-a-kept-trace|implements|kadmos://oikos/decisions/2026/12/D-087-the-native-document-of-a-kept-trace-is-kept-beside-it-and-the-trace-is-derived-from-it.md]
+
 import (
 	"crypto/sha256"
 	"errors"
@@ -19,9 +21,11 @@ import (
 
 	"github.com/abrosimov/daidalos/internal/canon"
 	"github.com/abrosimov/daidalos/internal/jsonform"
+	"github.com/abrosimov/daidalos/internal/outcome"
 	evidencev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/evidence/v0"
 	modelv0 "github.com/abrosimov/daidalos/internal/pb/daidalos/model/v0"
 	tracev0 "github.com/abrosimov/daidalos/internal/pb/daidalos/trace/v0"
+	"github.com/abrosimov/daidalos/internal/traceconv"
 	"github.com/abrosimov/daidalos/internal/validation"
 )
 
@@ -39,11 +43,54 @@ func KeptPath(checkID string) string {
 	return KeptDir + "/" + checkID + ".json"
 }
 
+// keptRevision is the revision of the counterexample format this tool writes:
+// 2 since the native document is kept beside the trace (D-087).
+const keptRevision = 2
+
+// NativePath is the native document the kept counterexample of a check is
+// derived from, relative to the model directory.
+func NativePath(c *modelv0.Check) string {
+	return KeptDir + "/" + c.GetId() + validation.NativeSuffix(c.GetTool())
+}
+
+func nativeFormat(tool modelv0.Tool) evidencev0.NativeTraceFormat {
+	switch tool {
+	case modelv0.Tool_TOOL_TLC:
+		return evidencev0.NativeTraceFormat_NATIVE_TRACE_FORMAT_TLC_TOOL_OUTPUT
+	case modelv0.Tool_TOOL_APALACHE, modelv0.Tool_TOOL_QUINT:
+		return evidencev0.NativeTraceFormat_NATIVE_TRACE_FORMAT_ITF
+	}
+	return evidencev0.NativeTraceFormat_NATIVE_TRACE_FORMAT_UNSPECIFIED
+}
+
+// nativeTraceSHA256 converts a native document and digests its trace.
+func nativeTraceSHA256(format evidencev0.NativeTraceFormat, document []byte) (string, error) {
+	var trace *tracev0.Trace
+	var err error
+	switch format {
+	case evidencev0.NativeTraceFormat_NATIVE_TRACE_FORMAT_TLC_TOOL_OUTPUT:
+		trace, err = outcome.TLCTrace(document)
+	case evidencev0.NativeTraceFormat_NATIVE_TRACE_FORMAT_ITF:
+		trace, err = traceconv.FromITF(document)
+	default:
+		err = fmt.Errorf("the format %s has no converter", format)
+	}
+	if err != nil {
+		return "", err
+	}
+	if trace == nil {
+		return "", errors.New("it reports no trace")
+	}
+	return canon.TraceSHA256(trace)
+}
+
 // produced is what one check's run yielded for its counterexample: the trace
-// in written form, when the reader found one, and its digest.
+// in written form, when the reader found one, its digest and the native
+// document it was converted from.
 type produced struct {
 	trace  *tracev0.Trace
 	digest string
+	native []byte
 }
 
 // keptFiles reads and writes the kept counterexamples of one model; the root
@@ -72,7 +119,7 @@ func (r Request) keep(files keptFiles, c *modelv0.Check, s *Snapshot, result *ev
 		if err != nil {
 			return nil, err
 		}
-		if err := files.write(c.GetId(), cx); err != nil {
+		if err := files.write(c, cx, p.native); err != nil {
 			return nil, err
 		}
 		result.Reason += "; its trace was written to " + KeptPath(c.GetId())
@@ -86,13 +133,13 @@ func (r Request) keep(files keptFiles, c *modelv0.Check, s *Snapshot, result *ev
 		return nil, err
 	}
 	if files.update {
-		if err := files.write(c.GetId(), cx); err != nil {
+		if err := files.write(c, cx, p.native); err != nil {
 			return nil, err
 		}
 		result.Reason = "outcome matches; the kept counterexample was rewritten from this run"
 		return &evidencev0.KeptComparison{Outcome: evidencev0.KeptOutcome_KEPT_OUTCOME_REWRITTEN, ProducedTraceSha256: producedDigest}, nil
 	}
-	kept, keptFile, err := files.read(c.GetId())
+	kept, keptFile, err := files.read(c)
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		result.Verdict = evidencev0.Verdict_VERDICT_FAIL
@@ -141,7 +188,13 @@ func (r Request) counterexample(c *modelv0.Check, s *Snapshot, o *evidencev0.Obs
 	if err != nil {
 		return nil, err
 	}
+	var native *evidencev0.NativeTrace
+	if p.trace != nil {
+		native = &evidencev0.NativeTrace{Format: nativeFormat(c.GetTool()), Sha256: fmt.Sprintf("%x", sha256.Sum256(p.native))}
+	}
 	return &evidencev0.Counterexample{
+		Revision:      keptRevision,
+		Native:        native,
 		SchemaVersion: string(evidencev0.File_daidalos_evidence_v0_counterexample_proto.Package()),
 		Provenance:    prov,
 		Expected:      proto.CloneOf(c.GetExpect()),
@@ -343,14 +396,15 @@ func (e *refusedKeptError) Error() string {
 }
 
 // read reads a kept counterexample strictly, in any JSON layout (D-057), and
-// refuses one whose schema or digest is not the tool's. Once the file's bytes
+// refuses one whose schema or digest is not the tool's or whose trace is not
+// the one its native document gives (D-087). Once the file's bytes
 // were read it also returns the file with their digest (D-080), refused or
 // not.
-func (f keptFiles) read(checkID string) (*evidencev0.Counterexample, *evidencev0.SourceFile, error) {
-	rel := KeptPath(checkID)
+func (f keptFiles) read(c *modelv0.Check) (*evidencev0.Counterexample, *evidencev0.SourceFile, error) {
+	rel := KeptPath(c.GetId())
 	data, err := f.root.ReadFile(rel)
 	if err != nil {
-		return nil, nil, fmt.Errorf("check %s: reading %s: %w", checkID, rel, err)
+		return nil, nil, fmt.Errorf("check %s: reading %s: %w", c.GetId(), rel, err)
 	}
 	file := sourceFile(rel, data)
 	var cx evidencev0.Counterexample
@@ -367,7 +421,52 @@ func (f keptFiles) read(checkID string) (*evidencev0.Counterexample, *evidencev0
 	if digest != cx.GetTraceSha256() {
 		return nil, file, &refusedKeptError{path: rel, reason: fmt.Sprintf("its trace_sha256 %s is not the digest %s of its trace", cx.GetTraceSha256(), digest)}
 	}
+	reason, err := f.nativeMismatch(c, &cx)
+	if err != nil {
+		return nil, nil, err
+	}
+	if reason != "" {
+		return nil, file, &refusedKeptError{path: rel, reason: reason}
+	}
 	return &cx, file, nil
+}
+
+// nativeMismatch is why a kept counterexample is not derived from the native
+// document beside it, empty when it is. Only the revision this tool writes is
+// read: an earlier one names no native document.
+func (f keptFiles) nativeMismatch(c *modelv0.Check, cx *evidencev0.Counterexample) (string, error) {
+	if cx.GetRevision() != keptRevision {
+		return fmt.Sprintf("its revision is %d, and this tool reads only %d; delete the file and write it again with --update-kept", cx.GetRevision(), keptRevision), nil
+	}
+	native := cx.GetNative()
+	if native == nil {
+		if len(cx.GetTrace().GetState()) > 0 {
+			return "it names no native document for its trace", nil
+		}
+		return "", nil
+	}
+	if want := nativeFormat(c.GetTool()); native.GetFormat() != want {
+		return fmt.Sprintf("its native document has the format %s, not %s", native.GetFormat(), want), nil
+	}
+	rel := NativePath(c)
+	document, err := f.root.ReadFile(rel)
+	if errors.Is(err, fs.ErrNotExist) {
+		return "its native document " + rel + " is absent", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("check %s: reading %s: %w", c.GetId(), rel, err)
+	}
+	if got := fmt.Sprintf("%x", sha256.Sum256(document)); got != native.GetSha256() {
+		return fmt.Sprintf("%s has the sha256 %s, not the %s it names", rel, got, native.GetSha256()), nil
+	}
+	digest, err := nativeTraceSHA256(native.GetFormat(), document)
+	if err != nil {
+		return fmt.Sprintf("its native document %s does not convert: %s", rel, err), nil
+	}
+	if digest != cx.GetTraceSha256() {
+		return fmt.Sprintf("its native document %s converts into a trace with the digest %s, not its trace_sha256 %s", rel, digest, cx.GetTraceSha256()), nil
+	}
+	return "", nil
 }
 
 // keptLayout lays out a kept counterexample (D-057): the stable layout, with
@@ -376,9 +475,11 @@ func keptLayout(cx *evidencev0.Counterexample) ([]byte, error) {
 	return jsonform.StableInline(cx, (&tracev0.State{}).ProtoReflect().Descriptor().FullName())
 }
 
-// write writes a kept counterexample in its layout, creating the directory of
-// kept counterexamples.
-func (f keptFiles) write(checkID string, cx *evidencev0.Counterexample) error {
+// write writes a kept counterexample in its layout and the native document of
+// its trace, creating the directory of kept counterexamples. A run without a
+// trace leaves no native document of an earlier one.
+func (f keptFiles) write(c *modelv0.Check, cx *evidencev0.Counterexample, document []byte) error {
+	checkID := c.GetId()
 	rel := KeptPath(checkID)
 	data, err := keptLayout(cx)
 	if err != nil {
@@ -386,6 +487,14 @@ func (f keptFiles) write(checkID string, cx *evidencev0.Counterexample) error {
 	}
 	if err := f.root.MkdirAll(path.Dir(rel), 0o755); err != nil {
 		return fmt.Errorf("check %s: creating %s: %w", checkID, KeptDir, err)
+	}
+	native := NativePath(c)
+	if cx.GetNative() == nil {
+		if err := f.root.Remove(native); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("check %s: removing the native document %s of the trace it replaces: %w", checkID, native, err)
+		}
+	} else if err := f.root.WriteFile(native, document, 0o644); err != nil {
+		return fmt.Errorf("check %s: writing %s: %w", checkID, native, err)
 	}
 	if err := f.root.WriteFile(rel, data, 0o644); err != nil {
 		return fmt.Errorf("check %s: writing %s: %w", checkID, rel, err)
